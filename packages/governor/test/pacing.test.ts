@@ -328,6 +328,7 @@ describe('slots-only admission', () => {
     expect(admit({ ...base, slots: { ...base.slots, perProject: { web: 1 } }, work: one })).toMatchObject({
       admit: false,
       reason: 'This project runs at most 1 at once',
+      projectFull: true,
     });
     expect(admit({ ...base, work: one, waiting: [{ priority: false }] })).toMatchObject({
       admit: false,

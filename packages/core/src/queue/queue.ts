@@ -98,7 +98,9 @@ export function findCycle(items: readonly QueueItem[]): string[] | undefined {
   return undefined;
 }
 
-export type AdmitFn = (item: QueueItem) => { admit: true } | { admit: false; reason: string };
+export type AdmitFn = (
+  item: QueueItem,
+) => { admit: true } | { admit: false; reason: string; projectFull?: boolean };
 
 export interface NextPick {
   item?: QueueItem;
@@ -111,6 +113,8 @@ export interface NextPick {
 /**
  * The next item to start: the first in your order whose dependencies are met. Items waiting on
  * a dependency are skipped (and use no slot); the first ready one is offered to the admission check.
+ * An item whose project is at its own limit is skipped too, so one busy project never holds up
+ * another project's work. Any other refusal (memory, slots, cooldown) holds the whole line.
  */
 export function pickNext(
   queue: readonly QueueItem[],
@@ -118,10 +122,15 @@ export function pickNext(
   admit: AdmitFn,
 ): NextPick {
   const ordered = [...queue].sort((a, b) => a.order - b.order);
+  let projectHeld: string | undefined;
   for (const item of ordered) {
     const r = readiness(item, refs);
     if (!r.ready) continue;
     const a = admit(item);
+    if (!a.admit && a.projectFull) {
+      projectHeld ??= a.reason;
+      continue;
+    }
     if (!a.admit) return { heldBy: a.reason };
     return {
       item,
@@ -129,7 +138,7 @@ export function pickNext(
       ...(r.stackOnSpace ? { stackOnSpace: r.stackOnSpace } : {}),
     };
   }
-  return {};
+  return projectHeld ? { heldBy: projectHeld } : {};
 }
 
 /** Moves an item to a new position, renumbering the rest. */

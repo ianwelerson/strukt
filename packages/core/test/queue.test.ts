@@ -60,6 +60,28 @@ describe('pickNext', () => {
     });
   });
 
+  it('skips a project at its own limit and starts the next project’s item', () => {
+    const queue = [item('web-1', 0), item('api-1', 1, [], { projectId: 'api' })];
+    const full = (i: QueueItem) =>
+      i.projectId === 'web'
+        ? { admit: false as const, reason: 'This project runs at most 1 at once', projectFull: true }
+        : { admit: true as const };
+    expect(pickNext(queue, refs([]), full).item?.id).toBe('api-1');
+    // Only full projects left: what holds them back is said.
+    expect(pickNext([item('web-1', 0)], refs([]), full)).toEqual({
+      heldBy: 'This project runs at most 1 at once',
+    });
+  });
+
+  it('holds the whole line when memory or slots refuse, even after a full project', () => {
+    const queue = [item('web-1', 0), item('api-1', 1, [], { projectId: 'api' })];
+    const admit = (i: QueueItem) =>
+      i.projectId === 'web'
+        ? { admit: false as const, reason: 'This project runs at most 1 at once', projectFull: true }
+        : { admit: false as const, reason: 'Memory is tight' };
+    expect(pickNext(queue, refs([]), admit)).toEqual({ heldBy: 'Memory is tight' });
+  });
+
   it('returns nothing when the queue is empty or everything waits', () => {
     expect(pickNext([], refs([]), yes)).toEqual({});
     expect(

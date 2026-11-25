@@ -57,7 +57,7 @@ export interface QueueStart {
 export type AdmitItem = (item: {
   projectId: string;
   estimate?: number;
-}) => { admit: true } | { admit: false; reason: string };
+}) => { admit: true } | { admit: false; reason: string; projectFull?: boolean };
 
 export interface GovernorSettings {
   thresholds: Thresholds;

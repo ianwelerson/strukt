@@ -443,7 +443,7 @@ export type QueueService = ReturnType<typeof createQueue>;
 export type QueueAdmission = (
   item: LogicItem,
   context: { used: number; limit: number; mode: 'auto' | 'fixed'; settingUp: number },
-) => { admit: true } | { admit: false; reason: string };
+) => { admit: true } | { admit: false; reason: string; projectFull?: boolean };
 
 /** Slots only: one setup at a time, and a big item (estimate 5+) uses two slots. */
 export const slotAdmission: QueueAdmission = (item, ctx) => {
@@ -610,7 +610,7 @@ export function createQueueRunner(deps: QueueRunnerDeps) {
     async startQueued(
       check: (
         item: { projectId: string; estimate?: number } & Partial<LogicItem>,
-      ) => { admit: true } | { admit: false; reason: string },
+      ) => { admit: true } | { admit: false; reason: string; projectFull?: boolean },
     ): Promise<QueueStartResult> {
       if (starting || !deps.workOn()) return {};
       if (deps.work.slots().paused) return { heldBy: 'The queue is paused' };

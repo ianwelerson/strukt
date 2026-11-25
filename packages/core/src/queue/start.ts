@@ -8,7 +8,7 @@ import { pickNext, type QueueItem, type WorkRef, type WorkState } from './queue'
 export type QueueAdmit = (item: {
   projectId: string;
   estimate?: number;
-}) => { admit: true } | { admit: false; reason: string };
+}) => { admit: true } | { admit: false; reason: string; projectFull?: boolean };
 
 export interface QueueStartResult {
   started?: { itemId: string; spaceId: string; title: string };

@@ -184,7 +184,11 @@ export class Simulation {
   }
 
   /** What the governor's `startQueued` does here: start the first job when admitted. */
-  startQueued(admit: (item: { projectId: string }) => { admit: true } | { admit: false; reason: string }) {
+  startQueued(
+    admit: (item: {
+      projectId: string;
+    }) => { admit: true } | { admit: false; reason: string; projectFull?: boolean },
+  ) {
     const next = this.queue[0];
     if (!next) return {};
     const answer = admit({ projectId: next.projectId });

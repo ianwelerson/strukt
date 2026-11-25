@@ -6,6 +6,7 @@ import {
   slotCost,
   slotsUsed,
   type RunningWork,
+  type SlotCheck,
   type SlotSettings,
 } from './slots';
 
@@ -29,7 +30,15 @@ export interface AdmissionInput {
   level?: Level;
 }
 
-export type Admission = { admit: true } | { admit: false; reason: string; level: Level };
+export type Admission =
+  | { admit: true }
+  | {
+      admit: false;
+      reason: string;
+      level: Level;
+      /** Only the item's project is at its limit: the queue may start another project's item. */
+      projectFull?: true;
+    };
 
 /**
  * The admission check for queued work: one start per cooldown, one setup at a time, slots, and
@@ -40,6 +49,8 @@ export function admit(input: AdmissionInput): Admission {
   const t = input.thresholds ?? DEFAULT_THRESHOLDS;
   const level = input.level ?? levelOf(input.reading, t);
   const no = (reason: string): Admission => ({ admit: false, reason, level });
+  const noSlot = (slot: SlotCheck): Admission =>
+    slot.projectFull ? { admit: false, reason: slot.reason!, level, projectFull: true } : no(slot.reason!);
   const waiting = input.waiting ?? [];
   if (input.pacing === false) {
     // Slots only: the spaces waiting for a slot are ahead of the queue.
@@ -52,12 +63,12 @@ export function admit(input: AdmissionInput): Admission {
       );
     const item = input.item.continuing ? { projectId: input.item.projectId, estimate: 0 } : input.item;
     const slot = fitsSlots(input.slots, input.work, item);
-    return slot.fits ? { admit: true } : no(slot.reason!);
+    return slot.fits ? { admit: true } : noSlot(slot);
   }
   if (level !== 'ok') return no(`Memory is ${level}`);
   if (input.item.continuing) {
     const slot = fitsSlots(input.slots, input.work, { projectId: input.item.projectId, estimate: 0 });
-    return slot.fits ? { admit: true } : no(slot.reason!);
+    return slot.fits ? { admit: true } : noSlot(slot);
   }
   if (input.lastStartAt !== undefined && input.now - input.lastStartAt < COOLDOWN_MS)
     return no('Waiting for the last start to settle');
@@ -65,7 +76,7 @@ export function admit(input: AdmissionInput): Admission {
   if (input.slots.mode === 'auto' && !autoMayAdd(level, input.anyFrozen)) return no('Something is frozen');
   if (input.reading.free < t.startAt) return no(`Needs ${Math.round(t.startAt * 100)}% free memory`);
   const slot = fitsSlots(input.slots, input.work, input.item);
-  return slot.fits ? { admit: true } : no(slot.reason!);
+  return slot.fits ? { admit: true } : noSlot(slot);
 }
 
 export interface ManualStart {

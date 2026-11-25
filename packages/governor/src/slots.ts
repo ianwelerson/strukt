@@ -36,6 +36,8 @@ export function slotsUsed(work: readonly RunningWork[]): number {
 export interface SlotCheck {
   fits: boolean;
   reason?: string;
+  /** Only this item's project is full: other projects' work may still start. */
+  projectFull?: true;
 }
 
 /** Whether one more item fits the slots, before memory is considered. */
@@ -53,7 +55,8 @@ export function fitsSlots(
   const cap = saved === undefined ? undefined : Math.min(saved, slotCapacity(s));
   if (cap !== undefined) {
     const inProject = work.filter((w) => w.state === 'running' && w.projectId === item.projectId).length;
-    if (inProject >= cap) return { fits: false, reason: `This project runs at most ${cap} at once` };
+    if (inProject >= cap)
+      return { fits: false, reason: `This project runs at most ${cap} at once`, projectFull: true };
   }
   return { fits: true };
 }
