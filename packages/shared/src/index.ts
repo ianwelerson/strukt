@@ -75,6 +75,7 @@ export { newId, newToken } from './ids';
 export { BASE_PROTECTED_BRANCHES, isProtectedBranch } from './branches';
 export * from './verify';
 export * from './struktFolder';
+export * from './projectSettings';
 export * from './projectFiles';
 export * from './projectPage';
 export * from './dashboards';
