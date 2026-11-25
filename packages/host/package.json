@@ -1,0 +1,18 @@
+{
+  "name": "@strukt/host",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The host seam: what the core needs from the place it runs (an app, a plugin host), as one interface.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}

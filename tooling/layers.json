@@ -118,5 +118,25 @@
   "downloads": {
     "dir": "infra/downloads",
     "layer": 0
+  },
+  "orca-shared": {
+    "dir": "plugins/orca/shared",
+    "layer": 7
+  },
+  "orca-engine": {
+    "dir": "plugins/orca/engine",
+    "layer": 8
+  },
+  "orca-dashboards": {
+    "dir": "plugins/orca/dashboards",
+    "layer": 8
+  },
+  "orca-editor": {
+    "dir": "plugins/orca/editor",
+    "layer": 8
+  },
+  "host": {
+    "dir": "packages/host",
+    "layer": 0
   }
 }
