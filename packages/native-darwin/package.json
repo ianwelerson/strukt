@@ -1,0 +1,28 @@
+{
+  "name": "@strukt/native-darwin",
+  "private": true,
+  "version": "0.0.0",
+  "description": "macOS native addon: memory pressure, process footprints, clonefile, power assertions.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "install": "node scripts/install.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint .",
+    "build:native": "node-gyp rebuild"
+  },
+  "dependencies": {
+    "@strukt/shared": "workspace:*"
+  },
+  "files": [
+    "src",
+    "native",
+    "binding.gyp"
+  ],
+  "devDependencies": {
+    "node-gyp": "13.1.0"
+  }
+}

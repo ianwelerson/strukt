@@ -1,0 +1,17 @@
+---
+/**
+ * Cloudflare Web Analytics: page views with no cookies and nothing personal kept. Cloudflare doesn't
+ * add its beacon to pages a Worker serves, so the page loads it. The token is the site's public id
+ * (Cloudflare › Web analytics › strukt.app), not a secret. PUBLIC_CF_ANALYTICS_TOKEN overrides it.
+ */
+const token =
+  (import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | undefined) ?? 'beae79a19f1b4f0daf81c449273f7384';
+---
+{token ? (
+  <script
+    is:inline
+    defer
+    src="https://static.cloudflareinsights.com/beacon.min.js"
+    data-cf-beacon={JSON.stringify({ token })}
+  ></script>
+) : null}

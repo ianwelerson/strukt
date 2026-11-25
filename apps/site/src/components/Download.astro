@@ -1,0 +1,72 @@
+---
+/**
+ * The Download for Mac button: a solid button with the Apple mark. Once a release is on the
+ * downloads Worker (src/downloads.ts) it links the newest build, for Macs with Apple silicon
+ * (ADR 0060). Until then it reads "Coming soon for Mac" and does nothing. The build checks once;
+ * the browser checks again, so the first release opens the buttons without a site deploy.
+ */
+import { downloadPath, releaseIsOut } from '../downloads';
+
+interface Props {
+  size?: 'large' | 'small';
+}
+const { size = 'large' } = Astro.props;
+const on = await releaseIsOut();
+const label = on ? 'Download for Mac' : 'Coming soon for Mac';
+const apple =
+  'M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701';
+---
+<div class:list={['dl', size]} data-dl data-on={on ? '' : undefined}>
+  <a
+    class="dl-main"
+    href={on ? downloadPath('arm64') : undefined}
+    data-dl-primary
+    aria-disabled={on ? undefined : 'true'}
+    role={on ? undefined : 'link'}
+    title={on ? 'For Macs with Apple silicon' : 'Downloads open soon.'}
+  >
+    <svg class="apple" viewBox="0 0 24 24" aria-hidden="true"><path d={apple} /></svg>
+    <span data-dl-label>{label}</span>
+  </a>
+</div>
+
+<script>
+  import { downloadPath, releaseIsOut } from '../downloads';
+
+  /** Opens the buttons once a release is out (the page may be older than the first release). */
+  function open() {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-dl]')) {
+      const main = root.querySelector<HTMLAnchorElement>('[data-dl-primary]');
+      if (!main) continue;
+      root.dataset.on = '';
+      main.href = downloadPath('arm64');
+      main.title = 'For Macs with Apple silicon';
+      for (const a of ['aria-disabled', 'role']) main.removeAttribute(a);
+      const label = main.querySelector('[data-dl-label]');
+      if (label) label.textContent = 'Download for Mac';
+    }
+  }
+
+  void releaseIsOut().then((out) => {
+    if (out || document.querySelector('[data-dl][data-on]')) open();
+  });
+</script>
+
+<style>
+  .dl { position: relative; display: inline-flex; align-items: stretch; border-radius: 10px; }
+  .dl-main {
+    display: inline-flex; align-items: center; background: var(--amber); color: var(--ink);
+    transition: background-color .16s var(--ease);
+    gap: 10px; height: 48px; padding: 0 22px 0 18px; border-radius: 10px;
+    font: 600 16px/1 var(--sans); letter-spacing: -.01em; text-decoration: none; white-space: nowrap;
+  }
+  .apple { width: 18px; height: 18px; fill: currentColor; flex: none; margin-top: -2px; }
+  a.dl-main[href]:hover { background: var(--amber-hi); }
+  a.dl-main:focus-visible { outline: 2px solid var(--hi); outline-offset: 3px; }
+  .dl-main[aria-disabled='true'] { opacity: .5; cursor: not-allowed; user-select: none; }
+
+  .small .dl-main { height: 36px; padding: 0 14px 0 12px; gap: 8px; font-size: 14px; border-radius: 8px; }
+  .small .apple { width: 15px; height: 15px; }
+
+  @media (prefers-reduced-motion: reduce) { .dl-main { transition: none; } }
+</style>

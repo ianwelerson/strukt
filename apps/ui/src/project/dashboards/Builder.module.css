@@ -1,0 +1,132 @@
+.panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow-peek);
+  z-index: 5;
+  transform: translateX(0);
+  opacity: 1;
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.away {
+  transform: translateX(24px);
+  opacity: 0;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.head > svg {
+  color: var(--fg-lo);
+  flex: none;
+}
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.title b {
+  color: var(--fg-hi);
+  font-size: var(--t-title);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.title span {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.steps {
+  display: flex;
+  gap: var(--s-3);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+  margin: 0;
+}
+.steps li {
+  flex: 1;
+  padding-top: 6px;
+  border-top: 2px solid var(--line-2);
+  color: var(--fg-lo);
+  font-size: var(--t-label);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition:
+    border-color 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.steps li[data-state='on'] {
+  color: var(--fg-hi);
+  border-color: var(--accent);
+}
+.steps li[data-state='done'] {
+  color: var(--fg);
+  border-color: var(--green);
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.body > * {
+  animation: rise 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.thinking {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.err {
+  color: var(--red-tx);
+  font-size: var(--t-meta);
+  margin: 0;
+}
+.foot {
+  border-top: 1px solid var(--line);
+}
+/* The shared composer, sized for the panel. */
+.foot > div {
+  padding: 12px 14px 14px;
+}
+.foot textarea {
+  min-height: 34px;
+  max-height: 120px;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .steps li {
+    transition: none;
+  }
+  .body > * {
+    animation: none;
+  }
+}

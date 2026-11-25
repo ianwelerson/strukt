@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, types and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - name: No secrets in the repo
+        run: pnpm secrets:check
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter @strukt/site build
+      - name: No local notes tracked
+        run: test -z "$(git ls-files .private)"
+
+  e2e:
+    name: Desktop app (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/electron
+          key: electron-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      # The engine helper's pinned Node (apps/desktop/src/build/engineHelper.ts), checked by sha256.
+      - uses: actions/cache@v4
+        with:
+          path: apps/desktop/node_modules/.cache/strukt-engine
+          key: strukt-engine-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/src/build/engineHelper.ts') }}
+      - run: pnpm install --frozen-lockfile
+      - name: Native addon (macOS only)
+        run: pnpm --filter @strukt/native-darwin build:native && pnpm exec vitest run packages/native-darwin
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-results
+          path: apps/desktop/test-results
+          retention-days: 7

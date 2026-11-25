@@ -1,0 +1,44 @@
+# Local notes, never committed
+.private/
+
+# Dependencies and builds
+node_modules/
+dist/
+out/
+.astro/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# The pinned editor server tarball, fetched by `pnpm install` (packages/editor/scripts)
+packages/editor/editor-server/
+
+# Electron
+apps/desktop/out/
+apps/desktop/make/
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+
+# OS and editors
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Local tool caches
+.impeccable/hook.cache.json
+.claude/settings.local.json
+.impeccable/critique/
+out/
+.vite/
+test-results/
+playwright-report/
+storybook-static/
+.claude/worktrees/
+packages/native-darwin/build/
+packages/native-darwin/bin/

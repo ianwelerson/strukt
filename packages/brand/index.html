@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>strukt brand</title><link rel="icon" href="app-icon.svg">
+<style>
+:root{--bg:#0e0f11;--card:#15171a;--line:#25282d;--fg:#c9ccd1;--hi:#f1efe9;--lo:#8f949c;--amber:#f0b43c;--paper:#efece6;--ink:#16171a}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:40px 24px}
+main{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:32px}
+h1{color:var(--hi);font-size:24px;display:flex;align-items:center;gap:12px;letter-spacing:-.01em}h2{color:var(--hi);font-size:15px;margin-bottom:12px}
+p{color:var(--lo);max-width:68ch}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:150px;flex:1}
+.card small{color:var(--lo);font-size:12.5px}
+.light{background:var(--paper);border-color:#d9d5cc;color:var(--ink)}.light small{color:#5d5f63}
+.word{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.025em;font-size:34px;color:var(--hi)}
+.light .word{color:var(--ink)}
+.sw{display:flex;gap:16px;flex-wrap:wrap}.sw div{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--lo)}.sw i{width:64px;height:64px;border-radius:10px;display:block;border:1px solid var(--line)}
+</style></head><body><main>
+<h1><img src="mark.svg" width="28" height="28" alt="">strukt brand</h1>
+<p>The mark is an S drawn as a transit line: straight runs, 45° corners, and a station at each end, where work starts and where it lands. strukt routes each piece of work from one place into its own space. Flat, one color, no gradients. Signal amber is the brand color; it reads as "running" and stands apart from the blue and purple of most AI tools.</p>
+<section><h2>App icon</h2><div class="row">
+  <div class="card"><img src="app-icon.svg" width="200" height="200" alt="strukt app icon"><small>1024, macOS Dock</small></div>
+  <div class="card"><div class="row" style="align-items:center;gap:14px"><img src="app-icon.svg" width="64" height="64" alt=""><img src="app-icon.svg" width="32" height="32" alt=""><img src="app-icon.svg" width="16" height="16" alt=""></div><small>64, 32, 16</small></div>
+</div></section>
+<section><h2>Mark and wordmark</h2><div class="row">
+  <div class="card"><div class="word"><img src="mark.svg" width="40" height="40" alt="">strukt</div><small>on dark</small></div>
+  <div class="card light"><div class="word"><span style="color:var(--ink);display:inline-flex"><svg width="40" height="40" viewBox="0 0 32 32" fill="none"><path d="M23 7H12L8 11V12L12 16H20L24 20V21L20 25H9" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/><circle cx="23.6" cy="7" r="3.6" fill="currentColor"/><circle cx="8.4" cy="25" r="3.6" fill="currentColor"/></svg></span>strukt</div><small>On light, ink mark</small></div>
+  <div class="card"><div class="row" style="align-items:center;gap:14px"><img src="mark-mono.svg" width="32" height="32" style="filter:invert(1)" alt=""><img src="mark.svg" width="20" height="20" alt=""><img src="mark.svg" width="16" height="16" alt=""></div><small>Mono, 20, 16</small></div>
+</div></section>
+<section><h2>Colors</h2><div class="sw">
+  <div><i style="background:#f0b43c"></i>Signal #F0B43C</div>
+  <div><i style="background:#17191c"></i>Tile #17191C</div>
+  <div><i style="background:#0e0f11"></i>Ink #0E0F11</div>
+  <div><i style="background:#efece6"></i>Paper #EFECE6</div>
+</div></section>
+</main></body></html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#61afef}a:hover{color:#8cc4f4}
+.app{width:1280px;height:800px;position:relative;display:flex;background:#16191d;color:#b4bac5;font:13.5px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;overflow:hidden}
+.nav{width:220px;background:#121417;border-right:1px solid #34383e}
+.main{flex:1;padding:32px 48px;display:flex;flex-direction:column;gap:16px}
+.ghost{background:#1c1f24;border:1px solid #34383e;border-radius:12px}
+.scrim{position:absolute;inset:0;background:rgba(8,9,11,.62);display:flex;align-items:center;justify-content:center}
+.dlg{width:440px;background:#1c1f24;border:1px solid #4b5058;border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:20px;box-shadow:0 24px 64px rgba(0,0,0,.5)}
+h1{margin:0;font-size:15px;font-weight:600;color:#e1e4ea}
+.meta{font-size:12.5px;color:#8a92a0;margin:0}
+.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#8a92a0;margin:0 0 6px;display:block}
+.codes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.code{height:48px;border-radius:7px;background:#1b1e22;border:1px solid #4b5058;color:#e1e4ea;font:600 20px/48px 'SF Mono',Menlo,monospace;text-align:center;padding:0;width:100%;box-sizing:border-box}
+.code.f{border-color:#528bff;box-shadow:0 0 0 1px #528bff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 14px;border-radius:7px;border:1px solid #4b5058;background:#23272e;color:#e1e4ea;font:inherit}
+.btn.pri{background:#4972c2;border-color:#4972c2;color:#fff}
+.foot{display:flex;align-items:center;gap:8px}
+.mark{display:flex;align-items:center;gap:10px}
+</style>
+</helmet>
+<div class="app">
+  <div class="nav"></div>
+  <div class="main">
+    <div style="height:44px; width:320px" class="ghost"></div>
+    <div style="height:72px" class="ghost"></div>
+    <div style="height:180px" class="ghost"></div>
+    <div style="height:140px" class="ghost"></div>
+  </div>
+  <div class="scrim">
+    <div class="dlg" role="dialog" aria-labelledby="st">
+      <div class="mark">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M23 7H12L8 11V12L12 16H20L24 20V21L20 25H9" stroke="#F0B43C" stroke-width="3.4" stroke-linejoin="round"></path><circle cx="23.6" cy="7" r="3.6" fill="#F0B43C"></circle><circle cx="8.4" cy="25" r="3.6" fill="#F0B43C"></circle></svg>
+        <h1 id="st">Sign in to Strukt</h1>
+      </div>
+      <p class="meta" style="font-size:13.5px; color:#b4bac5">We sent a 6-digit code to you@example.com. Type it here to sign in this Mac.</p>
+      <div>
+        <label class="lbl" for="c1">Code</label>
+        <div class="codes">
+          <input class="code" id="c1" value="4" aria-label="Digit 1">
+          <input class="code" value="8" aria-label="Digit 2">
+          <input class="code" value="2" aria-label="Digit 3">
+          <input class="code f" value="" aria-label="Digit 4">
+          <input class="code" value="" aria-label="Digit 5">
+          <input class="code" value="" aria-label="Digit 6">
+        </div>
+      </div>
+      <p class="meta">The code works for 10 minutes. <a href="#">Send a new code</a></p>
+      <div class="foot">
+        <button class="btn">Use Apple or GitHub</button>
+        <span style="flex:1"></span>
+        <button class="btn">Cancel</button>
+        <button class="btn pri">Sign in</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

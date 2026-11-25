@@ -1,0 +1,596 @@
+/* Add a project, New space and project settings. Values from the mock; colors are tokens. */
+.h {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--fg-hi);
+}
+.mut {
+  margin: 0;
+  color: var(--fg-lo);
+}
+/* A step working on something: spinner and what it does, on one line. */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+  color: var(--fg-lo);
+}
+.warn {
+  margin: 0;
+  color: var(--yellow-tx);
+}
+.error {
+  margin: 0;
+  color: var(--red-tx);
+}
+.facts {
+  padding: var(--s-3) var(--s-5);
+  display: flex;
+  flex-direction: column;
+}
+.fact {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 32px;
+}
+.fact > span:first-child {
+  color: var(--fg-lo);
+}
+.list {
+  overflow: hidden;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 48px;
+  padding: var(--s-2) var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.row:first-child {
+  border-top: 0;
+}
+.row input[type='checkbox'],
+.row input[type='radio'] {
+  accent-color: var(--accent);
+  flex: none;
+}
+.repoIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-chip);
+  background: var(--well);
+  color: var(--fg-hi);
+  font-size: var(--t-meta);
+  font-weight: 600;
+}
+.nm {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.nm b {
+  font-weight: 500;
+  color: var(--fg-hi);
+}
+.nm small {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.name {
+  width: 160px;
+  flex: none;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+}
+.cmds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.cmdHead,
+.cmdRow {
+  display: grid;
+  grid-template-columns: 120px repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--s-3);
+}
+.cmdHead {
+  font-size: var(--t-label);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-lo);
+}
+.cmdRow b {
+  font-weight: 500;
+  color: var(--fg-hi);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.saveRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-4) 0;
+}
+.value {
+  color: var(--fg-hi);
+}
+
+/* New space (the mock's .dlg-b.aq, .field, .aqgrid, .mcards) */
+.ns {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: calc(100vh - 300px);
+  overflow-y: auto;
+  /* The scroll area reaches the dialog's edges, so its scroll bar runs in the margin, not over
+     the cards. */
+  margin: 0 -20px;
+  padding: 2px 20px;
+}
+.fbox {
+  display: block;
+  min-width: 0;
+  padding: 7px 11px;
+  background: var(--input);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-menu);
+  transition: border-color var(--d-fast) var(--ease);
+}
+.fbox:focus-within {
+  border-color: var(--accent);
+}
+.fbox small {
+  display: block;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.fline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bare {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg-hi);
+  font: 500 var(--t-body) / 22px var(--font-ui);
+}
+.bare.mono {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+}
+.bare::placeholder,
+.titleInput::placeholder {
+  color: var(--fg-lo);
+  font-weight: 400;
+}
+.titleInput {
+  width: 100%;
+  padding: 2px 0 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg-hi);
+  font: 500 15px / 24px var(--font-ui);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.lblUp {
+  display: block;
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.fstack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+}
+.cards.two {
+  grid-template-columns: repeat(2, 1fr);
+}
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--input);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--d-fast) var(--ease);
+}
+.card:hover {
+  border-color: var(--line-3);
+}
+.card:disabled {
+  opacity: 0.55;
+  cursor: default;
+  border-color: var(--line-2);
+}
+.card[aria-checked='true'] {
+  /* The theme's accent, two pixels: the button color can be as gray as an unselected border. */
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--sel);
+}
+.cardIcon {
+  display: grid;
+  margin-top: 1px;
+  color: var(--fg-lo);
+}
+.card[aria-checked='true'] .cardIcon {
+  color: var(--blue-tx);
+}
+.card b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.card small {
+  display: block;
+  margin-top: 1px;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.why {
+  margin: -6px 0 0;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .fbox {
+    transition: none;
+  }
+}
+
+/* A space you started while memory was tight: what the governor did, and Queue it instead */
+.memoryNote {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 8px var(--s-8);
+  border-bottom: 1px solid var(--tint-yellow-line);
+  background: var(--tint-yellow);
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+.memoryNote > svg {
+  color: var(--yellow-tx);
+  flex: none;
+}
+.memoryNoteText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Add a project › Projects: an app of a monorepo, under the whole repo. */
+.nested {
+  padding-left: var(--s-6);
+}
+/* Add a project › Review: where the project's setup lives. */
+.saveCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+}
+.saveCard {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--input);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--d-fast) var(--ease);
+}
+.saveCard:hover {
+  border-color: var(--line-3);
+}
+.saveCard b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.saveCard small {
+  display: block;
+  margin-top: 2px;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.saveOn {
+  border-color: var(--accent);
+  background: var(--tint-blue);
+}
+.radio {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  border: 1.5px solid var(--line-3);
+  border-radius: 50%;
+}
+.saveOn .radio {
+  border: 4px solid var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .saveCard {
+    transition: none;
+  }
+}
+
+/* New space › Existing branch or PR: one field with a search and a list. */
+.err {
+  margin: var(--s-2) 0 0;
+  color: var(--red-tx);
+  font-size: var(--t-meta);
+}
+.pickerSearch {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: 2px;
+  color: var(--fg-lo);
+}
+.pickerSearch input {
+  flex: 1;
+  min-width: 0;
+}
+.pickerList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 4px;
+  max-height: 208px;
+  margin: var(--s-3) -11px -7px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+}
+.pickerRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 44px;
+  padding: var(--s-2) 7px;
+  border: 0;
+  border-radius: var(--r-chip);
+  background: none;
+  color: var(--fg-lo);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pickerRow:hover:not(:disabled) {
+  background: var(--sel);
+}
+.pickerRow[aria-selected='true'] {
+  background: var(--tint-blue);
+  color: var(--accent);
+}
+.pickerRow:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.pickerName {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.pickerName b {
+  overflow: hidden;
+  color: var(--fg-hi);
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pickerName small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.pickerCheck {
+  flex: none;
+  color: var(--accent);
+}
+.pickerNote {
+  margin: 0;
+  padding: var(--s-4) 11px;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+
+/* Add a project from any repo, and Create a new project */
+button.row {
+  width: 100%;
+  text-align: left;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button.row:hover:not(:disabled) {
+  background: var(--hover);
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  height: 32px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-control);
+  background: var(--input);
+  color: var(--fg-lo);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg-hi);
+  font: inherit;
+}
+.jobCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+}
+.jobHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  color: var(--fg-lo);
+}
+.log {
+  margin: 0;
+  max-height: 220px;
+  overflow: auto;
+  font: var(--t-meta) / 1.5 var(--font-mono);
+  color: var(--fg-lo);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.fix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.cmd {
+  display: block;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-control);
+  background: var(--input);
+  font: var(--t-meta) / 1.5 var(--font-mono);
+  color: var(--fg-hi);
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+.ok {
+  margin: 0;
+  color: var(--green-tx);
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue-tx);
+  font: inherit;
+  cursor: pointer;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.starters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+.starter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-control);
+  background: var(--input);
+  color: var(--fg-hi);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.starter small {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.starter code {
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg-lo);
+}
+.starterOn {
+  border-color: var(--accent);
+}
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+}
+
+/* Add a project's "Which repository?": the search and Choose a folder side by side. */
+.pickRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.cloneCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-color: var(--line-2);
+}
+.cloneCard .jobHead {
+  color: var(--blue-tx);
+}
+.into {
+  flex: 1;
+  min-width: 0;
+  color: var(--fg-lo);
+}
+.into code {
+  color: var(--fg);
+}

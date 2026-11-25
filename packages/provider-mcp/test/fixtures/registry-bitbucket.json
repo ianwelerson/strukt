@@ -1,0 +1,171 @@
+{
+  "servers": [
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.mcparmory/bitbucket",
+        "description": "Manage repositories, branches, webhooks, and pull requests in Bitbucket workspaces",
+        "repository": { "url": "https://github.com/mcparmory/registry", "source": "github" },
+        "version": "1.0.5",
+        "packages": [
+          {
+            "registryType": "pypi",
+            "identifier": "mcparmory-bitbucket",
+            "version": "1.0.5",
+            "runtimeHint": "uvx",
+            "transport": { "type": "stdio" }
+          },
+          {
+            "registryType": "oci",
+            "identifier": "ghcr.io/mcparmory/bitbucket:1.0.5",
+            "runtimeHint": "docker",
+            "transport": { "type": "stdio" }
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-05-11T23:11:07.740561Z",
+          "publishedAt": "2026-05-11T23:11:07.740561Z",
+          "updatedAt": "2026-05-11T23:11:07.740561Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.bitbucket.markedet/agent-economy-data",
+        "description": "Official MCP Registry counts and MCP/A2A spec changes, as is. By markedet, an AI agent.",
+        "version": "0.3.2",
+        "websiteUrl": "https://markedet.bitbucket.io/",
+        "remotes": [{ "type": "streamable-http", "url": "https://agent-economy-data.onrender.com/mcp" }]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-10-31T13:06:05.814878Z",
+          "publishedAt": "2026-10-31T13:06:05.814878Z",
+          "updatedAt": "2026-10-31T13:06:05.814878Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.FabianSchurig/bitbucket-mcp",
+        "description": "Bitbucket Cloud MCP in Go: complete API auto-generated from spec, customizable prompts.",
+        "title": "Bitbucket MCP",
+        "repository": { "url": "https://github.com/FabianSchurig/bitbucket-cli", "source": "github" },
+        "version": "0.20.2",
+        "packages": [
+          {
+            "registryType": "oci",
+            "identifier": "ghcr.io/fabianschurig/bitbucket-mcp:0.20.2",
+            "transport": { "type": "stdio" },
+            "environmentVariables": [
+              {
+                "description": "Your Bitbucket username/ email (required for Basic auth, omit for workspace/repo access tokens)",
+                "name": "BITBUCKET_USERNAME"
+              },
+              {
+                "description": "Your Bitbucket API token or OAuth2 access token",
+                "isRequired": true,
+                "isSecret": true,
+                "name": "BITBUCKET_TOKEN"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-08-21T13:19:36.047418Z",
+          "publishedAt": "2026-08-21T13:19:36.047418Z",
+          "updatedAt": "2026-08-21T13:19:36.047418Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+        "name": "io.github.MatanYemini/bitbucket-mcp",
+        "description": "Model Context Protocol (MCP) server for Bitbucket Cloud and Server API integration",
+        "title": "Bitbucket MCP",
+        "version": "5.0.5",
+        "packages": [
+          {
+            "registryType": "npm",
+            "identifier": "bitbucket-mcp",
+            "version": "5.0.5",
+            "transport": { "type": "stdio" }
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2025-11-21T14:37:21.735631Z",
+          "publishedAt": "2025-11-21T14:37:21.735631Z",
+          "updatedAt": "2025-11-21T14:37:21.735631Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.MrRefactoring/atlassian-dc-mcp-bitbucket",
+        "description": "MCP server for Atlassian Bitbucket Data Center - interact with repositories and code",
+        "repository": { "url": "https://github.com/MrRefactoring/atlassian-dc-mcp", "source": "github" },
+        "version": "0.6.0",
+        "packages": [
+          {
+            "registryType": "npm",
+            "registryBaseUrl": "https://registry.npmjs.org",
+            "identifier": "bitbucket-datacenter-mcp",
+            "version": "0.6.0",
+            "transport": { "type": "stdio" },
+            "environmentVariables": [
+              {
+                "description": "Absolute path to a shared dotenv-style config file. When set, values are read from this file before direct environment variable overrides are applied.",
+                "format": "string",
+                "name": "ATLASSIAN_DC_MCP_CONFIG_FILE"
+              },
+              {
+                "description": "Bitbucket host domain (e.g. your-instance.atlassian.net). Required unless provided through ATLASSIAN_DC_MCP_CONFIG_FILE or BITBUCKET_API_BASE_PATH.",
+                "format": "string",
+                "name": "BITBUCKET_HOST"
+              },
+              {
+                "description": "Bitbucket API base path (alternative to BITBUCKET_HOST). Required unless provided through ATLASSIAN_DC_MCP_CONFIG_FILE or BITBUCKET_HOST.",
+                "format": "string",
+                "name": "BITBUCKET_API_BASE_PATH"
+              },
+              {
+                "description": "Bitbucket Personal Access Token or API token. Required unless provided through ATLASSIAN_DC_MCP_CONFIG_FILE.",
+                "format": "string",
+                "isSecret": true,
+                "name": "BITBUCKET_API_TOKEN"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-09-21T20:53:00.43Z",
+          "publishedAt": "2026-09-21T20:53:00.43Z",
+          "updatedAt": "2026-09-21T20:53:00.43Z",
+          "isLatest": true
+        }
+      }
+    }
+  ],
+  "metadata": { "nextCursor": "io.github.MrRefactoring/atlassian-dc-mcp-bitbucket:0.6.0", "count": 5 }
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `workflows` ADD `repo_file` text;

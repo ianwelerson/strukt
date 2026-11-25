@@ -1,0 +1,1160 @@
+/* Code Review, from the mock's #reviews: list on the left, the PR on the right. */
+.rv {
+  flex: 1;
+  display: grid;
+  /* The list gives up room first, so the open PR keeps its header on one line. */
+  grid-template-columns: clamp(240px, 32%, 340px) minmax(0, 1fr);
+  min-height: 0;
+}
+.list {
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.it {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  text-align: left;
+  background: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+.it:hover {
+  background: var(--hover);
+}
+.it[aria-current='true'] {
+  background: var(--sel);
+}
+.t1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.t1 > small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.t1 > :not(small) {
+  flex-shrink: 0;
+}
+/* The PR's meta line: one line, cut short at the end. */
+.it > small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.it b {
+  color: var(--fg-hi);
+  font-weight: 500;
+  font-size: var(--t-body);
+}
+.it small,
+.t1 small {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.listFoot {
+  padding: 14px 16px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lnk {
+  color: var(--blue-tx);
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.lnk:hover {
+  text-decoration: underline;
+}
+.listEmpty {
+  padding: 24px 16px;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.listEmpty b {
+  color: var(--fg-hi);
+  font-size: var(--t-body);
+  font-weight: 500;
+}
+
+.verd {
+  font-size: var(--t-label);
+  border-radius: 10px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+.t1 .verd {
+  margin-left: auto;
+}
+.ok {
+  background: color-mix(in srgb, var(--green) 10%, transparent);
+  color: var(--green-tx);
+}
+.warn {
+  background: color-mix(in srgb, var(--yellow) 11%, transparent);
+  color: var(--yellow-tx);
+}
+.bad {
+  background: color-mix(in srgb, var(--red) 11%, transparent);
+  color: var(--red-tx);
+}
+.none {
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  color: var(--fg-lo);
+}
+.add {
+  color: var(--green-tx);
+}
+.del {
+  color: var(--red-tx);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 42px minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+}
+.head {
+  padding: 16px 24px 12px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  container: crhead / inline-size;
+}
+/* A narrow header: Refresh keeps its icon, its name goes to the tooltip. */
+@container crhead (max-width: 560px) {
+  .btnText {
+    display: none;
+  }
+}
+.headTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.headTop .acts {
+  flex: none;
+}
+.head h2 {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--t-title);
+  color: var(--fg-hi);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.headTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.head h2 span.num {
+  color: var(--fg-lo);
+  font-weight: 400;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  white-space: nowrap;
+}
+.row > * {
+  flex-shrink: 0;
+}
+/* Who wants to merge what gives way first, cut short at the end. */
+.row > .who {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row code {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  color: var(--fg);
+  background: var(--panel);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+.acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.checksOk {
+  color: var(--green-tx);
+}
+.checksBad {
+  color: var(--red-tx);
+}
+.checksWait {
+  color: var(--yellow-tx);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--line);
+  align-items: stretch;
+}
+.tabs button {
+  padding: 0 12px;
+  font: inherit;
+  font-size: var(--t-body);
+  color: var(--fg-lo);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.tabs button[aria-selected='true'] {
+  color: var(--fg-hi);
+  border-bottom-color: var(--accent);
+}
+.body {
+  overflow: auto;
+  min-height: 0;
+  container-type: inline-size;
+}
+.bodyChat {
+  overflow: hidden;
+}
+.pad {
+  padding: 20px 24px 32px;
+  max-width: 1080px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.empty {
+  padding: 48px 24px;
+  color: var(--fg-lo);
+  text-align: center;
+}
+.empty h2 {
+  color: var(--fg-hi);
+  font-size: var(--t-title);
+  margin: 0 0 6px;
+}
+.empty p {
+  max-width: 460px;
+  margin: 0 auto;
+  font-size: var(--t-body);
+}
+.emptyActs {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+.empty .emptyErr {
+  margin-top: var(--s-4);
+  color: var(--red-tx);
+}
+.error {
+  margin: 12px 24px 0;
+  border: 1px solid var(--tint-red-line);
+  background: var(--tint-red);
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--tint-yellow-line);
+  background: var(--tint-yellow);
+  border-radius: var(--r-card);
+  padding: 12px 16px;
+}
+.verdictOk {
+  border-color: color-mix(in srgb, var(--green) 33%, transparent);
+  background: color-mix(in srgb, var(--green) 5%, transparent);
+}
+.verdictNone {
+  border-color: var(--line-2);
+  background: var(--panel);
+}
+.verdict b {
+  color: var(--fg-hi);
+}
+.verdict > button,
+.verdict > :last-child:is(button) {
+  margin-left: auto;
+}
+.working {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.working b {
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+
+/* A section's title, count, note and controls on one line: the note, then the title, shorten. */
+.secTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.secTitle > * {
+  flex-shrink: 0;
+}
+.secTitle > h3,
+.secTitle > .muted {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.secTitle > h3 {
+  flex-shrink: 1;
+}
+.secTitle > .muted {
+  flex-shrink: 4;
+}
+.secTitle h3 {
+  margin: 0;
+  font-size: var(--t-section);
+  font-weight: 600;
+  color: var(--fg-hi);
+}
+.n {
+  font-size: var(--t-meta);
+  color: var(--fg);
+  background: var(--well);
+  border-radius: 10px;
+  padding: 0 8px;
+  line-height: 20px;
+}
+.secRight {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.card {
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+.fnd {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+}
+.fnd:first-child {
+  border-top: 0;
+}
+.fid {
+  font: 700 var(--t-body) var(--font-mono);
+  color: var(--fg-hi);
+}
+.fnd b {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.loc {
+  font: var(--t-meta) var(--font-mono);
+  color: var(--blue-tx);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.fdetail {
+  font-size: var(--t-body);
+  color: var(--fg);
+  margin-top: 4px;
+}
+.sev {
+  font-size: var(--t-label);
+  border-radius: 10px;
+  padding: 1px 8px;
+}
+.high {
+  background: color-mix(in srgb, var(--red) 11%, transparent);
+  color: var(--red-tx);
+}
+.med {
+  background: color-mix(in srgb, var(--yellow) 11%, transparent);
+  color: var(--yellow-tx);
+}
+.low {
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
+  color: var(--blue-tx);
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.box {
+  padding: 14px 16px;
+}
+.box h4 {
+  margin: 0 0 6px;
+  color: var(--fg-hi);
+  font-size: var(--t-body);
+}
+.ul2 {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ul2 code,
+.fdetail code {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+}
+.muted {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+/* A review's buttons on one line: in a narrow pane the ones with an icon drop their names. */
+.btns {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.btns > .muted {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container (max-width: 560px) {
+  .btns .btnText {
+    display: none;
+  }
+}
+
+/* Files */
+.files {
+  display: grid;
+  grid-template-columns: clamp(180px, 30%, 260px) minmax(0, 1fr);
+  min-height: 100%;
+}
+.ftree {
+  border-right: 1px solid var(--line);
+  padding: 10px 0;
+}
+.fr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  font: inherit;
+  font-size: var(--t-body);
+  width: 100%;
+  background: none;
+  border: 0;
+  color: var(--fg);
+  cursor: pointer;
+  text-align: left;
+}
+.fr:hover {
+  background: var(--hover);
+}
+.fr[aria-current='true'] {
+  background: var(--sel);
+  color: var(--fg-hi);
+}
+.fr svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--fg-lo);
+}
+.fname {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fname small {
+  font-size: var(--t-label);
+  color: var(--fg-lo);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.treeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 14px 8px;
+  white-space: nowrap;
+}
+.treeHead > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.treeHead .lbl {
+  margin: 0;
+}
+.target {
+  box-shadow: inset 2px 0 0 var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.seen {
+  opacity: 0.6;
+}
+.cnt {
+  margin-left: auto;
+  font: var(--t-label) var(--font-mono);
+  white-space: nowrap;
+}
+.treeFoot {
+  padding: 12px 14px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.dsplit {
+  font: var(--t-meta)/20px var(--font-mono);
+  min-width: 0;
+  container: dpane / inline-size;
+}
+/* A narrow diff: the file's state goes and Ask keeps its icon, so the path keeps some room. */
+@container dpane (max-width: 520px) {
+  .thread {
+    margin-left: 14px;
+  }
+  .dfile > .muted,
+  .dfile .btnText,
+  .hunk .btnText {
+    display: none;
+  }
+}
+.dfile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--nav);
+  font: var(--t-meta) var(--font-ui);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+/* The file's path shortens with an ellipsis; its state and actions keep their size. */
+.dfile > * {
+  flex-shrink: 0;
+}
+.dfile > b {
+  flex-shrink: 1;
+  min-width: 6ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dfile b {
+  color: var(--fg-hi);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.dfile .acts {
+  display: flex;
+  gap: 6px;
+}
+.hunk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  background: color-mix(in srgb, var(--blue) 5%, transparent);
+  color: var(--fg-lo);
+  font: var(--t-meta) var(--font-mono);
+  border-block: 1px solid var(--line);
+}
+.hunk {
+  white-space: nowrap;
+}
+.hunk > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hunk .acts {
+  flex-shrink: 0;
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  font-family: var(--font-ui);
+}
+.drow {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px minmax(0, 1fr);
+}
+.drowInline {
+  grid-template-columns: 44px 44px minmax(0, 1fr);
+}
+/* Long lines wrap, so a narrow pane still shows all of the code. Both sides share the row's height. */
+.drow > span {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  padding: 0 10px;
+  color: var(--fg);
+}
+/* Line numbers read at text contrast (fg-lo), still quieter than the code (fg). */
+.drow > .ln {
+  position: relative;
+  align-self: start;
+  color: var(--fg-lo);
+  text-align: right;
+  padding: 0 8px;
+  user-select: none;
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+/* A number you can comment on shows a + on hover and on keyboard focus. */
+.drow > .ln:enabled:hover,
+.drow > .ln:focus-visible {
+  color: var(--accent);
+  background: var(--hover);
+}
+.drow > .ln:enabled:hover::before,
+.drow > .ln:focus-visible::before {
+  content: '+';
+  position: absolute;
+  left: 4px;
+  font-weight: 600;
+}
+.drow > .ln:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.drow > .ln:disabled {
+  cursor: default;
+}
+.dDel {
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+}
+.dAdd {
+  background: color-mix(in srgb, var(--green) 10%, transparent);
+}
+.emp {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--fg-hi) 2%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+}
+.addHint {
+  color: var(--fg-lo);
+}
+.thread {
+  margin: 6px 14px 10px 54px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+  font: var(--t-body)/1.5 var(--font-ui);
+  overflow: hidden;
+}
+.mine {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.tm {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+.tm:first-child {
+  border-top: 0;
+}
+.tm > div {
+  min-width: 0;
+  flex: 1;
+}
+.tm b {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.tm small {
+  color: var(--fg-lo);
+  font-size: var(--t-label);
+}
+.tm p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.av2 {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 11.5px var(--font-ui);
+  color: var(--bg);
+  background: var(--fg-lo);
+  flex: none;
+}
+.avMine {
+  background: var(--blue);
+}
+.tag3 {
+  display: inline-block;
+  /* Its left margin counts too, so a long tag ends in an ellipsis inside the comment. */
+  max-width: calc(100% - 6px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+  font-size: var(--t-label);
+  color: var(--blue-tx);
+  border: 1px solid color-mix(in srgb, var(--accent) 33%, transparent);
+  border-radius: 8px;
+  padding: 0 6px;
+  margin-left: 6px;
+}
+.composeLine {
+  margin: 6px 14px 10px 54px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--font-ui);
+}
+
+/* Draft review: the verdict and findings on the left, your review and how it posts on the right. */
+.lbl {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.tx {
+  min-height: 140px;
+}
+.draft {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px 24px 32px;
+  align-items: start;
+}
+@container (min-width: 720px) {
+  .draft {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .aside {
+    position: sticky;
+    top: 20px;
+  }
+}
+@container (min-width: 1100px) {
+  .draft {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+.draftMain {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.asideIn {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.asideIn .muted {
+  margin: 8px 0 0;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.verdictMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--nav);
+  font-size: var(--t-meta);
+  color: var(--fg-hi);
+  min-width: 0;
+}
+.groupHead > span:first-of-type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.groupHead svg {
+  color: var(--fg-lo);
+  flex: none;
+}
+.mono {
+  font-family: var(--font-mono);
+}
+.dItem {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+}
+.groupHead + .dItem {
+  border-top: 0;
+}
+.dItem > .sev,
+.dItem > .mine2 {
+  justify-self: end;
+}
+.dropped .dBody > b,
+.dropped .dComment p {
+  color: var(--fg-lo);
+}
+.dBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.dBody > b {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.dComment {
+  margin-top: 6px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  padding: 2px 0 2px 10px;
+}
+.dropped .dComment {
+  border-left-color: var(--line-2);
+}
+.dComment p {
+  margin: 2px 0 0;
+  font-size: var(--t-body);
+  color: var(--fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dWho {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.dBody .btns {
+  margin-top: 6px;
+  gap: 4px;
+}
+.mine2 {
+  font-size: var(--t-label);
+  border-radius: 10px;
+  padding: 1px 8px;
+  color: var(--blue-tx);
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
+}
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+.attach {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: var(--t-meta);
+  color: var(--blue-tx);
+  cursor: pointer;
+}
+.postBtns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.postBtns > button {
+  justify-content: center;
+}
+
+/* Dialogs: the PR's fields, then exactly what posts. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.field {
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  padding: 7px 11px;
+  min-width: 0;
+}
+.field small {
+  display: block;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.field b {
+  display: block;
+  font-weight: 500;
+  font-size: var(--t-body);
+  color: var(--fg-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.field code,
+.postList code {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+}
+.preview {
+  max-height: 160px;
+  overflow: auto;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-size: var(--t-body);
+  color: var(--fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.postList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 180px;
+  overflow: auto;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.postList li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 11px;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-body);
+}
+.postList li:first-child {
+  border-top: 0;
+}
+.postList code {
+  color: var(--blue-tx);
+  flex: none;
+}
+.postList span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.note {
+  border: 1px solid var(--tint-yellow-line);
+  background: var(--tint-yellow);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: var(--t-meta);
+  color: var(--fg);
+}
+.form .muted,
+.form .error {
+  margin: 0;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.footLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+
+/* Loading and empty states. */
+.skel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+.skelLine {
+  display: block;
+  height: 11.5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--fg) 9%, transparent);
+}
+.listSkel > .skel {
+  border-bottom: 1px solid var(--line);
+}
+.emptyBox {
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--fg-lo);
+  font-size: var(--t-body);
+}
+.emptyBox b {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.emptyBox p {
+  margin: 0;
+}
+.emptyBox .emptyActs {
+  margin-top: 8px;
+  justify-content: flex-start;
+}
+.msgsEmpty {
+  margin-top: 12px;
+}
+.dl2 {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+.dl2:first-child {
+  border-top: 0;
+}
+.dl2 input {
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
+.dl2 > div {
+  flex: 1;
+  min-width: 0;
+}
+.dl2 code {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--blue-tx);
+}
+.dl2 p {
+  margin: 2px 0 0;
+  font-size: var(--t-body);
+  white-space: pre-wrap;
+}
+
+/* Chat */
+.chat {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+}
+.quote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  padding: 0 0 6px;
+}
+.quote code {
+  font-family: var(--font-mono);
+  color: var(--blue-tx);
+}
+.quoteMsg {
+  display: block;
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg-lo);
+  margin-bottom: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .it,
+  .fr,
+  .tabs button {
+    transition: background var(--d-fast) var(--ease);
+  }
+}

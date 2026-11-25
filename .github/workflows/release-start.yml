@@ -1,0 +1,72 @@
+# OFF FOR NOW (ADR 0037): releases are built on the owner's Mac with `pnpm release:local`. Running
+# this stops at its first step and says so. To turn it back on, remove the Off step below, along
+# with the changes ADR 0037 lists for release.yml and downloads.yml.
+#
+# One click to release: Actions › Start a release › Run workflow, on main, with a version.
+# It does what `pnpm release <version>` does from a terminal (tooling/scripts/release.mjs):
+# checks the version, that CHANGELOG.md has its section and that the tag is free, tags main's
+# latest commit and pushes the tag. Then it starts the Release workflow for that tag, which
+# builds both Macs, checks them and makes the release (docs/releasing.md).
+#
+# Safe to re-run: a tag already on main's latest commit is kept, and the build starts again. A
+# release already published stops that build in its first job.
+name: Start a release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, like 0.9.1-alpha.1 (needs its section in CHANGELOG.md)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-start
+  cancel-in-progress: false
+
+jobs:
+  start:
+    name: Tag and start the build
+    runs-on: ubuntu-latest
+    permissions:
+      # Push the tag, then start the Release workflow.
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_VERSION: ${{ inputs.version }}
+    steps:
+      - name: Off, releases are built locally
+        run: |
+          echo "::error::Release builds on GitHub are off (ADR 0037). Release from your Mac: pnpm release:local <version>. See docs/releasing.md."
+          exit 1
+      - name: Releases start from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run this on main. It was run on ${GITHUB_REF#refs/heads/}."
+          exit 1
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Check, tag and push
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node tooling/scripts/release.mjs "$INPUT_VERSION" --yes
+      # A tag pushed with this workflow's token starts no workflow by itself, so start it here.
+      - name: Start the Release workflow
+        run: |
+          tag="v${INPUT_VERSION#v}"
+          gh workflow run release.yml --ref "$tag" --repo "$GITHUB_REPOSITORY"
+          {
+            echo "### Started the release of $tag"
+            echo
+            echo "Follow it in Actions › Release ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/release.yml)."
+          } >> "$GITHUB_STEP_SUMMARY"

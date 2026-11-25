@@ -1,0 +1,33 @@
+{
+  "name": "@strukt/tui",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The terminal dashboard.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint .",
+    "catalog": "tsx scripts/catalog.ts && prettier --write src/catalog.json",
+    "start": "node bin/strukt-tui.js"
+  },
+  "dependencies": {
+    "@strukt/api": "workspace:*",
+    "@strukt/shared": "workspace:*",
+    "@trpc/client": "11.24.0",
+    "ink": "8.0.0",
+    "react": "19.3.1",
+    "tsx": "4.23.15"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "ink-testing-library": "4.0.0",
+    "zod": "4.6.7"
+  },
+  "bin": {
+    "strukt-tui": "./bin/strukt-tui.js"
+  }
+}

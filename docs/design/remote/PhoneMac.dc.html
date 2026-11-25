@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Mac</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#61afef}a:hover{color:#8cc4f4}
+.ph{width:390px;height:844px;background:#0d0f12;color:#b4bac5;font:15px/1.45 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.sheet{background:#16191d;border-radius:16px 16px 0 0;border-top:1px solid #34383e;padding:10px 20px 40px;display:flex;flex-direction:column;gap:16px;height:770px;box-sizing:border-box}
+.grab{width:40px;height:5px;border-radius:3px;background:#4b5058;align-self:center}
+.hd{display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:24px;font-weight:700;color:#e1e4ea}
+.done{color:#528bff;font-size:16px;font-weight:600;background:none;border:0;padding:0}
+.state{display:flex;align-items:center;gap:8px;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#8a92a0;margin:0 0 6px}
+.card{background:#1c1f24;border:1px solid #34383e;border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid #34383e}
+.row:first-child{border-top:0}
+.g{flex:1;min-width:0}
+.t{color:#e1e4ea}
+.m{font-size:13px;color:#8a92a0}
+.bar{height:6px;border-radius:3px;background:#2f353e;overflow:hidden;margin-top:6px}
+.fill{height:100%;background:#98c379}
+.sw{width:50px;height:30px;border-radius:15px;background:#528bff;position:relative;flex:none;border:0;padding:0}
+.sw::after{content:'';position:absolute;top:3px;left:23px;width:24px;height:24px;border-radius:50%;background:#fff}
+.warn{background:#2a2418;border:1px solid #5c4d2e;color:#e5c07b;border-radius:12px;padding:12px 14px;font-size:14px}
+.b{height:44px;border-radius:12px;border:1px solid #4b5058;background:#23272e;color:#e1e4ea;font:600 15px/1 -apple-system,system-ui,sans-serif;width:100%}
+</style>
+</helmet>
+<div class="ph">
+  <div class="sheet" role="dialog" aria-labelledby="mt">
+    <span class="grab" aria-hidden="true"></span>
+    <div class="hd"><h1 id="mt">MacBook Pro</h1><a class="done" href="PhoneInbox.dc.html">Done</a></div>
+    <sc-if value="{{awake}}" hint-placeholder-val="{{ true }}">
+      <div class="state"><span class="dot" style="background:#98c379" aria-hidden="true"></span>Awake and connected. Updated just now.</div>
+      <section>
+        <p class="lbl">Engine</p>
+        <div class="card">
+          <div class="row"><div class="g"><div class="t">Memory</div><div class="m">62% used. Plenty for queued work.</div><div class="bar"><div class="fill" style="width:62%"></div></div></div></div>
+          <div class="row"><div class="g"><div class="t">Slots</div><div class="m">3 of 4 in use</div></div></div>
+          <div class="row"><div class="g"><div class="t">Paused to save memory</div><div class="m">Storybook in checkout-redesign</div></div></div>
+        </div>
+      </section>
+      <section>
+        <p class="lbl">Keep working</p>
+        <div class="card">
+          <div class="row"><div class="g"><div class="t">Keep awake while spaces run</div><div class="m">Only while plugged in</div></div><button class="sw" aria-label="Keep awake while spaces run" aria-pressed="true"></button></div>
+        </div>
+      </section>
+    </sc-if>
+    <sc-if value="{{asleep}}" hint-placeholder-val="{{ false }}">
+      <div class="state"><span class="dot" style="background:#5c626f" aria-hidden="true"></span>Asleep since 11:02 PM</div>
+      <div class="warn">Your Mac can't answer while it sleeps. Spaces are paused where they were. New requests show up here when it wakes.</div>
+      <section>
+        <p class="lbl">Last known</p>
+        <div class="card">
+          <div class="row"><div class="g"><div class="t">2 spaces were waiting for you</div><div class="m">You can read them, but answers send when the Mac wakes.</div></div></div>
+        </div>
+      </section>
+    </sc-if>
+    <span style="flex:1"></span>
+    <button class="b">Switch Mac</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"asleep":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+  var asleep = this.props.asleep ?? false;
+  return { asleep: asleep, awake: !asleep };
+}
+}
+</script>
+</body>
+</html>

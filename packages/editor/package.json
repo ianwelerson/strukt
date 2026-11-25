@@ -1,0 +1,23 @@
+{
+  "name": "@strukt/editor",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Editor boot: VS Code workbench, REH launcher, theme bridge, settings import.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./pin": "./src/pin.ts",
+    "./frame": "./src/frame.ts",
+    "./workbench": "./src/workbench.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint .",
+    "themes:generate": "node scripts/builtin-themes.mjs"
+  },
+  "dependencies": {
+    "@strukt/shared": "workspace:*",
+    "jsonc-parser": "3.3.1"
+  }
+}

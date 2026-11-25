@@ -1,0 +1,330 @@
+/* The project's Workflow tab, the app's workflow in Settings › Pull requests, and the editor. */
+
+.intro {
+  margin: 4px 0 var(--s-5);
+  color: var(--fg-lo);
+  max-width: 640px;
+}
+
+/* The workflow in use: name, where it comes from, its steps and actions. */
+.current {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-2) 0 var(--s-5);
+}
+.currentHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+.currentName {
+  color: var(--fg-hi);
+  font-size: var(--t-title);
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.currentHead > :not(.currentName) {
+  flex-shrink: 0;
+}
+.currentDesc {
+  margin: -8px 0 0;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.actions > * {
+  flex-shrink: 0;
+}
+.where {
+  min-width: 0;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  flex-shrink: 1 !important;
+}
+
+/* Other workflows: one line each. */
+.others {
+  display: flex;
+  flex-direction: column;
+}
+.other {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-3) 0;
+  min-width: 0;
+}
+.otherText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.otherText b,
+.otherText small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.otherText b {
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.otherText small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.other > :not(.otherText) {
+  flex-shrink: 0;
+}
+
+/* The editor. */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.editorHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.editorTitle {
+  margin: 0;
+  color: var(--fg-hi);
+  font-size: var(--t-title);
+  font-weight: 600;
+}
+.editorIntro {
+  margin: 4px 0 0;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.editorGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: var(--s-6);
+  align-items: start;
+}
+.editorOne {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.editorOne .preview {
+  position: static;
+}
+.lnk {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue-tx);
+  font: inherit;
+  font-size: var(--t-meta);
+  cursor: pointer;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.stepsLabel {
+  margin-top: var(--s-3);
+}
+.stepList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4);
+}
+.stepBad {
+  border-color: var(--tint-red-line);
+}
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.stepHead > * {
+  flex-shrink: 0;
+}
+.stepHead > .stepName,
+.stepHead > .grow {
+  flex: 1 1 auto;
+  flex-shrink: 1;
+  min-width: 0;
+}
+.stepNum {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--t-label);
+  font-weight: 600;
+  color: var(--blue-tx);
+  background: var(--tint-blue);
+}
+.stepTools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.requirements {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.requirementsLabel {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+/* The requirements are one set of toggles: the set wraps as a whole, each chip stays on one line. */
+.requirementChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.requirementChips > * {
+  white-space: nowrap;
+}
+.requirementChips > [aria-pressed='true'] {
+  border-color: var(--tint-blue-line);
+  background: var(--tint-blue);
+  color: var(--fg-hi);
+}
+.requirementChips > [aria-pressed='true'] svg {
+  color: var(--blue-tx);
+}
+.instructions {
+  min-width: 0;
+}
+.addRow {
+  display: flex;
+  align-items: center;
+}
+.problem {
+  color: var(--red-tx);
+  font-size: var(--t-meta);
+}
+.muted {
+  margin: 0;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.grow {
+  flex: 1;
+}
+
+/* The picture beside the form. */
+.preview {
+  position: sticky;
+  top: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  min-width: 0;
+}
+.previewBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.previewName {
+  color: var(--fg-hi);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fileName {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file {
+  margin: 0;
+  padding: var(--s-4);
+  border-radius: var(--r-control);
+  background: var(--input);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 420px;
+  overflow: auto;
+}
+.editorFoot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: nowrap;
+  min-width: 0;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+.editorFoot > .problem {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.editorFoot > button {
+  flex-shrink: 0;
+}
+
+/* A workflow a pull removed: its card sits above the tab's groups. */
+.removed {
+  margin-bottom: var(--s-5);
+}
+.removed p {
+  margin: 0;
+}
+
+/* The project's settings file changed here: add it to the config space (ConfigSpaceNote). */
+.saved {
+  margin-top: var(--s-3);
+}

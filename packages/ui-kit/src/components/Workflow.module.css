@@ -1,0 +1,474 @@
+/* Workflow and PR pieces, from the mock's .phases, .stepper, .gl, .requirements, .chk2, .nextbox,
+   .fnd2, .sev and .cmt. Tints are token colours mixed into transparent (#98c37914 is 8%). */
+.phases {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.phases i {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+  transition: background 0.2s var(--ease);
+}
+.lg i {
+  height: 5px;
+}
+.phases i.done {
+  background: var(--green);
+}
+.phases i.current {
+  background: var(--blue);
+}
+.phases i.hold {
+  background: var(--yellow);
+}
+.ticks {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 10px;
+  gap: 3px;
+  flex: none;
+}
+.ticks i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-2);
+}
+.ticks i.t-done {
+  background: var(--green);
+}
+.ticks i.t-now {
+  background: var(--yellow);
+}
+.ticks i.t-run {
+  background: var(--green);
+  opacity: 0.55;
+}
+.ticks i.t-review {
+  background: var(--blue);
+}
+.ticks i.t-fail {
+  background: var(--red);
+}
+.stepper {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.stepLabel {
+  white-space: nowrap;
+  flex-wrap: nowrap;
+}
+.stepLabel b {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+
+.gl {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: var(--t-body);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gl li {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.gl .mark {
+  width: 12px;
+  text-align: center;
+  flex: none;
+}
+.gl .text {
+  color: var(--fg);
+  min-width: 0;
+}
+.gl .reason {
+  display: block;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.ok .mark {
+  color: var(--green-tx);
+}
+.run .mark {
+  color: var(--blue-tx);
+}
+.wait .mark {
+  color: var(--yellow-tx);
+}
+.bad .mark {
+  color: var(--red-tx);
+}
+.no .mark,
+.no .text {
+  color: var(--fg-lo);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pill {
+  font-size: var(--t-meta);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 14px;
+  padding: 2px 10px;
+  background: color-mix(in srgb, var(--green) 8%, transparent);
+  color: var(--green-tx);
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pill svg {
+  width: 13px;
+  height: 13px;
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--t-meta);
+  border-radius: 10px;
+  padding: 1px 8px;
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.chip svg {
+  width: 12px;
+  height: 12px;
+}
+.chipOk {
+  background: color-mix(in srgb, var(--green) 8%, transparent);
+  color: var(--green-tx);
+}
+.chipRun {
+  background: color-mix(in srgb, var(--blue) 8%, transparent);
+  color: var(--blue-tx);
+}
+.chipBad {
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+  color: var(--red-tx);
+}
+
+.next {
+  margin: 4px 14px 10px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--blue) 20%, transparent);
+  background: color-mix(in srgb, var(--blue) 6%, transparent);
+  border-radius: 9px;
+  font-size: var(--t-body);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--fg);
+}
+.next .nextLabel {
+  font-size: var(--t-label);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--blue-tx);
+}
+.nextActions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.finding {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  gap: 8px;
+  align-items: start;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.finding:first-child {
+  border-top: 0;
+}
+.fid {
+  font: 700 var(--t-meta) var(--font-mono);
+  color: var(--fg-hi);
+  line-height: 20px;
+}
+.finding b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 500;
+  font-size: var(--t-body);
+}
+.loc {
+  display: block;
+  color: var(--blue-tx);
+  font: var(--t-label) var(--font-mono);
+  margin: 2px 0;
+}
+.finding small {
+  display: block;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.factions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.sev {
+  font-size: var(--t-label);
+  border-radius: 10px;
+  padding: 1px 8px;
+}
+.sevHigh {
+  background: color-mix(in srgb, var(--red) 11%, transparent);
+  color: var(--red-tx);
+}
+.sevMed {
+  background: color-mix(in srgb, var(--yellow) 11%, transparent);
+  color: var(--yellow-tx);
+}
+.sevLow {
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
+  color: var(--blue-tx);
+}
+
+.comment {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-body);
+  color: var(--fg);
+}
+.comment:first-child {
+  border-top: 0;
+}
+.comment b {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.comment code {
+  font: var(--t-label) var(--font-mono);
+  color: var(--fg-lo);
+  margin-left: 4px;
+}
+.commentWhere {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.commentWhere code {
+  color: var(--blue-tx);
+}
+.commentWhere:hover code,
+.commentWhere:focus-visible code {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phases i {
+    transition: none;
+  }
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Evidence: Before, Design and After per screen size (no mock; built from the card pieces). */
+.evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.evidenceSize {
+  margin: 0;
+}
+.evidenceCaption {
+  font-size: var(--t-label);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-lo);
+  margin-bottom: 6px;
+}
+.evidenceRow {
+  display: grid;
+  gap: 6px;
+  align-items: start;
+}
+.evidenceCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.evidenceLabel {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.evidenceImg,
+.evidenceEmpty {
+  width: 100%;
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  background: var(--panel);
+}
+.evidenceImg {
+  display: block;
+  max-height: 220px;
+  object-fit: cover;
+  object-position: top;
+}
+.evidenceEmpty {
+  display: block;
+  aspect-ratio: 4 / 3;
+}
+.evidenceNote {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.evidenceOk {
+  color: var(--green-tx);
+}
+.evidenceBad {
+  color: var(--red-tx);
+}
+
+/* WorkflowSteps: numbered steps joined by a line, each with when, what and its requirements. */
+.ws {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wsStep {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 14px;
+}
+.wsStep:last-child {
+  padding-bottom: 0;
+}
+/* The line from one step's number to the next. */
+.wsStep:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 10.5px;
+  top: 24px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--line-2);
+}
+.wsNum {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--t-label);
+  font-weight: 600;
+  color: var(--blue-tx);
+  background: var(--tint-blue);
+  border: 1px solid var(--tint-blue-line);
+}
+.wsBad .wsNum {
+  color: var(--red-tx);
+  background: var(--tint-red);
+  border-color: var(--tint-red-line);
+}
+.wsBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 2px;
+}
+.wsHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.wsHead b {
+  color: var(--fg-hi);
+  font-weight: 600;
+  font-size: var(--t-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wsTag {
+  flex: none;
+  width: fit-content;
+  white-space: nowrap;
+  font-size: var(--t-label);
+  color: var(--fg-lo);
+  padding: 0 6px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-pill);
+}
+.wsWhen {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.wsWhat {
+  font-size: var(--t-meta);
+  color: var(--fg);
+}
+.wsRequirements {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 4px;
+}
+.wsRequirementsLabel {
+  font-size: var(--t-label);
+  color: var(--fg-lo);
+}
+.wsRequirement {
+  font-size: var(--t-label);
+  color: var(--green-tx);
+  background: color-mix(in srgb, var(--green) 10%, transparent);
+  border-radius: var(--r-pill);
+  padding: 1px 7px;
+}
+.wsEmpty {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}

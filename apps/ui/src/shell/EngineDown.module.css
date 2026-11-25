@@ -1,0 +1,57 @@
+.screen {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: var(--h-bar) minmax(0, 1fr);
+  background: var(--chrome);
+  color: var(--fg);
+}
+.drag {
+  -webkit-app-region: drag;
+}
+.body {
+  align-self: center;
+  justify-self: center;
+  max-width: 520px;
+  margin: 0 16px;
+  padding: 22px 24px 24px;
+  border-radius: var(--r-panel);
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 1px var(--line-2),
+    0 30px 80px -20px var(--lift);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-4);
+}
+.title {
+  margin: 0;
+  font-size: var(--t-title);
+  font-weight: 600;
+  color: var(--fg-hi);
+}
+.text {
+  margin: 0;
+  font-size: var(--t-body);
+  color: var(--fg-lo);
+}
+.error {
+  margin: 0;
+  font-size: var(--t-meta);
+  color: var(--red-tx);
+}
+.path {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--fg);
+  user-select: text;
+  word-break: break-all;
+}
+.waiting {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--t-body);
+  color: var(--fg-lo);
+}

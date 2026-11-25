@@ -1,0 +1,28 @@
+{
+  "name": "@strukt/cli",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The strukt command line.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint .",
+    "start": "node bin/strukt.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@strukt/api": "workspace:*",
+    "@strukt/shared": "workspace:*",
+    "@trpc/client": "11.24.0",
+    "commander": "15.0.0",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "bin": {
+    "strukt": "./bin/strukt.js"
+  }
+}

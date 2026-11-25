@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notification</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.ph{width:390px;height:844px;background:#0d0f12;color:#e1e4ea;font:15px/1.4 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;display:flex;flex-direction:column;align-items:stretch;padding:90px 12px 40px;box-sizing:border-box;gap:10px;overflow:hidden}
+.time{font:200 84px/1 -apple-system,system-ui,sans-serif;text-align:center;color:#e1e4ea}
+.date{text-align:center;font-size:18px;color:#b4bac5;margin-bottom:auto}
+.n{background:rgba(60,64,72,.82);border-radius:20px;padding:12px 14px;display:flex;gap:12px}
+.ico{width:38px;height:38px;border-radius:9px;background:#16191d;display:flex;align-items:center;justify-content:center;flex:none}
+.nh{display:flex;justify-content:space-between;font-size:13px;color:#b4bac5}
+.nt{font-weight:600}
+p{margin:0}
+.acts{background:rgba(60,64,72,.82);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.a{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border:0;border-top:1px solid rgba(255,255,255,.08);background:transparent;color:#e1e4ea;font:16px -apple-system,system-ui,sans-serif;text-align:left}
+.a:first-child{border-top:0}
+.a.red{color:#ff8a8a}
+.note{font-size:13px;color:#8a92a0;text-align:center;margin-top:6px}
+</style>
+</helmet>
+<div class="ph">
+  <div class="time">9:41</div>
+  <div class="date">Sunday 15 November</div>
+  <div class="n">
+    <div class="ico"><svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M23 7H12L8 11V12L12 16H20L24 20V21L20 25H9" stroke="#F0B43C" stroke-width="3.4" stroke-linejoin="round"></path><circle cx="23.6" cy="7" r="3.6" fill="#F0B43C"></circle><circle cx="8.4" cy="25" r="3.6" fill="#F0B43C"></circle></svg></div>
+    <div style="flex:1; min-width:0">
+      <div class="nh"><span>STRUKT</span><span>now</span></div>
+      <p class="nt">fix-login-timeout needs you</p>
+      <p>Run pnpm db:migrate on your local database?</p>
+    </div>
+  </div>
+  <div class="acts">
+    <button class="a">Allow once</button>
+    <button class="a red">Deny</button>
+    <button class="a">Open in Strukt</button>
+  </div>
+  <p class="note">Your phone decrypts the text. Apple's push service only sees that something needs you.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

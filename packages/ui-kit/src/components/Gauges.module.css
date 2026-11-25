@@ -1,0 +1,88 @@
+/* Meters and slot pips, from the mock's .membar, .mini, .slots and .slotbar. The track is
+   --track (mixed in tokens.css), close to the mock's #2c313a in the default theme. */
+.meter {
+  position: relative;
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.meter b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  transition: width var(--d-slow) var(--ease);
+}
+.meter u {
+  position: absolute;
+  top: -2px;
+  width: 1px;
+  height: 10px;
+  background: var(--fg-lo);
+}
+.sm {
+  display: inline-block;
+  width: 48px;
+  height: 5px;
+  vertical-align: middle;
+}
+.sm u {
+  display: none;
+}
+
+.pips {
+  display: flex;
+  gap: 4px;
+}
+.pips i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.pips i[data-state='on'] {
+  background: var(--green);
+}
+.pips i[data-state='room'] {
+  background: color-mix(in srgb, var(--yellow) 27%, transparent);
+}
+.dots {
+  gap: 2px;
+  flex: none;
+}
+.dots i {
+  flex: none;
+  width: 5px;
+  height: 12px;
+  border-radius: 1.5px;
+  background: var(--line-2);
+}
+
+.popover {
+  max-width: calc(100vw - 16px);
+  background: color-mix(in oklab, var(--bg) 97%, var(--fg));
+  border: 0;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 1px var(--line-2),
+    0 24px 60px -18px var(--lift);
+  padding: var(--s-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  z-index: 150;
+  animation: rise var(--d-fast) var(--ease);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .popover,
+  .meter b {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@strukt/service-checks",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Release checks: a short run against each tested service, with results for the release notes.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@strukt/core": "workspace:*",
+    "@strukt/git": "workspace:*",
+    "@strukt/provider-acp": "workspace:*",
+    "@strukt/provider-claude": "workspace:*",
+    "@strukt/provider-github": "workspace:*",
+    "@strukt/provider-linear": "workspace:*",
+    "@strukt/provider-openai-compatible": "workspace:*",
+    "@strukt/providers": "workspace:*",
+    "@strukt/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}

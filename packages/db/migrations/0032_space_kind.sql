@@ -1,0 +1,1 @@
+ALTER TABLE `spaces` ADD `kind` text DEFAULT 'default' NOT NULL;

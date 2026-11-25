@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Hardened-runtime entitlements for Strukt and its helpers (D19.1), used only when the build is
+  signed. JIT is for V8: the window, and the daemon and CLI in a build without the engine helper,
+  where they are the app binary run as Node. The engine helper has its own (entitlements.engine.plist).
+  Native addons in Contents/Resources/runtime are signed with the same Team ID, so library
+  validation stays on.
+-->
+<plist version="1.0">
+  <dict>
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+  </dict>
+</plist>

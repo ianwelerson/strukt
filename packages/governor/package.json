@@ -1,0 +1,21 @@
+{
+  "name": "@strukt/governor",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Memory governor: readings, levels, work slots, freeze and resume, editor sleep.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@strukt/db": "workspace:*",
+    "@strukt/native-darwin": "workspace:*",
+    "@strukt/providers": "workspace:*",
+    "@strukt/shared": "workspace:*"
+  }
+}

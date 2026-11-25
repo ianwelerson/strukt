@@ -1,0 +1,21 @@
+{
+  "name": "@strukt/policy",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Guard rules for agent actions, the bash command parser and approval modes.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@strukt/providers": "workspace:*",
+    "@strukt/shared": "workspace:*",
+    "tree-sitter-bash": "0.25.1",
+    "web-tree-sitter": "0.27.1"
+  }
+}

@@ -1,0 +1,60 @@
+/* Skills: the install dialog. The rest of the screen is the shared catalog's. */
+.scopes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ph {
+  padding: 4px 10px 6px;
+}
+.scopes label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.scopes label:hover {
+  background: var(--hover);
+}
+.scopes input {
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
+.scopes b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.scopes small {
+  display: block;
+  color: var(--fg-lo);
+  font: var(--t-meta) var(--font-mono);
+}
+.md {
+  max-height: 320px;
+  overflow: auto;
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--input);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  font: var(--t-meta) / 1.5 var(--font-mono);
+  color: var(--fg);
+  white-space: pre-wrap;
+}
+.files {
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg-lo);
+}
+.dlg {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.meta {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  margin: 0;
+}

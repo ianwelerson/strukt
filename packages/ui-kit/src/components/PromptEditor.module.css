@@ -1,0 +1,80 @@
+/* A prompt or instructions editor: a header with Edit and Preview, then text that grows. */
+.editor {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line-ctl);
+  border-radius: var(--r-control);
+  background: var(--input);
+  transition: border-color var(--d-fast) var(--ease);
+}
+.editor:focus-within {
+  border-color: var(--accent);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 38px;
+  padding: var(--s-1);
+  border-bottom: 1px solid var(--line);
+}
+.switch {
+  background: transparent;
+  border-color: transparent;
+}
+.note {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.head > .note:first-child {
+  padding-left: var(--s-3);
+}
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-left: auto;
+  padding-right: var(--s-2);
+}
+.text {
+  display: block;
+  width: 100%;
+  min-height: 136px;
+  max-height: 60vh;
+  padding: var(--s-4) var(--s-5);
+  border: 0;
+  border-radius: 0 0 var(--r-control) var(--r-control);
+  outline: 0;
+  background: transparent;
+  color: var(--fg-hi);
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  line-height: 1.6;
+  tab-size: 2;
+  resize: vertical;
+  field-sizing: content;
+}
+.text[hidden] {
+  display: none;
+}
+.text::placeholder {
+  color: var(--fg-lo);
+}
+.preview {
+  min-height: 136px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: var(--s-4) var(--s-5);
+  color: var(--fg);
+}
+.empty {
+  margin: 0;
+  color: var(--fg-lo);
+}
+@media (prefers-reduced-motion: reduce) {
+  .editor {
+    transition: none;
+  }
+}

@@ -1,0 +1,21 @@
+pnpm-lock.yaml
+**/dist/**
+**/out/**
+**/.vite/**
+**/.astro/**
+**/coverage/**
+apps/site/src/**/*.astro
+packages/brand/index.html
+docs/plan/
+.private/
+.impeccable/
+**/storybook-static/**
+.claude/worktrees/
+.claude/skills/security-audit/
+skills-lock.json
+# VS Code writes these with comments and trailing commas; the import must read them as they are.
+packages/editor/test/fixtures/vscode/
+# Language fixtures are badly formatted on purpose: the editor's Format has to fix them.
+apps/desktop/e2e/fixtures/
+# Design files keep the canvas format they were made in.
+docs/design/

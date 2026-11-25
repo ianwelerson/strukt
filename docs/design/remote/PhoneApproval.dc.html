@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Approval</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#61afef}a:hover{color:#8cc4f4}
+.ph{width:390px;height:844px;background:#16191d;color:#b4bac5;font:15px/1.45 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.nb{padding:52px 16px 8px;display:flex;align-items:center;gap:4px}
+.back{display:inline-flex;align-items:center;gap:2px;color:#528bff;text-decoration:none;font-size:16px}
+.body{flex:1;padding:4px 20px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.hd{display:flex;align-items:center;gap:8px;font-size:13px;color:#8a92a0}
+.kind{font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:6px;border:1px solid #5c4d2e;color:#e5c07b}
+h1{margin:0;font-size:24px;font-weight:700;color:#e1e4ea;line-height:1.2}
+.cmd{background:#121417;border:1px solid #34383e;border-radius:10px;padding:12px 14px;font:14px/1.5 'SF Mono',Menlo,monospace;color:#e1e4ea}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#8a92a0;margin:0 0 4px}
+p{margin:0}
+.rec{background:#1c1f24;border:1px solid #34383e;border-radius:12px;padding:12px 14px}
+.foot{padding:12px 20px 36px;display:flex;flex-direction:column;gap:10px;border-top:1px solid #34383e;background:#16191d}
+.b{height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:600 16px/1 -apple-system,system-ui,sans-serif;border:1px solid #4b5058;background:#23272e;color:#e1e4ea;width:100%}
+.b.pri{background:#4972c2;border-color:#4972c2;color:#fff}
+.row{display:flex;gap:10px}
+.reply{height:44px;border-radius:22px;border:1px solid #4b5058;background:#1b1e22;color:#e1e4ea;padding:0 16px;font:15px -apple-system,system-ui,sans-serif;width:100%;box-sizing:border-box}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</helmet>
+<div class="ph">
+  <div class="nb">
+    <a class="back" href="PhoneInbox.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg>Inbox</a>
+  </div>
+  <div class="body">
+    <div class="hd"><span class="kind">Approval</span>fix-login-timeout in web</div>
+    <h1>Run a database migration?</h1>
+    <div class="cmd">pnpm db:migrate</div>
+    <div>
+      <p class="lbl">Why</p>
+      <p>The session table needs a new expires_at column before the timeout fix can be tested.</p>
+    </div>
+    <div>
+      <p class="lbl">What it changes</p>
+      <p>Your local Postgres on this Mac. 2 migrations, both add a column.</p>
+    </div>
+    <div class="rec">
+      <p class="lbl">Recommended</p>
+      <p>Allow once. It only touches your local database and the agent can roll it back.</p>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="b pri">Allow once</button>
+    <div class="row"><button class="b">Always allow in web</button><button class="b">Deny</button></div>
+    <label class="vh" for="r">Reply to the agent</label>
+    <input class="reply" id="r" placeholder="Reply to the agent">
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

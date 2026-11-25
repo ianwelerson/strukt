@@ -1,0 +1,25 @@
+{
+  "name": "@strukt/home",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Home: the long-running chat that knows every project and space.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@strukt/core": "workspace:*",
+    "@strukt/db": "workspace:*",
+    "@strukt/providers": "workspace:*",
+    "@strukt/shared": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}

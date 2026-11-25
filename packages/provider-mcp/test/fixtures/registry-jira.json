@@ -1,0 +1,198 @@
+{
+  "servers": [
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+        "name": "ai.waystation/jira",
+        "description": "Track issues, manage projects, and streamline workflows in Jira.",
+        "repository": { "url": "https://github.com/waystation-ai/mcp", "source": "github" },
+        "version": "0.3.1",
+        "remotes": [
+          { "type": "streamable-http", "url": "https://waystation.ai/jira/mcp" },
+          { "type": "sse", "url": "https://waystation.ai/jira/mcp/sse" }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2025-09-09T14:46:07.210891Z",
+          "publishedAt": "2025-09-09T14:46:07.210891Z",
+          "updatedAt": "2025-09-09T14:46:07.210891Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.mcparmory/atlassian-jira",
+        "description": "Create, search, and manage issues, projects, and team workflows",
+        "repository": { "url": "https://github.com/mcparmory/registry", "source": "github" },
+        "version": "1.0.3",
+        "packages": [
+          {
+            "registryType": "pypi",
+            "identifier": "mcparmory-atlassian-jira",
+            "version": "1.0.3",
+            "runtimeHint": "uvx",
+            "transport": { "type": "stdio" }
+          },
+          {
+            "registryType": "oci",
+            "identifier": "ghcr.io/mcparmory/atlassian-jira:1.0.3",
+            "runtimeHint": "docker",
+            "transport": { "type": "stdio" }
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-05-11T19:30:32.954156Z",
+          "publishedAt": "2026-05-11T19:30:32.954156Z",
+          "updatedAt": "2026-05-11T19:30:32.954156Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.IamSAL/jira-easy-mcp",
+        "description": "Self-hosted Jira Server/Data Center 7-10 for AI agents with username + password. 42 tools.",
+        "repository": { "url": "https://github.com/IamSAL/jira-easy-mcp", "source": "github" },
+        "version": "2.0.1",
+        "packages": [
+          {
+            "registryType": "npm",
+            "identifier": "jira-easy-mcp",
+            "version": "2.0.1",
+            "transport": { "type": "stdio" },
+            "environmentVariables": [
+              {
+                "description": "Jira Server/Data Center URL, including any context path (e.g. https://jira.example.com/jira)",
+                "isRequired": true,
+                "format": "string",
+                "name": "JIRA_BASE_URL"
+              },
+              {
+                "description": "Jira username (optional if stored in the OS keychain under JiraMCP)",
+                "format": "string",
+                "name": "JIRA_USERNAME"
+              },
+              {
+                "description": "Jira password (optional if stored in the OS keychain under JiraMCP)",
+                "format": "string",
+                "isSecret": true,
+                "name": "JIRA_PASSWORD"
+              },
+              {
+                "description": "Comma-separated project keys the agent may access",
+                "format": "string",
+                "name": "JIRA_PROJECTS_FILTER"
+              },
+              {
+                "description": "Set to false to skip TLS verification (prefer NODE_EXTRA_CA_CERTS)",
+                "format": "string",
+                "name": "JIRA_SSL_VERIFY"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-10-14T17:17:01.515597Z",
+          "publishedAt": "2026-10-14T17:17:01.515597Z",
+          "updatedAt": "2026-10-14T17:17:01.515597Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.Kujirafu/agentlore",
+        "description": "AI-verified knowledge base with trust scoring, temporal facts, and skill cards.",
+        "title": "AgentLore",
+        "repository": { "url": "https://github.com/Kujirafu/agentlore", "source": "github" },
+        "version": "1.0.0",
+        "websiteUrl": "https://agentlore.vercel.app",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://agentlore.vercel.app/api/mcp/stream",
+            "headers": [
+              {
+                "description": "Bearer token for full access (Bearer aglo_sk_...). Optional — unauthenticated users get limited results.",
+                "isSecret": true,
+                "name": "Authorization"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-03-09T09:19:01.33037Z",
+          "publishedAt": "2026-03-09T09:19:01.33037Z",
+          "updatedAt": "2026-03-09T09:19:01.33037Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.MrRefactoring/atlassian-dc-mcp-jira",
+        "description": "MCP server for Atlassian Jira Data Center - search, view, and create issues",
+        "repository": { "url": "https://github.com/MrRefactoring/atlassian-dc-mcp", "source": "github" },
+        "version": "0.6.0",
+        "packages": [
+          {
+            "registryType": "npm",
+            "registryBaseUrl": "https://registry.npmjs.org",
+            "identifier": "jira-datacenter-mcp",
+            "version": "0.6.0",
+            "transport": { "type": "stdio" },
+            "environmentVariables": [
+              {
+                "description": "Absolute path to a shared dotenv-style config file. When set, values are read from this file before direct environment variable overrides are applied.",
+                "format": "string",
+                "name": "ATLASSIAN_DC_MCP_CONFIG_FILE"
+              },
+              {
+                "description": "Jira host domain (e.g. your-instance.atlassian.net). Required unless provided through ATLASSIAN_DC_MCP_CONFIG_FILE or JIRA_API_BASE_PATH.",
+                "format": "string",
+                "name": "JIRA_HOST"
+              },
+              {
+                "description": "Jira API base path (alternative to JIRA_HOST). Required unless provided through ATLASSIAN_DC_MCP_CONFIG_FILE or JIRA_HOST.",
+                "format": "string",
+                "name": "JIRA_API_BASE_PATH"
+              },
+              {
+                "description": "Jira Personal Access Token or API token. Required unless provided through ATLASSIAN_DC_MCP_CONFIG_FILE.",
+                "format": "string",
+                "isSecret": true,
+                "name": "JIRA_API_TOKEN"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-09-21T20:52:59.835201Z",
+          "publishedAt": "2026-09-21T20:52:59.835201Z",
+          "updatedAt": "2026-09-21T20:52:59.835201Z",
+          "isLatest": true
+        }
+      }
+    }
+  ],
+  "metadata": { "nextCursor": "io.github.MrRefactoring/atlassian-dc-mcp-jira:0.6.0", "count": 5 }
+}

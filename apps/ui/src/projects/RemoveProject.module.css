@@ -1,0 +1,131 @@
+/* Remove a project from Strukt (R3-6): what stays only on this Mac, and the push picker. */
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+  color: var(--fg-lo);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-control);
+}
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(max-content, 1fr);
+  align-items: center;
+  gap: 2px var(--s-3);
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-body);
+}
+.item:first-child {
+  border-top: 0;
+}
+label.item {
+  grid-template-columns: auto minmax(0, max-content) minmax(max-content, 1fr);
+  cursor: pointer;
+}
+/* The push confirm: the branch icon, its name and its commits on one line. */
+.pushRow {
+  grid-template-columns: auto minmax(0, max-content) minmax(max-content, 1fr);
+}
+.pushRow > svg {
+  flex-shrink: 0;
+  color: var(--fg-lo);
+}
+label.item[data-off] {
+  cursor: default;
+}
+.check {
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.title {
+  overflow: hidden;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--fg-hi);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+code.title {
+  padding: 0;
+  background: none;
+}
+.meta {
+  margin: 0;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+/* On a row's first line the count stays whole; the name beside it shrinks. */
+.item > .meta {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+/* The second line of a row: a folder, files, or why it can't be pushed. */
+.path,
+.why {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+label.item .why {
+  padding-left: calc(13px + var(--s-3));
+}
+.why:empty {
+  display: none;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+.ok,
+.okText,
+.errText,
+.warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.ok,
+.okText {
+  color: var(--green-tx);
+}
+.errText {
+  color: var(--red-tx);
+}
+.warn {
+  padding: 8px 12px;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--yellow) 12%, transparent);
+  color: var(--fg-hi);
+}
+.warn svg {
+  color: var(--yellow-tx);
+}

@@ -1,0 +1,27 @@
+{
+  "name": "@strukt/providers",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Provider kinds (AI agent, small model, later trackers and code hosts), the registry, fakes and contract tests.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts",
+    "./contract": "./src/contract.ts",
+    "./host-endpoint": "./src/host-endpoint/index.ts",
+    "./host-endpoint/testing": "./src/host-endpoint/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@strukt/shared": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}

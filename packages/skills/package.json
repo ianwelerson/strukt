@@ -1,0 +1,25 @@
+{
+  "name": "@strukt/skills",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Skills: find, preview, install and manage agent skills per repo through the Skills CLI.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@strukt/providers": "workspace:*",
+    "@strukt/shared": "workspace:*",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}

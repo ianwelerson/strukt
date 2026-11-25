@@ -1,0 +1,86 @@
+/* A number with − and + on either side: one control as tall as the other inputs. */
+.field {
+  display: inline-flex;
+  align-items: center;
+  height: var(--h-control);
+  border: 1px solid var(--line-ctl);
+  border-radius: var(--r-control);
+  background: var(--input);
+  transition: border-color var(--d-fast) var(--ease);
+}
+.field:focus-within {
+  border-color: var(--accent);
+}
+.off {
+  opacity: 0.5;
+}
+.btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg-lo);
+  cursor: pointer;
+  transition:
+    color var(--d-fast) var(--ease),
+    background var(--d-fast) var(--ease);
+}
+.btn:first-child {
+  border-radius: var(--r-control) 0 0 var(--r-control);
+}
+.btn:last-child {
+  border-radius: 0 var(--r-control) var(--r-control) 0;
+}
+.btn:hover:not(:disabled) {
+  color: var(--fg-hi);
+  background: var(--well);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.btn svg {
+  width: 13px;
+  height: 13px;
+}
+.box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  min-width: 52px;
+  height: 100%;
+  padding: 0 var(--s-2);
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+.input {
+  width: auto;
+  min-width: 3ch;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg-hi);
+  font: inherit;
+  font-size: var(--t-body);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.input::placeholder {
+  color: var(--fg-lo);
+}
+.unit {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .field,
+  .btn {
+    transition: none;
+  }
+}

@@ -1,0 +1,71 @@
+/* The workbench's sash: 4 px to grab, its focus color after a short hover or while dragging. */
+.sash {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  z-index: 5;
+  cursor: ew-resize;
+  touch-action: none;
+  background: transparent;
+  transition: background-color 0.14s var(--ease) 0s;
+}
+.left {
+  left: 0;
+}
+.right {
+  right: 0;
+}
+/* A panel's top edge: sizes its height (the terminal dock). */
+.top {
+  left: 0;
+  right: 0;
+  bottom: auto;
+  width: auto;
+  height: 4px;
+  cursor: ns-resize;
+}
+.sash:hover {
+  background: var(--accent);
+  transition-delay: 0.3s;
+}
+.active,
+.active:hover,
+.sash:focus-visible {
+  background: var(--accent);
+  transition-delay: 0s;
+  outline: none;
+}
+/* A sized panel: the sash sits on its edge, the panel fills it. */
+.sized {
+  position: relative;
+  flex: none;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.sized > aside {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sash {
+    transition: none;
+  }
+}
+/* While a sash drags: the whole window shows the resize cursor and frames let the pointer by. */
+.resizing,
+.resizing * {
+  cursor: ew-resize !important;
+  user-select: none;
+}
+.resizing iframe,
+.resizingRows iframe {
+  pointer-events: none;
+}
+.resizingRows,
+.resizingRows * {
+  cursor: ns-resize !important;
+  user-select: none;
+}

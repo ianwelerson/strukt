@@ -1,0 +1,237 @@
+.card {
+  border: 1px solid var(--tint-blue-line);
+  background: var(--tint-blue);
+  border-radius: var(--r-card);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  animation: cardIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.head b {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.mut {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.run {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.run code {
+  font-size: var(--t-meta);
+  color: var(--fg-hi);
+  background: var(--input);
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  padding: 6px 9px;
+  overflow-wrap: anywhere;
+}
+.warnings {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.why {
+  color: var(--fg);
+  font-size: var(--t-meta);
+  margin: 0;
+}
+.acts {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.err {
+  color: var(--red-tx);
+  font-size: var(--t-meta);
+  margin: 0;
+}
+.question {
+  color: var(--fg-hi);
+  font-weight: 600;
+  margin: 0;
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--s-3);
+}
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    border-color 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.option:hover:not(:disabled) {
+  border-color: var(--fg-lo);
+}
+.option:active:not(:disabled) {
+  transform: scale(0.99);
+}
+.option[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.option:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.option[aria-pressed='true']:disabled {
+  opacity: 1;
+}
+.option b {
+  color: var(--fg-hi);
+  font-weight: 600;
+  font-size: var(--t-body);
+}
+.option span {
+  font-size: var(--t-meta);
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tools code {
+  font-size: var(--t-label);
+  color: var(--fg-lo);
+}
+.why {
+  color: var(--fg-lo);
+}
+.charts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.charts code {
+  font-size: var(--t-label);
+  color: var(--fg-hi);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.chip {
+  padding: 4px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--bg);
+  color: var(--fg-hi);
+  font-size: var(--t-meta);
+  cursor: pointer;
+  transition: background 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.chip:hover:not(:disabled) {
+  background: var(--hover);
+}
+.chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.chip:disabled {
+  cursor: default;
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+  .option,
+  .chip {
+    transition: none;
+  }
+}
+
+/* Setup cards (link a tracker, the chat's model, map a tracker, create a ticket). */
+.sel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-4);
+}
+.done {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  color: var(--fg-hi);
+}
+.done svg {
+  color: var(--green-tx);
+  flex: none;
+}
+.ticket {
+  border: 1px solid var(--line-2);
+  background: var(--input);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.ticket b {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.ticket span {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A key card's variable name, for a server that names none yet. */
+.keyName {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.keyLabel {
+  font-size: var(--t-meta);
+  color: var(--fg-hi);
+}

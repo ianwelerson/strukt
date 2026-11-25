@@ -1,0 +1,95 @@
+/* The space's terminal dock (ADR 0064): under the space's view, its height yours to drag. */
+.dock {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  height: var(--dock-h);
+  min-height: 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  flex: none;
+  padding-right: var(--s-2);
+  background: var(--tab-row);
+  min-width: 0;
+}
+/* The row's bottom line, under the buttons too, as under the tabs. */
+.bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+/* The tabs fill the row's height, so a tab and its hover are the row's height. */
+.bar > [role='tablist'] {
+  align-self: stretch;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+/* The row's buttons sit inside it with room around them, not edge to edge. */
+.bar > button,
+.bar > span > button {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+}
+.grow {
+  flex: 1;
+}
+.err {
+  color: var(--red);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+/* Something runs in the terminal: a small dot in the theme's green. */
+.live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  flex: none;
+}
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-1) 0 0 var(--s-3);
+}
+.hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+.xterm {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.xterm :global(.xterm-viewport) {
+  scrollbar-width: thin;
+}
+.ended {
+  margin: 0;
+  padding: var(--s-1) 0 var(--s-2);
+  color: var(--muted);
+  font-size: var(--t-meta);
+}

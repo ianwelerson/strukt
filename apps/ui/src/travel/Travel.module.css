@@ -1,0 +1,128 @@
+/* Travel mode: the Outbox list, the Get ready report and the hold notice. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-5);
+  align-items: center;
+  padding: var(--s-5) var(--s-6);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.item b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.item small {
+  display: block;
+  margin-top: 2px;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.error {
+  margin: 0 0 var(--s-4);
+  color: var(--red-tx);
+  font-size: var(--t-meta);
+}
+.item small.error {
+  margin: 2px 0 0;
+  color: var(--red-tx);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.empty {
+  margin: 0;
+  padding: var(--s-6) 0;
+  color: var(--fg-lo);
+}
+.offline {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--tint-red-line);
+  border-radius: 12px;
+  background: var(--tint-red);
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+.offline > span {
+  flex: 1;
+}
+.icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.icon svg {
+  width: 14px;
+  height: 14px;
+}
+.report {
+  margin-top: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.report h4 {
+  margin: 0 0 var(--s-2);
+  color: var(--fg-hi);
+  font-size: var(--t-body);
+  font-weight: 500;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 3px 0;
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+.check svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.ok {
+  color: var(--green-tx);
+}
+.bad {
+  color: var(--red-tx);
+}
+.none {
+  color: var(--fg-lo);
+}
+.hold {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--tint-yellow-line);
+  border-radius: 12px;
+  background: var(--tint-yellow);
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+.hold > span {
+  flex: 1;
+}
+.hold svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.holdOffline {
+  border-color: var(--tint-red-line);
+  background: var(--tint-red);
+}

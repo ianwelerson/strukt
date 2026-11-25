@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pair an iPhone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#61afef}a:hover{color:#8cc4f4}
+.app{width:1280px;height:800px;position:relative;display:flex;background:#16191d;color:#b4bac5;font:13.5px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;overflow:hidden}
+.nav{width:220px;background:#121417;border-right:1px solid #34383e}
+.main{flex:1;padding:28px 48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;align-content:start}
+.ghost{background:#1c1f24;border:1px solid #34383e;border-radius:12px}
+.scrim{position:absolute;inset:0;background:rgba(8,9,11,.62);display:flex;align-items:center;justify-content:center}
+.dlg{width:640px;background:#1c1f24;border:1px solid #4b5058;border-radius:14px;padding:28px;display:flex;gap:28px;box-shadow:0 24px 64px rgba(0,0,0,.5);box-sizing:border-box}
+h1{margin:0;font-size:15px;font-weight:600;color:#e1e4ea}
+.meta{font-size:12.5px;color:#8a92a0;margin:0}
+.qr{width:220px;height:220px;background:#ffffff;border-radius:12px;padding:14px;box-sizing:border-box;display:grid;grid-template-columns:repeat(21,minmax(0,1fr));flex:none}
+.c{aspect-ratio:1/1}
+.c.k{background:#121417}
+.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.steps li{display:flex;gap:10px;align-items:center}
+.num{width:22px;height:22px;border-radius:50%;background:#23272e;border:1px solid #4b5058;color:#e1e4ea;display:flex;align-items:center;justify-content:center;font-size:12.5px;flex:none}
+.code{font:600 22px/1 'SF Mono',Menlo,monospace;letter-spacing:.12em;color:#e1e4ea}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:7px;border:1px solid #4b5058;background:#23272e;color:#e1e4ea;font:inherit}
+.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#8a92a0;margin:0 0 4px}
+</style>
+</helmet>
+<div class="app">
+  <div class="nav"></div>
+  <div class="main">
+    <div class="ghost" style="grid-column:1 / -1; height:44px"></div>
+    <div class="ghost" style="height:120px"></div>
+    <div class="ghost" style="height:120px"></div>
+    <div class="ghost" style="height:240px"></div>
+    <div class="ghost" style="height:240px"></div>
+  </div>
+  <div class="scrim">
+    <div class="dlg" role="dialog" aria-labelledby="pt">
+      <div class="qr" role="img" aria-label="Pairing code to scan">
+        <sc-for list="{{cells}}" as="cell" hint-placeholder-count="441"><div class="{{cell.cls}}"></div></sc-for>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:18px; flex:1; min-width:0">
+        <div>
+          <h1 id="pt">Pair an iPhone</h1>
+          <p class="meta" style="margin-top:4px">The code holds a key only this Mac and that phone will know.</p>
+        </div>
+        <ol class="steps">
+          <li><span class="num">1</span>Open Strukt on your iPhone and sign in with the same account.</li>
+          <li><span class="num">2</span>Tap Pair a Mac and scan this code.</li>
+          <li><span class="num">3</span>Check that both screens show the same words.</li>
+        </ol>
+        <div>
+          <p class="lbl">Or type this code</p>
+          <div class="code">482 913</div>
+          <p class="meta" style="margin-top:6px">Works for 4:52 more.</p>
+        </div>
+        <div style="display:flex; justify-content:flex-end"><button class="btn">Cancel</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+  var n = 21, cells = [], seed = 7;
+  function finder(r, c) {
+    var pts = [[0,0],[0,14],[14,0]];
+    for (var i = 0; i < 3; i++) {
+      var dr = r - pts[i][0], dc = c - pts[i][1];
+      if (dr >= 0 && dr < 7 && dc >= 0 && dc < 7) {
+        var edge = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+        var core = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+        return edge || core ? 1 : 0;
+      }
+      if (dr >= -1 && dr <= 7 && dc >= -1 && dc <= 7) return 0;
+    }
+    return -1;
+  }
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+    var f = finder(r, c);
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    var on = f === -1 ? (seed >> 16) % 2 === 1 : f === 1;
+    cells.push({ cls: on ? 'c k' : 'c' });
+  }
+  return { cells: cells };
+}
+}
+</script>
+</body>
+</html>

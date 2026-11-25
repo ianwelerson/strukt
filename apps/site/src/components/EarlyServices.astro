@@ -1,0 +1,31 @@
+---
+// Experimental integrations that ship (ADR 0034), as a small note under the services grid,
+// never in it. Nothing renders while none ships: planned ones aren't named until they're built.
+import { SERVICE_STATUS_LABELS } from '@strukt/shared/services';
+import { EXPERIMENTAL_NOTE, siteExperimental } from '../services';
+---
+{siteExperimental.length > 0 && (
+  <aside class="experimental" aria-label={SERVICE_STATUS_LABELS.experimental}>
+    <p class="head">
+      <span class="tag">{SERVICE_STATUS_LABELS.experimental}</span>
+      {EXPERIMENTAL_NOTE}
+    </p>
+    <ul>
+      {siteExperimental.map((s) => (
+        <li data-service={s.id}>
+          {s.name}
+          {s.via && <span class="via"> {s.via}</span>}
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}
+
+<style>
+  .experimental { margin: 8px 0 16px; max-width: 1040px; color: var(--lo); font-size: 14px; line-height: 1.5; }
+  .head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 6px; }
+  .tag { font: 12.5px/1 var(--mono); padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--hi); }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  li { color: var(--hi); }
+  .via { color: var(--lo); }
+</style>

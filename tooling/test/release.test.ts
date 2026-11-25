@@ -1,0 +1,141 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+// @ts-expect-error: a plain ESM script with no types.
+import {
+  channel,
+  missingSection,
+  notesHeading,
+  parseVersion,
+  releaseNotes,
+  section,
+} from '../scripts/release-notes.mjs';
+// @ts-expect-error: a plain ESM script with no types.
+import { engineProblems, parseArgs, versionProblems, yesNo } from '../scripts/check-build.mjs';
+
+const CHANGELOG = [
+  '# Changelog',
+  '',
+  'Intro.',
+  '',
+  '## Unreleased',
+  '',
+  '- Something new.',
+  '',
+  '## 0.9.1-alpha.2',
+  '',
+  '### Setup',
+  '',
+  '- Faster.',
+  '',
+  '## 0.9.0',
+  '',
+  '- Stable notes.',
+  '',
+].join('\n');
+
+describe('release versions', () => {
+  it('reads versions with or without the v', () => {
+    expect(parseVersion('v0.9.1-alpha.1')).toBe('0.9.1-alpha.1');
+    expect(parseVersion(' 1.0.0 ')).toBe('1.0.0');
+    expect(parseVersion('1.0')).toBeNull();
+    expect(parseVersion('1.0.0; rm -rf /')).toBeNull();
+    expect(parseVersion(undefined)).toBeNull();
+  });
+
+  it('publishes test versions and keeps stable ones for a person', () => {
+    expect(channel('0.9.1-alpha.1')).toBe('test');
+    expect(channel('0.9.1-test.3')).toBe('test');
+    expect(channel('0.9.1')).toBe('stable');
+  });
+});
+
+describe('release notes', () => {
+  it("takes a version's own section, then its base version's", () => {
+    expect(notesHeading(CHANGELOG, '0.9.1-alpha.2')).toBe('0.9.1-alpha.2');
+    expect(notesHeading(CHANGELOG, '0.9.0-alpha.9')).toBe('0.9.0');
+    expect(notesHeading(CHANGELOG, '0.9.2')).toBeNull();
+    expect(releaseNotes(CHANGELOG, '0.9.1-alpha.2')).toBe('### Setup\n\n- Faster.');
+    expect(releaseNotes(CHANGELOG, '0.9.0')).toBe('- Stable notes.');
+  });
+
+  it('falls back to Unreleased for a version with no section', () => {
+    expect(releaseNotes(CHANGELOG, '0.0.0-test.12')).toBe('- Something new.');
+    expect(releaseNotes('# Changelog\n', '0.0.0-test.12')).toBe('');
+  });
+
+  it('names the sections a version could use when it has none', () => {
+    expect(missingSection('0.9.2-alpha.1')).toBe(
+      'CHANGELOG.md has no "## 0.9.2-alpha.1" or "## 0.9.2" section. Add the version\'s notes first.',
+    );
+    expect(missingSection('0.9.2')).toBe(
+      'CHANGELOG.md has no "## 0.9.2" section. Add the version\'s notes first.',
+    );
+  });
+
+  it('matches whole headings only', () => {
+    expect(section(CHANGELOG, '0.9')).toBeNull();
+    expect(section(CHANGELOG, '0.9.1')).toBeNull();
+  });
+
+  it("prints the real changelog's notes and checks a version has them", () => {
+    const script = new URL('../scripts/release-notes.mjs', import.meta.url).pathname;
+    const changelog = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8');
+    const newest = /^## (\d+\.\d+\.\d+\S*)$/m.exec(changelog)?.[1];
+    expect(newest).toBeDefined();
+    const out = execFileSync(process.execPath, [script, newest!], { encoding: 'utf8' });
+    expect(out.trim()).toBe(releaseNotes(changelog, newest));
+    expect(out.trim().length).toBeGreaterThan(0);
+    expect(() =>
+      execFileSync(process.execPath, [script, '999.0.0', '--check'], { encoding: 'utf8', stdio: 'pipe' }),
+    ).toThrow();
+  });
+});
+
+describe('build check', () => {
+  const runtime = { version: '0.9.1-alpha.1', build: '2739dc5b89c6', strukt: { signed: false } };
+
+  it('passes a build that reports the tag and commit it was made from', () => {
+    const want = { version: '0.9.1-alpha.1', build: '2739DC5B89C6aaaabbbbccccddddeeeeffff0000' };
+    expect(versionProblems({ plistVersion: '0.9.1-alpha.1', runtime }, want)).toEqual([]);
+    expect(engineProblems({ ok: true, version: '0.9.1-alpha.1', build: '2739dc5b89c6' }, want)).toEqual([]);
+  });
+
+  it('fails a build whose app, runtime or engine say another version', () => {
+    const want = { version: '0.9.1-alpha.2', build: 'deadbeef0000' };
+    expect(versionProblems({ plistVersion: '0.9.1-alpha.1', runtime }, want)).toEqual([
+      'Info.plist says 0.9.1-alpha.1, not 0.9.1-alpha.2.',
+      'The runtime says 0.9.1-alpha.1, not 0.9.1-alpha.2.',
+      'The runtime was built from 2739dc5b89c6, not deadbeef0000.',
+    ]);
+    expect(
+      engineProblems({ ok: true, version: '0.9.1-alpha.1', build: 'x' }, { version: '0.9.1-alpha.1' }),
+    ).toEqual([]);
+    expect(engineProblems(null, want)).toEqual(['The engine did not answer its health check.']);
+  });
+
+  it('fails a build made to update from a local test feed', () => {
+    const want = { version: '0.9.1-alpha.1' };
+    const local = {
+      ...runtime,
+      strukt: { signed: false, testFeed: true, updateUrl: 'http://127.0.0.1:8123' },
+    };
+    expect(versionProblems({ plistVersion: '0.9.1-alpha.1', runtime: local }, want)).toEqual([
+      'The app updates from a local test feed. Build it without STRUKT_UPDATE_TEST_URL.',
+    ]);
+  });
+
+  it('reads its options', () => {
+    expect(parseArgs(['a.dmg', '--version', 'v1.0.0', '--signed=yes'])).toMatchObject({
+      version: '1.0.0',
+      signed: true,
+      notarized: false,
+      timeoutMs: 90_000,
+    });
+    expect(parseArgs(['a.dmg', '--version', '1.0.0']).signed).toBeUndefined();
+    expect(() => parseArgs(['a.dmg'])).toThrow(/--version/);
+    expect(() => parseArgs(['--version', '1.0.0'])).toThrow(/one DMG/);
+    expect(yesNo('no', 'signed')).toBe(false);
+    expect(() => yesNo('maybe', 'signed')).toThrow(/yes or no/);
+  });
+});

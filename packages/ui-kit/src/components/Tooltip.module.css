@@ -1,0 +1,50 @@
+.tip {
+  background: var(--nav);
+  color: var(--fg-hi);
+  font: var(--t-meta) / 1.3 var(--font-ui);
+  padding: 6px 10px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-pop);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 200;
+  max-width: 320px;
+  animation: in var(--d-fast) var(--ease);
+}
+.key {
+  color: var(--fg-lo);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+}
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+/* InfoTip: a quiet mark beside a label. */
+.info {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--fg-lo);
+  cursor: help;
+  vertical-align: middle;
+  transition: color var(--d-fast) var(--ease);
+}
+.info:hover,
+.info:focus-visible {
+  color: var(--fg-hi);
+}
+.info:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

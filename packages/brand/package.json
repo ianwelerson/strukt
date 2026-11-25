@@ -1,0 +1,15 @@
+{
+  "name": "@strukt/brand",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Strukt logo mark, mono mark and app icon.",
+  "type": "module",
+  "exports": {
+    "./mark.svg": "./mark.svg",
+    "./mark-mono.svg": "./mark-mono.svg",
+    "./app-icon.svg": "./app-icon.svg"
+  },
+  "files": [
+    "*.svg"
+  ]
+}

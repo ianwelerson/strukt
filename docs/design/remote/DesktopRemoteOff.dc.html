@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remote access off</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#61afef}a:hover{color:#8cc4f4}
+.app{width:1280px;height:800px;display:flex;background:#16191d;color:#b4bac5;font:13.5px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;box-sizing:border-box;overflow:hidden}
+.nav{width:220px;background:#121417;border-right:1px solid #34383e;padding:20px 10px;display:flex;flex-direction:column;gap:2px;box-sizing:border-box}
+.navh{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#8a92a0;padding:0 10px 10px}
+.ni{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:7px;color:#b4bac5}
+.ni.on{background:#2f353e;color:#e1e4ea}
+.main{flex:1;padding:32px 48px;display:flex;flex-direction:column;gap:24px;overflow:hidden}
+h1{margin:0;font-size:15px;font-weight:600;color:#e1e4ea}
+.meta{font-size:12.5px;color:#8a92a0;margin:4px 0 0}
+.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#8a92a0;margin:0 0 8px}
+.card{background:#1c1f24;border:1px solid #34383e;border-radius:12px}
+.row{display:flex;align-items:center;gap:16px;padding:14px 16px;border-top:1px solid #34383e}
+.row:first-child{border-top:0}
+.grow{flex:1;min-width:0}
+.t{color:#e1e4ea}
+.sw{width:34px;height:20px;border-radius:11px;background:#4b5058;position:relative;flex:none;border:0;padding:0}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#e1e4ea}
+.sw.on{background:#528bff}.sw.on::after{left:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 14px;border-radius:7px;border:1px solid #4b5058;background:#23272e;color:#e1e4ea;font:inherit;font-size:13.5px}
+.btn.pri{background:#4972c2;border-color:#4972c2;color:#fff}
+.num{width:24px;height:24px;border-radius:50%;background:#23272e;border:1px solid #4b5058;color:#e1e4ea;display:flex;align-items:center;justify-content:center;font-size:12.5px;flex:none}
+.dim{opacity:.5}
+</style>
+</helmet>
+<div class="app">
+  <nav class="nav" aria-label="Settings">
+    <div class="navh">Settings</div>
+    <div class="ni">General</div>
+    <div class="ni">Features</div>
+    <div class="ni">Appearance</div>
+    <div class="ni">AI</div>
+    <div class="ni">Connections</div>
+    <div class="ni">Notifications</div>
+    <div class="ni on">Remote access</div>
+    <div class="ni">Advanced</div>
+    <div class="ni">About</div>
+  </nav>
+  <main class="main">
+    <div>
+      <h1>Remote access</h1>
+      <p class="meta">Check on your spaces and answer the AI from your iPhone.</p>
+    </div>
+    <div class="card">
+      <div class="row">
+        <div class="grow">
+          <div class="t">Use Remote access</div>
+          <div class="meta" style="margin:0">Off. Nothing about your work leaves this Mac.</div>
+        </div>
+        <button class="sw" aria-label="Use Remote access" aria-pressed="false"></button>
+      </div>
+    </div>
+    <section>
+      <p class="lbl">How it works</p>
+      <div class="card">
+        <div class="row"><span class="num">1</span><div class="grow">Sign in so this Mac and your iPhone share one account.</div></div>
+        <div class="row"><span class="num">2</span><div class="grow">Pair your iPhone by scanning a code. Each phone gets its own key, and you can remove it any time.</div></div>
+        <div class="row"><span class="num">3</span><div class="grow">This Mac encrypts everything it sends. The server passes it on and can't read it.</div></div>
+      </div>
+    </section>
+    <section class="dim">
+      <p class="lbl">Sign in</p>
+      <div class="card">
+        <div class="row">
+          <div class="grow">
+            <div class="t">Not signed in</div>
+            <div class="meta" style="margin:0">Turn on Remote access to sign in.</div>
+          </div>
+          <button class="btn" disabled="">Continue with Apple</button>
+          <button class="btn" disabled="">Continue with GitHub</button>
+          <button class="btn" disabled="">Continue with email</button>
+        </div>
+        <div class="row">
+          <div class="grow">
+            <div class="t">Server</div>
+            <div class="meta" style="margin:0">Strukt's server. You can use your own Supabase project instead.</div>
+          </div>
+          <button class="btn" disabled="">Change server</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

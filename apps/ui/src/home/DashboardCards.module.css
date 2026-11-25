@@ -1,0 +1,217 @@
+/* The project chat's Dashboard plan and change cards (D18.7). Values from the mock's .pj-plan. */
+
+.card {
+  gap: var(--s-5);
+}
+.planh {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.planh b {
+  color: var(--fg-hi);
+  font-size: 14px;
+  font-weight: 600;
+}
+.desc {
+  margin: -4px 0 0;
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+.lo {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.lo svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.bad {
+  color: var(--red-tx);
+}
+
+.pl {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.pw {
+  display: grid;
+  grid-template-columns: 72px minmax(150px, 1fr) 200px minmax(0, 1.3fr);
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-body);
+}
+.pw:first-child {
+  border-top: 0;
+}
+.ct {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  white-space: nowrap;
+}
+.pw code {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pw b {
+  color: var(--fg-hi);
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mut {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mut svg {
+  vertical-align: middle;
+}
+.add .ct {
+  color: var(--green-tx);
+}
+.change .ct {
+  color: var(--yellow-tx);
+}
+/* A changed widget says what it was and what it becomes: let that wrap. */
+.change .mut {
+  white-space: normal;
+}
+.remove .ct {
+  color: var(--red-tx);
+}
+.remove b {
+  color: var(--fg-lo);
+  text-decoration: line-through;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.previewHead {
+  align-self: flex-start;
+  font-size: var(--t-label);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-lo);
+  background: none;
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  cursor: pointer;
+  transition: color var(--d-fast) var(--ease);
+}
+.previewHead:hover {
+  color: var(--fg-hi);
+}
+.previewGrid {
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: var(--s-4);
+  max-height: 520px;
+  overflow: auto;
+}
+
+.calls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  font-size: var(--t-meta);
+}
+.callsHead {
+  color: var(--fg);
+}
+.calls ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.calls li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.calls li > span:not(.lo):not(.fresh):not(.fields) {
+  color: var(--fg);
+}
+.fresh {
+  font-size: var(--t-label);
+  color: var(--green-tx);
+  border: 1px solid currentColor;
+  border-radius: var(--r-pill);
+  padding: 0 6px;
+  line-height: 16px;
+}
+
+.planf {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.planf svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin-top: 2px;
+}
+
+.built {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+@media (max-width: 760px) {
+  .pw {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .pw code,
+  .pw .mut {
+    grid-column: 2;
+  }
+}
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.fields code {
+  font-size: var(--t-label);
+  color: var(--fg-hi);
+}
+.fields i {
+  font-style: normal;
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@strukt/downloads",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The downloads Worker on downloads.strukt.app: release files on R2, update feeds, download counts in D1, and the release upload script.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "deploy": "npx wrangler@4.151.3 deploy",
+    "db:migrate": "npx wrangler@4.151.3 d1 migrations apply strukt-downloads --remote",
+    "upload": "npx --yes tsx@4.23.15 scripts/upload.ts"
+  }
+}

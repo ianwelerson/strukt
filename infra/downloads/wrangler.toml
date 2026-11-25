@@ -1,0 +1,28 @@
+# The downloads Worker. Deploy: `pnpm --filter @strukt/downloads deploy` with CLOUDFLARE_ACCOUNT_ID
+# and a login (`npx wrangler@4.151.3 login`) or CLOUDFLARE_API_TOKEN. See docs/releasing.md.
+name = "strukt-downloads"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+
+# Only downloads.strukt.app reaches it: no workers.dev or preview address that would skip Access.
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "downloads.strukt.app", custom_domain = true }]
+
+# ACCESS_TEAM_DOMAIN and ACCESS_AUD (the stats page's Cloudflare Access app) are set on the
+# Worker in the dashboard; deploys keep them.
+keep_vars = true
+
+[observability]
+enabled = true
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "strukt"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "strukt-downloads"
+# Not a secret: using the database needs an account login or token.
+database_id = "1017abcd-9336-420b-b02b-880ae358f103"
+migrations_dir = "migrations"

@@ -1,0 +1,192 @@
+{
+  "servers": [
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.ranovam/betterstack-scraper",
+        "description": "Get any company's BetterStack (Better Uptime) status page as clean JSON \u2014 components, incidents\u2026",
+        "title": "BetterStack Status Page Scraper & API Tool",
+        "version": "0.1.1",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://mcp.apify.com?tools=enezli/betterstack-scraper",
+            "headers": [
+              {
+                "description": "Apify API token as 'Bearer <token>'. Optional if your MCP client supports OAuth.",
+                "isSecret": true,
+                "name": "Authorization"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-09-28T08:52:28.003957Z",
+          "publishedAt": "2026-09-28T08:52:28.003957Z",
+          "updatedAt": "2026-09-28T08:52:28.003957Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.Servosity/betterstack-mcp",
+        "description": "Every Better Stack Uptime feature, plus an offline SQLite mirror and cross-resource fleet analytics",
+        "title": "Better Stack MCP",
+        "repository": {
+          "url": "https://github.com/servosity/msp-skills",
+          "source": "github",
+          "subfolder": "skills/betterstack"
+        },
+        "version": "0.1.10",
+        "icons": [
+          {
+            "src": "https://raw.githubusercontent.com/servosity/msp-skills/main/docs/assets/social/betterstack/betterstack-512x512.png",
+            "mimeType": "image/png",
+            "sizes": ["512x512"]
+          }
+        ],
+        "packages": [
+          {
+            "registryType": "mcpb",
+            "identifier": "https://github.com/Servosity/msp-skills/releases/download/betterstack-v0.1.10/betterstack-mcp.mcpb",
+            "version": "0.1.10",
+            "fileSha256": "06b2d3b3ac9f3bb6689023697469ffc051fd418a1bd80d19a5fc0e1c02102179",
+            "transport": {
+              "type": "stdio"
+            },
+            "environmentVariables": [
+              {
+                "description": "Set the BETTERSTACK_API_TOKEN credential for the Better Stack MCP server.",
+                "isRequired": true,
+                "isSecret": true,
+                "name": "BETTERSTACK_API_TOKEN"
+              },
+              {
+                "description": "Base URL for the Better Stack API. Leave the prefilled default unless your account uses a different regional or self-hosted host.",
+                "default": "https://uptime.betterstack.com/api/v2",
+                "name": "BETTERSTACK_BASE_URL"
+              },
+              {
+                "description": "Optional: binds the MCP server to an existing tenant-gated Printing Press client profile. Leave unset for a single-tenant install.",
+                "isSecret": true,
+                "name": "PRINTING_PRESS_CLIENT_PROFILE"
+              },
+              {
+                "description": "Optional. Set to exactly 1 to expose only read-only tools and refuse any state-changing execute call.",
+                "name": "BETTERSTACK_MCP_READ_ONLY"
+              },
+              {
+                "description": "Optional. Set to 1 to keep no local copy of API responses: reads go to the API instead of the local store.",
+                "name": "BETTERSTACK_NO_LOCAL_DATA"
+              },
+              {
+                "description": "Overrides the User-Agent the CLI sends on Better Stack requests.",
+                "name": "BETTERSTACK_USER_AGENT"
+              },
+              {
+                "description": "Required only when running the MCP server with --transport http. Not needed for the default local stdio transport.",
+                "isSecret": true,
+                "name": "BETTERSTACK_MCP_HTTP_TOKEN"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-11-10T16:47:12.993739Z",
+          "publishedAt": "2026-11-10T16:47:12.993739Z",
+          "updatedAt": "2026-11-10T16:47:12.993739Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrfentmen/betterstack-mcp",
+        "description": "Latency breakdown, response times and page audits - no API key.",
+        "repository": {
+          "url": "https://github.com/mrfentmen/premium-mcps",
+          "source": "github"
+        },
+        "version": "1.0.0",
+        "packages": [
+          {
+            "registryType": "npm",
+            "identifier": "betterstack-mcp",
+            "version": "1.0.0",
+            "transport": {
+              "type": "stdio"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-10-17T05:52:58.943797Z",
+          "publishedAt": "2026-10-17T05:52:58.943797Z",
+          "updatedAt": "2026-10-17T05:52:58.943797Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.usefulapi/betterstack",
+        "description": "Read monitors, incidents, heartbeats, on-call and status pages; acknowledge or resolve incidents.",
+        "title": "Better Stack MCP by usefulapi",
+        "repository": {
+          "url": "https://github.com/m190/usefulapi-mcp",
+          "source": "github",
+          "subfolder": "servers/betterstack"
+        },
+        "version": "1.38.2",
+        "websiteUrl": "https://usefulapi.io/betterstack/",
+        "icons": [
+          {
+            "src": "https://usefulapi.io/icon.svg",
+            "mimeType": "image/svg+xml",
+            "sizes": ["any"]
+          },
+          {
+            "src": "https://usefulapi.io/icon-256.png",
+            "mimeType": "image/png",
+            "sizes": ["256x256"]
+          },
+          {
+            "src": "https://usefulapi.io/icon-512.png",
+            "mimeType": "image/png",
+            "sizes": ["512x512"]
+          }
+        ],
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://betterstack.usefulapi.io/mcp"
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-11-10T20:04:41.157077Z",
+          "publishedAt": "2026-11-10T20:04:41.157077Z",
+          "updatedAt": "2026-11-10T20:04:41.157077Z",
+          "isLatest": true
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "count": 4
+  }
+}

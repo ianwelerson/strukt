@@ -1,0 +1,16 @@
+import { Pill } from '@strukt/ui-kit';
+import { STATUS_LABEL, type Space } from '../data/sample';
+import { reviewStateOf, STATE_TONE_OF, STATE_WORD } from '../data/spaceState';
+import { STATE_TONE } from '../data/track';
+
+/** A space's state in a word for Home: in review, its PR's own (Draft PR, PR approved, Closed). */
+export function stateWordOf(space: Pick<Space, 'status' | 'engine'>): string {
+  const pr = reviewStateOf(space);
+  return pr ? STATE_WORD[pr] : STATUS_LABEL[space.status];
+}
+
+/** That word as a pill, in its state's tone. */
+export function StatePill({ space }: { space: Pick<Space, 'status' | 'engine'> }) {
+  const pr = reviewStateOf(space);
+  return <Pill tone={pr ? STATE_TONE_OF[pr] : STATE_TONE[space.status]}>{stateWordOf(space)}</Pill>;
+}

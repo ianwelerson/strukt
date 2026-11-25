@@ -1,0 +1,257 @@
+{
+  "GET /user": {
+    "login": "octo-dev",
+    "id": 1001,
+    "type": "User"
+  },
+  "GET /repos/acme/harbor": {
+    "id": 42,
+    "name": "harbor",
+    "full_name": "acme/harbor",
+    "owner": {
+      "login": "acme"
+    },
+    "private": true,
+    "html_url": "https://github.com/acme/harbor",
+    "default_branch": "main"
+  },
+  "GET /repos/acme/harbor/pulls": [
+    {
+      "number": 7,
+      "html_url": "https://github.com/acme/harbor/pull/7",
+      "title": "HBR-14 CSV export",
+      "state": "closed",
+      "draft": false,
+      "merged_at": null,
+      "head": {
+        "ref": "hbr-14-csv-export",
+        "sha": "aaa111"
+      },
+      "base": {
+        "ref": "main"
+      }
+    },
+    {
+      "number": 9,
+      "html_url": "https://github.com/acme/harbor/pull/9",
+      "title": "HBR-14 CSV export, again",
+      "state": "open",
+      "draft": true,
+      "merged_at": null,
+      "head": {
+        "ref": "hbr-14-csv-export",
+        "sha": "bbb222"
+      },
+      "base": {
+        "ref": "main"
+      }
+    }
+  ],
+  "GET /repos/acme/harbor/pulls/9": {
+    "number": 9,
+    "html_url": "https://github.com/acme/harbor/pull/9",
+    "title": "HBR-14 CSV export, again",
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "mergeable": true,
+    "mergeable_state": "behind",
+    "head": {
+      "ref": "hbr-14-csv-export",
+      "sha": "bbb222"
+    },
+    "base": {
+      "ref": "main"
+    }
+  },
+  "GET /repos/acme/harbor/pulls/12": {
+    "number": 12,
+    "html_url": "https://github.com/acme/harbor/pull/12",
+    "title": "HBR-9 Rate limit",
+    "state": "closed",
+    "draft": false,
+    "merged_at": "2026-11-01T10:00:00Z",
+    "mergeable": null,
+    "head": {
+      "ref": "hbr-9-rate-limit",
+      "sha": "ccc333"
+    },
+    "base": {
+      "ref": "main"
+    }
+  },
+  "GET /repos/acme/harbor/commits/bbb222/check-runs": {
+    "total_count": 3,
+    "check_runs": [
+      {
+        "name": "test",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/acme/harbor/runs/1"
+      },
+      {
+        "name": "lint",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/acme/harbor/runs/2"
+      },
+      {
+        "name": "e2e",
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ]
+  },
+  "GET /repos/acme/harbor/commits/ccc333/check-runs": {
+    "total_count": 1,
+    "check_runs": [
+      {
+        "name": "test",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "GET /repos/acme/harbor/pulls/9/reviews": [
+    {
+      "user": {
+        "login": "rev-a"
+      },
+      "state": "CHANGES_REQUESTED",
+      "submitted_at": "2026-11-02T09:00:00Z"
+    },
+    {
+      "user": {
+        "login": "rev-a"
+      },
+      "state": "APPROVED",
+      "submitted_at": "2026-11-03T09:00:00Z"
+    },
+    {
+      "user": {
+        "login": "rev-b"
+      },
+      "state": "COMMENTED",
+      "submitted_at": "2026-11-03T10:00:00Z"
+    }
+  ],
+  "GET /repos/acme/harbor/pulls/12/reviews": [],
+  "GET /repos/acme/harbor/compare/main...hbr-14-csv-export": {
+    "behind_by": 3,
+    "ahead_by": 2
+  },
+  "GET /search/issues": {
+    "total_count": 1,
+    "items": [
+      {
+        "number": 31,
+        "html_url": "https://github.com/acme/harbor/pull/31",
+        "title": "Board drag and drop",
+        "user": {
+          "login": "teammate"
+        },
+        "draft": false,
+        "updated_at": "2026-11-04T08:30:00Z",
+        "repository_url": "https://api.github.com/repos/acme/harbor"
+      }
+    ]
+  },
+  "POST /repos/acme/harbor/pulls": {
+    "number": 9,
+    "html_url": "https://github.com/acme/harbor/pull/9",
+    "title": "HBR-14 CSV export, again",
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "mergeable": true,
+    "mergeable_state": "behind",
+    "head": {
+      "ref": "hbr-14-csv-export",
+      "sha": "bbb222"
+    },
+    "base": {
+      "ref": "main"
+    }
+  },
+  "PATCH /repos/acme/harbor/pulls/9": {
+    "number": 9,
+    "html_url": "https://github.com/acme/harbor/pull/9",
+    "title": "HBR-14 CSV export, again",
+    "state": "open",
+    "draft": true,
+    "merged_at": null,
+    "mergeable": true,
+    "mergeable_state": "behind",
+    "head": {
+      "ref": "hbr-14-csv-export",
+      "sha": "bbb222"
+    },
+    "base": {
+      "ref": "main"
+    }
+  },
+  "GET /repos/acme/harbor/issues/9/comments": [
+    {
+      "id": 101,
+      "user": {
+        "login": "lena-m",
+        "type": "User"
+      },
+      "body": "Can we keep the old export too?",
+      "created_at": "2026-11-03T10:00:00Z"
+    },
+    {
+      "id": 102,
+      "user": {
+        "login": "preview-bot[bot]",
+        "type": "Bot"
+      },
+      "body": "Preview ready.",
+      "created_at": "2026-11-03T09:00:00Z"
+    }
+  ],
+  "GET /repos/acme/harbor/pulls/9/comments": [
+    {
+      "id": 201,
+      "user": {
+        "login": "lena-m",
+        "type": "User"
+      },
+      "body": "Rename this.",
+      "path": "src/export.ts",
+      "line": 12,
+      "created_at": "2026-11-03T11:00:00Z"
+    },
+    {
+      "id": 202,
+      "user": {
+        "login": "teammate",
+        "type": "User"
+      },
+      "body": "Agreed.",
+      "path": "src/export.ts",
+      "line": 12,
+      "side": "RIGHT",
+      "in_reply_to_id": 201,
+      "created_at": "2026-11-03T12:00:00Z"
+    }
+  ],
+  "POST /repos/acme/harbor/check-runs/2/rerequest": {},
+  "POST /repos/acme/harbor/pulls/9/requested_reviewers": {
+    "number": 9
+  },
+  "POST /graphql": {
+    "data": {
+      "markPullRequestReadyForReview": {
+        "pullRequest": {
+          "isDraft": false
+        }
+      }
+    }
+  },
+  "POST /repos/acme/harbor/pulls/9/reviews": {
+    "id": 8001,
+    "state": "CHANGES_REQUESTED",
+    "html_url": "https://github.com/acme/harbor/pull/9#pullrequestreview-8001"
+  }
+}

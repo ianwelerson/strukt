@@ -1,0 +1,237 @@
+/* Strukt design tokens. Colors are replaced at runtime from the active VS Code theme (applyTokens);
+   these defaults are One Dark Pro Night Flat, matching the UI mock. */
+:root {
+  --bg: #16191d;
+  --nav: #121417;
+  --raised: #1c1f24;
+  --raised-2: #23272e;
+  --input: #1b1e22;
+  --hover: #262b32;
+  --sel: #2f353e;
+  --line: #34383e;
+  --line-2: #4b5058;
+  --line-3: #5c626f;
+  --line-ctl: #636976;
+  --fg: #b4bac5;
+  --fg-hi: #e1e4ea;
+  --fg-lo: #969daa;
+  --muted: #5c6370;
+  --accent: #528bff;
+  --accent-2: #4972c2;
+  --on-accent: #ffffff;
+  --blue: #61afef;
+  --green: #98c379;
+  --red: #e06c75;
+  --yellow: #e5c07b;
+  --orange: #d19a66;
+  --purple: #c678dd;
+  --cyan: #56b6c2;
+  --tab-row: #121417;
+  --tab: #121417;
+  --tab-hover: #121417;
+  --tab-on: #16191d;
+  --tab-fg: #969daa;
+  --tab-on-fg: #e1e4ea;
+  --tab-on-edge: #34383e;
+
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  --t-label: 11.5px;
+  --t-meta: 12.5px;
+  --t-body: 13.5px;
+  --t-section: 14px;
+  --t-title: 15px;
+  --t-display: 26px;
+
+  --s-1: 4px;
+  --s-2: 6px;
+  --s-3: 8px;
+  --s-4: 10px;
+  --s-5: 12px;
+  --s-6: 16px;
+  --s-7: 20px;
+  --s-8: 24px;
+  --s-9: 28px;
+  --s-10: 32px;
+
+  --r-chip: 6px;
+  --r-control: 7px;
+  --r-menu: 8px;
+  --r-card: 12px;
+  --r-dialog: 14px;
+  --r-pill: 11px;
+
+  /* Window v3 (ADR 0069): one 48 px bar per screen, one 36 px row under it, a 28 px status bar. */
+  --h-bar: 48px;
+  --h-row: 36px;
+  --h-header: 48px;
+  --h-panel: 36px;
+  --h-status: 28px;
+  --h-nav-row: 34px;
+  --h-space-row: 42px;
+  --h-control: 30px;
+  --h-control-sm: 26px;
+
+  --w-nav: 256px;
+  --w-rail: 64px;
+  --w-panel: 360px;
+  /* Small icon buttons (rows, the sidebar, tabs): 24 px with 4 px between them. */
+  --ib-sm: 24px;
+  --ib-gap: 4px;
+  /* The focus ring: 2 px of accent, 2 px out. */
+  --focus-ring: 2px solid var(--accent);
+  --focus-offset: 2px;
+
+  /* The calm surfaces: the window chrome around one canvas, and panels, wells and soft status
+     fills mixed from the theme's background and text, so any VS Code theme drives them. */
+  --chrome: var(--nav);
+  --panel: color-mix(in oklab, var(--bg) 96.5%, var(--fg));
+  --well: color-mix(in oklab, var(--bg) 93%, var(--fg));
+  --btn: color-mix(in oklab, var(--accent) 74%, black);
+  --on-btn: var(--on-accent);
+  /* Text on a light fill picked by its own color (a project's avatar), in every theme. */
+  --fill-ink: #15181c;
+  --pole: white;
+  --sel-fg: color-mix(in oklab, var(--accent) 22%, var(--pole));
+  --accent-tx: color-mix(in oklab, var(--accent) 68%, var(--pole));
+  --yellow-tx: color-mix(in oklab, var(--yellow) 74%, var(--pole));
+  --green-tx: color-mix(in oklab, var(--green) 74%, var(--pole));
+  --blue-tx: color-mix(in oklab, var(--blue) 74%, var(--pole));
+  --orange-tx: color-mix(in oklab, var(--orange) 74%, var(--pole));
+  --red-tx: color-mix(in oklab, var(--red) 70%, var(--pole));
+  --purple-tx: color-mix(in oklab, var(--purple) 74%, var(--pole));
+  --cyan-tx: color-mix(in oklab, var(--cyan) 74%, var(--pole));
+  --yellow-soft: color-mix(in oklab, var(--yellow) 15%, var(--bg));
+  --green-soft: color-mix(in oklab, var(--green) 15%, var(--bg));
+  --blue-soft: color-mix(in oklab, var(--blue) 15%, var(--bg));
+  --orange-soft: color-mix(in oklab, var(--orange) 15%, var(--bg));
+  --red-soft: color-mix(in oklab, var(--red) 15%, var(--bg));
+  --purple-soft: color-mix(in oklab, var(--purple) 15%, var(--bg));
+  --yellow-line: color-mix(in oklab, var(--yellow) 38%, var(--bg));
+  --on-yellow: color-mix(in oklab, var(--yellow) 12%, black);
+  --shadow: rgb(0 0 0 / 0.5);
+  --scrim: rgb(6 8 12 / 0.55);
+  --lift: rgb(0 0 0 / 0.6);
+  --r-panel: 14px;
+
+  /* Derived from the theme colors above, so they follow every theme. */
+  --fg-status: color-mix(in srgb, var(--fg) 50%, var(--fg-lo));
+  /* Empty part of meters and slot pips (the mock's #2c313a). */
+  --track: color-mix(in srgb, var(--fg-lo) 14%, var(--raised));
+  --tint-blue: color-mix(in srgb, var(--accent) 5%, transparent);
+  --tint-blue-line: color-mix(in srgb, var(--accent) 27%, transparent);
+  --tint-yellow: color-mix(in srgb, var(--yellow) 5%, transparent);
+  --tint-yellow-line: color-mix(in srgb, var(--yellow) 33%, transparent);
+  --tint-red: color-mix(in srgb, var(--red) 6%, transparent);
+  --tint-red-line: color-mix(in srgb, var(--red) 33%, transparent);
+  /* Chart series: the theme's blue, orange, purple and cyan, pulled toward the surface so
+     stacked columns read apart without competing with status colors (the mock's series). */
+  --series-1: color-mix(in srgb, var(--blue) 80%, var(--accent-2));
+  --series-2: color-mix(in srgb, var(--orange) 88%, var(--bg));
+  --series-3: color-mix(in srgb, var(--purple) 85%, var(--bg));
+  --series-4: color-mix(in srgb, var(--cyan) 80%, var(--bg));
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --d-fast: 0.14s;
+  --d-base: 0.18s;
+  --d-slow: 0.24s;
+
+  --shadow-pop: 0 10px 30px rgb(0 0 0 / 0.45);
+  --shadow-dialog: 0 24px 60px rgb(0 0 0 / 0.6);
+  --shadow-peek: 16px 0 40px rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --pole: black;
+  --btn: color-mix(in oklab, var(--accent) 92%, black);
+  --on-yellow: white;
+  --shadow: rgb(28 32 40 / 0.1);
+  --scrim: rgb(24 28 36 / 0.28);
+  --lift: rgb(28 32 40 / 0.28);
+  --chrome: color-mix(in oklab, var(--bg) 95.5%, var(--fg));
+  --shadow-pop: 0 10px 30px rgb(0 0 0 / 0.14);
+  --shadow-dialog: 0 24px 60px rgb(0 0 0 / 0.2);
+  --shadow-peek: 16px 0 40px rgb(0 0 0 / 0.16);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: var(--t-body) / 1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--fg-hi);
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-3) transparent;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+}
+
+/*
+ * Reduce motion follows macOS unless Settings › Appearance says on or off (data-motion). Nothing
+ * moves or grows: only color and opacity still change, quickly, so a state change still reads as
+ * one. Animations play once and stop (a spinner stays as a still ring).
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='off']) *,
+  :root:not([data-motion='off']) *::before,
+  :root:not([data-motion='off']) *::after {
+    transition-property: color, background-color, border-color, box-shadow, opacity !important;
+    transition-duration: 0.12s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+:root[data-motion='on'] *,
+:root[data-motion='on'] *::before,
+:root[data-motion='on'] *::after {
+  transition-property: color, background-color, border-color, box-shadow, opacity !important;
+  transition-duration: 0.12s !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* Compact density (Settings › Appearance): shorter rows and controls. */
+:root[data-density='compact'] {
+  --h-nav-row: 30px;
+  --h-space-row: 36px;
+  --h-control: 28px;
+  --h-control-sm: 24px;
+}

@@ -1,0 +1,352 @@
+/* The space Overview: facts, waiting card, tasks, timeline, processes, context. */
+.lnk {
+  color: var(--blue-tx);
+  text-decoration: none;
+}
+.lnk:hover {
+  text-decoration: underline;
+}
+.lo {
+  color: var(--fg-lo);
+}
+.lnk {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: var(--t-meta);
+  cursor: pointer;
+}
+.mut {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  margin: 0;
+}
+
+/* Processes: name with a dot, a bar of its share, its memory. */
+.proc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px auto;
+  gap: 7px 12px;
+  font-size: var(--t-body);
+  align-items: center;
+}
+.pn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pn > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pn i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--green);
+}
+.pn i.z {
+  background: var(--muted);
+}
+.pm {
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg-hi);
+  text-align: right;
+}
+.bar {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--well);
+  position: relative;
+  overflow: hidden;
+}
+.bar b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--blue);
+}
+
+/* Live URLs (D34.1): what the space serves, each with Open. */
+.urls {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.urls li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--t-body);
+}
+.urls li > svg {
+  flex: none;
+  color: var(--green);
+}
+.urlText {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--fg-hi);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.urlBy {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  flex: none;
+}
+.urls .lnk {
+  margin-left: auto;
+  flex: none;
+}
+
+/* Heavy terminals (ADR 0053): how much, what runs, and what to do. */
+.heavy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--tint-yellow-line);
+  border-radius: var(--r-menu);
+  background: var(--tint-yellow);
+}
+.heavyHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg-hi);
+  font-size: var(--t-body);
+}
+.heavyHead > svg {
+  flex: none;
+  color: var(--yellow-tx);
+}
+.heavyList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+}
+.heavyCmd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg);
+}
+.heavyActs {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 16px;
+  white-space: nowrap;
+}
+.heavyErr {
+  flex: 1;
+  min-width: 0;
+  color: var(--red-tx);
+  font-size: var(--t-meta);
+}
+
+/* References */
+.sref {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-body);
+  color: var(--fg-lo);
+}
+.sref > span {
+  flex: 1;
+  min-width: 0;
+}
+.sref b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sref small {
+  display: block;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+
+/* Skills */
+.skillrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.skillrow span {
+  font: var(--t-meta) var(--font-mono);
+  background: var(--well);
+  border: 1px solid var(--line-2);
+  border-radius: 5px;
+  padding: 1px 7px;
+}
+
+.page {
+  padding-top: 18px;
+}
+.facts {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  flex-wrap: wrap;
+}
+.facts dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.facts dl > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.facts dt {
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.facts dd {
+  margin: 0;
+  color: var(--fg-hi);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.facts a {
+  color: var(--blue-tx);
+  text-decoration: none;
+}
+.facts a:hover {
+  text-decoration: underline;
+}
+/* What waits on you: a heading over the question and approval cards, which carry their own
+   tint, so no card around them. */
+.waiting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.start {
+  align-self: flex-start;
+}
+.tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tasks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--t-body);
+  color: var(--fg);
+}
+.tasks li > svg {
+  flex: none;
+}
+.tasks .done {
+  color: var(--fg-lo);
+}
+.tasks .done > svg {
+  color: var(--green-tx);
+}
+.tasks .now {
+  color: var(--fg-hi);
+}
+.tasks .now > svg {
+  color: var(--blue-tx);
+  fill: var(--blue);
+}
+.tasks .todo > svg {
+  color: var(--fg-lo);
+}
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  bottom: 6px;
+  width: 1.5px;
+  background: var(--line);
+}
+.timeline li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--fg-lo);
+  box-shadow: 0 0 0 3px var(--panel);
+}
+.timeline .t-ok::before {
+  background: var(--green);
+}
+.timeline .t-warn::before {
+  background: var(--orange);
+}
+.timeline .t-bad::before {
+  background: var(--red);
+}
+.timeline .t-info::before {
+  background: var(--blue);
+}
+.tText {
+  color: var(--fg-hi);
+  font-size: var(--t-body);
+}
+
+/* A state card's line: an icon or spinner beside its words (Window v3). */
+.stateRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  color: var(--fg);
+}
+
+/* The Overview's first read: four quiet lines in a card. */
+.loading {
+  padding: 4px 0;
+}

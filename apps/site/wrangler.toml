@@ -1,0 +1,28 @@
+# The website on Cloudflare: a Worker that serves the built site from static assets.
+# Build first (`pnpm --filter @strukt/site build`), then deploy from this folder:
+#   preview:    npx wrangler@4.158.0 deploy            (strukt-site-preview on workers.dev)
+#   production: npx wrangler@4.158.0 deploy --env production   (strukt.app and www.strukt.app)
+# Cloudflare Workers Builds does the production deploy on pushes to main. See docs/releasing.md.
+name = "strukt-site-preview"
+main = "worker/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"
+# Files are served straight from static assets, which costs no Worker requests. The Worker only
+# sees paths with no file. www.strukt.app serves the same site, and its canonical link names
+# strukt.app. A Cloudflare redirect rule can send www to the apex if wanted.
+run_worker_first = false
+
+[env.production]
+name = "strukt-site"
+workers_dev = false
+routes = [
+  { pattern = "strukt.app", custom_domain = true },
+  { pattern = "www.strukt.app", custom_domain = true },
+]

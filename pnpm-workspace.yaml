@@ -1,0 +1,61 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+  - 'infra/*'
+
+# Dependencies allowed to run install scripts (native builds and binaries).
+allowBuilds:
+  esbuild: true
+  electron: true
+  better-sqlite3: true
+  '@electron/fuses': true
+  fs-xattr: true
+  macos-alias: true
+  # Only the WebAssembly grammar is used; its native binding is not needed.
+  tree-sitter-bash: false
+  # Ships prebuilt Node-API binaries for macOS; nothing to build. The engine sets its
+  # spawn-helper's execute bit, which the package leaves off.
+  node-pty: false
+
+minimumReleaseAgeExclude:
+  - electron@45.2.3
+  - vite@8.3.6
+  - lucide-react@1.69.0
+  - '@isaacs/nonrecursive-glob-match@1.1.0'
+  - glob@14.0.4
+  - minimatch@11.0.5
+
+# Install the Intel (x64) builds of optional platform packages next to this Mac's own, so an
+# Apple silicon Mac can build the Intel app too (`pnpm release:local`, ADR 0037). The Agent SDK's
+# Claude Code binary is one of them. On an Intel Mac or Linux this adds nothing.
+supportedArchitectures:
+  os: [current]
+  cpu: [current, x64]
+
+# Electron Forge needs its own packages hoisted to the root node_modules.
+publicHoistPattern:
+  - '*eslint*'
+  - '*prettier*'
+  - 'electron'
+  - '@electron/*'
+  - '@electron-forge/*'
+
+# Security fixes for transitive dependencies whose parents pin a vulnerable range.
+# Each override is scoped to the vulnerable versions only. Drop an entry once the
+# parent ships a release that depends on a fixed version.
+overrides:
+  # GHSA-w3rx-r6r6-pgpr, via appdmg (DMG maker). 2.x reads files through
+  # image-size/fromFile; patches/appdmg@0.6.6.patch switches appdmg to it.
+  'image-size@>=0.6.3 <2.0.3': ^2.0.3
+  # GHSA-g3hv-75wg-m249, via eslint, typescript-eslint, @electron/asar and glob.
+  'minimatch@>=7.0.0 <11.0.1': ^11.0.5
+  # GHSA-3g3m-2fjr-6pw4, via @electron/asar and the Storybook docgen plugin.
+  'glob@>=9.0.0 <14.0.2': ^14.0.4
+  # GHSA-67mh-4wv8-2f99 (dev server only), via drizzle-kit's legacy loader.
+  # Same version drizzle-kit already uses directly.
+  'esbuild@<0.25.0': ^0.25.12
+  # GHSA-238p-pmpm-9mq7, via the workbench's markdown math support.
+  'katex@>=0.11.0 <0.18.2': ^0.18.2
+
+patchedDependencies:
+  appdmg@0.6.6: patches/appdmg@0.6.6.patch

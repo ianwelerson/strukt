@@ -1,0 +1,403 @@
+/* The mock's usage dialog (.utiles, .utable, .ur, .ugrid, .ulist, .ul, .ucost, .ubar). */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-7);
+  max-height: calc(100vh - 260px);
+  overflow-y: auto;
+}
+.period {
+  display: flex;
+  justify-content: flex-end;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-4);
+}
+.tile {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: var(--s-5) var(--s-6);
+  min-width: 0;
+}
+.k {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v {
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--fg-hi);
+  margin-top: 2px;
+}
+.v small {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  font-weight: 400;
+}
+.uk {
+  display: block;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  margin-top: 6px;
+}
+.bar {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+  margin-top: 9px;
+}
+.bar b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--blue);
+}
+.meter {
+  margin-top: 9px;
+}
+.set {
+  display: block;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--t-meta);
+  color: var(--accent);
+  cursor: pointer;
+}
+.set:hover {
+  text-decoration: underline;
+}
+.lbl {
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.table,
+.list {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  margin-top: var(--s-3);
+}
+.ur {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr 1.6fr;
+  gap: var(--s-5);
+  align-items: center;
+  padding: var(--s-4) 14px;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-body);
+}
+.ur.h {
+  border-top: 0;
+  background: var(--well);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.ur b {
+  color: var(--fg-hi);
+  font-weight: 500;
+  display: block;
+}
+.ur small {
+  color: var(--fg-lo);
+  font-size: var(--t-label);
+}
+.mono {
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg);
+}
+.cost {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.cost i {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--blue);
+  min-width: 2px;
+}
+.cost b {
+  font: 600 var(--t-body) var(--font-mono);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.ul {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 9px 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  text-align: left;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.ul:first-child {
+  border-top: 0;
+}
+button.ul {
+  cursor: pointer;
+}
+button.ul:hover {
+  background: var(--hover);
+}
+.nm {
+  flex: 1;
+  min-width: 0;
+  color: var(--fg-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nm small {
+  display: block;
+  color: var(--fg-lo);
+  font-size: var(--t-label);
+}
+.ul > b {
+  font: 600 var(--t-body) var(--font-mono);
+  color: var(--fg-hi);
+}
+.ubar {
+  width: 90px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+.ubar i {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+}
+.prov {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background: var(--well);
+  color: var(--fg-hi);
+  font-size: var(--t-label);
+  font-weight: 600;
+}
+.empty {
+  padding: var(--s-5) 14px;
+  color: var(--fg-lo);
+  font-size: var(--t-body);
+}
+.foot {
+  margin-right: auto;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+button.ul:disabled {
+  cursor: default;
+}
+button.ul:disabled:hover {
+  background: none;
+}
+
+/* Plan limits: one row per window the plan has. */
+.limit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 2fr) 48px 130px;
+  gap: var(--s-5);
+  align-items: center;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-body);
+}
+.limit:first-child {
+  border-top: 0;
+}
+.limit > b {
+  font: 600 var(--t-body) var(--font-mono);
+  color: var(--fg-hi);
+  text-align: right;
+}
+.reset {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  white-space: nowrap;
+}
+
+/* Who started it: one stacked bar, two parts, a legend with values. */
+.split {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin-top: var(--s-3);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--track);
+}
+.split i {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+  transition: flex-grow 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .split i {
+    transition: none;
+  }
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-7);
+  margin-top: var(--s-3);
+  font-size: var(--t-meta);
+  color: var(--fg);
+}
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.legend b {
+  font: 600 var(--t-meta) var(--font-mono);
+  color: var(--fg-hi);
+}
+.legend small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.legend .legendNote {
+  margin-left: auto;
+  color: var(--fg-lo);
+}
+
+/* Where it went: a card per group, like the project page's cards. */
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  /* A tall card never stretches its neighbor. */
+  align-items: start;
+  margin-top: var(--s-3);
+}
+/* Projects flow in two columns, so a short card doesn't leave a gap beside a tall one. */
+.projects {
+  columns: 2;
+  column-gap: 14px;
+  margin-top: 14px;
+}
+.projects > .group {
+  break-inside: avoid;
+  margin-bottom: 14px;
+}
+.group {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.gh {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.gh .nm {
+  font-size: var(--t-section);
+  font-weight: 600;
+}
+.gh .nm small {
+  font-weight: 400;
+  font-size: var(--t-meta);
+}
+.total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+}
+.total b {
+  font: 600 var(--t-body) var(--font-mono);
+  color: var(--fg-hi);
+}
+.total small {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.gic,
+.ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 6px;
+  background: var(--well);
+  border: 1px solid var(--line-2);
+  color: var(--fg);
+}
+.gic {
+  width: 24px;
+  height: 24px;
+}
+.ic {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+.sec {
+  display: flex;
+  flex-direction: column;
+}
+.sech {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.subtotal {
+  margin-left: auto;
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg-lo);
+}
+.rows {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: var(--s-2);
+}
+.rows .ul {
+  padding: 7px 12px;
+}
+.rows .ul > b {
+  font: 500 var(--t-meta) var(--font-mono);
+}
+.limitMeter {
+  width: 100%;
+}

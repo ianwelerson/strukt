@@ -1,0 +1,1 @@
+ALTER TABLE `home_chapters` ADD `effort` text;

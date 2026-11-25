@@ -1,0 +1,50 @@
+/*
+ * A service's logo on a small tile. The brand color is set per logo (--logo-dark, --logo-light)
+ * only where it reads on the tile; otherwise the mark takes the theme's foreground.
+ */
+.logo {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  vertical-align: middle;
+  border-radius: calc(var(--logo-size, 18px) * 0.28);
+  background: var(--well);
+  color: var(--logo-dark, var(--fg-hi));
+  overflow: hidden;
+  line-height: 1;
+}
+:global(:root[data-theme='light']) .logo,
+:global(:root[data-theme='light']) .svgLogo {
+  color: var(--logo-light, var(--fg-hi));
+}
+.logo svg {
+  width: 66%;
+  height: 66%;
+  fill: currentColor;
+}
+.logo img {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
+/* Initials: marks drawn in a square, not text to read (DESIGN.md), so they may be small. */
+.letters {
+  color: var(--fg-hi);
+  font: 600 calc(var(--logo-size, 18px) * 0.44) / 1 var(--font-ui);
+  letter-spacing: -0.02em;
+}
+
+.svgLogo {
+  color: var(--logo-dark, var(--fg-hi));
+}
+.svgLogo svg path {
+  fill: currentColor;
+}
+.tile {
+  fill: var(--well);
+}
+.svgText {
+  fill: var(--fg-hi);
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
