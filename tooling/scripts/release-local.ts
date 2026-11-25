@@ -51,13 +51,14 @@ import { findMade, makeNames } from './check-make.mjs';
 // @ts-expect-error: a plain ESM script with no types.
 import * as notes from './release-notes.mjs';
 
-const { channel, notCheckedSection, parseVersion, releaseNotes, releaseProblems, servicesSection } =
+const { channel, macTag, notCheckedSection, parseVersion, releaseNotes, releaseProblems, servicesSection } =
   notes as {
     channel: (version: string) => 'test' | 'stable';
+    macTag: (version: string, legacyTagExists?: boolean) => string;
     notCheckedSection: (why: string) => string;
     parseVersion: (input: unknown) => string | null;
     releaseNotes: (changelog: string, version: string) => string;
-    releaseProblems: (state: RepoState & { version: string; changelog: string }) => string[];
+    releaseProblems: (state: RepoState & { version: string; changelog: string; tag?: string }) => string[];
     servicesSection: (tagMessage: string) => string;
   };
 
@@ -353,8 +354,9 @@ export function releaseChecks(
   state: RepoState & { fetched: boolean },
   version: string,
   changelog: string,
+  tag = macTag(version),
 ): Check[] {
-  const problems = releaseProblems({ ...state, version, changelog });
+  const problems = releaseProblems({ ...state, version, changelog, tag });
   const rows: Check[] = [];
   if (!state.fetched)
     rows.push({ ok: false, text: "Couldn't fetch origin.", fix: 'Check the network and git remote -v.' });
@@ -370,10 +372,10 @@ export function releaseChecks(
   row(has('main differs'), `main is origin/main (${state.head.slice(0, 8)}).`);
   row(has('CHANGELOG.md'), `CHANGELOG.md has notes for ${version}.`);
   row(
-    has(`v${version} exists`),
+    has(`${tag} exists`),
     state.tagCommit
-      ? `v${version} is already on this commit: a re-run, nothing is tagged again.`
-      : `v${version} is free.`,
+      ? `${tag} is already on this commit: a re-run, nothing is tagged again.`
+      : `${tag} is free.`,
   );
   return rows;
 }
@@ -571,11 +573,13 @@ class Stop extends Error {}
 async function main(argv: string[]): Promise<number> {
   const options = parseOptions(argv);
   const { version } = options;
-  const tag = `v${version}`;
   const test = channel(version) === 'test';
   const redactor = new Redactor();
   const say = (text = '') => process.stdout.write(`${redactor.values(text)}\n`);
   const run: Run = (cmd, args, o) => runSync(cmd, args, o);
+  // Mac releases tag mac-v<version> (ADR 0072). A version tagged v<version> before keeps it.
+  const legacy = run('git', ['tag', '--list', `v${version}`]).stdout.trim() !== '';
+  const tag = macTag(version, legacy);
 
   say(
     `Release ${version} from this Mac${options.dryRun ? ' (dry run: nothing is built, tagged, published or uploaded)' : ''}.`,
@@ -584,7 +588,7 @@ async function main(argv: string[]): Promise<number> {
   // 1. Checks
   const changelog = readFileSync(path.join(REPO, 'CHANGELOG.md'), 'utf8');
   const state = readRepo(run, tag);
-  const repoChecks = releaseChecks(state, version, changelog);
+  const repoChecks = releaseChecks(state, version, changelog, tag);
   const machine = machineChecks(
     { platform: process.platform, arch: process.arch, env: process.env, run },
     options,

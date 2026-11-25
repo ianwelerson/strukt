@@ -71,7 +71,7 @@ describe('release checks', () => {
   it('passes main at origin/main with notes and a free tag', () => {
     const rows = releaseChecks(base, '0.9.1-alpha.1', CHANGELOG);
     expect(rows.every((r) => r.ok)).toBe(true);
-    expect(rows.map((r) => r.text)).toContain('v0.9.1-alpha.1 is free.');
+    expect(rows.map((r) => r.text)).toContain('mac-v0.9.1-alpha.1 is free.');
   });
 
   it('allows a re-run when the tag is already on this commit', () => {
@@ -99,8 +99,20 @@ describe('release checks', () => {
       'There are uncommitted changes. Commit or stash them first.',
       'main differs from origin/main. Push or pull first.',
       'CHANGELOG.md has no "## 0.9.2" section. Add the version\'s notes first.',
-      'v0.9.2 exists already, on another commit (bbbbbbbb). A tag never moves: release a new version.',
+      'mac-v0.9.2 exists already, on another commit (bbbbbbbb). A tag never moves: release a new version.',
     ]);
+  });
+
+  it('keeps the v tag of a version tagged before per-product tags', () => {
+    const rows = releaseChecks(
+      { ...base, tagCommit: HEAD },
+      '0.1.0-alpha',
+      '## 0.1.0-alpha\n\n- First',
+      'v0.1.0-alpha',
+    );
+    expect(rows.at(-1)?.text).toBe(
+      'v0.1.0-alpha is already on this commit: a re-run, nothing is tagged again.',
+    );
   });
 
   it('reads the repo through git after fetching tags', () => {

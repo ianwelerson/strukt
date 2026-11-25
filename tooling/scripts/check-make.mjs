@@ -73,7 +73,7 @@ export function parseArgs(argv) {
   if (!arch) throw new Error('Give the Mac type: --arch arm64 or --arch x64.');
   return {
     dir: path.resolve(positional[0]),
-    version: options.version.replace(/^v/, ''),
+    version: options.version.replace(/^(mac-)?v/, ''),
     build: options.build,
     arch,
     signed: yesNo(options.signed, 'signed'),

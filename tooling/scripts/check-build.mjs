@@ -183,7 +183,7 @@ export function parseArgs(argv) {
   if (!options.version) throw new Error('Give the version the app must report: --version <v>.');
   return {
     dmg: path.resolve(positional[0]),
-    version: options.version.replace(/^v/, ''),
+    version: options.version.replace(/^(mac-)?v/, ''),
     build: options.build,
     signed: yesNo(options.signed, 'signed'),
     arch: archOption(options.arch),

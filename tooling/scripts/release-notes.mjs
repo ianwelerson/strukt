@@ -17,11 +17,20 @@ import { fileURLToPath } from 'node:url';
 
 export const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
-/** `0.9.1-alpha.1` from `v0.9.1-alpha.1` or `0.9.1-alpha.1`; null for anything else. */
+/**
+ * Each product tags its own releases (ADR 0072): the Mac app `mac-v<version>`, the Orca plugins
+ * `v<version>` on the release/orca branch. Versions tagged `v<version>` before that keep their tag.
+ */
+export const MAC_TAG_PREFIX = 'mac-v';
+/** The tag a Mac release of `version` gets, or keeps when it was tagged before per-product tags. */
+export const macTag = (version, legacyTagExists = false) =>
+  legacyTagExists ? `v${version}` : `${MAC_TAG_PREFIX}${version}`;
+
+/** `0.9.1-alpha.1` from `mac-v0.9.1-alpha.1`, `v0.9.1-alpha.1` or `0.9.1-alpha.1`; null for anything else. */
 export function parseVersion(input) {
   const version = String(input ?? '')
     .trim()
-    .replace(/^v/, '');
+    .replace(/^(mac-)?v/, '');
   return VERSION.test(version) ? version : null;
 }
 
@@ -60,7 +69,16 @@ export function missingSection(version) {
  * `pnpm release:local` check it: on main, nothing uncommitted, main the same as origin/main, a
  * changelog section, and its tag free or already on this commit (a re-run). Empty when it can go.
  */
-export function releaseProblems({ version, branch, dirty, head, originMain, changelog, tagCommit }) {
+export function releaseProblems({
+  version,
+  branch,
+  dirty,
+  head,
+  originMain,
+  changelog,
+  tagCommit,
+  tag = macTag(version),
+}) {
   const problems = [];
   if (branch !== 'main') problems.push('Release from main. Switch to main first.');
   if (dirty) problems.push('There are uncommitted changes. Commit or stash them first.');
@@ -68,7 +86,7 @@ export function releaseProblems({ version, branch, dirty, head, originMain, chan
   if (!notesHeading(changelog, version)) problems.push(missingSection(version));
   if (tagCommit && tagCommit !== head)
     problems.push(
-      `v${version} exists already, on another commit (${tagCommit.slice(0, 8)}). A tag never moves: release a new version.`,
+      `${tag} exists already, on another commit (${tagCommit.slice(0, 8)}). A tag never moves: release a new version.`,
     );
   return problems;
 }

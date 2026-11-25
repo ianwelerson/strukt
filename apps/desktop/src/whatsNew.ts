@@ -47,7 +47,7 @@ export function onLaunch(
 /** Keeps a downloaded update's notes for the launch that runs it. */
 export const onDownloaded = (record: WhatsNewRecord, version: string, notes: string): WhatsNewRecord => ({
   ...record,
-  downloaded: { version: version.replace(/^v/, ''), notes: cleanNotes(notes) },
+  downloaded: { version: version.replace(/^(mac-)?v/, ''), notes: cleanNotes(notes) },
 });
 
 export function readRecord(file: string): WhatsNewRecord {

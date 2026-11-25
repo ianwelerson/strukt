@@ -25,7 +25,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { channel, notCheckedSection, parseVersion, releaseProblems } from './release-notes.mjs';
+import { channel, macTag, notCheckedSection, parseVersion, releaseProblems } from './release-notes.mjs';
 
 const args = process.argv.slice(2);
 const yes = args.includes('--yes');
@@ -55,7 +55,7 @@ if (!GITHUB_BUILDS)
   fail(
     `Release builds on GitHub are off (ADR 0037), so a tag alone releases nothing. Run pnpm release:local ${version}: it checks, builds, tags and publishes from this Mac.`,
   );
-const tag = `v${version}`;
+const tag = macTag(version);
 
 git('fetch', '--quiet', '--tags', 'origin');
 const head = git('rev-parse', 'HEAD');
