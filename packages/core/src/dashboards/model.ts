@@ -65,6 +65,30 @@ function schemaOf(fields: readonly string[]) {
   };
 }
 
+/**
+ * What a model reading asks, for any way of reaching a small model: the instructions, the prompt
+ * with the raw result (cut at MODEL_READ_MAX_CHARS) and the JSON Schema the answer must follow.
+ */
+export function modelReadPrompt({
+  fields,
+  result,
+  what,
+}: Pick<ModelReadRequest, 'fields' | 'result' | 'what'>): {
+  system: string;
+  prompt: string;
+  schema: Record<string, unknown>;
+} {
+  const raw = (result.structured !== undefined ? JSON.stringify(result.structured) : result.text).slice(
+    0,
+    MODEL_READ_MAX_CHARS,
+  );
+  return {
+    system: SYSTEM,
+    prompt: `Fields: ${fields.join(', ')}\n\nThe output of ${what}:\n<output>\n${raw}\n</output>`,
+    schema: schemaOf(fields),
+  };
+}
+
 const isScalar = (v: unknown) =>
   v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
 
@@ -106,18 +130,9 @@ export function smallModelReader(deps: {
           'UNAVAILABLE',
           'Reading a source with AI needs Claude connected in Settings › Connections.',
         );
-      const raw = (result.structured !== undefined ? JSON.stringify(result.structured) : result.text).slice(
-        0,
-        MODEL_READ_MAX_CHARS,
-      );
       const answer = await completeTracked(
         small,
-        {
-          system: SYSTEM,
-          prompt: `Fields: ${fields.join(', ')}\n\nThe output of ${what}:\n<output>\n${raw}\n</output>`,
-          schema: schemaOf(fields),
-          maxTokens: 4000,
-        },
+        { ...modelReadPrompt({ fields, result, what }), maxTokens: 4000 },
         deps.calls,
         { name: 'dashboard reading', purpose: 'dashboard', projectId },
       );
