@@ -1,0 +1,255 @@
+{
+  "manifestVersion": 2,
+  "id": "strukt-engine",
+  "name": "Strukt Engine",
+  "version": "0.1.0",
+  "description": "Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces.",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.259"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "dist/worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "strukt",
+        "title": "Strukt",
+        "icon": "layers",
+        "entry": "dist/strukt/index.html",
+        "ui": "html"
+      }
+    ],
+    "commands": [
+      {
+        "id": "strukt.openBoard",
+        "title": "Strukt: Open the board"
+      },
+      {
+        "id": "strukt.startNext",
+        "title": "Strukt: Start the next queued item if it may"
+      },
+      {
+        "id": "strukt.toggleQueue",
+        "title": "Strukt: Pause or run the queue"
+      }
+    ],
+    "events": [
+      {
+        "on": "agent.status.changed"
+      },
+      {
+        "on": "workspace.created"
+      },
+      {
+        "on": "workspace.removed"
+      }
+    ],
+    "hooks": [
+      {
+        "event": "agent.launch.before"
+      },
+      {
+        "event": "workspace.create.after"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "memory",
+        "text": "Strukt",
+        "icon": "gauge",
+        "tooltip": "Strukt memory and work slots",
+        "command": "strukt.startNext"
+      }
+    ],
+    "settings": [
+      {
+        "key": "featureQueue",
+        "title": "Queued",
+        "description": "Your queue of briefs, started as workspaces when memory and a work slot allow. Off: hidden and idle.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "featurePhases",
+        "title": "Workflows",
+        "description": "Workspaces follow their project's workflow: scope, build, inspect, open a PR, confirm, wrap up. Off: hidden and idle.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "featureMemory",
+        "title": "Memory governor",
+        "description": "Start queued work only when memory has room, and act under pressure. Off: work slots alone set the pace.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "startAt",
+        "title": "Base the next one on (% free)",
+        "type": "number",
+        "default": 40,
+        "minimum": 5,
+        "maximum": 95,
+        "description": "Auto starts more work only while at least this much memory is free."
+      },
+      {
+        "key": "tightBelow",
+        "title": "Tight under (% free)",
+        "type": "number",
+        "default": 25,
+        "minimum": 3,
+        "maximum": 90,
+        "description": "New work waits, sub-agents take turns and idle VS Code servers go to sleep."
+      },
+      {
+        "key": "criticalBelow",
+        "title": "Critical under (% free)",
+        "type": "number",
+        "default": 12,
+        "minimum": 2,
+        "maximum": 80,
+        "description": "A turn in the heaviest workspace stops and the heaviest tool runs pause."
+      },
+      {
+        "key": "emergencyBelow",
+        "title": "Emergency under (% free)",
+        "type": "number",
+        "default": 6,
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Still this low 25 s later: paused runs are stopped."
+      },
+      {
+        "key": "swapAt",
+        "title": "Swap matters from (% used)",
+        "description": "Swap this high on top of critical pressure means an emergency.",
+        "type": "number",
+        "default": 80,
+        "minimum": 10,
+        "maximum": 100
+      },
+      {
+        "key": "pacing",
+        "title": "Pace work by memory",
+        "description": "Strukt holds, pauses and stops work when memory runs low. Off, it only watches, and work slots set the pace.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "slotsMode",
+        "title": "Running workspaces",
+        "type": "string",
+        "enum": ["auto", "fixed"],
+        "enumLabels": ["Auto: sizes by memory, up to the number", "Fixed: exactly the number"],
+        "default": "auto"
+      },
+      {
+        "key": "slotsCeiling",
+        "title": "Auto ceiling",
+        "type": "integer",
+        "default": 4,
+        "minimum": 1,
+        "maximum": 16
+      },
+      {
+        "key": "slotsFixed",
+        "title": "Fixed count",
+        "type": "integer",
+        "default": 4,
+        "minimum": 1,
+        "maximum": 16
+      },
+      {
+        "key": "freezeMinMb",
+        "title": "Smallest process group worth pausing (MB)",
+        "type": "integer",
+        "default": 200,
+        "minimum": 50,
+        "maximum": 4096,
+        "description": "Under critical memory, smaller test runs and builds keep running."
+      },
+      {
+        "key": "checksCommand",
+        "title": "Local checks command",
+        "description": "Runs on the exact commit before an agent may push. Empty means you push and open the PR yourself.",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "defaultAgent",
+        "title": "Default agent",
+        "type": "string",
+        "enum": ["claude", "codex"],
+        "enumLabels": ["Claude Code", "Codex"],
+        "default": "claude"
+      },
+      {
+        "key": "subAgents",
+        "title": "Sub-agents at once",
+        "description": "In each workspace, for Claude Code. Fewer when memory is tight. 0 turns them off.",
+        "type": "number",
+        "default": 3,
+        "minimum": 0,
+        "maximum": 16
+      },
+      {
+        "key": "warnHeavyTerminals",
+        "title": "Mark heavy terminals",
+        "description": "A workspace whose terminals use more than 10% of memory (4% when tight) is marked. Terminals are never paused.",
+        "type": "boolean",
+        "default": true
+      }
+    ],
+    "customEditors": [
+      {
+        "id": "board",
+        "title": "Strukt board",
+        "extensions": [".strukt-board"],
+        "entry": "dist/board/index.html",
+        "priority": "default",
+        "contentKind": "text",
+        "frame": "isolated"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "strukt.openBoard",
+        "key": "Mod+Alt+B"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "workspace:create"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "agent:launch"
+    },
+    {
+      "kind": "terminal:send"
+    },
+    {
+      "kind": "notifications:show"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "secrets:own"
+    }
+  ]
+}

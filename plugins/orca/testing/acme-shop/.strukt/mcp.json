@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "servers": {
+    "acme-ops": {
+      "title": "Acme Ops (mock)",
+      "command": "node",
+      "args": ["scripts/acme-ops-mcp.mjs"]
+    }
+  }
+}

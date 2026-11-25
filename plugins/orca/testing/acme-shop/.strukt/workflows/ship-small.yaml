@@ -1,0 +1,14 @@
+name: Ship small
+description: Plan, build with one commit, local checks, then a draft PR.
+phases:
+  - name: Plan
+    instructions: Keep the change under 200 lines. Say which file you touch first.
+  - name: Implement
+  - name: Review
+    gates:
+      - review
+  - name: Draft PR
+    gates:
+      - local_checks
+      - one_commit
+  - name: Hand-off

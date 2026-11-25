@@ -13,6 +13,9 @@ coverage/
 # The pinned editor server tarball, fetched by `pnpm install` (packages/editor/scripts)
 packages/editor/editor-server/
 
+# Orca's plugin typings, written by `orca plugin types`
+plugins/*/*/.orca/
+
 # Electron
 apps/desktop/out/
 apps/desktop/make/

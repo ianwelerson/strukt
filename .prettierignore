@@ -19,3 +19,6 @@ packages/editor/test/fixtures/vscode/
 apps/desktop/e2e/fixtures/
 # Design files keep the canvas format they were made in.
 docs/design/
+# Orca's plugin typings, written by `orca plugin types`.
+plugins/orca/shared/orca-types/
+**/.orca/

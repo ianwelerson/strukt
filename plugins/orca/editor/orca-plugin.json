@@ -1,0 +1,92 @@
+{
+  "manifestVersion": 2,
+  "id": "strukt-editor",
+  "name": "Strukt Editor",
+  "version": "0.1.0",
+  "description": "VS Code (VSCodium) for the workspace in focus, in an Orca tab, following Orca's theme. Extensions from Open VSX.",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.259"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "dist/worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "editor",
+        "title": "VS Code",
+        "icon": "code",
+        "entry": "dist/panel/index.html",
+        "ui": "html"
+      }
+    ],
+    "commands": [
+      {
+        "id": "strukt.editor.open",
+        "title": "Strukt: Open this workspace in VS Code",
+        "when": "workspace"
+      },
+      {
+        "id": "strukt.editor.stopAll",
+        "title": "Strukt: Stop every VS Code server"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "strukt.editor.open",
+        "key": "Mod+Alt+E",
+        "when": "workspace"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "vscode",
+        "text": "VS Code",
+        "icon": "code",
+        "tooltip": "Open this workspace in VS Code",
+        "command": "strukt.editor.open"
+      }
+    ],
+    "settings": [
+      {
+        "key": "vscodiumVersion",
+        "title": "VSCodium version",
+        "description": "The VSCodium web server release to install.",
+        "type": "string",
+        "default": "1.143.17232"
+      },
+      {
+        "key": "idleMinutes",
+        "title": "Stop an idle server after (minutes)",
+        "description": "0 keeps them running.",
+        "type": "integer",
+        "default": 20,
+        "minimum": 0,
+        "maximum": 1440
+      },
+      {
+        "key": "localBuild",
+        "title": "Use a build already on this Mac",
+        "description": "A folder with bin/codium-server, cloned instead of downloading.",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "showSourceControl",
+        "title": "Show the Source Control tab",
+        "description": "Off: branches, commits and pushes are Orca's, and VS Code keeps only the change markers and the branch name.",
+        "type": "boolean",
+        "default": false
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "settings:own"
+    }
+  ]
+}

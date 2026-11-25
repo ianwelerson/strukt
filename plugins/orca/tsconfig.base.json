@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "preserveSymlinks": false,
+    "paths": {
+      "@strukt/orca-shared/*": ["./shared/src/*"],
+      "@strukt/ui-kit/dashboard": ["../../packages/ui-kit/src/dashboard/index.ts"],
+      "@strukt/shared/browser": ["../../packages/shared/src/browser.ts"],
+      "@strukt/governor/*": ["../../packages/governor/src/*"],
+      "@strukt/core/*": ["../../packages/core/src/*"],
+      "@strukt/provider-mcp/*": ["../../packages/provider-mcp/src/*"],
+      "@strukt/provider-linear/*": ["../../packages/provider-linear/src/*"],
+      "@strukt/native-darwin/*": ["../../packages/native-darwin/src/*"],
+      "@strukt/shared/*": ["../../packages/shared/src/*"]
+    }
+  }
+}

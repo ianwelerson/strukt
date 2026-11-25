@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "id": "ops",
+  "title": "Production",
+  "description": "Deploys, services, incidents and errors for acme-shop. Mock data from the acme-ops server.",
+  "refresh": "1m",
+  "sources": {
+    "deploys": {
+      "server": "acme-ops",
+      "tool": "list_deploys",
+      "read": { "from": "structured", "path": "$.rows" },
+      "link": "url"
+    },
+    "status": {
+      "server": "acme-ops",
+      "tool": "service_status",
+      "read": { "from": "structured", "path": "$.rows" },
+      "link": "url"
+    },
+    "incidents": {
+      "server": "acme-ops",
+      "tool": "list_incidents",
+      "read": { "from": "structured", "path": "$.rows" }
+    },
+    "metrics": {
+      "server": "acme-ops",
+      "tool": "daily_metrics",
+      "args": { "days": 14 },
+      "read": { "from": "structured", "path": "$.rows" },
+      "refresh": "5m"
+    },
+    "budget": {
+      "server": "acme-ops",
+      "tool": "error_budget",
+      "read": { "from": "structured", "path": "$.rows" },
+      "refresh": "15m"
+    },
+    "support": {
+      "server": "acme-ops",
+      "tool": "support_queue",
+      "read": { "from": "structured", "path": "$.rows" }
+    }
+  },
+  "widgets": [
+    {
+      "id": "s-now",
+      "type": "section",
+      "x": 0,
+      "y": 0,
+      "w": 12,
+      "h": 1,
+      "props": { "title": "Right now", "note": "Refreshes every minute" }
+    },
+    {
+      "id": "services",
+      "type": "status",
+      "x": 0,
+      "y": 1,
+      "w": 4,
+      "h": 3,
+      "data": { "source": "status" },
+      "props": {
+        "label": "Services",
+        "name": "name",
+        "state": "state",
+        "value": "uptime",
+        "statusMap": { "operational": "ok", "degraded": "warn", "down": "bad" }
+      }
+    },
+    {
+      "id": "deploys-count",
+      "type": "stat",
+      "x": 4,
+      "y": 1,
+      "w": 2,
+      "h": 2,
+      "data": { "source": "deploys", "reduce": { "op": "count", "as": "value" } },
+      "props": { "label": "Recent deploys" }
+    },
+    {
+      "id": "deploys-failed",
+      "type": "stat",
+      "x": 6,
+      "y": 1,
+      "w": 2,
+      "h": 2,
+      "data": {
+        "source": "deploys",
+        "filter": { "state": "ERROR" },
+        "reduce": { "op": "count", "as": "value" }
+      },
+      "props": { "label": "Failed deploys", "good": "low" }
+    },
+    {
+      "id": "budget",
+      "type": "progress",
+      "x": 8,
+      "y": 1,
+      "w": 4,
+      "h": 2,
+      "data": { "source": "budget" },
+      "props": {
+        "label": "Error budget used",
+        "value": "used",
+        "maxField": "limit",
+        "unit": "%",
+        "note": "note"
+      }
+    },
+    {
+      "id": "incidents",
+      "type": "timeline",
+      "x": 4,
+      "y": 3,
+      "w": 8,
+      "h": 1,
+      "data": { "source": "incidents" },
+      "props": {
+        "label": "Incidents",
+        "time": "startedAt",
+        "end": "endedAt",
+        "title": "title",
+        "kind": "severity",
+        "kinds": [
+          { "value": "major", "label": "Major" },
+          { "value": "minor", "label": "Minor" }
+        ]
+      }
+    },
+    {
+      "id": "s-trend",
+      "type": "section",
+      "x": 0,
+      "y": 4,
+      "w": 12,
+      "h": 1,
+      "props": { "title": "Last 14 days" }
+    },
+    {
+      "id": "errors",
+      "type": "line",
+      "x": 0,
+      "y": 5,
+      "w": 6,
+      "h": 3,
+      "data": { "source": "metrics" },
+      "props": {
+        "label": "Errors per day",
+        "x": "day",
+        "series": [{ "field": "errors", "label": "Errors" }],
+        "markers": true
+      }
+    },
+    {
+      "id": "latency",
+      "type": "line",
+      "x": 6,
+      "y": 5,
+      "w": 6,
+      "h": 3,
+      "data": { "source": "metrics" },
+      "props": {
+        "label": "p95 latency (ms)",
+        "x": "day",
+        "series": [{ "field": "p95", "label": "p95" }],
+        "area": true
+      }
+    },
+    {
+      "id": "deploys",
+      "type": "table",
+      "x": 0,
+      "y": 8,
+      "w": 8,
+      "h": 4,
+      "data": { "source": "deploys", "sort": { "field": "createdAt", "dir": "desc" } },
+      "props": {
+        "label": "Deploys",
+        "columns": [
+          { "field": "service", "label": "Service" },
+          { "field": "branch", "label": "Branch" },
+          { "field": "author", "label": "By" },
+          { "field": "state", "label": "State", "status": true },
+          { "field": "durationMs", "label": "Took", "format": "duration" }
+        ],
+        "statusMap": { "READY": "ok", "BUILDING": "run", "ERROR": "bad", "CANCELED": "off" },
+        "limit": 8
+      }
+    },
+    {
+      "id": "support",
+      "type": "table",
+      "x": 8,
+      "y": 8,
+      "w": 4,
+      "h": 4,
+      "data": { "source": "support" },
+      "props": {
+        "label": "Support queue",
+        "columns": [
+          { "field": "priority", "label": "Priority" },
+          { "field": "open", "label": "Open", "format": "number" }
+        ]
+      }
+    }
+  ]
+}

@@ -37,6 +37,9 @@ export default tseslint.config(
       '.claude/worktrees/**',
       '.claude/skills/security-audit/**',
       'tooling/fixtures/**',
+      // Orca's plugin typings, written by `orca plugin types`.
+      '**/.orca/**',
+      'plugins/orca/shared/orca-types/**',
     ],
   },
   js.configs.recommended,
@@ -50,7 +53,7 @@ export default tseslint.config(
         typescript: {
           alwaysTryTypes: true,
           noWarnOnMultipleProjects: true,
-          project: ['packages/*/tsconfig.json', 'apps/*/tsconfig.json'],
+          project: ['packages/*/tsconfig.json', 'apps/*/tsconfig.json', 'plugins/*/*/tsconfig.json'],
         },
       },
     },

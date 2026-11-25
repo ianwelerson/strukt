@@ -1,0 +1,8 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "typeRoots": ["../shared/orca-types", "../../../node_modules/@types"],
+    "types": ["orca", "orca-host", "orca-frame", "orca-services", "node"]
+  },
+  "include": ["src/panel-html.tsx", "src/protocol.ts", "../shared/src/*.d.ts"]
+}

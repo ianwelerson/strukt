@@ -1,0 +1,1309 @@
+/* Strukt's UI-kit tokens drawn from Orca's theme: neutrals, text, lines and accent follow Orca;
+   status and series colors keep Strukt's own (they carry meaning). */
+:root {
+  --bg: var(--orca-background);
+  --nav: var(--orca-background);
+  --raised: var(--orca-card);
+  --raised-2: var(--orca-muted);
+  --input: var(--orca-background);
+  --hover: var(--orca-accent);
+  --sel: var(--orca-accent);
+  --line: var(--orca-border);
+  --line-2: var(--orca-input);
+  --line-3: var(--orca-input);
+  --fg: var(--orca-foreground);
+  --fg-hi: var(--orca-foreground);
+  --fg-lo: var(--orca-muted-foreground);
+  --muted: var(--orca-muted-foreground);
+  --panel: var(--orca-card);
+  --well: var(--orca-muted);
+  --track: var(--orca-muted);
+  --font-ui: var(--orca-font-sans);
+  --font-mono: var(--orca-font-mono);
+  --r-card: var(--orca-radius);
+}
+html,
+body {
+  margin: 0;
+  background: var(--orca-background);
+  color: var(--orca-foreground);
+  font: 14px/1.45 var(--orca-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.dash {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px 48px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+.dash-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dash-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 2px;
+  color: var(--orca-foreground);
+}
+.dash-meta {
+  font-size: 12px;
+  color: var(--orca-muted-foreground);
+}
+/* Orca's small outline button: h-7, rounded-md, hairline border, 12px text. */
+.dash-btn {
+  font: 500 12px/1 var(--orca-font-sans);
+  height: 28px;
+  padding: 0 10px;
+  color: var(--orca-foreground);
+  background: transparent;
+  border: 1px solid var(--orca-border);
+  border-radius: calc(var(--orca-radius) - 2px);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+.dash-btn:hover {
+  background: var(--orca-accent);
+}
+.dash-btn.primary {
+  background: var(--btn);
+  color: var(--on-btn);
+  border-color: transparent;
+}
+.dash-btn.primary:hover {
+  opacity: 0.9;
+}
+.dash-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.dash-btn:focus-visible {
+  outline: 2px solid var(--orca-ring);
+  outline-offset: 2px;
+}
+/* A notice: hairline box on the card surface, like Orca's inline callouts. */
+.dash-note {
+  border: 1px solid var(--orca-border);
+  background: var(--orca-card);
+  border-radius: var(--orca-radius);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.dash-note p {
+  margin: 0;
+  color: var(--orca-foreground);
+}
+.dash-note .lead {
+  font-weight: 600;
+  margin-right: 4px;
+}
+.dash-note.warn .lead {
+  color: var(--yellow-tx, var(--yellow));
+}
+.dash-note.bad .lead {
+  color: var(--orca-destructive);
+}
+.dash-note code {
+  font-family: var(--orca-font-mono);
+  font-size: 12px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--orca-muted);
+}
+.dash-issues {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--orca-muted-foreground);
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-btn {
+    transition: none;
+  }
+}
+
+/* ---------- frame: the dashboard, and the inspector beside it while a widget is selected ---------- */
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100vh;
+}
+.frame.inspecting {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+.inspector {
+  border-left: 1px solid var(--orca-border);
+  background: var(--orca-card);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+}
+.dash-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--orca-background);
+  margin: -20px -24px 0;
+  padding: 14px 24px 12px;
+  border-bottom: 1px solid var(--orca-border);
+}
+.head-text {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+.head-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.dash-btn.ghost {
+  border-color: transparent;
+  color: var(--orca-muted-foreground);
+}
+.dash-btn.ghost:hover:not(:disabled) {
+  color: var(--orca-foreground);
+}
+.dash-btn.danger {
+  color: var(--orca-destructive);
+  border-color: color-mix(in srgb, var(--orca-destructive) 40%, transparent);
+}
+
+/* Orca's segmented tabs: a muted track with the chosen tab raised. */
+.tabs,
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--orca-muted);
+  border-radius: calc(var(--orca-radius) - 2px);
+}
+.tabs button,
+.seg button {
+  font: 500 12px/1 var(--orca-font-sans);
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: calc(var(--orca-radius) - 4px);
+  background: transparent;
+  color: var(--orca-muted-foreground);
+  cursor: pointer;
+}
+.tabs button.on,
+.seg button.on {
+  background: var(--orca-background);
+  color: var(--orca-foreground);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+.tabs button:focus-visible,
+.seg button:focus-visible {
+  outline: 2px solid var(--orca-ring);
+  outline-offset: 1px;
+}
+
+/* ---------- empty states ---------- */
+.empty {
+  border: 1px dashed var(--orca-border);
+  border-radius: var(--orca-radius);
+  padding: 28px 20px;
+  text-align: center;
+}
+.empty.big {
+  padding: 64px 20px;
+}
+.empty h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.actions.center {
+  justify-content: center;
+  margin-top: 14px;
+}
+.hint {
+  font-size: 12px;
+  color: var(--orca-muted-foreground);
+  margin: 0;
+}
+.err {
+  font-size: 12px;
+  color: var(--orca-destructive);
+  margin: 0;
+}
+.okline {
+  font-size: 12px;
+  color: var(--green-tx, var(--green));
+  margin: 0;
+}
+
+/* ---------- connections ---------- */
+.conns {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 880px;
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.section-head h2 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.conn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card {
+  border: 1px solid var(--orca-border);
+  background: var(--orca-card);
+  border-radius: var(--orca-radius);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.card h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.who {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.who > div {
+  min-width: 0;
+}
+.detail {
+  display: block;
+  font: 12px/1.4 var(--orca-font-mono);
+  color: var(--orca-muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 560px;
+}
+.kind {
+  flex: none;
+  font: 600 10px/1 var(--orca-font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--orca-muted);
+  color: var(--orca-muted-foreground);
+  margin-top: 1px;
+}
+.kind.k-api {
+  color: var(--cyan-tx, var(--cyan));
+  background: color-mix(in srgb, var(--cyan) 14%, transparent);
+}
+.kind.k-command {
+  color: var(--purple-tx, var(--purple));
+  background: color-mix(in srgb, var(--purple) 14%, transparent);
+}
+.kind.k-url {
+  color: var(--blue-tx, var(--blue));
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+}
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 11px/1 var(--orca-font-sans);
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--orca-border);
+  color: var(--orca-muted-foreground);
+  white-space: nowrap;
+}
+.chip::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.8;
+}
+.chip.ok {
+  color: var(--green-tx, var(--green));
+}
+.chip.warn {
+  color: var(--yellow-tx, var(--yellow));
+}
+
+/* ---------- forms ---------- */
+.form {
+  gap: 12px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.field.grow {
+  flex: 1;
+}
+.field-label {
+  font: 500 12px/1.2 var(--orca-font-sans);
+  color: var(--orca-foreground);
+}
+.row2 {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.in {
+  font: 13px/1 var(--orca-font-sans);
+  height: 30px;
+  padding: 0 8px;
+  color: var(--orca-foreground);
+  background: var(--orca-background);
+  border: 1px solid var(--orca-input);
+  border-radius: calc(var(--orca-radius) - 2px);
+  min-width: 0;
+}
+.in:focus {
+  outline: none;
+  border-color: var(--orca-ring);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--orca-ring) 25%, transparent);
+}
+.in.mono,
+.mono {
+  font-family: var(--orca-font-mono);
+  font-size: 12px;
+}
+.small {
+  font-size: 12px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(160px, 2fr) auto auto;
+  gap: 6px;
+  align-items: center;
+}
+.secrets .pair {
+  grid-template-columns: minmax(120px, 1fr) minmax(160px, 2fr) auto;
+}
+.check {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--orca-muted-foreground);
+}
+@media (max-width: 720px) {
+  .frame.inspecting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inspector {
+    position: static;
+    height: auto;
+    border-left: 0;
+    border-top: 1px solid var(--orca-border);
+  }
+  .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ======================= layout v2: a header that keeps its shape, no reflow ======================= */
+.frame,
+.frame.inspecting {
+  display: block;
+  min-height: 100vh;
+}
+.dhead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--orca-background);
+  border-bottom: 1px solid var(--orca-border);
+  padding: 18px 32px 0;
+}
+.dhead-row {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+}
+.dhead .dash-title {
+  font-size: 16px;
+  margin: 0 0 4px;
+}
+.dhead .dash-meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.head-actions {
+  flex: none;
+  gap: 8px;
+}
+.head-actions .sep {
+  width: 1px;
+  height: 18px;
+  background: var(--orca-border);
+  margin: 0 4px;
+}
+.dtabs {
+  max-width: 1440px;
+  margin: 14px auto -1px;
+  display: flex;
+  gap: 4px;
+}
+.dtabs button {
+  font: 500 13px/1 var(--orca-font-sans);
+  color: var(--orca-muted-foreground);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 10px 12px 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dtabs button:hover {
+  color: var(--orca-foreground);
+}
+.dtabs button[aria-selected='true'] {
+  color: var(--orca-foreground);
+  border-bottom-color: var(--orca-foreground);
+}
+.dtabs button:focus-visible {
+  outline: 2px solid var(--orca-ring);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+.dtabs .badge {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--orca-muted);
+  color: var(--orca-muted-foreground);
+}
+.dash {
+  padding: 24px 32px 64px;
+  gap: 20px;
+}
+/* The inspector slides over the right edge, so the grid never reflows when you pick a widget. */
+.inspector {
+  position: fixed;
+  top: var(--head-h, 104px);
+  right: 0;
+  bottom: 0;
+  width: 360px;
+  height: auto;
+  z-index: 30;
+  box-shadow: -12px 0 32px rgb(0 0 0 / 0.25);
+  border-left: 1px solid var(--orca-border);
+  background: var(--orca-card);
+  overflow: auto;
+}
+.dash-note {
+  padding: 12px 14px;
+}
+
+/* ======================= connections ======================= */
+.conns {
+  max-width: none;
+  gap: 16px;
+}
+.lead-hint {
+  font-size: 13px;
+}
+.conn-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+  gap: 12px;
+}
+.conn-list .detail {
+  max-width: none;
+}
+.card {
+  padding: 16px 18px;
+  gap: 12px;
+}
+.card .actions {
+  margin-top: auto;
+}
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgb(0 0 0 / 0.45);
+  display: grid;
+  place-items: start center;
+  padding: 64px 24px;
+  overflow: auto;
+}
+.sheet {
+  width: min(640px, 100%);
+  background: var(--orca-card);
+  border: 1px solid var(--orca-border);
+  border-radius: calc(var(--orca-radius) + 2px);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.4);
+  padding: 22px 24px 18px;
+}
+.sheet .form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sheet-head h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sheet .seg {
+  display: flex;
+}
+.sheet .seg button {
+  flex: 1;
+  height: 28px;
+}
+/* Every kind's fields sit in a box of one height, so switching kinds doesn't move the buttons. */
+.kind-body {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sheet-foot {
+  border-top: 1px solid var(--orca-border);
+  padding-top: 14px;
+}
+.in,
+select.in {
+  height: 32px;
+}
+
+/* The Strukt mark before a title, as in every Strukt panel. */
+.titled {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.titled .sk-mark {
+  margin-top: 2px;
+}
+
+/* Building with AI */
+.ai-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 32px 32px;
+}
+.ai-goal {
+  margin: 0;
+  font-size: 13px;
+}
+.ai-change {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 12px;
+}
+.ai-change textarea {
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: var(--r-control, 6px);
+  border: 1px solid var(--line-ctl);
+  background: var(--input);
+  color: var(--fg);
+  resize: vertical;
+}
+.ai-change .muted {
+  margin: 0;
+  font-size: 12px;
+}
+.ai-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-lo);
+}
+.ai-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.ai-actions .grow {
+  flex: 1;
+}
+.ai-select {
+  font: inherit;
+  font-size: 12.5px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--r-control, 6px);
+  border: 1px solid var(--line-ctl);
+  background: var(--input);
+  color: var(--fg);
+}
+.ai-error {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--red-tx);
+}
+.ai-calls {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.ai-call {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.ai-call > div {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.ai-fields {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--fg-lo);
+  overflow-wrap: anywhere;
+}
+.muted {
+  color: var(--fg-lo);
+}
+
+/* Every dropdown: the arrow is drawn here, with room after it (the browser's sits on the edge). */
+select.in,
+.ai-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 30px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--fg-lo) 50%),
+    linear-gradient(135deg, var(--fg-lo) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 11px) 50%;
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+select.in,
+.ai-select:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Strukt's inspector fills the panel it opens in, on one background: its own width rule (288px
+   on narrower windows) left a strip of the panel's color beside it. */
+.inspector {
+  background: var(--orca-background);
+}
+.insp-body > :first-child {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+/* The widget editor's head: name, Close, and a tab per section. Only the open tab's section shows. */
+.insp-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--orca-background);
+  border-bottom: 1px solid var(--orca-border);
+}
+.insp-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 12px 8px 16px;
+}
+.insp-title b {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.insp-close {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  color: var(--orca-muted-foreground);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--orca-radius) - 4px);
+  cursor: pointer;
+}
+.insp-close:hover {
+  color: var(--orca-foreground);
+  background: var(--orca-accent);
+}
+.insp-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 12px;
+}
+.insp-tabs button {
+  font: 500 12.5px/1 var(--orca-font-sans);
+  height: 32px;
+  padding: 0 10px;
+  color: var(--orca-muted-foreground);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+.insp-tabs button:hover {
+  color: var(--orca-foreground);
+}
+.insp-tabs button.on {
+  color: var(--orca-foreground);
+  border-bottom-color: var(--accent, var(--orca-ring));
+}
+.insp-close:focus-visible,
+.insp-tabs button:focus-visible {
+  outline: 2px solid var(--orca-ring);
+  outline-offset: -2px;
+}
+/* Strukt's own head row (name and close) gives way to the one above. */
+.insp-body > aside > :first-child {
+  display: none;
+}
+.insp-body[data-tab='Component'] section[aria-label]:not([aria-label='Component']),
+.insp-body[data-tab='Props'] section[aria-label]:not([aria-label='Props']),
+.insp-body[data-tab='Link'] section[aria-label]:not([aria-label='Link']),
+.insp-body[data-tab='Source'] section[aria-label]:not([aria-label='Source']) {
+  display: none;
+}
+.insp-body * {
+  scroll-margin-top: 50px;
+}
+/* The tab already names the section. */
+.insp-body section[aria-label] > span:first-child {
+  display: none;
+}
+
+/* Editing the dashboard's title and description in the header */
+.meta-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  width: min(560px, 100%);
+}
+.meta-fields input {
+  font: inherit;
+  color: var(--orca-foreground);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: calc(var(--orca-radius) - 4px);
+  padding: 2px 6px;
+  margin-left: -7px;
+  min-width: 0;
+}
+.meta-fields input:hover {
+  border-color: var(--orca-border);
+}
+.meta-fields input:focus {
+  outline: none;
+  border-color: var(--orca-ring);
+  background: var(--orca-background);
+}
+.meta-title {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+}
+.meta-desc {
+  font-size: 12.5px !important;
+  color: var(--orca-muted-foreground) !important;
+}
+.meta-desc:focus {
+  color: var(--orca-foreground) !important;
+}
+
+/* Undo and Redo: an icon pair in one group, with their shortcuts in the tooltips */
+.undo-pair {
+  display: inline-flex;
+  border: 1px solid var(--orca-border);
+  border-radius: calc(var(--orca-radius) - 2px);
+  overflow: hidden;
+}
+.dash-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  color: var(--orca-foreground);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.dash-icon + .dash-icon {
+  border-left: 1px solid var(--orca-border);
+}
+.dash-icon:hover:not(:disabled) {
+  background: var(--orca-accent);
+}
+.dash-icon:disabled {
+  color: var(--orca-muted-foreground);
+  opacity: 0.45;
+  cursor: default;
+}
+.dash-icon:focus-visible {
+  outline: 2px solid var(--orca-ring);
+  outline-offset: -2px;
+}
+/* The title column takes the room the actions leave, so the fields aren't cut short. */
+.head-text.titled > div {
+  flex: 1 1 auto;
+}
+
+/* Light motion: the widget editor slides in, its tabs and the dashboard fade in, controls ease. */
+@keyframes dk-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dk-slide {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dk-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.inspector {
+  animation: dk-slide 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.insp-body section {
+  animation: dk-fade 0.16s ease-out both;
+}
+.ai-body > *,
+.ai-change,
+.dash-note {
+  animation: dk-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.dash-btn,
+.dash-icon,
+.insp-tabs button,
+.insp-close,
+.meta-fields input,
+select.in,
+.ai-select,
+.dtabs button {
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+.insp-tabs button {
+  transition:
+    color 0.14s ease,
+    border-color 0.18s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+/* A header with no tab row under it (the AI build page, Connections alone) keeps room below its description. */
+.dhead:not(:has(.dtabs)) {
+  padding-bottom: 16px;
+}
+
+.ai-needs {
+  border-color: var(--yellow-line);
+  background: var(--yellow-soft);
+}
+.ai-needs b {
+  font-size: 13px;
+}
+
+/* Building with AI: the page, the terminal bar, the skeleton, and the side column */
+.ai-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 18px;
+  align-items: start;
+  padding: 16px 32px 32px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+@media (max-width: 900px) {
+  .ai-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ai-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.ai-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: sticky;
+  top: calc(var(--head-h, 80px) + 12px);
+}
+.ai-rail .card {
+  padding: 14px;
+}
+.ai-rail h3 {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--orca-muted-foreground);
+}
+.ai-term {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--orca-radius);
+  background: var(--orca-card);
+  animation: dk-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.ai-term.needs {
+  border-color: var(--yellow-line);
+  background: var(--yellow-soft);
+}
+.ai-term-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+}
+.ai-term-text span {
+  color: var(--orca-muted-foreground);
+}
+.ai-term-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--yellow);
+  box-shadow: 0 0 0 0 var(--yellow);
+  animation: ai-pulse 1.6s ease-out infinite;
+}
+.ai-term-dot.calm {
+  background: var(--blue);
+  animation: ai-pulse-calm 2.2s ease-out infinite;
+}
+@keyframes ai-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--yellow) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--yellow) 0%, transparent);
+  }
+}
+@keyframes ai-pulse-calm {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--blue) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--blue) 0%, transparent);
+  }
+}
+.ai-sent {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+/* The skeleton: the shape of a dashboard, shimmering while it's built */
+.ai-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ai-skel-caption {
+  font-size: 12.5px;
+  color: var(--orca-muted-foreground);
+}
+.ai-skel-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.ai-skel-row:nth-of-type(3) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.sk-skel {
+  display: block;
+  border-radius: var(--orca-radius);
+  background: linear-gradient(90deg, var(--orca-muted) 0%, var(--orca-accent) 40%, var(--orca-muted) 80%);
+  background-size: 300% 100%;
+  animation: sk-shimmer 1.6s ease-in-out infinite;
+}
+.sk-skel.tile {
+  height: 84px;
+}
+.sk-skel.chart {
+  height: 220px;
+}
+.sk-skel.side {
+  height: 220px;
+}
+.sk-skel.table {
+  height: 160px;
+}
+@keyframes sk-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -50% 0;
+  }
+}
+
+/* Progress steps and the conversation */
+.ai-steps ol,
+.ai-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ai-steps li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+  color: var(--orca-muted-foreground);
+}
+.ai-steps li.on {
+  color: var(--orca-foreground);
+  font-weight: 500;
+}
+.ai-steps li.done {
+  color: var(--orca-foreground);
+}
+.ai-step-mark {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--orca-border);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.ai-steps li.done .ai-step-mark {
+  border-color: var(--green);
+  background: var(--green);
+  box-shadow: inset 0 0 0 3px var(--orca-card);
+}
+.ai-steps li.on .ai-step-mark {
+  border-color: var(--blue);
+  border-top-color: transparent;
+  animation: ai-spin 0.9s linear infinite;
+}
+@keyframes ai-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ai-timeline li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 10px;
+  border-left: 2px solid var(--orca-border);
+  font-size: 12.5px;
+  animation: dk-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.ai-timeline li.you {
+  border-left-color: var(--blue);
+}
+.ai-timeline li.plan {
+  border-left-color: var(--yellow);
+}
+.ai-timeline li.done {
+  border-left-color: var(--green);
+}
+.ai-who {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--orca-muted-foreground);
+}
+.ai-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--orca-border);
+  animation: dk-in 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.ai-ask textarea {
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: calc(var(--orca-radius) - 4px);
+  border: 1px solid var(--orca-border);
+  background: var(--orca-background);
+  color: var(--orca-foreground);
+  resize: vertical;
+}
+.ai-hint {
+  font-size: 11.5px;
+}
+.ai-ask-open {
+  margin-top: 12px;
+  width: 100%;
+}
+.ai-steps li.ready {
+  color: var(--orca-foreground);
+  font-weight: 500;
+}
+.ai-steps li.ready .ai-step-mark {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  box-shadow: inset 0 0 0 3px var(--orca-card);
+}
+
+.ai-modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--orca-background) 60%, transparent);
+  animation: sk-fade 0.16s ease both;
+}
+.ai-modal {
+  width: min(400px, calc(100vw - 32px));
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: dk-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.ai-modal h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.ai-modal p {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.dash-btn.danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--orca-background);
+}
+@keyframes sk-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-modal-back,
+  .ai-modal,
+  .sk-skel,
+  .ai-term-dot,
+  .ai-steps li.on .ai-step-mark {
+    animation: none;
+  }
+}
+
+.ai-removes {
+  border-color: var(--red);
+}
+.ai-removes ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--red-tx);
+}
+.ai-kept {
+  margin: 0;
+  font-size: 12.5px;
+}
+.ai-kept:empty {
+  display: none;
+}

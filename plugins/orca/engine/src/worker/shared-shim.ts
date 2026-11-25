@@ -1,0 +1,5 @@
+// '@strukt/shared' for the bundle: only the modules the reused engine code needs, so the
+// logger, config and Keychain code never come along.
+export * from '@strukt/shared/workflowSchema';
+export { StruktError, isStruktError, ERROR_CODES, type ErrorCode } from '@strukt/shared/errors';
+export { isCallStopped, isInterrupted } from '@strukt/shared/interrupt';

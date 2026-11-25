@@ -1,0 +1,15 @@
+# Changelog
+
+What changed in each version of Strukt Engine for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
+
+## 0.1.0
+
+The first release. It asks Orca for its own encrypted secrets, to keep a Linear API key.
+
+- **The queue.** Briefs start as workspaces when memory and a work slot allow, in your order. Each one can wait for other items or workspaces, has a size (guessed from its words, or yours) and can be paused on its own. Each project can have its own limit without holding up the others. A workspace built on a branch that merged moves onto its base after you confirm.
+- **Assigned to you.** GitHub issues (through `gh`) and Linear issues (with an API key in Orca's encrypted storage) offered to the queue, and briefs that add themselves on a schedule or when an item is assigned to you.
+- **Workspaces.** Every Orca workspace by project. Followed ones move through their project's workflow, with Large, Fast and Change workflow.
+- **Workflows.** Strukt's phases and requirements, from the repo's `.strukt/workflows/`, with the checks command run on the exact commit before an agent pushes.
+- **Memory.** Strukt's governor on this Mac's memory, read with tools that come with macOS. Act on pressure is off until you turn it on.
+- **Strukt in a bot.** An Orca bot can read Strukt and ask it to queue, start or pause work, each ask confirmed by you.
+- **The board.** Now, Workspaces, Queued, Workflows and Memory, in a full-size tab (⌘⌥B).

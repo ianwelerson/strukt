@@ -2,7 +2,7 @@
   "name": "strukt",
   "private": true,
   "type": "module",
-  "description": "Strukt: an open-source macOS code editor for running all your AI coding tasks at once, each in its own space, without freezing your Mac.",
+  "description": "Give your agents some structure. Open-source tooling for coding with AI agents: a memory-aware queue, workflows with phases and requirements, and repo dashboards.",
   "homepage": "https://strukt.app",
   "repository": {
     "type": "git",
@@ -39,7 +39,11 @@
     "release": "node tooling/scripts/release.mjs",
     "release:local": "tsx tooling/scripts/release-local.ts",
     "release:services": "tsx tooling/scripts/service-checks.ts",
-    "secrets:check": "node tooling/scripts/secrets.mjs"
+    "secrets:check": "node tooling/scripts/secrets.mjs",
+    "orca:build": "pnpm --filter \"./plugins/orca/*\" --if-present build",
+    "orca:test": "node tooling/scripts/orca-test.mjs",
+    "orca:types": "node tooling/scripts/orca-types.mjs",
+    "release:orca": "node tooling/scripts/release-orca.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",

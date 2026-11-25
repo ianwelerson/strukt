@@ -1,0 +1,253 @@
+#!/usr/bin/env node
+/**
+ * Releases Strukt for Orca plugins from this Mac (ADR 0072). Each plugin has its own version and
+ * changelog. Orca installs a plugin from a repo's files at a tag and never builds it, so a release
+ * commits the built plugin to the `release/orca` branch and tags that commit. `main` never holds
+ * built files.
+ *
+ *   pnpm release:orca engine 0.1.1 --dry-run     every check, then the plan; nothing is changed
+ *   pnpm release:orca engine 0.1.1               checks, builds, commits to release/orca, tags, asks before pushing
+ *   pnpm release:orca --check-only               builds every plugin as a release and runs the release check
+ *
+ * The release check: no source maps, nothing minified, a LICENSE, third-party notices, a changelog
+ * section for the version, the manifest valid (`orca plugin validate`), and Orca's install limits.
+ */
+import { spawnSync } from 'node:child_process';
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
+import { createInterface } from 'node:readline/promises';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const ORCA = process.env.ORCA ?? '/Applications/Orca.app/Contents/Resources/bin/orca';
+const PLUGINS = ['engine', 'dashboards', 'editor'];
+const BRANCH = 'release/orca';
+/** Orca's install limits: files and bytes per plugin, bytes per panel or editor entry. */
+export const LIMITS = { files: 2000, bytes: 50 * 1024 * 1024, entryBytes: 10 * 1024 * 1024 };
+/** What a release ships of a plugin's folder. Source, tests and Orca's typings stay on main. */
+const SHIPPED = [
+  'orca-plugin.json',
+  'package.json',
+  'README.md',
+  'CHANGELOG.md',
+  'LICENSE',
+  'dist',
+  'mcp',
+  'templates',
+];
+/**
+ * A long line full of statements means a script was minified. Long lines of data (an icon's SVG
+ * path, an inlined image) have no statements.
+ */
+const MINIFIED_LINE = 1500;
+
+const args = process.argv.slice(2);
+const flags = new Set(args.filter((a) => a.startsWith('--')));
+const [pluginArg, versionArg] = args.filter((a) => !a.startsWith('--'));
+
+const say = (t = '') => process.stdout.write(`${t}\n`);
+function stop(message) {
+  console.error(`\n${message}`);
+  process.exit(1);
+}
+const run = (cmd, a, o = {}) => spawnSync(cmd, a, { cwd: ROOT, encoding: 'utf8', ...o });
+const git = (...a) => {
+  const r = run('git', a);
+  if (r.status !== 0) stop(`git ${a.join(' ')} failed:\n${r.stderr}`);
+  return r.stdout.trim();
+};
+
+/** Every file under a folder, relative to it. */
+function filesOf(dir, base = dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).flatMap((f) => {
+    const full = join(dir, f);
+    return statSync(full).isDirectory() ? filesOf(full, base) : [relative(base, full)];
+  });
+}
+
+/** Problems with a built plugin folder as it would ship. Empty when it can go. */
+export function releaseCheck(dir, version) {
+  const problems = [];
+  const files = SHIPPED.flatMap((f) =>
+    existsSync(join(dir, f))
+      ? statSync(join(dir, f)).isDirectory()
+        ? filesOf(join(dir, f)).map((x) => join(f, x))
+        : [f]
+      : [],
+  );
+  const manifest = JSON.parse(readFileSync(join(dir, 'orca-plugin.json'), 'utf8'));
+  if (version && manifest.version !== version)
+    problems.push(`orca-plugin.json says ${manifest.version}, not ${version}. Bump it on main first.`);
+  const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+  if (pkg.version !== manifest.version)
+    problems.push(`package.json says ${pkg.version}, orca-plugin.json ${manifest.version}.`);
+  if (!existsSync(join(dir, 'LICENSE'))) problems.push('No LICENSE in the plugin folder.');
+  if (!existsSync(join(dir, 'dist', 'THIRD_PARTY_NOTICES.md')))
+    problems.push('No dist/THIRD_PARTY_NOTICES.md. Build with STRUKT_RELEASE=1.');
+  const changelog = existsSync(join(dir, 'CHANGELOG.md'))
+    ? readFileSync(join(dir, 'CHANGELOG.md'), 'utf8')
+    : '';
+  if (!new RegExp(`^## ${manifest.version.replace(/\./g, '\\.')}$`, 'm').test(changelog))
+    problems.push(`CHANGELOG.md has no "## ${manifest.version}" section.`);
+  const maps = files.filter((f) => f.endsWith('.map'));
+  if (maps.length) problems.push(`Source maps would ship: ${maps.join(', ')}.`);
+  for (const f of files.filter((x) => /\.(m?js|css)$/.test(x))) {
+    const long = readFileSync(join(dir, f), 'utf8')
+      .split('\n')
+      .find((l) => l.length > MINIFIED_LINE && (l.match(/[;{}]/g) ?? []).length > 40);
+    if (long) problems.push(`${f} looks minified (a line of ${long.length} characters).`);
+  }
+  if (files.length > LIMITS.files) problems.push(`${files.length} files, more than Orca's ${LIMITS.files}.`);
+  const bytes = files.reduce((n, f) => n + statSync(join(dir, f)).size, 0);
+  if (bytes > LIMITS.bytes) problems.push(`${(bytes / 1048576).toFixed(1)} MiB, more than Orca's 50 MiB.`);
+  for (const p of manifest.contributes?.panels ?? []) checkEntry(p.entry);
+  for (const e of manifest.contributes?.customEditors ?? []) checkEntry(e.entry);
+  function checkEntry(entry) {
+    if (!entry) return;
+    const folder = join(dir, entry, '..');
+    const size = filesOf(folder).reduce((n, f) => n + statSync(join(folder, f)).size, 0);
+    if (size > LIMITS.entryBytes)
+      problems.push(`${entry} is ${(size / 1048576).toFixed(1)} MiB, more than Orca's 10 MiB.`);
+  }
+  const v = run(ORCA, ['plugin', 'validate', dir]);
+  if (v.status !== 0) problems.push(`orca plugin validate:\n${(v.stdout + v.stderr).trim()}`);
+  return { problems, files: files.length, bytes };
+}
+
+function build(plugin) {
+  const r = run('node', ['build.mjs'], {
+    cwd: join(ROOT, 'plugins/orca', plugin),
+    env: { ...process.env, STRUKT_RELEASE: '1' },
+  });
+  if (r.status !== 0) stop(`Building ${plugin} failed:\n${r.stdout}${r.stderr}`);
+}
+
+if (!existsSync(ORCA)) stop(`Orca's command line isn't at ${ORCA}. Install Orca, or set ORCA to its path.`);
+
+if (flags.has('--check-only')) {
+  let failed = 0;
+  for (const p of PLUGINS) {
+    build(p);
+    const { problems, files, bytes } = releaseCheck(join(ROOT, 'plugins/orca', p));
+    say(
+      `${p}: ${files} files, ${(bytes / 1048576).toFixed(1)} MiB. ${problems.length ? 'Not ready:' : 'Ready.'}`,
+    );
+    for (const x of problems) say(`  - ${x}`);
+    failed += problems.length ? 1 : 0;
+  }
+  // Leave dist/ as a normal build, with maps, for development.
+  for (const p of PLUGINS) run('node', ['build.mjs'], { cwd: join(ROOT, 'plugins/orca', p) });
+  process.exit(failed ? 1 : 0);
+}
+
+if (!PLUGINS.includes(pluginArg ?? '') || !/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(versionArg ?? ''))
+  stop(`Give a plugin and a version: pnpm release:orca <${PLUGINS.join('|')}> 0.1.1 [--dry-run]`);
+const plugin = pluginArg;
+const version = versionArg;
+const dir = join(ROOT, 'plugins/orca', plugin);
+const id = JSON.parse(readFileSync(join(dir, 'orca-plugin.json'), 'utf8')).id;
+const dry = flags.has('--dry-run');
+
+say(`Release ${id} ${version}${dry ? ' (dry run: nothing is committed, tagged or pushed)' : ''}.`);
+
+// 1. The repo: main, clean, the same as origin/main.
+run('git', ['fetch', '--quiet', '--tags', 'origin']);
+const problems = [];
+if (git('rev-parse', '--abbrev-ref', 'HEAD') !== 'main')
+  problems.push('Release from main. Switch to main first.');
+if (git('status', '--porcelain')) problems.push('There are uncommitted changes. Commit or stash them first.');
+const head = git('rev-parse', 'HEAD');
+if (run('git', ['rev-parse', 'origin/main']).stdout.trim() !== head)
+  problems.push('main differs from origin/main. Push or pull first.');
+
+// 2. The plugin: its checks, then a release build and the release check.
+say('Checking the plugin (pnpm orca:test)…');
+const t = run('node', ['tooling/scripts/orca-test.mjs', plugin]);
+if (t.status !== 0)
+  problems.push(`pnpm orca:test ${plugin} failed:\n${t.stdout.trim().split('\n').slice(-15).join('\n')}`);
+build(plugin);
+const check = releaseCheck(dir, version);
+problems.push(...check.problems);
+
+// 3. The tag. Orca's directory reads a repo at its vX.Y.Z tags, each plugin's version from its
+// manifest. The plugins share one tag line on release/orca: the next patch after the last one.
+const hasBranch = run('git', ['rev-parse', '--verify', '--quiet', `origin/${BRANCH}`]).status === 0;
+const tags = hasBranch
+  ? git('tag', '--list', 'v*', '--merged', `origin/${BRANCH}`)
+      .split('\n')
+      .filter((x) => /^v\d+\.\d+\.\d+$/.test(x))
+  : [];
+const last = tags
+  .map((x) => x.slice(1).split('.').map(Number))
+  .sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])
+  .at(-1);
+const tag = last ? `v${last[0]}.${last[1]}.${last[2] + 1}` : 'v0.1.0';
+if (git('tag', '--list', tag))
+  problems.push(`${tag} exists already. Fetch tags, or tag release/orca by hand.`);
+
+say();
+for (const x of problems) say(`✗ ${x}`);
+if (!problems.length)
+  say(`✓ ${id} ${version}: ${check.files} files, ${(check.bytes / 1048576).toFixed(1)} MiB, ready.`);
+say();
+say('The plan:');
+say(
+  `  1. Copy ${SHIPPED.join(', ')} of plugins/orca/${plugin} onto ${BRANCH}${hasBranch ? '' : ' (a new branch, with no history of main)'}.`,
+);
+say(`  2. Commit "release: ${id} ${version}" there, from main ${head.slice(0, 8)}.`);
+say(`  3. Tag it ${tag}, and push ${BRANCH} and ${tag} after you confirm.`);
+say(`  4. Print the catalog entry (orca plugin release-entry) for the listing.`);
+if (problems.length) stop('Fix those first.');
+if (dry) {
+  run('node', ['build.mjs'], { cwd: dir });
+  process.exit(0);
+}
+
+// 4. release/orca: a worktree of its own, so main's checkout is never touched.
+const wt = mkdtempSync(join(tmpdir(), 'strukt-release-orca-'));
+rmSync(wt, { recursive: true, force: true });
+if (hasBranch) git('worktree', 'add', '-B', BRANCH, wt, `origin/${BRANCH}`);
+else {
+  git('worktree', 'add', '--detach', wt);
+  run('git', ['checkout', '--orphan', BRANCH], { cwd: wt });
+  run('git', ['rm', '-rf', '--quiet', '.'], { cwd: wt });
+  writeFileSync(
+    join(wt, 'README.md'),
+    `# Strukt for Orca releases\n\nBuilt plugins, one folder each, as Orca installs them. Made by \`pnpm release:orca\` from main. The source is on main.\n`,
+  );
+}
+const target = join(wt, 'plugins/orca', plugin);
+rmSync(target, { recursive: true, force: true });
+for (const f of SHIPPED)
+  if (existsSync(join(dir, f))) cpSync(join(dir, f), join(target, f), { recursive: true });
+run('git', ['add', '-A'], { cwd: wt });
+const c = run('git', ['commit', '--quiet', '-m', `release: ${id} ${version}\n\nBuilt from main ${head}.`], {
+  cwd: wt,
+});
+if (c.status !== 0) stop(`Couldn't commit on ${BRANCH}:\n${c.stdout}${c.stderr}`);
+git('-C', wt, 'tag', '-a', tag, '-m', `${id} ${version}`);
+say(`Committed and tagged ${tag} on ${BRANCH}.`);
+const entry = run(ORCA, ['plugin', 'release-entry', target]);
+say(entry.stdout.trim());
+
+const rl = createInterface({ input: process.stdin, output: process.stdout });
+const yes = (await rl.question(`\nPush ${BRANCH} and ${tag} to origin? (y/N) `)).trim().toLowerCase() === 'y';
+rl.close();
+if (yes) {
+  git('-C', wt, 'push', 'origin', BRANCH);
+  git('-C', wt, 'push', 'origin', `refs/tags/${tag}`);
+  say(`Pushed. Orca's directory picks ${tag} up when it next reads the repo.`);
+} else say(`Not pushed. ${BRANCH} and ${tag} are local. Push them with git push origin ${BRANCH} ${tag}.`);
+git('worktree', 'remove', '--force', wt);
+run('node', ['build.mjs'], { cwd: dir });

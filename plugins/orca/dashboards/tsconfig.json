@@ -1,0 +1,8 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "typeRoots": ["../shared/orca-types", "../../../node_modules/@types"],
+    "types": ["orca", "orca-host", "orca-worker", "orca-services", "orca-testing", "node"]
+  },
+  "include": ["src/worker", "src/worker.ts", "src/protocol.ts", "tests"]
+}

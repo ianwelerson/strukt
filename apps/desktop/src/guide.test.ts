@@ -14,6 +14,8 @@ const pages = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
     d.isDirectory() ? pages(join(dir, d.name)) : d.name.endsWith('.md') ? [join(dir, d.name)] : [],
   );
+/** The Orca plugins' guide is another product's, never in the app's Help (ADR 0071). */
+const ORCA = join(DOCS, 'orca');
 const out = mkdtempSync(join(tmpdir(), 'strukt-renderer-'));
 afterAll(() => rmSync(out, { recursive: true, force: true }));
 
@@ -28,8 +30,15 @@ describe('the packaged renderer', () => {
       .filter((f) => f.endsWith('.js'))
       .map((f) => readFileSync(join(out, 'assets', f), 'utf8'))
       .join('\n');
-    const files = pages(DOCS);
+    const files = pages(DOCS).filter((f) => !f.startsWith(`${ORCA}/`));
     expect(files.length).toBeGreaterThan(5);
+    for (const file of pages(ORCA)) {
+      // A page's first paragraph is its own words: none of them may be in the bundle.
+      const first = readFileSync(file, 'utf8')
+        .split('\n')
+        .find((l) => l && !l.startsWith('#') && !l.startsWith('<!--'))!;
+      expect(js.includes(first), `${file} is in the renderer bundle`).toBe(false);
+    }
     for (const file of files) {
       const title = /^# (.+)$/m.exec(readFileSync(file, 'utf8'))?.[1];
       expect(title, file).toBeTruthy();

@@ -1,0 +1,26 @@
+{
+  "name": "@strukt/orca-shared",
+  "private": true,
+  "version": "0.0.0",
+  "description": "What the Strukt for Orca plugins share: the build, the header, the theme bridge, the socket and launch helpers.",
+  "type": "module",
+  "exports": {
+    "./build": "./build.mjs",
+    "./*": "./src/*.ts",
+    "./Head": "./src/Head.tsx",
+    "./frame.css": "./src/frame.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@strukt/brand": "workspace:*",
+    "@strukt/ui-kit": "workspace:*",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "@types/react": "19.3.0"
+  }
+}

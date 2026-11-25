@@ -1,0 +1,11 @@
+{
+  "project": {
+    "name": "acme-shop",
+    "commands": {
+      "checks": "sh scripts/check.sh"
+    }
+  },
+  "strukt": {
+    "workflow.default": "ship-small"
+  }
+}

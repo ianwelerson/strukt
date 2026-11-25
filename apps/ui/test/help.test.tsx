@@ -105,7 +105,9 @@ describe('the guide markdown', () => {
 
 describe('the bundled guide', () => {
   it('bundles every page of docs/user/, README first and in its order', () => {
-    expect(GUIDE).toHaveLength(mdFiles(DOCS).length);
+    // The Orca plugins' guide (docs/user/orca/) belongs to another product (ADR 0071).
+    expect(GUIDE).toHaveLength(mdFiles(DOCS).filter((f) => !f.startsWith(join(DOCS, 'orca/'))).length);
+    expect(GUIDE.some((p) => p.id.startsWith('orca/'))).toBe(false);
     expect(GUIDE.map((p) => p.id).slice(0, 4)).toEqual(['README', 'getting-started', 'concepts', 'screens']);
     expect(GUIDE.map((p) => p.id)).toContain('reference/settings');
     for (const page of GUIDE) expect(page.title, page.id).not.toMatch(/\.md$/);

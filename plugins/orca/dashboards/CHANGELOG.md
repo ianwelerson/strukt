@@ -1,0 +1,12 @@
+# Changelog
+
+What changed in each version of Strukt Dashboards for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
+
+## 0.1.0
+
+The first release. It asks Orca to create workspaces, for changing a committed dashboard on its own branch.
+
+- **Dashboards in the repo.** Strukt's `.strukt/dashboards/<id>.json`, opened in an Orca tab, refreshed on their own with no AI tokens. A source can read an unstructured result with AI (Claude Haiku through your Claude CLI), only when it changes.
+- **The builder.** Strukt's builder: widgets, the inspector, test a source, drag and resize, undo and redo. A committed dashboard can change in a new workspace, reviewed like code.
+- **Connections.** MCP servers and HTTP APIs from `.strukt/mcp.json`, with secrets in Orca's encrypted plugin storage, and OAuth sign-in in the browser for servers that use it. Strukt's safety rules decide which calls run.
+- **Build and Change with AI.** Claude Code or Codex builds a plan with Strukt's builder tools. You see it drawn on real rows before anything is saved. A build survives the plugin restarting.

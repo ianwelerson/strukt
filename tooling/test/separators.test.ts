@@ -22,6 +22,9 @@ const SCANNED = [
   /^packages\/[^/]+\/README\.md$/,
   /^docs\/user\//,
   /^docs\/plan\/strukt-build-plan\.html$/,
+  /^plugins\/[^/]+\/[^/]+\/src\//,
+  /^plugins\/[^/]+\/[^/]+\/(README|CHANGELOG)\.md$/,
+  /^plugins\/[^/]+\/[^/]+\/orca-plugin\.json$/,
 ];
 const SKIPPED = /(\.test\.tsx?|\.spec\.tsx?)$|\/(test|e2e|__snapshots__)\//;
 const TEXT = /\.(tsx?|css|astro|html|md|json)$/;

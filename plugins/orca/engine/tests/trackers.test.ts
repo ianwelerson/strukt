@@ -1,0 +1,81 @@
+// Work assigned to you in GitHub, offered to the queue: a stand-in `gh` lists two issues, one is
+// added to a project's queue with its link, and it leaves the offer. Nothing reaches the network.
+import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { assert, mockHost, mountWorker, test } from 'orca/testing';
+
+const base = mkdtempSync(join(tmpdir(), 'so-trackers-'));
+const DATA = join(base, 'data');
+const repo = join(base, 'repo');
+mkdirSync(repo, { recursive: true });
+const bin = join(base, 'bin');
+mkdirSync(bin);
+const ISSUES = [
+  {
+    number: 12,
+    title: 'Upload fails on big files',
+    url: 'https://github.com/acme/shop/issues/12',
+    body: 'Files over 2 GB time out.',
+    labels: [{ name: 'bug' }],
+  },
+  {
+    number: 15,
+    title: 'Add dark mode to settings',
+    url: 'https://github.com/acme/shop/issues/15',
+    body: '',
+    labels: [],
+  },
+];
+// A stand-in GitHub CLI: answers `gh issue list` with the issues above.
+writeFileSync(join(bin, 'gh'), `#!/bin/sh\ncat <<'JSON'\n${JSON.stringify(ISSUES)}\nJSON\n`);
+chmodSync(join(bin, 'gh'), 0o755);
+
+test('GitHub issues assigned to you join the queue only when you add them', async () => {
+  const host = mockHost({
+    capabilities: ['workspace:read', 'workspace:write', 'storage:own', 'settings:own', 'secrets:own'],
+    settings: { featureMemory: false },
+    results: {
+      'project.list': {
+        projects: [{ id: 'p1', name: 'shop', kind: 'git', hostId: 'local', path: repo }],
+        truncated: false,
+      },
+      'workspace.list': { workspaces: [], truncated: false },
+    },
+  });
+  process.env.STRUKT_ORCA_DATA = DATA;
+  const path = process.env.PATH;
+  process.env.PATH = `${bin}:${path}`;
+  const worker = await mountWorker(await import('../dist/worker.mjs' as string), { host });
+  try {
+    const before = await worker.request('tracker.list');
+    assert.deepEqual(
+      before.items.map((i) => i.key),
+      ['acme/shop#12', 'acme/shop#15'],
+    );
+    assert.equal(before.linear, 'not_connected');
+    assert.equal(before.items[0]!.projectId, 'p1', 'a GitHub issue belongs to its repo’s project');
+    assert.equal((await worker.request('queue.list')).rows.length, 0, 'nothing is added on its own');
+
+    await worker.request('tracker.add', { source: 'github', key: 'acme/shop#12', projectId: 'p1' });
+    const row = (await worker.request('queue.list')).rows[0]!;
+    assert.equal(row.title, 'Upload fails on big files');
+    assert.deepEqual(row.source, {
+      kind: 'github',
+      key: 'acme/shop#12',
+      url: 'https://github.com/acme/shop/issues/12',
+    });
+    assert.match(
+      row.instructions,
+      /^Ticket acme\/shop#12: https:\/\/github\.com\/acme\/shop\/issues\/12\n\nFiles over 2 GB/,
+    );
+    assert.deepEqual((await worker.request('tracker.list')).queued, ['acme/shop#12'], 'it leaves the offer');
+    await assert.rejects(
+      worker.request('tracker.add', { source: 'github', key: 'acme/shop#99', projectId: 'p1' }),
+      /isn’t in the list anymore/,
+    );
+  } finally {
+    process.env.PATH = path;
+    await worker.deactivate();
+  }
+});
