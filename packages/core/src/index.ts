@@ -1267,4 +1267,5 @@ export * from './alwaysAllow';
 export * from './spaces/lifecycle';
 export * from './spaces/timeline';
 export * from './queue/queue';
+export * from './queue/estimate';
 export * from './queue/start';

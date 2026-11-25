@@ -34,6 +34,7 @@ import { isStruktError, StruktError } from '@strukt/shared';
 import { z } from 'zod';
 import type { IntegrationsService } from './integrations';
 import type { ProjectsService, ProjectSummary } from './projects';
+import { guessSize } from './queue/estimate';
 import { readiness, type QueueItem as LogicItem, type WorkRef } from './queue/queue';
 import type { SettingsService } from './settings';
 import type { OutboxItem, OutboxService } from './travel/outbox';
@@ -556,6 +557,8 @@ export function createWork(database: Database, deps: WorkDeps) {
   }
 
   function toLogic(q: QueueRow, estimate?: number | null): LogicItem {
+    // A brief has no points: its size is guessed from its words (Large takes two slots).
+    if (!estimate && q.kind === 'brief') estimate = guessSize(q.title, q.instructions).estimate;
     return {
       id: q.id,
       kind: q.kind === 'brief' ? 'brief' : 'ticket',
