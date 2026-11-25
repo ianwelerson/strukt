@@ -120,6 +120,7 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:v
     <li><a href="#how">How to use this plan</a></li>
     <div class="grp">Product</div>
     <li><a href="#product">What we are building</a></li>
+    <li><a href="#hosts">Products and hosts</a></li>
     <li><a href="#principles">Principles and non-goals</a></li>
     <li><a href="#parity">Feature coverage</a></li>
     <li><a href="#legal">Original work and licensing</a></li>
@@ -207,6 +208,23 @@ the acceptance criteria pass.</code></pre>
   <div class="card"><h4>Features you choose</h4><p>Home, Work, Code Review, Activity, Skills, Time sheet, Travel mode and Remote access are each optional, chosen in setup and changed any time in Settings › Features. A feature that is off is gone from the sidebar, switcher, status bar and Home, and runs nothing in the background. To keep one running but out of the sidebar, hide it in Settings › Appearance instead. Right-clicking a view in the sidebar offers Hide from sidebar too (a ui-kit <code>ContextMenu</code>, the same rows as <code>Menu</code>), with Undo and the way back, never the last view.</p></div>
   <div class="card"><h4>Engine</h4><p>A background daemon that admits work by memory, controls slots, pauses heavy processes under pressure, sleeps idle editors, survives restarts and works offline.</p></div>
 </div>
+</section>
+
+<section id="hosts">
+<h2>Products and hosts</h2>
+<p>Strukt is one core with more than one product (ADR 0070). The core is <code>packages/</code>. Each product runs it in one place and reads the same <code>.strukt/</code> folder with the core's parsers, so a team can mix products.</p>
+<div class="grid2">
+  <div class="card"><h4>Strukt for Mac</h4><p><code>apps/</code>: the macOS app this plan describes in full. In development. Tags <code>mac-v&lt;version&gt;</code>.</p></div>
+  <div class="card"><h4>Strukt for Orca</h4><p><code>plugins/orca/</code>: three plugins, Engine (the queue, work slots, the memory governor, workflows), Dashboards (repo dashboards, the builder, Build with AI) and Editor (VS Code in an Orca tab). Ships first. Each plugin has its own version and releases from <code>release/orca</code> (ADR 0072). Delivery <a href="#d35">D35</a>.</p></div>
+</div>
+<h3>Rules for a host</h3>
+<ul>
+<li><b>Layout:</b> <code>plugins/&lt;app&gt;/</code>, one folder per plugin and <code>shared/</code>. The host app is named only there, in its guide, the README's products table, its site page and its ADRs and plan sections (ADR 0071).</li>
+<li><b>Core from source:</b> a plugin imports <code>@strukt/&lt;package&gt;/&lt;file&gt;</code>; nothing is copied. What two products need goes into <code>packages/</code>. Shared project settings go through <code>packages/shared/src/projectSettings.ts</code>.</li>
+<li><b>The host seam:</b> what depends on where the core runs (workspaces, agents, terminals, storage, secrets, settings, memory readings, signals) is a host interface. Until it's in the core, a plugin hosts the core's runtime itself (the Engine hosts the governor runtime).</li>
+<li><b>No binaries:</b> a plugin reads memory and processes with tools that come with the OS.</li>
+<li><b>Checks on this Mac:</b> <code>pnpm orca:test</code> builds, tests (<code>orca plugin test</code>, mocks only), validates and typechecks each plugin; <code>pnpm release:orca --check-only</code> runs the release check.</li>
+</ul>
 </section>
 
 <section id="principles">
@@ -1679,6 +1697,31 @@ flowchart LR
 <div class="ask"><button class="copy" data-copy="Build D34.2 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D34.2 from docs/plan/strukt-build-plan.html.</code></div>
 <div class="ask"><button class="copy" data-copy="Build D34.3 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D34.3 from docs/plan/strukt-build-plan.html.</code></div>
 <div class="ask"><button class="copy" data-copy="Build D34.4 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D34.4 from docs/plan/strukt-build-plan.html.</code></div></div>
+<div class="delivery" id="d35"><div class="dh"><span class="id">D35</span><h3>Strukt for Orca</h3><span class="dep">Depends on: D8 governor, D9 queue, D10 workflows, D18 dashboards</span></div>
+<p class="goal">Started 25 November 2026. The core's queue, governor, workflows and dashboards inside Orca as three plugins in <code>plugins/orca/</code>, built from the core's source, checked on this Mac and released on their own. The guide is <code>docs/user/orca/</code>.</p>
+<ol class="steps">
+<li><span class="sid">D35.1</span><div><b>Repo and layout (done):</b> the plugins in <code>plugins/orca/{engine,dashboards,editor,shared}</code> as workspace packages, built with <code>plugins/orca/shared/build.mjs</code> (unminified, no maps in a release). The toolset docs (ADR 0070 to 0072), the Strukt for Orca guide, per-product changelogs, <code>pnpm orca:build</code>, <code>orca:test</code>, <code>orca:types</code> and <code>release:orca</code>, the Mac app's <code>mac-v</code> tags. In the core: <code>pickNext</code> skips a project at its own limit, briefs get a size guess (<code>core/queue/estimate.ts</code>), and typed project settings (<code>shared/projectSettings.ts</code>).</div></li>
+<li><span class="sid">D35.2</span><div><b>Engine on macOS tools (done):</b> memory from <code>vm_stat</code> and <code>sysctl</code>, processes from <code>ps</code>, each process's workspace from its folder (<code>lsof</code>) or its parent's, signals with <code>process.kill</code> after a start-time check, keep-awake with <code>caffeinate -w</code>, power from <code>pmset</code>. No helper binary.</div></li>
+<li><span class="sid">D35.3</span><div><b>The host seam (started):</b> <code>packages/host</code> defines the interface, and the Engine implements it (<code>plugins/orca/engine/src/worker/host.ts</code>): its governor reads the machine, stops turns and notifies through it. Still to do: a host interface in the core (workspaces, agents with a prompt and MCP servers, terminals, storage, secrets, settings, notifications, memory readings, signals, opening a view). The Mac app implements it with no change in behavior, then each plugin does. Agent tools listed once from the API's procedure meta.</div></li>
+<li><span class="sid">D35.4</span><div><b>Core on any SQLite (the database done):</b> <code>openDatabase({ driver: 'node' })</code> opens Strukt's database on <code>node:sqlite</code> through <code>packages/db/src/nodeSqlite.ts</code>, better-sqlite3's API with the same Drizzle driver, schema and migrations. The db, core, governor and home suites pass on it (<code>STRUKT_DB_DRIVER=node</code>). Still to do: the queue, work, the workflow engine and the governor runtime on Drizzle over <code>node:sqlite</code>, with the core's migrations, and the dashboards engine with a store interface for approvals and cached rows and an MCP client interface. The plugins stop carrying their own phase stepper and refresh loop.</div></li>
+<li><span class="sid">D35.5</span><div><b>Screens into the UI kit (done):</b> the dashboard builder (<code>@strukt/ui-kit/builder</code>: the grid, the inspector, Add widget, the schema form) and the workflow editor (<code>@strukt/ui-kit/workflows</code>) live in the kit. What they need from an app comes through <code>KitHostProvider</code>: the prompt field and a server's tools. The Mac app gives its own (<code>apps/ui/src/kitHost.tsx</code>), the Dashboards plugin gives the worker's tools. The Dashboard plan and change cards' contents are in the kit too (<code>@strukt/ui-kit/plan</code>), wrapped by Home's card in the app and by the build page in the plugin. No import swaps at build time.</div></li>
+<li><span class="sid">D35.6</span><div><b>The plugins on the seam (started):</b> the Engine reads the machine, stops turns and notifies through the host; the plan cards, builder and workflow editor come from the kit. Still to do: the Engine, Dashboards and Editor use the core's services through the seam, with Build with AI sessions kept in the plugin's storage.</div></li>
+<li><span class="sid">D35.7</span><div><b>Checks in Orca:</b> each plugin in Orca in light and dark against the guide's screenshots, one real Claude run and one Codex run, the turn gate and the interrupt in a real session. New screenshots for the guide and the README.</div></li>
+<li><span class="sid">D35.8</span><div><b>CI and the first listing:</b> the Orca job in <code>ci.yml</code> (off until CI is on), a test tag on <code>release/orca</code>, then each plugin released with <code>pnpm release:orca</code> once the repo is public.</div></li>
+<li><span class="sid">D35.9</span><div><b>What the Mac app has, in Orca (done):</b> trackers in the queue (GitHub issues through <code>gh</code>, Linear through the core's provider with its key in Orca's encrypted secrets), briefs that add themselves (a schedule or a newly assigned item, from the core's schedule code), retargeting a stacked workspace once its base merged (after a card), Strukt's Home for an Orca bot (<code>mcp/home-mcp.mjs</code>: read tools at once, acting tools only after a card's yes), MCP sign-in with OAuth (the core's OAuth client on the plugin's secrets), reading a source with AI (the core's prompt and checks, through the Claude CLI), Build with AI sessions that survive a restart, and changing a committed dashboard in a new workspace.</div></li>
+</ol>
+<div class="accept"><b>Acceptance</b><ul>
+<li><code>pnpm orca:test</code> and <code>pnpm release:orca --check-only</code> pass on a clean clone with Orca installed.</li>
+<li>A workflow, a dashboard or a connection changed in one product shows the same in the other.</li>
+<li>Nothing in <code>packages/</code> imports a plugin, and the Mac app's Help never shows the plugins' guide.</li>
+<li>With Act on pressure off, the Engine signals nothing.</li>
+</ul></div>
+<div class="ask"><button class="copy" data-copy="Build D35.3 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D35.3 from docs/plan/strukt-build-plan.html.</code></div>
+<div class="ask"><button class="copy" data-copy="Build D35.4 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D35.4 from docs/plan/strukt-build-plan.html.</code></div>
+<div class="ask"><button class="copy" data-copy="Build D35.5 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D35.5 from docs/plan/strukt-build-plan.html.</code></div>
+<div class="ask"><button class="copy" data-copy="Build D35.6 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D35.6 from docs/plan/strukt-build-plan.html.</code></div>
+<div class="ask"><button class="copy" data-copy="Build D35.7 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D35.7 from docs/plan/strukt-build-plan.html.</code></div>
+<div class="ask"><button class="copy" data-copy="Build D35.8 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D35.8 from docs/plan/strukt-build-plan.html.</code></div></div>
 </section>
 
 <section id="risks">

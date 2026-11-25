@@ -75,3 +75,6 @@ Name files `NNNN-short-title.md`. Each one has a status line, then the decision,
 | [0067](0067-scheduled-and-triggered-briefs.md)                  | Briefs can add themselves to the queue on a schedule or an event Strukt already records                                                        |
 | [0068](0068-strukt-as-an-mcp-server.md)                         | Agents outside Strukt can list, read and message spaces over MCP, off by default, under Home's tiers                                           |
 | [0069](0069-window-v3-frame.md)                                 | Window v3: no title bar, one 48 px bar per screen, the rail and a sheet below 1,180 px, one set of state words                                 |
+| [0070](0070-strukt-is-a-toolset.md)                             | Strukt is a toolset: one core, with Strukt for Mac and Strukt for Orca as products                                                             |
+| [0071](0071-host-apps-under-plugins.md)                         | Products inside another app live in plugins/<app>/, the only place that app is named                                                           |
+| [0072](0072-releasing-each-product-on-its-own.md)               | Each product has its own version, changelog and tag: mac-v for the Mac app, release/orca for the plugins                                       |

@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each version of Strukt, newest first. The app shows a version's notes once after it updates, and **Settings › Advanced › Updates** shows them again with **What's new**. A release adds a heading with its version, like `## 0.5.0`; a build whose version has no heading shows **Unreleased**.
+What changed in each version of Strukt for Mac, newest first. Every other Strukt product keeps its own changelog next to its code. The app shows a version's notes once after it updates, and **Settings › Advanced › Updates** shows them again with **What's new**. A release adds a heading with its version, like `## 0.5.0`; a build whose version has no heading shows **Unreleased**.
 
 ## 0.1.0-alpha
 

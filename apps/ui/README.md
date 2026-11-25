@@ -1,6 +1,6 @@
 # Strukt UI
 
-The React renderer: the shell (title bar, sidebar, status bar, switcher) and every view. It runs inside the desktop app; `pnpm --filter @strukt/ui dev` also serves it in a browser at http://localhost:5310 for quick checks.
+Strukt for Mac's React renderer: the shell (title bar, sidebar, status bar, switcher) and every view. It runs inside the desktop app; `pnpm --filter @strukt/ui dev` also serves it in a browser at http://localhost:5310 for quick checks.
 
 In the app it reads from the engine through `window.strukt` (the preload bridge). In a plain browser it shows sample data: `src/data/sample.ts` for projects and spaces, and `src/ai/sample.ts`, a stand-in for the AI procedures that simulates turns without calling any AI service.
 

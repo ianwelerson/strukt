@@ -1,6 +1,6 @@
 # Strukt site
 
-The "coming soon" landing page. Static Astro site, one page.
+strukt.app, the site for every Strukt product. Static Astro site.
 
 ```bash
 pnpm --filter @strukt/site dev      # http://localhost:4200

@@ -1,6 +1,6 @@
 # Strukt editor frame
 
-The page that runs VS Code's workbench (`@codingame/monaco-vscode-api`) for one space, connected to the local VSCodium REH that the daemon supervises (`@strukt/editor`).
+In Strukt for Mac, the page that runs VS Code's workbench (`@codingame/monaco-vscode-api`) for one space, connected to the local VSCodium REH that the daemon supervises (`@strukt/editor`).
 
 ```bash
 pnpm --filter @strukt/editor-frame build   # dist/editor-frame, served by the desktop app

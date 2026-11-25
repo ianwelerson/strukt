@@ -2,7 +2,7 @@
   "name": "@strukt/desktop",
   "private": true,
   "version": "0.0.0",
-  "description": "The Electron app: main process, preload and packaging.",
+  "description": "Strukt for Mac: a code editor built on VS Code's workbench where every AI coding task runs in its own space, paced by memory.",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit -p .",

@@ -1,6 +1,10 @@
 # Contributing
 
-Strukt is an early alpha. You need an Apple silicon Mac, Node 26 (LTS) and pnpm 12.
+Strukt is an early alpha. Every product needs Node 26 (LTS) and pnpm 12. Then:
+
+- **Strukt for Mac** (`apps/`): an Apple silicon Mac.
+- **Strukt for Orca** (`plugins/orca/`): Orca installed, for its plugin runner and to load the plugins.
+- **The core** (`packages/`): nothing more. A change there runs in every product, so check each one it touches.
 
 ## Before you start
 
@@ -11,10 +15,10 @@ Strukt is an early alpha. You need an Apple silicon Mac, Node 26 (LTS) and pnpm 
 
 1. Branch from `main`. Name a plan step's branch after it, like `d3.2-worktree-create`.
 2. Make the change with tests. A plan step is done when its acceptance criteria pass.
-3. Run `pnpm lint`, `pnpm typecheck` and `pnpm test`.
+3. Run `pnpm lint`, `pnpm typecheck` and `pnpm test`. A change to `plugins/orca/` or to a core package the plugins use also runs `pnpm orca:test`. CI is off for now, so these run on your machine.
 4. Update `docs/` and the plan if behavior changes.
 5. Commit with Conventional Commits: `feat(spaces): create worktrees from the environment base`.
-6. Open a PR that says what changed and how you verified it.
+6. Open a PR that says which product it touches, what changed and how you verified it.
 
 ## Ground rules
 

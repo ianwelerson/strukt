@@ -1,6 +1,6 @@
 # Strukt desktop
 
-The Electron app: the main process, the preload bridge and packaging. The renderer lives in `apps/ui`.
+Strukt for Mac's Electron app: the main process, the preload bridge and packaging. The renderer lives in `apps/ui`.
 
 ```bash
 pnpm dev            # from the repo root: opens the app with hot reload

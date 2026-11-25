@@ -1,6 +1,6 @@
 # @strukt/daemon
 
-The background engine. One process per data folder, started detached by the app or the CLI,
+Strukt for Mac's background engine. One process per data folder, started detached by the app or the CLI,
 so quitting the app leaves your work running.
 
 ## Run it

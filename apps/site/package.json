@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Strukt landing page (static, Astro).",
+  "description": "strukt.app, the site for every Strukt product.",
   "scripts": {
     "dev": "astro dev --port 4200",
     "build": "astro build",

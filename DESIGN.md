@@ -1,6 +1,6 @@
 # Strukt design system
 
-The app is the reference for its look (ADR 0030). Its first look came from a UI mock, since retired. The design system turns it into code in [`@strukt/ui-kit`](packages/ui-kit). Browse it with `pnpm --filter @strukt/ui-kit storybook`.
+Strukt for Mac is the reference for the look (ADR 0030), and every other product follows it. Its first look came from a UI mock, since retired. The design system turns it into code in [`@strukt/ui-kit`](packages/ui-kit). Browse it with `pnpm --filter @strukt/ui-kit storybook`.
 
 ## Principles
 
@@ -43,6 +43,10 @@ A few tokens are mixed from the ones above in `tokens.css`, so they follow every
 Boxes are tinted all round. A thick colored stripe on one side is not used.
 
 Brand and provider colors are the only literal colors in components: project avatars and service logos. Every service's mark (the agent, built-in providers, MCP servers) is the kit's `ServiceLogo`: the brand's logo from simple-icons on a `--raised-2` tile, in its brand color where that has 3:1 contrast with the tile (Claude's `#d97757`) and in `--fg-hi` where it doesn't (Resend's black on the dark theme); an MCP server with no known logo shows its website's favicon, which the engine finds and caches (ADR 0019), and otherwise its initials.
+
+## Inside another app
+
+The Orca plugins are built from the same kit, so their panels and full-size tabs look like the Mac app's screens. Only the host's own look is borrowed: `plugins/orca/shared/src/frame.css` takes Orca's surfaces, lines, text colors and fonts onto the kit's tokens, so a panel fits Orca in light and dark. Strukt's status colors, accent and tints stay Strukt's. Their reference screens are in [the Strukt for Orca guide](docs/user/orca/README.md).
 
 ## Scales
 

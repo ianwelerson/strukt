@@ -5,7 +5,16 @@ Claude Code also reads `CLAUDE.md`, which imports this file.
 
 ## What Strukt is
 
-An open-source macOS desktop app for daily coding work with AI agents, built on VS Code's workbench.
+Open-source tooling for developers who code with AI agents. One core (`packages/`) with more than one product, each reading the same `.strukt/` folder in the repo:
+
+- **Strukt for Mac** (`apps/`): the macOS app, in development. Details below.
+- **Strukt for Orca** (`plugins/orca/`): three plugins for Orca (Engine, Dashboards, Editor), coming soon. They run the core's queue, governor, workflows and dashboards on Orca's workspaces. See `plugins/orca/shared/README.md`.
+
+The core never imports a product. A product reaches the core through workspace imports and, for anything that depends on where it runs, through a host seam.
+
+### Strukt for Mac
+
+A macOS desktop app for daily coding work with AI agents, built on VS Code's workbench.
 
 - **Spaces:** each piece of work gets a git worktree on its own branch, its own ports, env, notes, terminals, editor state and AI session. Most spaces have no ticket.
 - **Projects:** a repo, or a single app inside a monorepo.
@@ -17,13 +26,13 @@ An open-source macOS desktop app for daily coding work with AI agents, built on 
 - **A real editor:** VS Code's workbench (monaco-vscode-api) backed by a local VSCodium REH server.
 - **Everything is a provider:** trackers, code hosts, AI agents, CMSs. Linear, GitHub and Claude first; several of one kind work side by side.
 
-Status: alpha (0.1.0-alpha). The app, the engine, the CLI and the terminal dashboard run end to end on Apple silicon Macs. What is built and what comes next is in the build plan's Build status and in `docs/roadmap.md`.
+Status: alpha. The Mac app (0.1.0-alpha), the engine, the CLI and the terminal dashboard run end to end on Apple silicon Macs. The Orca plugins (0.1.0) run in Orca as development folders. What is built and what comes next is in the build plan's Build status and in `docs/roadmap.md`.
 
 ## Sources of truth
 
 | What          | Where                              | Notes                                                                                                                                                |
 | ------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build plan    | `docs/plan/strukt-build-plan.html` | Stack, architecture, subsystems, UI kit, screens, settings, deliveries **D0–D34** with step IDs like `D3.2`.                                         |
+| Build plan    | `docs/plan/strukt-build-plan.html` | Stack, architecture, subsystems, UI kit, screens, settings, deliveries **D0–D35** with step IDs like `D3.2`.                                         |
 | UI            | `apps/ui`, `packages/ui-kit`       | The app is the visual reference for every screen (ADR 0030).                                                                                         |
 | Brand         | `packages/brand/`                  | Logo mark, app icon, mono mark.                                                                                                                      |
 | Decisions     | `docs/decisions/`                  | Short ADRs. Add one when a decision changes the plan.                                                                                                |
@@ -39,11 +48,14 @@ Strukt is built from scratch. The rules are in `docs/original-work.md`.
 - Never copy code, prompts, schemas or file layouts from another product unless its license allows it, and then keep the license and list it in `THIRD_PARTY_NOTICES.md`.
 - Nothing company-specific: every external service goes behind a provider interface.
 - Don't name or compare Strukt with other products (editors, agent tools, IDEs) in the repo, the site, docs or commit messages. Describe what Strukt does on its own terms.
+- One exception, for host apps (ADR 0071): an app Strukt runs inside may be named where Strukt runs in it, and only there: its folder `plugins/<app>/`, its user guide (`docs/user/<app>/`), the README's products table and section, its site page, and the ADRs and plan sections about it. Never compared, never in `packages/`, never in the Mac app or its Help.
 - If unsure whether something crosses the line, stop and ask.
 
 ## Repository map
 
 ```
+plugins/
+  orca/           Strukt for Orca: engine/, dashboards/, editor/ (one Orca plugin each), shared/ (build, header, theme bridge, socket and launch helpers), testing/ (a mock project for tests)
 apps/
   desktop/        the Electron app (main, preload, packaging, perf harnesses)
   ui/             the React renderer
@@ -54,6 +66,7 @@ apps/
   site/           the landing page (Astro)
 packages/
   shared/         paths (STRUKT_HOME), zod config, settings catalog, redacting logger, ids
+  host/           the host seam: what the core needs from where it runs (workspaces, agents, storage, settings, the machine)
   db/             SQLite (better-sqlite3, WAL) + Drizzle schema, migrations, event store, FTS5
   git/            git and worktree operations
   native-darwin/  the native macOS addon (memory, processes, disk)
@@ -79,6 +92,18 @@ docs/             the plan, ADRs, user guide, testing and security notes
 
 `tooling/layers.json` gives each package its layer.
 
+## Working on the Orca plugins
+
+- Each plugin is a workspace package (`@strukt/orca-engine`, `-dashboards`, `-editor`) that imports the core from source: `@strukt/<package>/<file>` resolves to `packages/<package>/src/<file>` (`plugins/orca/shared/build.mjs`). Don't copy core code into a plugin; move what both need into `packages/`.
+- Orca runs a plugin's worker in Node and its panels and editors in frames with no network. Everything a frame needs goes through its worker (`orca.plugin.request`).
+- No native addons and no bundled binaries: memory and processes come from macOS tools (`plugins/orca/engine/src/worker/macos.ts`).
+- Orca hooks have 2 s and pass on failure. Waits go in the agent's own hooks (the turn gate), never in an Orca hook.
+- Panel answers can't hold `undefined`: leave the field out.
+- Copy follows the app's words (Queued, workspace, Scope, Build, Inspect, Open PR, Confirm, Wrap up, requirements). Orca's word for a space is workspace.
+- Releases ship unminified with no source maps, a LICENSE and third-party notices per plugin (`pnpm release:orca` checks it).
+- Tests run with Orca's runner (`orca plugin test`), mocks only, no AI tokens. `plugins/orca/testing/acme-shop` is the mock project. `pnpm orca:test` runs everything.
+- A development folder goes back to pending after its files change. Re-approve only when its access list is unchanged.
+
 ## Working on a plan step
 
 When asked to "build Dx.y":
@@ -102,6 +127,8 @@ When asked to "build Dx.y":
 
 ## UI rules (from the app and the UI kit)
 
+The Orca plugins follow the same rules, with one difference: their surfaces, lines, text and fonts come from Orca's theme (`plugins/orca/shared/src/frame.css` bridges them onto the kit's tokens), while Strukt's colors, accent and tints stay Strukt's.
+
 - Build UI directly in the app. Every new field, label, card and piece of content matches the app's existing screens: the same ui-kit components, tokens, spacing, header and empty-state patterns, and copy.
 - Every color is a token derived from the active VS Code theme (One Dark Pro Night Flat by default). No literal colors in components.
 - Type: body 13.5 px, meta 12.5, labels 11.5 uppercase, titles 15. Nothing under 11.5 px.
@@ -112,7 +139,7 @@ When asked to "build Dx.y":
 
 ## Security and privacy
 
-- Secrets only in the macOS login Keychain (the engine uses `/usr/bin/security`); never in files, logs or transcripts.
+- Secrets only in the macOS login Keychain (the engine uses `/usr/bin/security`), or Orca's encrypted plugin secrets for the plugins; never in files, logs or transcripts.
 - No telemetry by default. No accounts.
 - Extensions only from Open VSX (Visual Studio Marketplace terms forbid non-Microsoft products).
 - Claude auth: an API key, or the Claude CLI the user is signed in to (ADR 0020: Strukt runs their `claude`, never reads its login). Spaces use a token from Connect Claude (`claude setup-token`), kept in the Keychain. Bedrock and Vertex come from the engine's environment. Never build a sign-in to claude.ai inside Strukt.
@@ -129,5 +156,8 @@ pnpm lint | typecheck | test   # checks across the workspace
 pnpm test:e2e         # package an e2e build and run Playwright against it
 pnpm notices          # regenerate THIRD_PARTY_NOTICES.md
 pnpm docs:generate    # regenerate docs/user/reference/ (settings, CLI, TUI keys, shortcuts)
-pnpm release:local 0.1.1-alpha.1 --dry-run   # release from this Mac: checks, the arm64 build, tag, GitHub release, R2 (docs/releasing.md, ADR 0037)
+pnpm release:local 0.1.1-alpha.1 --dry-run   # release the Mac app from this Mac: checks, the arm64 build, tag mac-v…, GitHub release, R2 (docs/releasing.md, ADR 0037)
+pnpm orca:build       # build the Orca plugins into plugins/orca/<plugin>/dist
+pnpm orca:test        # build, test (orca plugin test), validate and typecheck each plugin; needs Orca installed
+pnpm release:orca engine 0.1.1 --dry-run     # release one plugin: checks, built files on release/orca, tag (docs/releasing.md, ADR 0072)
 ```

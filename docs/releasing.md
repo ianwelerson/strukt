@@ -1,12 +1,35 @@
-# Releasing the desktop app
+# Releasing
 
-How to release Strukt, what the release workflow checks before anything ships, and how signing, notarization and updates turn on once the Apple Developer membership exists. Decisions are in [ADR 0016](decisions/0016-releases-signing-and-version-handshake.md), [ADR 0021](decisions/0021-releases-check-and-publish-themselves.md) for downloads and updates on Cloudflare, [ADR 0022](decisions/0022-downloads-and-updates-on-cloudflare.md) and, for updates of unsigned test builds, [ADR 0025](decisions/0025-updates-for-unsigned-builds.md). For now releases are built on the owner's Mac and the GitHub builds are off ([ADR 0037](decisions/0037-releases-built-on-the-owners-mac.md)).
+Each product releases on its own, with its own version, changelog and tag ([ADR 0072](decisions/0072-releasing-each-product-on-its-own.md)):
 
-## Releasing from this Mac
+| Product         | Version in                                          | Changelog                            | Tag                          |
+| --------------- | --------------------------------------------------- | ------------------------------------ | ---------------------------- |
+| Strukt for Mac  | `apps/desktop/package.json`                         | `CHANGELOG.md` (shown as What's new) | `mac-v<version>` on `main`   |
+| Strukt for Orca | each plugin's `orca-plugin.json` and `package.json` | `plugins/orca/<plugin>/CHANGELOG.md` | `v<x.y.z>` on `release/orca` |
+
+A version tagged `v<version>` before per-product tags (like `v0.1.0-alpha`) keeps that tag: a re-run releases it from the same tag.
+
+## Strukt for Orca
+
+Orca installs a plugin from a repo's files at a tag, and never builds it. So a release commits each plugin's built files to the `release/orca` branch and tags that commit. `main` never holds built files. Orca's directory reads every plugin's version from its manifest at the tag.
+
+1. On `main`, set the plugin's version in its `orca-plugin.json` and `package.json`, add its `## <version>` section to its `CHANGELOG.md`, commit and push. A release that asks Orca for new access says so first in its notes: every user approves it again.
+2. See the plan: `pnpm release:orca engine 0.1.1 --dry-run`. It runs `pnpm orca:test engine`, a release build and the release check, then prints what it would commit and tag.
+3. Release it: `pnpm release:orca engine 0.1.1`. It commits the built plugin to `release/orca` (in a worktree of its own), tags it with the next `v<x.y.z>` of that branch, prints the catalog entry and asks before it pushes.
+
+**The release check** (`pnpm release:orca --check-only` for all three): no source maps, nothing minified, a LICENSE, `dist/THIRD_PARTY_NOTICES.md` listing every package the bundles include, the changelog section, `orca plugin validate`, and Orca's limits (2,000 files and 50 MiB per plugin, 10 MiB per panel or editor).
+
+**Before the first listing,** push a test tag on `release/orca` and check that Orca's directory reads it. If it reads only `main`, the plan B in ADR 0072 applies.
+
+## Strukt for Mac
+
+How to release the Mac app, what the release workflow checks before anything ships, and how signing, notarization and updates turn on once the Apple Developer membership exists. Decisions are in [ADR 0016](decisions/0016-releases-signing-and-version-handshake.md), [ADR 0021](decisions/0021-releases-check-and-publish-themselves.md) for downloads and updates on Cloudflare, [ADR 0022](decisions/0022-downloads-and-updates-on-cloudflare.md) and, for updates of unsigned test builds, [ADR 0025](decisions/0025-updates-for-unsigned-builds.md). For now releases are built on the owner's Mac and the GitHub builds are off ([ADR 0037](decisions/0037-releases-built-on-the-owners-mac.md)).
+
+### Releasing from this Mac
 
 `pnpm release:local <version>` does the whole release from your Mac: the GitHub account's Actions minutes and artifact storage ran out, so GitHub no longer builds releases. It holds each build to the same checks the release workflow ran.
 
-### Once: what the Mac needs
+#### Once: what the Mac needs
 
 The release checks each of these before it builds, and says how to fix what's missing.
 
@@ -26,7 +49,7 @@ The release checks each of these before it builds, and says how to fix what's mi
 
   The account id defaults to Strukt's Cloudflare account, `90340d0ffa99b80a4e7c88541ea7a6d8` (not a secret). `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` in the environment override the Keychain for one run. To replace the token, run the same lines again. To remove it, `security delete-generic-password -s strukt-release -a R2_ACCESS_KEY_ID` (and the same for the secret).
 
-### Release a version
+#### Release a version
 
 1. On `main`, rename `## Unreleased` in `CHANGELOG.md` to the version (`## 0.1.1-alpha.1`), commit and push. Make sure `main` is green: CI when it is on, else `pnpm lint`, `pnpm typecheck` and `pnpm test` on this Mac.
 2. See the plan without changing anything:
@@ -43,7 +66,7 @@ The release checks each of these before it builds, and says how to fix what's mi
    3. **Build the app:** `pnpm install --frozen-lockfile`, then for arm64 the native addon (`node-gyp rebuild --arch=arm64`) and `pnpm --filter @strukt/desktop make --arch=arm64`. The environment is the workflow's: `VERSION`, `STRUKT_BUILD_ID` (this commit) and `STRUKT_UPDATE_REPO`, with `apps/desktop`'s version set for the build and put back after. Anything that would change what ships (`STRUKT_UPDATE_TEST_URL`, `STRUKT_E2E` and the like) is left out.
    4. **Check the build** with `tooling/scripts/check-make.mjs`, the workflow's own script ([What every build is checked for](#what-every-build-is-checked-for)).
    5. **Checksums:** copies the DMG and the ZIP to `apps/desktop/out/release/<version>/` and writes `SHA256SUMS.txt` there.
-   6. **Tag:** tags this commit with the services' results in the message and pushes the tag. No build starts on GitHub.
+   6. **Tag:** tags this commit `mac-v<version>` with the services' results in the message and pushes the tag. No build starts on GitHub.
    7. **GitHub release:** makes a draft with the changelog section and **Tested services** as notes, and attaches the DMG, the ZIP and `SHA256SUMS.txt`. A test version (anything with a `-`) then publishes as a prerelease, not marked latest. A stable version waits as a draft. Release files don't count against Actions storage.
    8. **R2:** `infra/downloads/scripts/upload.ts` sends the published release to the alpha channel, or to stable and alpha ([Downloads on Cloudflare](#downloads-on-cloudflare)). Its notes are the release's notes.
    9. **Summary:** the release's link and what `downloads.strukt.app` serves now: each channel's update feed per Mac type, and whether `/latest.json` is behind Cloudflare Access.
@@ -54,13 +77,13 @@ A **stable version** stops after step 7. Download a DMG from the draft, check it
 
 Secrets never reach the output: the R2 keys go only to the upload's environment, and everything another command prints is cleaned of them and of anything shaped like a key. Only unsigned test builds are released this way. With `APPLE_SIGNING_IDENTITY` set it stops, since notarizing the DMG still needs the release workflow.
 
-### Switching back to GitHub builds
+#### Switching back to GitHub builds
 
 [ADR 0037](decisions/0037-releases-built-on-the-owners-mac.md#switching-back-to-github-builds) lists the five changes: the tag trigger in `release.yml`, the `release` trigger in `downloads.yml`, the Off step in `release-start.yml`, `GITHUB_BUILDS` in `tooling/scripts/release.mjs`, and this page's order. Until then, **Actions › Release** and **Actions › Downloads** still run by hand.
 
-### What uses the Actions minutes
+#### What uses the Actions minutes
 
-The GitHub release builds are off, and so is CI (`.github/workflows/ci.yml`): the workflows are disabled in the repo's Actions settings (`gh workflow enable ci.yml` turns CI back on). Until then, run `pnpm lint`, `pnpm typecheck` and `pnpm test` on this Mac before a release. In a private repo a macOS minute counts ten times a Linux minute. Public repos don't use minutes on GitHub's standard runners.
+The GitHub release builds are off, and so is CI (`.github/workflows/ci.yml`): the workflows are disabled in the repo's Actions settings (`gh workflow enable ci.yml` turns CI back on). Until then, run `pnpm lint`, `pnpm typecheck` and `pnpm test` on this Mac before a release, and `pnpm orca:test` for the plugins. CI's Orca job installs a pinned Orca on `macos-latest` and runs the same checks. In a private repo a macOS minute counts ten times a Linux minute. Public repos don't use minutes on GitHub's standard runners.
 
 | Job                                       | Runner          | Time per run | Counts as        |
 | ----------------------------------------- | --------------- | ------------ | ---------------- |
@@ -70,7 +93,7 @@ The GitHub release builds are off, and so is CI (`.github/workflows/ci.yml`): th
 
 The macOS e2e job is the one to look at first: running it only on PRs, or only when `apps/desktop` or the packages it ships change, would save the most. The audit workflow (`audit.yml`) runs on Linux.
 
-## What a build contains
+### What a build contains
 
 `pnpm --filter @strukt/desktop make` builds, for the Mac it runs on:
 
@@ -89,7 +112,7 @@ The app also carries the engine helper, `Contents/Frameworks/Strukt Engine.app` 
 
 Releases ship for Apple silicon only ([ADR 0060](decisions/0060-apple-silicon-only.md)). 0.9.0-alpha.15 was the last release with an Intel build, and Intel Macs keep getting it: a channel keeps each Mac type's newest release besides its newest two. The build stays per architecture, because the native addons, the engine helper, the editor server tarball and the Agent SDK binary are. A one-off Intel build still works by hand: an Apple silicon Mac builds both with `make --arch=x64` and `--arch=arm64`: pnpm installs the Intel platform packages next to its own (`supportedArchitectures` in `pnpm-workspace.yaml`), the runtime ships only the target's prebuilds, platform packages and native addon (`STRUKT_TARGET_ARCH`, from the arch Forge packages), and only the target's editor server tarball is staged into `dist/editor-server`. The native addon has to be built for the target first (`node-gyp rebuild --arch=x64` in `packages/native-darwin`), or the build stops and says so. `pnpm release:local` builds arm64 only.
 
-## Release a version through GitHub
+### Release a version through GitHub
 
 Off for now ([ADR 0037](decisions/0037-releases-built-on-the-owners-mac.md)): a pushed tag starts no build, Start a release stops at its first step, and `pnpm release` says to use `pnpm release:local`. This is how it works once it is back on.
 
@@ -109,11 +132,11 @@ Every release has the DMG, the ZIP and `SHA256SUMS.txt`. 0.9.0-alpha.15 and earl
 
 Re-running is safe at every step. A tag already on `main`'s latest commit is kept and the build starts again. A draft is filled again with the new run's files. A published release is never changed: a run for its tag stops in its first job. To fix a published release, release a new version.
 
-### Test builds of a branch
+#### Test builds of a branch
 
 **Actions › Release › Run workflow** on any branch, with a version like `0.1.1-test.1` (empty means `0.0.0-test.<run number>`), builds and checks that branch. It always stays a draft, even for a test version, because publishing it would create a tag on the branch. Publish it by hand (as a prerelease) or delete it.
 
-## What every build is checked for
+### What every build is checked for
 
 After building, the build job, or `pnpm release:local`, runs `tooling/scripts/check-make.mjs`. It mounts the DMG and checks the app inside with `tooling/scripts/check-build.mjs`, then checks the ZIP. A check that fails stops that job before it uploads anything, and the release job runs only when it passes. So a failing build never reaches a release.
 
@@ -139,7 +162,7 @@ Locally, `pnpm --filter @strukt/desktop make` builds the same files as the workf
 [strukt] Signing: off. This is an unsigned test build: …
 ```
 
-## The website follows by itself
+### The website follows by itself
 
 Off on GitHub for now: `pnpm release:local` runs the same upload ([ADR 0037](decisions/0037-releases-built-on-the-owners-mac.md)). When on, `.github/workflows/downloads.yml` takes every published release to the downloads site, so the website can offer the newest version without a change of its own once downloads are public. It runs:
 
@@ -149,7 +172,7 @@ Off on GitHub for now: `pnpm release:local` runs the same upload ([ADR 0037](dec
 
 It downloads the release's files from GitHub, checks them against `SHA256SUMS.txt`, and runs the step **Upload to the downloads site** with them in `dist/` and `VERSION`, `TAG` and `CHANNEL` (`alpha` or `stable`) in its environment. That step uploads them to Cloudflare R2 and updates the channels the app and the website read ([Downloads on Cloudflare](#downloads-on-cloudflare)). Its secrets go in a `downloads` environment. Without them it lists the files and succeeds.
 
-## Settings in GitHub
+### Settings in GitHub
 
 What the owner sets once, in the repo's **Settings**:
 
@@ -158,7 +181,7 @@ What the owner sets once, in the repo's **Settings**:
 - **Environments › release:** the signing secrets (below). Its deployment rule must allow `v*` tags and `main`, since the Release workflow runs on the tag.
 - **Environments › downloads:** created the first time Downloads runs. The Cloudflare secrets go here ([Secrets for the upload](#secrets-for-the-upload)).
 
-## Check the tested services
+### Check the tested services
 
 Strukt marks a service Ready only after its check passed against the real service ([Services Strukt works with](user/services.md)). Ready is the label of the `tested` status in `packages/shared/src/services.ts`, and each entry records its evidence (the run and its day). Today that is GitHub and Linear through MCP. Claude with an API key, Claude through the CLI and Linear have checks that wait on a key or a sign-in. Before each release, a short run against each one checks they still work:
 
@@ -215,7 +238,7 @@ Start a release runs on GitHub, where there is no Keychain and no credentials, s
 
 `pnpm release --read-only` runs only the steps that change nothing. `pnpm release --skip-services` runs none, and the notes say they were skipped.
 
-### Running the checks for real
+#### Running the checks for real
 
 Lessons from the real runs of 2026-11-09:
 
@@ -228,7 +251,7 @@ Lessons from the real runs of 2026-11-09:
 
 A new service becomes Ready once its provider passes its kind's contract suite (`describeProviderContract` in `@strukt/providers/contract`, with the approval, limit, sign-in and crash scenarios for an AI agent), it has a check in `packages/service-checks`, and its entry in `packages/shared/src/services.ts` says `tested`. The services page and the website follow from that entry.
 
-## Unsigned test builds
+### Unsigned test builds
 
 Until the secrets below exist, every build is unsigned:
 
@@ -236,7 +259,7 @@ Until the secrets below exist, every build is unsigned:
 - They update themselves from the alpha feed, with Strukt's own updater instead of Squirrel.Mac ([How updates work](#how-updates-work)). A copy that can't replace itself (still on the disk image, translocated, or in a folder it can't write) offers **Download the update** instead. Their data stays in `~/Library/Application Support/strukt`.
 - When the new app opens, it sees the engine from the old build still running and restarts it as its own: at once when nothing runs, after asking when work is in progress.
 
-## Turn on signing, notarization and updates
+### Turn on signing, notarization and updates
 
 Needs the Apple Developer Program membership. Then:
 
@@ -257,7 +280,7 @@ Needs the Apple Developer Program membership. Then:
 
 Locally, the same variables sign a build: `APPLE_SIGNING_IDENTITY="Developer ID Application: … (TEAMID)"` with the certificate in your login keychain, plus the notarization variables.
 
-## How updates work
+### How updates work
 
 Every packaged build reads its channel's feed from `https://downloads.strukt.app/updates/<channel>/darwin-<arch>/releases.json` 30 seconds after launch and every 4 hours ([ADR 0022](decisions/0022-downloads-and-updates-on-cloudflare.md)):
 
@@ -270,11 +293,11 @@ Every packaged build reads its channel's feed from `https://downloads.strukt.app
 - Drafts are never offered. A release reaches the feeds when Downloads uploads it (below).
 - `STRUKT_UPDATES=off` turns updates off for one Mac. A build made with `STRUKT_UPDATE_URL=none` has none.
 
-### Testing an update locally
+#### Testing an update locally
 
 Package an unsigned build with `STRUKT_UPDATE_TEST_URL=http://127.0.0.1:<port>`: it reads its feed from that address instead (only `127.0.0.1`, only unsigned). Package a newer version the same way, serve its ZIP and a `releases.json` with its `sha256` and `size` at `/updates/<channel>/darwin-<arch>/releases.json` on that port, and open the older app from a folder you can write. `check-build.mjs` fails any build made this way, so it can't be released.
 
-## Downloads on Cloudflare
+### Downloads on Cloudflare
 
 The **Upload to the downloads site** step in Downloads runs `infra/downloads/scripts/upload.ts`. It hashes each file itself and stops if one doesn't match `SHA256SUMS.txt`. It copies the release's DMGs and ZIPs to the `strukt` R2 bucket, then writes the channel manifests the Worker builds `releases.json` from, then removes versions no channel keeps. A stable version goes to stable and alpha, a test version to alpha. R2 keeps two versions per channel, and GitHub Releases keeps all of them. Running it again for the same release changes nothing: files already on R2 at the same size are skipped, and a manifest that already lists the release is left alone.
 
@@ -291,7 +314,7 @@ To make downloads public later: set `DOWNLOADS_OPEN = true` in the site, take `/
 
 The Worker, its D1 schema and the upload script are in `infra/downloads/`. Their tests run with `pnpm test`.
 
-### Secrets for the upload
+#### Secrets for the upload
 
 In **Settings › Environments › downloads**, add these. `R2_ACCOUNT_ID` can be an environment variable instead of a secret, since the account id isn't secret. The two keys must be secrets.
 
@@ -303,7 +326,7 @@ In **Settings › Environments › downloads**, add these. `R2_ACCOUNT_ID` can b
 
 Without them the step says the release stays on GitHub only and succeeds. The script hands them to the AWS CLI through the environment and never prints them.
 
-### Deploying the Worker
+#### Deploying the Worker
 
 Only when `infra/downloads/` changes:
 
@@ -316,7 +339,7 @@ npx wrangler@4.151.3 deploy
 
 `wrangler.toml` binds the `strukt` bucket and the `strukt-downloads` database and serves only `downloads.strukt.app`, with no workers.dev address. Deploys keep the two variables set in the dashboard: `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD`.
 
-### Download stats
+#### Download stats
 
 Open `https://downloads.strukt.app/stats` and sign in with Cloudflare Access (the owner's email gets a one-time code). It shows new downloads and updates in total and per version, Mac type, country, day and referring site, for all time or the last 90, 30 or 7 days. `/stats.json` has the same data.
 
@@ -325,7 +348,7 @@ Open `https://downloads.strukt.app/stats` and sign in with Cloudflare Access (th
 - The Worker's **Observability** tab charts requests for the last few days.
 - Without `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` the page doesn't exist, and the Worker checks every Access token itself.
 
-## The website on Cloudflare
+### The website on Cloudflare
 
 The site (`apps/site`) is served by the `strukt-site` Worker on `strukt.app` ([ADR 0031](decisions/0031-the-website-on-cloudflare.md)). Cloudflare Workers Builds is connected to this repo: a push to main that touches `apps/site`, `packages/brand`, `packages/shared` or `pnpm-lock.yaml` builds and deploys it, with no secret in GitHub. Its settings are in Cloudflare › Workers & Pages › strukt-site › Settings › Builds (build `pnpm install --frozen-lockfile --filter @strukt/site... && SITE_URL=https://strukt.app pnpm --filter @strukt/site build`, deploy `cd apps/site && npx wrangler@4.158.0 deploy --env production`, `NODE_VERSION=26`, preview builds off).
 
