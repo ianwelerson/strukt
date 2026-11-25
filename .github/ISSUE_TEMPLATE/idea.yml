@@ -2,6 +2,12 @@ name: Idea
 description: A feature or change you'd like to see.
 labels: [enhancement]
 body:
+  - type: dropdown
+    id: product
+    attributes:
+      label: Product
+      options: [Strukt for Orca, Strukt for Mac, The site, Not sure]
+    validations: { required: true }
   - type: textarea
     id: problem
     attributes: { label: The problem, description: What gets in your way today. }

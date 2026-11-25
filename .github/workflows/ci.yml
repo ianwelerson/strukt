@@ -35,6 +35,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm docs:generate && git diff --exit-code docs/user
       - run: pnpm --filter @strukt/site build
       - name: No local notes tracked
         run: test -z "$(git ls-files .private)"
@@ -68,3 +69,29 @@ jobs:
           name: e2e-results
           path: apps/desktop/test-results
           retention-days: 7
+
+  orca:
+    name: Orca plugins (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Orca's own CLI runs each plugin's tests and checks its manifest. The version is pinned so a
+      # new Orca can't change a run; bump it with the typings (pnpm orca:types).
+      - name: Install Orca
+        env:
+          ORCA_VERSION: 1.4.274
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$ORCA_VERSION" -R stablyai/orca -p "Orca-$ORCA_VERSION-arm64-mac.zip" -D "$RUNNER_TEMP"
+          ditto -x -k "$RUNNER_TEMP/Orca-$ORCA_VERSION-arm64-mac.zip" "$RUNNER_TEMP/orca"
+          echo "ORCA=$RUNNER_TEMP/orca/Orca.app/Contents/Resources/bin/orca" >> "$GITHUB_ENV"
+      - name: Build, test and check each plugin
+        run: pnpm orca:test
+      - name: The release check passes
+        run: pnpm release:orca --check-only

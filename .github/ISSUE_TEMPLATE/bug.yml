@@ -2,6 +2,12 @@ name: Bug
 description: Something in Strukt doesn't work the way it should.
 labels: [bug]
 body:
+  - type: dropdown
+    id: product
+    attributes:
+      label: Product
+      options: [Strukt for Orca, Strukt for Mac, The site, Not sure]
+    validations: { required: true }
   - type: textarea
     id: what
     attributes: { label: What happened, description: What you did and what you saw. }
@@ -12,4 +18,8 @@ body:
     validations: { required: true }
   - type: input
     id: version
-    attributes: { label: Strukt and macOS version, placeholder: 'Strukt 0.1.0 on macOS 26.1' }
+    attributes:
+      {
+        label: Versions,
+        placeholder: 'Strukt Engine 0.1.0 in Orca 1.4.274, or Strukt 0.1.0-alpha on macOS 26.1',
+      }

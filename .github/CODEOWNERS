@@ -1,2 +1,5 @@
 # Every change is reviewed by the maintainer.
 * @ianwelerson
+
+# The Orca plugins and the core they share.
+/plugins/ @ianwelerson
