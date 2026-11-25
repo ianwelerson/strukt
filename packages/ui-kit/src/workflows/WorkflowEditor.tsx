@@ -33,10 +33,10 @@ import {
   Segmented,
   Select,
   WorkflowSteps,
-} from '@strukt/ui-kit';
+} from '../index';
 import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from 'lucide-react';
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { PromptField } from '../../ai/PromptField';
+import { PromptField } from '../host';
 import { NO_STEPS, STEP_TYPES, SUGGESTED_REQUIREMENTS, stepsOf } from './model';
 import s from './Workflows.module.css';
 

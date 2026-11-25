@@ -7,7 +7,7 @@ import { Button, Label, Segmented, Select, Tooltip } from '@strukt/ui-kit';
 import { RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import type { ControlView } from './useDashboardResults';
-import styles from './Dashboards.module.css';
+import { dashboardStyles as styles } from '@strukt/ui-kit/builder';
 
 const UNIT: Record<string, [string, string]> = {
   m: ['min', 'min'],

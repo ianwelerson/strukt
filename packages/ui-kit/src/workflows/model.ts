@@ -14,7 +14,7 @@ import {
   type WorkflowDraft,
   type WorkflowIssue,
 } from '@strukt/shared/browser';
-import type { WorkflowStep } from '@strukt/ui-kit';
+import type { WorkflowStep } from '../index';
 
 /** A workflow from `workflows.list`. */
 export interface WorkflowRow {

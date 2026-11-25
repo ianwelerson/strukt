@@ -3,11 +3,11 @@
  * numbers, switches, lists of rows and nested groups. Maps of values fall back to a small
  * JSON box. It edits a plain object; the caller checks the result against the spec.
  */
-import { Button, Input, NumberField, Select, Textarea } from '@strukt/ui-kit';
+import { Button, Input, NumberField, Select, Textarea } from '../index';
 import { Plus, X } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import styles from './Dashboards.module.css';
-import { PromptField } from '../../ai/PromptField';
+import { PromptField } from '../host';
 
 export interface JsonSchema {
   type?: string;

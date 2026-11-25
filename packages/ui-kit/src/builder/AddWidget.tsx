@@ -14,17 +14,17 @@ import {
   type DashboardWidget,
   type WidgetKind,
 } from '@strukt/shared/browser';
-import { Button, Dialog, Input, Pill } from '@strukt/ui-kit';
+import { Button, Dialog, Input, Pill } from '../index';
 import { clsx } from 'clsx';
 import { useId, useMemo, useState } from 'react';
 import { freeSpot, slug, uniqueId } from './editing';
 import { humanize, isFieldProp, SchemaForm, type JsonSchema } from './SchemaForm';
 import { ServerSelect } from './ServerSelect';
 import { serverLabel, type ServerRef } from './servers';
-import { useServerTools } from './useSources';
+import { useServerTools } from '../host';
 import { isDashboardTool, isReadOnlyTool, type DashboardServer } from './types';
 import styles from './Dashboards.module.css';
-import { PromptField } from '../../ai/PromptField';
+import { PromptField } from '../host';
 
 type Obj = Record<string, unknown>;
 type Step = 'kind' | 'source' | 'fields';

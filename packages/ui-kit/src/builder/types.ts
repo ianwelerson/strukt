@@ -1,4 +1,4 @@
-import { looksLikeLookup, type DashboardSpec } from '@strukt/shared/browser';
+import { looksLikeLookup, type DashboardRow, type DashboardSpec } from '@strukt/shared/browser';
 
 /** A dashboard file as `dashboards.files.list` sends it. */
 export interface DashboardFile {
@@ -58,3 +58,11 @@ export const isDashboardTool = (t: DashboardTool) =>
   (t.annotations?.destructiveHint !== true &&
     t.annotations?.readOnlyHint !== false &&
     looksLikeLookup(t.name));
+
+/** What testing one source returned, for the inspector. */
+export interface SourceTest {
+  rows: DashboardRow[];
+  ms: number;
+  truncated?: boolean;
+  error?: string | null;
+}

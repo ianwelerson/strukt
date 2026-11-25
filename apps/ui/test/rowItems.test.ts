@@ -65,8 +65,8 @@ describe('items on a line', () => {
       [join(SRC, 'skills/Catalog.module.css'), '.meta'],
       [join(SRC, 'codereview/CodeReview.module.css'), '.row'],
       [join(SRC, 'codereview/CodeReview.module.css'), '.btns'],
-      [join(SRC, 'project/dashboards/Dashboards.module.css'), '.dh'],
-      [join(SRC, 'project/dashboards/Dashboards.module.css'), '.barScroll'],
+      [join(SRC, '../../../packages/ui-kit/src/builder/Dashboards.module.css'), '.dh'],
+      [join(SRC, '../../../packages/ui-kit/src/builder/Dashboards.module.css'), '.barScroll'],
       [join(SRC, 'ai/Ai.module.css'), '.chActions'],
     ];
     const wrapping = rows

@@ -19,3 +19,4 @@ export * from './components/Meta';
 export * from './components/Integrations';
 export * from './components/ServiceLogo';
 export * from './dashboard';
+export * from './host';

@@ -9,7 +9,7 @@ import {
   type WidgetKind,
   type WidgetResult,
 } from '@strukt/shared/browser';
-import type { DashboardTool, DashboardServer } from './types';
+import type { DashboardTool, DashboardServer } from '@strukt/ui-kit/builder';
 
 const rows = (kind: WidgetKind) => widgetCatalogEntry(kind).example.rows;
 

@@ -1,4 +1,4 @@
-import { Select } from '@strukt/ui-kit';
+import { Select } from '../index';
 /**
  * The server a source reads. In a project's dashboard: the servers that reach the project. In
  * an app dashboard: app-wide servers, then each project's own servers grouped by project.

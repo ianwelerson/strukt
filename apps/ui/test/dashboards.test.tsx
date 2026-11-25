@@ -10,7 +10,7 @@ import { parseDashboardSpec, safeParseDashboardSpec, type DashboardSpec } from '
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProjectDashboards } from '../src/project/slots';
 import { useDashboardFiles } from '../src/project/dashboards/useDashboardFiles';
-import { overlaps } from '../src/project/dashboards/editing';
+import { overlaps } from '@strukt/ui-kit/builder';
 import { useUi } from '../src/store';
 
 const base = (): DashboardSpec =>

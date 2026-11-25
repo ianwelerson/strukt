@@ -13,7 +13,7 @@ import {
   SAMPLE_SPEC,
   SAMPLE_UPTIME_SPEC,
 } from './sample';
-import type { DashboardFile } from './types';
+import type { DashboardFile } from '@strukt/ui-kit/builder';
 
 const bridge = () => (typeof window !== 'undefined' ? window.strukt : undefined);
 const fileOf = (spec: DashboardSpec): DashboardFile => ({

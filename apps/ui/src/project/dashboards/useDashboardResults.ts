@@ -74,12 +74,8 @@ interface DashboardView {
   updatedAt: number | null;
 }
 
-export interface SourceTest {
-  rows: DashboardRow[];
-  ms: number;
-  truncated?: boolean;
-  error?: string | null;
-}
+export type { SourceTest } from '@strukt/ui-kit/builder';
+import type { SourceTest } from '@strukt/ui-kit/builder';
 
 export interface ApproveOutcome {
   approved: string[];

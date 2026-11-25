@@ -4,7 +4,7 @@
  * turned off; the parent keeps the layout valid (nothing overlaps).
  */
 import { type DashboardWidget, type WidgetResult } from '@strukt/shared/browser';
-import { DashboardLinkContext, DashboardWidgetView } from '@strukt/ui-kit';
+import { DashboardLinkContext, DashboardWidgetView } from '../index';
 import { clsx } from 'clsx';
 import { GripVertical, MoveDiagonal2 } from 'lucide-react';
 import {

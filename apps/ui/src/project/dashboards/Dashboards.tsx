@@ -55,7 +55,7 @@ import { openProjectSettings } from '../useProject';
 import { useAddServer } from '../AddServerFlow';
 import { useProjectMcp } from '../useProjectMcp';
 import { ServerStatus } from '../../mcp/ServerStatus';
-import { AddWidget } from './AddWidget';
+import { AddWidget } from '@strukt/ui-kit/builder';
 import {
   blankSpec,
   compact,
@@ -72,20 +72,20 @@ import {
   type Box,
   type History,
   type JsonProblem,
-} from './editing';
+} from '@strukt/ui-kit/builder';
 import { ControlsBar } from './ControlsBar';
-import { EditGrid } from './EditGrid';
-import { Inspector } from './Inspector';
+import { EditGrid } from '@strukt/ui-kit/builder';
+import { Inspector } from '@strukt/ui-kit/builder';
 import { ConfigSpaceButton, useConfigChanged } from '../../projects/ConfigSpace';
 import { useDashboardFiles } from './useDashboardFiles';
-import { sameServer, serverKey, serverLabel, sourceServers, type ServerRef } from './servers';
+import { sameServer, serverKey, serverLabel, sourceServers, type ServerRef } from '@strukt/ui-kit/builder';
 import { useDashboardResults, type DashboardScope } from './useDashboardResults';
 import { useProjectDashboards } from './useProjectDashboards';
 import { useScopeServers } from './useSources';
 import { useBuilderRequest, type DashboardChatTarget } from './withAi';
 import { DashboardBuilder, type BuilderTarget } from './Builder';
 import type { SourceStatus, UnmarkedCall } from './useDashboardResults';
-import type { DashboardFile, DashboardServer } from './types';
+import type { DashboardFile, DashboardServer } from '@strukt/ui-kit/builder';
 import {
   ConnectRepoDialog,
   DisconnectDialog,
@@ -101,7 +101,8 @@ import {
   type ChangeSaved,
   type HomeChange,
 } from './Sharing';
-import styles from './Dashboards.module.css';
+import { AppKitHost } from '../../kitHost';
+import { dashboardStyles as styles } from '@strukt/ui-kit/builder';
 
 /** Dashboard links leave through the app's external-link handling: the default browser. */
 const openLink = (url: string) => {
@@ -248,7 +249,15 @@ export function AppDashboards() {
   return <Dashboards scope={APP} />;
 }
 
-export function Dashboards({ scope }: { scope: DashboardScope }) {
+export function Dashboards(props: Parameters<typeof DashboardsInner>[0]) {
+  return (
+    <AppKitHost>
+      <DashboardsInner {...props} />
+    </AppKitHost>
+  );
+}
+
+function DashboardsInner({ scope }: { scope: DashboardScope }) {
   const projectId = 'projectId' in scope ? scope.projectId : null;
   const app = projectId === null;
   const words = scopeWords(projectId);

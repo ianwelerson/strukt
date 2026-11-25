@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { useWorkspace } from '../../data/workspace';
 import { SAMPLE_SPEC } from './sample';
-import type { DashboardFile } from './types';
+import type { DashboardFile } from '@strukt/ui-kit/builder';
 
 export interface ProjectDashboardRef {
   projectId: string;

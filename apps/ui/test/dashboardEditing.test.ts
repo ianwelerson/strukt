@@ -16,7 +16,7 @@ import {
   startHistory,
   statLinkProblem,
   undo,
-} from '../src/project/dashboards/editing';
+} from '@strukt/ui-kit/builder';
 
 const stat = (id: string, x: number, y: number, w = 3, h = 1) => ({
   id,

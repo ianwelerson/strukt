@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { draftOf, repoFilesOf, stepsOf } from '../src/settings/workflows/model';
+import { draftOf, repoFilesOf, stepsOf } from '@strukt/ui-kit/workflows';
 
 describe('workflow screen helpers', () => {
   it('names the project settings file as the engine does', () => {

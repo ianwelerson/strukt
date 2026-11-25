@@ -11,10 +11,11 @@ import { ConfigSpaceButton, ConfigSpaceNote, useConfigChanged } from '../../proj
 import { Row } from '../CatalogForm';
 import v from '../../views/Views.module.css';
 import { ConfirmDialog, WorkflowCard } from './WorkflowCard';
-import { WorkflowEditor } from './WorkflowEditor';
-import { FREE_FORM, draftOf, repoFilesOf, type WorkflowRow } from './model';
+import { WorkflowEditor } from '@strukt/ui-kit/workflows';
+import { FREE_FORM, draftOf, repoFilesOf, type WorkflowRow } from '@strukt/ui-kit/workflows';
 import { takeRecreateAsk, type RemovedWorkflow } from './removed';
-import s from './Workflows.module.css';
+import { AppKitHost } from '../../kitHost';
+import { workflowStyles as s } from '@strukt/ui-kit/workflows';
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message.replace(/^.*?Error: /, '') : String(e));
 
@@ -40,7 +41,15 @@ export interface ProjectWorkflowProps {
   onClear: () => Promise<unknown> | void;
 }
 
-export function ProjectWorkflowTab({
+export function ProjectWorkflowTab(props: Parameters<typeof ProjectWorkflowTabInner>[0]) {
+  return (
+    <AppKitHost>
+      <ProjectWorkflowTabInner {...props} />
+    </AppKitHost>
+  );
+}
+
+function ProjectWorkflowTabInner({
   project: p,
   value,
   source,

@@ -16,15 +16,15 @@ import {
   type DashboardSpec,
   type DashboardWidget,
 } from '@strukt/shared/browser';
-import { Button, IconButton, Input, Segmented, NumberField, Select } from '@strukt/ui-kit';
+import { Button, IconButton, Input, Segmented, NumberField, Select } from '../index';
 import { Check, CircleAlert, Play, Trash2, X } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { itemLinkProblem, minWidth, placeWidget, statLinkProblem, widgetsUsing } from './editing';
 import { JsonField, SchemaForm, type JsonSchema } from './SchemaForm';
 import { ServerSelect } from './ServerSelect';
 import { withServer } from './servers';
-import type { SourceTest } from './useDashboardResults';
-import { useServerTools } from './useSources';
+import type { SourceTest } from './types';
+import { useServerTools } from '../host';
 import { isReadOnlyTool, type DashboardServer } from './types';
 import styles from './Dashboards.module.css';
 

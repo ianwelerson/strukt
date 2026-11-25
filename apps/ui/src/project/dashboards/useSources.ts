@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useWorkspace } from '../../data/workspace';
 import type { McpServerView, ProjectServerView } from '../../work/mcpTypes';
 import { SAMPLE_APP_SERVERS, SAMPLE_SERVERS, SAMPLE_TOOLS } from './sample';
-import type { DashboardServer, DashboardTool } from './types';
+import type { DashboardServer, DashboardTool } from '@strukt/ui-kit/builder';
 import type { DashboardScope } from './useDashboardResults';
 
 const bridge = () => (typeof window !== 'undefined' ? window.strukt : undefined);

@@ -10,16 +10,10 @@ import { parseDashboardSpec, type DashboardSpec } from '@strukt/shared/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useWorkspace } from '../src/data/workspace';
 import { HomeView } from '../src/home/Home';
-import {
-  groupServers,
-  parseServerKey,
-  serverKey,
-  serverLabel,
-  withServer,
-} from '../src/project/dashboards/servers';
-import { copyTargets } from '../src/project/dashboards/editing';
+import { groupServers, parseServerKey, serverKey, serverLabel, withServer } from '@strukt/ui-kit/builder';
+import { copyTargets } from '@strukt/ui-kit/builder';
 import { useDashboardFiles } from '../src/project/dashboards/useDashboardFiles';
-import type { DashboardServer } from '../src/project/dashboards/types';
+import type { DashboardServer } from '@strukt/ui-kit/builder';
 import { useUi } from '../src/store';
 
 const prod = (): DashboardSpec =>

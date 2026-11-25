@@ -26,7 +26,7 @@ import { create } from 'zustand';
 import { errorText } from '../../home/useHome';
 import { useConfigSpace } from '../../projects/ConfigSpace';
 import { useUi } from '../../store';
-import styles from './Dashboards.module.css';
+import { dashboardStyles as styles } from '@strukt/ui-kit/builder';
 
 const bridge = () => (typeof window !== 'undefined' ? window.strukt : undefined);
 const openLink = (url: string) => window.open(url, '_blank', 'noopener');

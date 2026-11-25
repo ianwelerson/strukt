@@ -2,7 +2,7 @@
  * Workflows a pull removed from a project's repo (`workflows.removed`). Their card offers to make
  * a new workflow from the removed one, on Home and on the project's Workflow tab.
  */
-import type { WorkflowRow } from './model';
+import type { WorkflowRow } from '@strukt/ui-kit/workflows';
 
 export interface RemovedWorkflow {
   cardId: string;

@@ -1,7 +1,7 @@
 import { Button, Dialog, Pill, WorkflowSteps, type Tone } from '@strukt/ui-kit';
 import type { ReactNode } from 'react';
-import { NO_STEPS, stepsOf, type WorkflowRow } from './model';
-import s from './Workflows.module.css';
+import { NO_STEPS, stepsOf, type WorkflowRow } from '@strukt/ui-kit/workflows';
+import { workflowStyles as s } from '@strukt/ui-kit/workflows';
 
 /**
  * The workflow in use: its name, where it comes from, its steps, and what you can do. It sits

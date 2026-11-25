@@ -10,13 +10,22 @@ import { Row } from '../CatalogForm';
 import v from '../../views/Views.module.css';
 import { WORKFLOW_INTRO } from './ProjectWorkflow';
 import { ConfirmDialog, WorkflowCard } from './WorkflowCard';
-import { WorkflowEditor } from './WorkflowEditor';
-import { FREE_FORM, draftOf, type WorkflowRow } from './model';
-import s from './Workflows.module.css';
+import { WorkflowEditor } from '@strukt/ui-kit/workflows';
+import { FREE_FORM, draftOf, type WorkflowRow } from '@strukt/ui-kit/workflows';
+import { AppKitHost } from '../../kitHost';
+import { workflowStyles as s } from '@strukt/ui-kit/workflows';
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message.replace(/^.*?Error: /, '') : String(e));
 
-export function AppWorkflow({
+export function AppWorkflow(props: Parameters<typeof AppWorkflowInner>[0]) {
+  return (
+    <AppKitHost>
+      <AppWorkflowInner {...props} />
+    </AppKitHost>
+  );
+}
+
+function AppWorkflowInner({
   value,
   onPick,
   children,

@@ -8,7 +8,10 @@
     ".": "./src/index.ts",
     "./tokens.css": "./src/tokens.css",
     "./tokens": "./src/theme/tokens.ts",
-    "./bridge": "./src/theme/bridge.ts"
+    "./bridge": "./src/theme/bridge.ts",
+    "./builder": "./src/builder/index.ts",
+    "./workflows": "./src/workflows/index.ts",
+    "./plan": "./src/plan/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
