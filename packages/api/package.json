@@ -24,10 +24,10 @@
     "@strukt/shared": "workspace:*",
     "@strukt/skills": "workspace:*",
     "@strukt/verify": "workspace:*",
-    "@trpc/client": "11.24.0",
-    "@trpc/server": "11.24.0",
+    "@trpc/client": "11.29.7",
+    "@trpc/server": "11.29.7",
     "tsx": "4.23.15",
-    "ws": "8.22.1",
+    "ws": "8.23.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

@@ -17,7 +17,7 @@
   "dependencies": {
     "@strukt/api": "workspace:*",
     "@strukt/shared": "workspace:*",
-    "@trpc/client": "11.24.0",
+    "@trpc/client": "11.29.7",
     "ink": "8.0.0",
     "react": "19.3.1",
     "tsx": "4.23.15"

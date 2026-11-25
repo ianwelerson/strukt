@@ -32,7 +32,7 @@
     "@strukt/skills": "workspace:*",
     "@strukt/verify": "workspace:*",
     "node-pty": "1.1.0",
-    "undici": "8.12.3",
+    "undici": "8.13.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

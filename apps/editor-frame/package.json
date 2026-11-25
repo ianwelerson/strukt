@@ -81,6 +81,6 @@
     "@strukt/ui-kit": "workspace:*"
   },
   "devDependencies": {
-    "vite": "8.3.6"
+    "vite": "8.3.8"
   }
 }
