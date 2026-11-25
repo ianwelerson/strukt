@@ -9,6 +9,7 @@ export {
   type StruktDb,
   type Schema,
 } from './database';
+export { NodeSqliteDatabase } from './nodeSqlite';
 export { EventStore, type NewEvent, type EventQuery, type EventListener } from './events';
 export {
   toMatchQuery,
