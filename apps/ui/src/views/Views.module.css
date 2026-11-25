@@ -1,0 +1,551 @@
+/* Home, the space header and Settings. Values come from the UI mock; colors are tokens. */
+
+/* Home chat frame */
+.chat {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.chatMsgs {
+  overflow-y: auto;
+  padding: 28px 24px 16px;
+}
+.greet {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-5);
+  padding: 40px 0 10px;
+  text-align: center;
+}
+.greet h2 {
+  margin: 0;
+  font-size: var(--t-display);
+  font-weight: 600;
+  color: var(--fg-hi);
+  letter-spacing: -0.3px;
+}
+.greet p {
+  margin: 0;
+  color: var(--fg-lo);
+}
+.appicon {
+  width: 56px;
+  height: 56px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+}
+.barNote {
+  margin-left: var(--s-2);
+  margin-right: auto;
+}
+
+/* space header: the title row (state, the view switch, tools), then the five steps and the branch */
+.shead {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+.sh1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 16px 0 24px;
+  min-width: 0;
+}
+.sh2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 38px;
+  padding: 0 16px 6px 24px;
+  min-width: 0;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.stitle {
+  margin: 0;
+  flex: 0 1 auto;
+  min-width: 90px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: var(--fg-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.smeta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  white-space: nowrap;
+}
+.smeta > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mono {
+  font-family: var(--font-mono);
+}
+.ticketKey {
+  color: var(--accent-tx);
+  font-weight: 500;
+  flex: none;
+}
+.linkBtn {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-tx);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.linkBtn:hover {
+  text-decoration: underline;
+}
+/* A priority space (ADR 0038): the flag in the header removes it. */
+.priority {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--orange-tx);
+  cursor: pointer;
+}
+.priority svg {
+  fill: currentColor;
+}
+.priority:hover {
+  background: var(--hover);
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: none;
+}
+.stepper li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 8px;
+  border-radius: 13px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  white-space: nowrap;
+}
+.stepper li i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line-2);
+  flex: none;
+}
+.stepper li.stDone {
+  color: var(--fg);
+}
+.stepper li.stDone i {
+  background: var(--green);
+  box-shadow: none;
+}
+.stepper li.stNow,
+.stepper li.stRun,
+.stepper li.stReview {
+  color: var(--fg-hi);
+  font-weight: 600;
+  background: var(--well);
+}
+.stepper li.stNow i {
+  background: var(--yellow);
+  box-shadow: none;
+}
+.stepper li.stRun i {
+  background: var(--green);
+  box-shadow: 0 0 0 3px var(--green-soft);
+}
+.stepper li.stReview i {
+  background: var(--blue);
+  box-shadow: none;
+}
+.stepper li.stFail {
+  color: var(--red-tx);
+  font-weight: 600;
+  background: var(--red-soft);
+}
+.stepper li.stFail i {
+  background: var(--red);
+  box-shadow: none;
+}
+/* Narrow windows: the steps keep their dots and drop their names. */
+@media (max-width: 1180px) {
+  .stepper li:not(.stNow, .stRun, .stReview, .stFail) {
+    padding: 0 4px;
+    font-size: 0;
+    gap: 0;
+  }
+}
+.fHide {
+  display: contents;
+}
+/* Focus mode keeps the bar, the row and the status bar (Window v3): nothing here hides. */
+.sacts {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+/* Settings */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  min-width: 280px;
+  padding: 0 12px;
+  background: var(--well);
+  border: 0;
+  border-radius: 9px;
+  color: var(--fg-lo);
+  transition: box-shadow var(--d-fast) var(--ease);
+}
+.search:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.search svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--fg-hi);
+}
+.search input::placeholder {
+  color: var(--fg-lo);
+}
+.set {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+}
+.setNav {
+  border-right: 1px solid var(--line);
+  /* Holds the sidebar's Settings nav (SettingsNav), which brings its own side padding. */
+  --w-nav: 0px;
+  padding: 12px 0 0;
+  min-width: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.sn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  height: 30px;
+  padding: 0 10px;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+.sn:hover {
+  background: var(--hover);
+}
+.sn[aria-current='page'] {
+  background: var(--hover);
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.sn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--fg-lo);
+}
+.setBody {
+  overflow-y: auto;
+  min-height: 0;
+}
+.setIn {
+  max-width: 824px;
+  padding: 22px 32px 48px;
+  /* Rows and the project menu fit the room the section has, not the window's width. */
+  container: setting / inline-size;
+}
+/* A narrow window: a narrower section menu leaves the rows room. */
+@media (max-width: 1180px) {
+  .set {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+  .setIn {
+    padding: 20px 24px 40px;
+  }
+}
+.setIn > h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--fg-hi);
+}
+.desc {
+  margin: 4px 0 14px;
+  color: var(--fg-lo);
+}
+/*
+ * A group of settings: a title, then its rows. Rows have no dividers; the space between
+ * groups and the larger title keep each group together (R3-11).
+ */
+/* A settings group: one rounded panel, its title, then rows split by lines. */
+.fgroup {
+  margin-top: 18px;
+  padding-bottom: 4px;
+  border-radius: var(--r-panel);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.fgroup > span:first-child {
+  display: block;
+  padding: 14px 16px 4px;
+  color: var(--fg-hi);
+  font-size: var(--t-title);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.fgroup > :not(:first-child) {
+  margin-left: 16px;
+  margin-right: 16px;
+}
+.fgroup > .frow {
+  margin: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+.fgroup > span:first-child + .frow {
+  border-top: 0;
+}
+/* What ends a panel, when it isn't a row, keeps the panel's padding below it. */
+.fgroup > :last-child:not(.frow):not(.flush):not(:first-child) {
+  margin-bottom: 12px;
+}
+/* A list of rows inside a panel: edge to edge, with the panel's lines, not a box of its own. */
+.fgroup > .flush {
+  margin-left: 0;
+  margin-right: 0;
+}
+.frow {
+  display: grid;
+  /* The label keeps room to read; the control takes what it needs and shrinks past that. */
+  grid-template-columns: minmax(min(200px, 45%), 1fr) minmax(0, max-content);
+  gap: 18px;
+  align-items: center;
+  padding: var(--s-4) 0;
+}
+.frow > :last-child {
+  min-width: 0;
+  max-width: 100%;
+}
+/*
+ * Too narrow for side by side: the control goes under its label. Wide controls (a segmented
+ * control, a pair of buttons) do so sooner than a switch or a short field.
+ */
+@container setting (max-width: 400px) {
+  .frow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: start;
+  }
+  .frow > :last-child {
+    justify-self: start;
+  }
+}
+@container setting (max-width: 560px) {
+  .frow:has(> [role='group'], > * > button ~ button) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: start;
+  }
+  .frow:has(> [role='group'], > * > button ~ button) > :last-child {
+    justify-self: start;
+  }
+}
+/* A row whose control needs the full width (a prompt editor): the control goes under the label. */
+.frowStack {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+.fl b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.fl small {
+  display: block;
+  overflow-wrap: anywhere;
+  max-width: 560px;
+  margin-top: 2px;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.mut {
+  margin: 10px 0 0;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.setEmpty {
+  margin-top: 10vh;
+}
+.setTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.setTitle > h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--fg-hi);
+}
+
+/* The space Overview scrolls on its own, under the space header. */
+.overviewScroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Window v3's 36 px row under a space's bar (WinSpaceRow): the step track, the current step,
+   the ticket and the time. View-only controls sit at its right end. */
+.srow2 {
+  flex: none;
+  height: var(--h-row);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 0 var(--s-5) 0 var(--s-8);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+  min-width: 0;
+}
+.srow2 > * {
+  flex-shrink: 0;
+}
+.srowNow {
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.srowBad {
+  color: var(--red-tx);
+  font-weight: 500;
+}
+/* More with a dot: something moved in from a narrow bar. */
+.hasDot {
+  position: relative;
+}
+.hasDot::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+.srowEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+}
+.srowEnd:empty {
+  display: none;
+}
+.srowTime {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The bar's state pill keeps its words until the title has given way. */
+.pillKeep {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+/* The state pill's icon shows only in a tight bar, where it stands in for the words. */
+.pillIc {
+  display: none;
+}
+@container bar (max-width: 600px) {
+  .pillKeep > * {
+    padding-inline: 5px;
+  }
+  .pillIc {
+    display: block;
+    width: 13px;
+    height: 13px;
+  }
+  .pillTx {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Settings with its sections in the sidebar: one column, the body centered at 720 px. */
+.setSolo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.setSolo .setIn {
+  max-width: 784px;
+  margin: 0 auto;
+}

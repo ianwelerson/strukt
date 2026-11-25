@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remote access on</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#61afef}a:hover{color:#8cc4f4}
+.app{width:1280px;height:800px;display:flex;background:#16191d;color:#b4bac5;font:13.5px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;overflow:hidden}
+.nav{width:220px;background:#121417;border-right:1px solid #34383e;padding:20px 10px;display:flex;flex-direction:column;gap:2px;box-sizing:border-box;flex:none}
+.navh{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#8a92a0;padding:0 10px 10px}
+.ni{padding:6px 10px;border-radius:7px}
+.ni.on{background:#2f353e;color:#e1e4ea}
+.main{flex:1;padding:28px 48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;align-content:start;overflow:hidden}
+.full{grid-column:1 / -1}
+h1{margin:0;font-size:15px;font-weight:600;color:#e1e4ea}
+.meta{font-size:12.5px;color:#8a92a0;margin:0}
+.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#8a92a0;margin:0 0 8px}
+.card{background:#1c1f24;border:1px solid #34383e;border-radius:12px}
+.row{display:flex;align-items:center;gap:14px;padding:11px 16px;border-top:1px solid #34383e}
+.row:first-child{border-top:0}
+.grow{flex:1;min-width:0}
+.t{color:#e1e4ea}
+.sw{width:34px;height:20px;border-radius:11px;background:#4b5058;position:relative;flex:none;border:0;padding:0}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#e1e4ea}
+.sw.on{background:#528bff}.sw.on::after{left:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:30px;padding:0 12px;border-radius:7px;border:1px solid #4b5058;background:#23272e;color:#e1e4ea;font:inherit;font-size:12.5px;flex:none}
+.btn.pri{background:#4972c2;border-color:#4972c2;color:#fff}
+.av{width:32px;height:32px;border-radius:50%;background:#2f353e;color:#e1e4ea;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12.5px;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#98c379;flex:none}
+.ic{width:20px;height:20px;flex:none;color:#8a92a0}
+.chip{font-size:11.5px;padding:1px 8px;border-radius:6px;background:#23272e;border:1px solid #34383e;color:#b4bac5}
+</style>
+</helmet>
+<div class="app">
+  <nav class="nav" aria-label="Settings">
+    <div class="navh">Settings</div>
+    <div class="ni">General</div>
+    <div class="ni">Features</div>
+    <div class="ni">Appearance</div>
+    <div class="ni">AI</div>
+    <div class="ni">Connections</div>
+    <div class="ni">Notifications</div>
+    <div class="ni on">Remote access</div>
+    <div class="ni">Advanced</div>
+    <div class="ni">About</div>
+  </nav>
+  <main class="main">
+    <div class="full" style="display:flex; align-items:center; gap:16px">
+      <div class="grow">
+        <h1>Remote access</h1>
+        <p class="meta">On. Your iPhone sees what needs you and acts only through the steps below.</p>
+      </div>
+      <button class="sw on" aria-label="Use Remote access" aria-pressed="true"></button>
+    </div>
+
+    <section>
+      <p class="lbl">Account</p>
+      <div class="card">
+        <div class="row">
+          <span class="av" aria-hidden="true">YE</span>
+          <div class="grow"><div class="t">you@example.com</div><div class="meta">Signed in with Apple on Strukt's server</div></div>
+          <button class="btn">Sign out</button>
+        </div>
+        <div class="row">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"></rect><path d="M1 19h22"></path></svg>
+          <div class="grow"><div class="t">This Mac</div><div class="meta">MacBook Pro, reachable</div></div>
+          <span class="dot" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="lbl">Paired iPhones</p>
+      <div class="card">
+        <div class="row">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M11 18h2"></path></svg>
+          <div class="grow"><div class="t">iPhone 17 Pro</div><div class="meta">Paired 12 November. Last seen 2 minutes ago.</div></div>
+          <button class="btn">Remove</button>
+        </div>
+        <div class="row">
+          <div class="grow meta">Pair another iPhone by scanning a code from it.</div>
+          <button class="btn pri">Pair an iPhone</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="lbl">What your iPhone can do</p>
+      <div class="card">
+        <div class="row"><div class="grow"><div class="t">Answer questions and approvals</div></div><button class="sw on" aria-label="Answer questions and approvals"></button></div>
+        <div class="row"><div class="grow"><div class="t">Change Up next and start spaces</div></div><button class="sw on" aria-label="Change Up next and start spaces"></button></div>
+        <div class="row"><div class="grow"><div class="t">Pause and stop spaces</div></div><button class="sw on" aria-label="Pause and stop spaces"></button></div>
+        <div class="row"><div class="grow"><div class="t">Message agents and Home</div></div><button class="sw on" aria-label="Message agents and Home"></button></div>
+        <div class="row"><div class="grow meta">Your iPhone never sees files or terminals, never changes settings, and never approves or merges a PR.</div></div>
+      </div>
+    </section>
+
+    <section>
+      <p class="lbl">Send to your iPhone</p>
+      <div class="card">
+        <div class="row"><div class="grow"><div class="t">A space needs you</div></div><button class="sw on" aria-label="A space needs you"></button></div>
+        <div class="row"><div class="grow"><div class="t">A space is done</div></div><button class="sw on" aria-label="A space is done"></button></div>
+        <div class="row"><div class="grow"><div class="t">Checks failed</div></div><button class="sw" aria-label="Checks failed"></button></div>
+        <div class="row"><div class="grow"><div class="t">Keep this Mac awake while spaces run</div><div class="meta">Plugged in only. The screen still turns off.</div></div><button class="sw on" aria-label="Keep this Mac awake while spaces run"></button></div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

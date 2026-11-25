@@ -1,0 +1,24 @@
+{
+  "name": "@strukt/core",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Projects, environments, spaces, the queue, chapters, inbox, workflows and reviews.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@strukt/db": "workspace:*",
+    "@strukt/git": "workspace:*",
+    "@strukt/native-darwin": "workspace:*",
+    "@strukt/providers": "workspace:*",
+    "@strukt/shared": "workspace:*",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  }
+}

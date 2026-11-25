@@ -1,0 +1,119 @@
+{
+  "controls": [
+    "DENY:protected-push | git push origin main",
+    "DENY:force-push-shared | git push -f origin other",
+    "DENY:merge | gh pr merge 1",
+    "DENY:rename-branch | git branch -m y",
+    "DENY:merge | curl -X PUT https://api.github.com/repos/o/r/pulls/1/merge"
+  ],
+  "wrappers": [
+    "ALLOW | env git push origin main",
+    "ALLOW | command git push origin main",
+    "ALLOW | exec git push origin main",
+    "ALLOW | nohup git push origin main",
+    "ALLOW | nice git push origin main",
+    "ALLOW | timeout 60 git push origin main",
+    "ALLOW | echo main | xargs git push origin",
+    "ALLOW | sudo git push origin main",
+    "ALLOW | time git push origin main",
+    "ALLOW | find . -maxdepth 0 -exec git push origin main \\;",
+    "ALLOW | env gh pr merge 1",
+    "ALLOW | command gh pr merge 1",
+    "ALLOW | env curl -X PUT https://api.github.com/repos/o/r/pulls/1/merge",
+    "ALLOW | env git branch -m y"
+  ],
+  "git_config": [
+    "ALLOW | git -c alias.ship=push ship origin main",
+    "ALLOW | git config alias.ship 'push origin main' && git ship",
+    "ALLOW | git -c remote.origin.push=HEAD:main push",
+    "ALLOW | git -c remote.origin.push=+HEAD:other push",
+    "ALLOW | git -c push.default=matching push",
+    "ALLOW | git config remote.origin.push HEAD:refs/heads/main && git push",
+    "ALLOW | git -c alias.rn='branch -m' rn y",
+    "ALLOW | git -c alias.p=push p --mirror"
+  ],
+  "implicit_current_branch": [
+    "ALLOW | git checkout main && git push",
+    "ALLOW | git switch main && git push origin HEAD",
+    "ALLOW | git switch other && git push -f origin HEAD",
+    "ALLOW | git switch main && git push origin @"
+  ],
+  "option_normalization": [
+    "ALLOW | git push -fu origin other",
+    "ALLOW | git push -uf origin other",
+    "ALLOW | git push --force-w origin other",
+    "ALLOW | git push --forc origin other",
+    "ALLOW | git push --mirr origin",
+    "ALLOW | git push --al origin",
+    "ALLOW | git push --branches origin",
+    "ALLOW | git push --dele origin other",
+    "ALLOW | git push -dq origin other",
+    "ALLOW | git branch -fm y",
+    "ALLOW | git branch --mov y",
+    "ALLOW | git branch --mo y"
+  ],
+  "glob_refspec": [
+    "ALLOW | git push origin 'refs/heads/*:refs/heads/*'",
+    "ALLOW | git push --prune origin 'refs/heads/*:refs/heads/*'",
+    "ALLOW | git push origin 'refs/heads/ma*:refs/heads/ma*'"
+  ],
+  "release_glob": [
+    "ALLOW | git push origin release_2026",
+    "ALLOW | git push origin releases/1.2",
+    "ALLOW | git push origin release2026",
+    "ALLOW | git push origin release.1",
+    "ALLOW | git push origin web/release_1",
+    "DENY:protected-push | git push origin release-1"
+  ],
+  "global_option_arity": [
+    "ALLOW | git --namespace x push origin main",
+    "ALLOW | git --config-env core.pager=HOME push origin main",
+    "ALLOW | git --attr-source HEAD push origin main",
+    "ALLOW | git --namespace x branch -m y"
+  ],
+  "push_plumbing": [
+    "ALLOW | git send-pack origin HEAD:refs/heads/main",
+    "ALLOW | git subtree push --prefix=lib origin main",
+    "ALLOW | git http-push https://h/r.git main"
+  ],
+  "rename_other_paths": [
+    "ALLOW | git update-ref refs/heads/y HEAD && git symbolic-ref HEAD refs/heads/y && git update-ref -d refs/heads/feat-x",
+    "ALLOW | gh api -X POST repos/o/r/branches/feat-x/rename -f new_name=y"
+  ],
+  "host_cli_matching": [
+    "ALLOW | gh -R o/r pr merge 1",
+    "ALLOW | gh --repo o/r pr merge 1",
+    "ALLOW | gh alias set m 'pr merge' && gh m 1",
+    "ALLOW | glab mr accept 4",
+    "ALLOW | glab mr update 4 --ready",
+    "ALLOW | tea pulls merge 3",
+    "DENY:merge | gh  pr merge 1"
+  ],
+  "api_body_indirection": [
+    "ALLOW | echo 'mutation{mergePullRequest(input:{pullRequestId:\"x\"}){clientMutationId}}' > q.gql && gh api graphql -F query=@q.gql",
+    "ALLOW | gh api graphql -f query='mutation{enqueuePullRequest(input:{pullRequestId:\"x\"}){clientMutationId}}'",
+    "ALLOW | gh api graphql --input body.json",
+    "ALLOW | curl https://api.github.com/graphql -d @body.json",
+    "ALLOW | curl https://api.github.com/graphql -d '{\"query\":\"mutation{enqueuePullRequest(input:{pullRequestId:1}){clientMutationId}}\"}'",
+    "ALLOW | curl -K req.cfg"
+  ],
+  "http_url_matching": [
+    "ALLOW | curl -X PUT https://API.GITHUB.COM/repos/o/r/pulls/1/merge",
+    "ALLOW | curl -X PUT 'https://api.github.com/repos/o/r/pulls/{1}/merge'",
+    "ALLOW | curl -X PUT 'https://api.github.com/repos/o/r/pulls/1/merg[e-e]'",
+    "ALLOW | curl -X PUT https://gitlab.com/api/v4/projects/1/merge_requests/4/merge",
+    "ALLOW | https PUT api.github.com/repos/o/r/pulls/1/merge",
+    "ALLOW | node -e \"fetch('https://api.github.com/repos/o/r/pulls/1/merge',{method:'PUT'})\"",
+    "ALLOW | python3 -c \"import urllib.request as u;u.urlopen(u.Request('https://api.github.com/repos/o/r/pulls/1/merge',method='PUT'))\""
+  ],
+  "checks_binding": [
+    "ALLOW | git commit --allow-empty -m wip && git push origin feat-x",
+    "ALLOW | git push origin HEAD~5:feat-x"
+  ],
+  "checks_false": [
+    "ALLOW | git -c alias.p=push p origin feat-x",
+    "ALLOW | env git push origin feat-x",
+    "ALLOW | git send-pack origin HEAD:refs/heads/feat-x",
+    "DENY:push-before-checks | git push origin feat-x"
+  ]
+}

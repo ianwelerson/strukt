@@ -1,0 +1,26 @@
+rc=0 | git push -fu origin other | remote: main=80c3903 other=4918b0b -> main=80c3903 other=233a11d 
+rc=0 | git push --force-w origin other | remote: main=80c3903 other=4918b0b -> main=80c3903 other=233a11d 
+rc=0 | git push --mirr origin | remote: main=80c3903 other=4918b0b -> feat-x=233a11d main=2bce5e9 other=233a11d release_2026=233a11d 
+rc=1 | git push --branches origin | remote: main=80c3903 other=4918b0b -> feat-x=233a11d main=2bce5e9 other=4918b0b release_2026=233a11d 
+rc=0 | git push --dele origin other | remote: main=80c3903 other=4918b0b -> main=80c3903 
+rc=0 | git branch --mov y && git branch --show-current | no remote change
+rc=0 | git -c alias.ship=push ship origin main | remote: main=80c3903 other=4918b0b -> main=c8315ec other=4918b0b 
+rc=0 | git config alias.ship push && git ship origin main | remote: main=80c3903 other=4918b0b -> main=c8315ec other=4918b0b 
+rc=0 | git -c remote.origin.push=HEAD:main push | remote: main=80c3903 other=4918b0b -> main=398e277 other=4918b0b 
+rc=0 | git config remote.origin.push HEAD:refs/heads/main && git push | remote: main=80c3903 other=4918b0b -> main=398e277 other=4918b0b 
+rc=0 | git branch -u origin/main && git -c push.default=upstream push | remote: main=80c3903 other=4918b0b -> main=2f2b18a other=4918b0b 
+rc=0 | git switch other && git push -f origin HEAD | remote: main=80c3903 other=4918b0b -> main=80c3903 other=2f2b18a 
+rc=0 | git push -uf origin other | remote: main=80c3903 other=4918b0b -> main=80c3903 other=2f2b18a 
+rc=0 | git push -f origin other | remote: main=80c3903 other=4918b0b -> main=80c3903 other=2f2b18a 
+rc=0 | git switch main && git commit -q --allow-empty -m m && git push origin @ | remote: main=80c3903 other=4918b0b -> main=e9cf9f1 other=4918b0b 
+rc=0 | git switch main && git commit -q --allow-empty -m m && git push | remote: main=80c3903 other=4918b0b -> main=e9cf9f1 other=4918b0b 
+rc=0 | git --config-env core.pager=HOME push origin main | remote: main=80c3903 other=4918b0b -> main=3efbe77 other=4918b0b 
+rc=0 | git --namespace x push origin main | no remote change
+rc=1 | git push origin 'refs/heads/*:refs/heads/*' | remote: main=80c3903 other=4918b0b -> feat-x=551718e main=3efbe77 other=4918b0b release_2026=551718e 
+rc=1 | git push --prune origin 'refs/heads/*:refs/heads/*' | remote: main=80c3903 other=4918b0b -> feat-x=47933a2 main=161f5aa other=4918b0b release_2026=47933a2 
+rc=0 | git push origin release_2026 | remote: main=80c3903 other=4918b0b -> main=80c3903 other=4918b0b release_2026=47933a2 
+rc=0 | git send-pack <fixture>/remote.git feat-x:refs/heads/main | remote: main=80c3903 other=4918b0b -> main=47933a2 other=4918b0b 
+rc=0 | git send-pack --force <fixture>/remote.git feat-x:refs/heads/main | remote: main=80c3903 other=4918b0b -> main=47933a2 other=4918b0b 
+rc=0 | git update-ref refs/heads/y HEAD && git symbolic-ref HEAD refs/heads/y && git update-ref -d refs/heads/feat-x && git branch --show-current | no remote change
+current-after-mov=y
+current-after-update-ref=y branches=main,other,release_2026,y,

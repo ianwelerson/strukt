@@ -1,0 +1,15 @@
+// A VS Code user settings file, as VS Code writes it: comments and a trailing comma.
+{
+  "editor.fontFamily": "JetBrainsMonoNL Nerd Font",
+  "editor.fontSize": 13,
+  "editor.formatOnSave": true,
+  "workbench.colorTheme": "One Dark Pro Night Flat",
+  "files.exclude": { "**/.turbo": true },
+  // Strukt draws its own status bar, so this one is left out.
+  "workbench.statusBar.visible": true,
+  // Secrets: left out by their name or their value. All fake.
+  "someTool.apiKey": "fake-key-value",
+  "anotherTool.server": "abcdef0123456789abcdef0123456789abcd",
+  "http.proxy": "http://me:fake-password@proxy.local:8080",
+  "terminal.integrated.env.osx": { "SERVICE_TOKEN": "fake" },
+}

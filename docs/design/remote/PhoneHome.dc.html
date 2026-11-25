@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#61afef}a:hover{color:#8cc4f4}
+.ph{width:390px;height:844px;background:#16191d;color:#b4bac5;font:15px/1.45 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.top{padding:52px 20px 8px;border-bottom:1px solid #34383e}
+h1{margin:0;font-size:30px;font-weight:700;color:#e1e4ea}
+.chat{flex:1;overflow:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.me{align-self:flex-end;max-width:78%;background:#4972c2;color:#fff;border-radius:18px 18px 4px 18px;padding:9px 14px}
+.ai{align-self:flex-start;max-width:90%;color:#b4bac5;display:flex;flex-direction:column;gap:6px}
+.ai p{margin:0}
+.ai ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+b{color:#e1e4ea;font-weight:600}
+.conf{background:#1c1f24;border:1px solid #34383e;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#8a92a0;margin:0}
+.acts{display:flex;gap:8px}
+.b{height:36px;padding:0 14px;border-radius:9px;border:1px solid #4b5058;background:#23272e;color:#e1e4ea;font:600 14px/1 -apple-system,system-ui,sans-serif}
+.b.pri{background:#4972c2;border-color:#4972c2;color:#fff}
+.comp{padding:8px 16px 8px;display:flex;gap:8px;align-items:center}
+.msg{flex:1;height:44px;border-radius:22px;border:1px solid #4b5058;background:#1b1e22;color:#e1e4ea;padding:0 16px;font:15px -apple-system,system-ui,sans-serif;min-width:0}
+.send{width:44px;height:44px;border-radius:22px;border:0;background:#4972c2;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tabs{display:flex;border-top:1px solid #34383e;background:#121417;padding:8px 0 30px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:#8a92a0;position:relative;text-decoration:none}
+.tab.on{color:#528bff}
+.badge{position:absolute;top:-4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:#e06c75;color:#121417;font:700 11.5px/18px -apple-system,system-ui,sans-serif;text-align:center}
+</style>
+</helmet>
+<div class="ph">
+  <div class="top"><h1>Home</h1></div>
+  <div class="chat">
+    <div class="me">How's everything going?</div>
+    <div class="ai">
+      <p>5 spaces today. 2 need you, 2 are running and 1 is done.</p>
+      <ul>
+        <li><b>fix-login-timeout</b> waits for a migration approval.</li>
+        <li><b>checkout-redesign</b> asked about the coupon field.</li>
+        <li><b>webhook-retries</b> opened draft PR #142, but 2 tests fail.</li>
+      </ul>
+      <p>One slot is free. Want me to start the next item in Up next?</p>
+    </div>
+    <div class="conf">
+      <p class="lbl">Start a space</p>
+      <div style="color:#e1e4ea; font-weight:600">Fix the flaky checkout test</div>
+      <div style="font-size:13px; color:#8a92a0">web, Ask for risky, new branch fix-checkout-flake</div>
+      <div class="acts"><button class="b pri">Start</button><button class="b">Not now</button></div>
+    </div>
+  </div>
+  <div class="comp">
+    <label class="vh" for="h">Message Home</label>
+    <input class="msg" id="h" placeholder="Message Home">
+    <button class="send" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a class="tab" href="PhoneInbox.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"></path><path d="M5 5h14l2 8v6H3v-6z"></path></svg>Inbox<span class="badge">3</span></a>
+    <a class="tab" href="PhoneSpaces.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="3" width="8" height="8" rx="2"></rect><rect x="3" y="13" width="8" height="8" rx="2"></rect><rect x="13" y="13" width="8" height="8" rx="2"></rect></svg>Spaces</a>
+    <a class="tab" href="PhoneUpNext.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"></path><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></svg>Up next</a>
+    <a class="tab on" href="PhoneHome.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>Home</a>
+    <a class="tab" href="PhoneReview.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle><path d="M6 8.5v7M18 15.5V9a3 3 0 0 0-3-3h-4"></path><path d="m13 4-2 2 2 2"></path></svg>Reviews</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

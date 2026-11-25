@@ -1,0 +1,1779 @@
+/* The app frame: title bar, sidebar (expanded, rail, peek, flyout), status bar, switcher and
+   the view frame. Values come from the UI mock; colors are tokens. */
+
+.app {
+  height: 100vh;
+  display: grid;
+  /* Window v3 (ADR 0069): no title bar. Each screen has its own 48 px bar. */
+  grid-template-rows: minmax(0, 1fr) var(--h-status);
+  /* One quiet chrome around one defined canvas: title bar, sidebar and status bar share it. */
+  background: var(--chrome);
+  overflow: hidden;
+}
+/* Focus mode hides the sidebar: the bar clears the window controls itself. */
+.app.focus {
+  --bar-inset: 68px;
+}
+.body {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--nav-w, var(--w-nav)) minmax(0, 1fr);
+  min-height: 0;
+  transition: grid-template-columns var(--d-slow) var(--ease);
+}
+.body.railMode {
+  --nav-w: var(--w-rail);
+}
+.body.navHidden {
+  --nav-w: 0px;
+}
+.main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* Flat panes on 1 px lines: the sidebar meets the work on one line. */
+  background: var(--bg);
+  border-left: 1px solid var(--line);
+  overflow: hidden;
+}
+.focus .main {
+  border-left: 0;
+}
+/* Pace work by memory is off and memory is low (ADR 0038): it informs, and acts on nothing. */
+.pacingWarn {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 8px var(--s-8);
+  border-bottom: 1px solid var(--tint-red-line);
+  background: var(--tint-red);
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+.pacingWarn > svg {
+  color: var(--red-tx);
+  flex: none;
+}
+.pacingWarnText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* title bar */
+.titlebar {
+  display: grid;
+  /* The sides keep their content and stay even when there is room; the search box gives way. */
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 560px) minmax(max-content, 1fr);
+  column-gap: var(--s-4);
+  align-items: center;
+  padding: 0 14px;
+  background: var(--chrome);
+  user-select: none;
+  -webkit-app-region: drag;
+}
+.titlebar button {
+  -webkit-app-region: no-drag;
+}
+.crumb {
+  justify-self: center;
+  width: min(440px, 100%);
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0 6px 0 var(--s-4);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--bg) 70%, var(--chrome));
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    background var(--d-fast) var(--ease),
+    color var(--d-fast) var(--ease),
+    opacity var(--d-base) var(--ease);
+}
+.crumb svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.crumb:hover {
+  background: var(--bg);
+  border-color: var(--line-2);
+  color: var(--fg);
+}
+.crumb b {
+  color: var(--fg-hi);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumb kbd {
+  margin-left: auto;
+}
+.focus .crumb {
+  opacity: 0.55;
+}
+.focus .crumb:hover,
+.focus .crumb:focus-visible {
+  opacity: 1;
+}
+.tbLeft {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  /* Clears the window controls (traffic lights at x 14, about 52 px wide). */
+  padding-left: 68px;
+}
+.tbRight {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  white-space: nowrap;
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--fg-hi);
+}
+
+/* sidebar: views, then spaces grouped by project or by state, then the foot */
+.nav {
+  position: relative;
+  background: var(--chrome);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  z-index: 40;
+}
+.nav.peek {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--w-nav);
+  box-shadow: var(--shadow-peek);
+  animation: slideIn var(--d-base) var(--ease);
+  z-index: 75;
+}
+/* The sidebar's top row: the window controls sit here on the bar's center line (20 px in, 12 px
+   lights 8 px apart), then the fold toggle and, in a development build, the Preview pill. */
+.navHead {
+  flex: none;
+  height: var(--h-bar);
+  display: flex;
+  align-items: center;
+  gap: var(--ib-gap);
+  padding: 0 var(--s-5) 0 86px;
+  min-width: var(--w-nav);
+  -webkit-app-region: drag;
+}
+.navRail .navHead {
+  min-width: 0;
+  width: var(--w-rail);
+  padding: 0;
+}
+.navHead button,
+.navHead [data-state] {
+  -webkit-app-region: no-drag;
+}
+.previewPill {
+  display: inline-flex;
+  width: fit-content;
+  white-space: nowrap;
+  flex-shrink: 0;
+  -webkit-app-region: no-drag;
+}
+.grow {
+  flex: 1;
+}
+/* Search and switch (⌘K), at the top of the sidebar. */
+.find {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  margin-bottom: var(--s-2);
+  padding: 0 6px 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-menu);
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg-lo);
+  font-size: var(--t-body);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color var(--d-fast) var(--ease),
+    box-shadow var(--d-fast) var(--ease);
+}
+.find svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.find kbd {
+  margin-left: auto;
+}
+.find:hover {
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.findOn {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.navTop {
+  padding: 0 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: var(--w-nav);
+  animation: fadeIn var(--d-slow) var(--ease);
+}
+.ni {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font-weight: 500;
+  white-space: nowrap;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+}
+.ni svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.7;
+  flex: none;
+  color: var(--fg-lo);
+}
+.ni:hover {
+  background: var(--hover);
+}
+.ni[aria-current='page'] {
+  background: var(--hover);
+  color: var(--fg-hi);
+}
+.ni[aria-current='page'] svg {
+  color: var(--fg-hi);
+}
+.ni .cnt,
+.niN {
+  margin-left: auto;
+}
+.niN {
+  font-size: var(--t-meta);
+  font-weight: 500;
+  color: var(--fg-lo);
+}
+.navSep {
+  flex: none;
+  height: 1px;
+  margin: 8px 16px;
+  background: var(--line);
+  min-width: calc(var(--w-nav) - 32px);
+}
+
+/* "Spaces" (or one project), the group toggles and New space */
+.navSec {
+  display: flex;
+  align-items: center;
+  gap: var(--ib-gap);
+  margin: 0 12px;
+  padding: 2px 0 6px 8px;
+  min-width: calc(var(--w-nav) - 24px);
+}
+.scopeBtn {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  margin-left: -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--r-chip);
+  background: transparent;
+  color: var(--fg-lo);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.scopeBtn > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button.scopeBtn {
+  cursor: pointer;
+}
+.scopeBtn svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+button.scopeBtn:hover,
+.scopeBtn[data-state='open'] {
+  color: var(--fg-hi);
+}
+.navSec [aria-pressed='true'] {
+  background: var(--hover);
+}
+
+.projects {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 12px 10px;
+  min-width: var(--w-nav);
+  animation: fadeIn var(--d-slow) var(--ease);
+}
+.project {
+  margin-top: 4px;
+}
+.prRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+}
+.prRow:hover {
+  background: var(--hover);
+}
+.prRow > :global(*):nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.prToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  width: 100%;
+  padding: 0 8px 0 2px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-hi);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.prOn,
+.prOn:hover {
+  background: var(--sel);
+}
+.prOn .prToggle {
+  color: var(--sel-fg);
+}
+/* The chevron folds the project's spaces; the rest of the row opens its page. */
+.chvt {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 28px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--fg-lo);
+  cursor: pointer;
+}
+.chvt:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.prAdd,
+.prPin {
+  position: absolute;
+  top: 1px;
+  visibility: hidden;
+  width: 26px;
+  height: 26px;
+}
+.prAdd {
+  right: 2px;
+}
+.prPin {
+  right: 28px;
+}
+.prRow:hover .prAdd,
+.prRow:focus-within .prAdd,
+.prRow:hover .prPin,
+.prRow:focus-within .prPin {
+  visibility: visible;
+}
+.prRow:hover .prCount,
+.prRow:focus-within .prCount {
+  visibility: hidden;
+}
+.pinMark {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin-left: var(--s-2);
+  color: var(--fg-lo);
+  vertical-align: -1px;
+}
+.projectName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prCount {
+  margin-left: auto;
+  font-size: var(--t-meta);
+  font-weight: 500;
+  color: var(--fg-lo);
+}
+.chev {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  stroke-width: 2.2;
+  transition: transform var(--d-base) var(--ease);
+}
+.closed .chev {
+  transform: rotate(-90deg);
+}
+.spaces {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--d-base) var(--ease);
+}
+.spaces > div {
+  overflow: hidden;
+  min-height: 0;
+  padding: 2px 0 2px;
+}
+.closed .spaces {
+  grid-template-rows: 0fr;
+}
+.closed .spaces > div {
+  padding: 0;
+}
+
+/* A space row: its mark, title and what needs you, then the phase track and its state. */
+.srow {
+  /* Scrolled to as the current space, it keeps about one row of context above and below. */
+  scroll-margin-block: 40px;
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.srowIn {
+  margin-left: 20px;
+  width: calc(100% - 20px);
+}
+.srow:hover {
+  background: var(--hover);
+}
+.srow[aria-current='page'] {
+  background: var(--sel);
+}
+.lead {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+}
+.srow .title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.srow.attn .title {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.srow[aria-current='page'] .title {
+  color: var(--sel-fg);
+  font-weight: 600;
+}
+.srow.isDone .title {
+  color: var(--fg-lo);
+}
+.sub {
+  grid-column: 2 / 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  min-width: 0;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  white-space: nowrap;
+}
+.subText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-lo);
+}
+.trail svg {
+  width: 12px;
+  height: 12px;
+}
+.mk {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  stroke-width: 2.2;
+  color: var(--fg-lo);
+}
+.mkPr {
+  color: var(--blue-tx);
+}
+.mkFail {
+  color: var(--red-tx);
+}
+.mkPause {
+  color: var(--orange-tx);
+}
+.mkDone {
+  color: var(--green-tx);
+}
+/* Terminals that use too much memory (ADR 0053), in the sidebar and the status bar. */
+.heavyHint {
+  color: var(--yellow-tx);
+}
+.trailYellow {
+  display: inline-flex;
+  color: var(--yellow-tx);
+}
+/* A priority space (ADR 0038). */
+.flag {
+  display: inline-flex;
+  color: var(--orange-tx);
+  flex: none;
+}
+.flag svg {
+  fill: currentColor;
+}
+.doneRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  height: 26px;
+  padding: 0 8px;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  cursor: pointer;
+}
+.doneRow:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.doneRow svg {
+  width: 13px;
+  height: 13px;
+}
+.doneChev {
+  margin-left: auto;
+  display: grid;
+}
+.doneRow.srowIn {
+  width: calc(100% - 20px);
+}
+.newsp {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  height: 28px;
+  margin-left: 20px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  cursor: pointer;
+}
+.newsp:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.newsp svg {
+  width: 13px;
+  height: 13px;
+}
+.stgrp + .stgrp {
+  margin-top: 2px;
+}
+/* A group header: fold chevron, the state's dot, the label style (11.5 px uppercase), a count. */
+.sth {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 26px;
+  margin-top: 6px;
+  padding: 0 8px 0 2px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+  cursor: pointer;
+  text-align: left;
+}
+.sth:hover {
+  color: var(--fg);
+}
+.sthDot {
+  animation: none;
+}
+.sthDot::after {
+  display: none;
+}
+.sthLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sthN {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.sthChev {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  stroke-width: 2.2;
+  transition: transform var(--d-base) var(--ease);
+}
+.stgrpShut .sthChev {
+  transform: rotate(-90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sthChev,
+  .chev {
+    transition: none;
+  }
+}
+.history {
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.historyHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 8px;
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.historyHead svg {
+  width: 13px;
+  height: 13px;
+}
+.historyHead small {
+  margin-left: auto;
+  font-size: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.historyEmpty {
+  margin: 0;
+  padding: 10px 8px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+/* The foot: Activity, Skills and MCP on the left, History, Help and Settings on the right. */
+.navFoot {
+  flex: none;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: var(--ib-gap);
+  padding: 0 var(--s-3);
+  border-top: 1px solid var(--line);
+  min-width: var(--w-nav);
+}
+.fb {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--fg-lo);
+  cursor: pointer;
+  transition:
+    background-color var(--d-fast) var(--ease),
+    color var(--d-fast) var(--ease);
+}
+.fb svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.7;
+}
+.fb:hover,
+.fb[aria-current='page'],
+.fb[aria-expanded='true'] {
+  background: var(--hover);
+  color: var(--fg-hi);
+}
+
+/* status dots */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.d-working {
+  position: relative;
+  background: var(--green);
+}
+.d-setup {
+  position: relative;
+  background: var(--cyan);
+}
+/* The pulse is a ring that grows and fades: transform and opacity only, so the compositor runs
+   it. Animating box-shadow repainted the whole window every frame while a space was working. */
+.d-working::after,
+.d-setup::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: pulse 1.8s var(--ease) infinite;
+}
+.d-setup::after {
+  animation-duration: 1s;
+}
+.d-needs {
+  background: var(--yellow);
+  box-shadow: 0 0 0 3px var(--yellow-soft);
+}
+.d-review {
+  background: var(--blue);
+}
+.d-paused {
+  background: var(--orange);
+}
+.d-done {
+  background: var(--green);
+}
+.d-blocked {
+  background: var(--red);
+}
+.d-idle {
+  background: var(--chrome);
+  box-shadow: inset 0 0 0 2px var(--fg-lo);
+}
+
+/* rail: the views, then each open space by its project's icon and state, then the foot */
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+  width: var(--w-rail);
+  animation: fadeIn var(--d-slow) var(--ease);
+}
+.rb {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--fg-lo);
+  cursor: pointer;
+}
+.rb > svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
+}
+.rb:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.rb[aria-current='page'] {
+  background: var(--hover);
+  color: var(--fg-hi);
+}
+.rbBadge {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.rsep {
+  flex: none;
+  width: 32px;
+  height: 1px;
+  background: var(--line);
+  margin: 6px 0;
+}
+.rs {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+.rs:hover {
+  background: var(--hover);
+}
+.rs[aria-current='page'] > span {
+  box-shadow:
+    0 0 0 2px var(--chrome),
+    0 0 0 3.5px var(--accent);
+}
+.railFoot {
+  height: auto;
+  flex-direction: column;
+  padding: var(--s-3) 0 var(--s-4);
+  align-items: center;
+  min-width: 0;
+  width: var(--w-rail);
+}
+/* A rail tile: the space's initials on its project's color, with its state's mark. */
+.rdiv {
+  flex: none;
+  width: 20px;
+  height: 1px;
+  margin: 2px 0;
+  background: var(--line);
+}
+.rsAv {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-control);
+  background: var(--avatar, var(--raised-2));
+  color: var(--avatar-ink, var(--fg-hi));
+  font: 700 var(--t-label) var(--font-ui);
+}
+.rs {
+  position: relative;
+}
+.rsMark {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 14px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--chrome);
+}
+.rsMark svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 2.4;
+}
+
+/* project avatar: the repo's initial, an app badge, a status corner */
+.avatar {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-chip);
+  flex: none;
+  display: grid;
+  place-items: center;
+  font: 700 var(--t-label) var(--font-ui);
+  color: var(--avatar-ink, var(--bg));
+  background: var(--avatar);
+}
+.av18 {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  font-size: var(--t-label);
+}
+.av20 {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: var(--t-label);
+}
+.av28 {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-control);
+  font-size: 13px;
+}
+.av32 {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-menu);
+  font-size: 14px;
+}
+.avBadge {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--nav);
+  color: var(--fg-hi);
+  font: 700 var(--t-label) / 14px var(--font-mono);
+  text-align: center;
+  box-shadow: 0 0 0 1.5px var(--chrome);
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.avStatus {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--chrome);
+}
+.avStatus.d-idle {
+  box-shadow:
+    0 0 0 2px var(--chrome),
+    inset 0 0 0 2px var(--fg-lo);
+}
+.avStatus::after {
+  display: none;
+}
+
+/* a favicon instead of a letter */
+.avatarImg {
+  background: transparent;
+}
+.avatarImg img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: contain;
+}
+
+/* status bar: where you are and what runs, then memory, slots, the engine and the cost */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  border-top: 1px solid var(--line);
+  background: var(--chrome);
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.status > span,
+.statusRight > span,
+.click,
+.sum > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+}
+.status svg {
+  width: 13px;
+  height: 13px;
+}
+.hi {
+  color: var(--fg);
+}
+.mono {
+  font-family: var(--font-mono);
+}
+.statusDot {
+  width: 7px;
+  height: 7px;
+  box-shadow: none;
+}
+.statusDot::after {
+  display: none;
+}
+.statusRight {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-shrink: 0;
+}
+/* The status bar keeps one line: the right side keeps its size, the spaces line gives way. */
+.status > .sum {
+  display: flex;
+  gap: 18px;
+  min-width: 0;
+  overflow: hidden;
+}
+/* Status bar extras: what Strukt is doing in the background, after the space's items. */
+.extra {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--fg-status);
+}
+.extraWarn {
+  color: var(--orange-tx);
+}
+.sbChip {
+  height: 20px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-chip);
+  background: var(--btn);
+  color: var(--on-btn);
+  font-size: var(--t-label);
+  font-weight: 600;
+  white-space: nowrap;
+  width: fit-content;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+/* A narrow window: labels go, the numbers stay. */
+@media (max-width: 1180px) {
+  /* As specific as .status > span, which would show it again. */
+  .sbHide,
+  .status .sbHide {
+    display: none;
+  }
+  .status,
+  .statusRight {
+    gap: 14px;
+  }
+}
+.click {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+.click:hover:not(:disabled) {
+  color: var(--fg-hi);
+}
+.click:hover:not(:disabled) .hi {
+  color: var(--fg-hi);
+}
+.click:disabled {
+  cursor: default;
+}
+/* The space's first live URL (D34.1): a link, never wider than its share. */
+.sbUrl {
+  text-decoration: none;
+  flex-shrink: 0;
+  max-width: 220px;
+}
+.sbUrl > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* view frame */
+.vhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px 0 24px;
+  height: 56px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+  flex: none;
+}
+.vhead h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: var(--fg-hi);
+  white-space: nowrap;
+}
+.vhead p {
+  margin: 0;
+  min-width: 0;
+  color: var(--fg-lo);
+  font-size: var(--t-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vhead > h1,
+.vhead > svg {
+  flex-shrink: 0;
+}
+/* The header's actions keep one line and their size; the description beside the title gives way. */
+.vheadRight {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.vheadRight > * {
+  flex-shrink: 0;
+}
+.vbody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 24px 22px;
+}
+.vbodyBleed {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.vbodyBleed > .empty {
+  flex: 1;
+}
+/* The editor pool: warm frames laid over the space's editor slot (D4.3). z-index 1 puts it
+   over the (positioned) app body, under every shell overlay (sidebar flyouts 40+, menus and
+   dialogs 100+) and under the slot's floating notice (5). */
+.editorFrames {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /* Holds the keys for the shell when an editor that focused itself gives them back. */
+  outline: none;
+}
+.editorFrame {
+  position: absolute;
+  /* No border of its own: the space header's bottom line is the editor's top edge (a top
+     border here drew a second line under it). */
+  border: 0;
+  background: var(--bg);
+  pointer-events: auto;
+}
+.editorFrame[data-state='warm'] {
+  pointer-events: none;
+}
+/* Positioned (for the floating notice), so it draws over the frame layer: let clicks through
+   to the editor everywhere except on the slot's own notices and buttons. */
+.editorSlot {
+  pointer-events: none;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.editorSlot > * {
+  pointer-events: auto;
+}
+.emptyActions {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+}
+.empty {
+  max-width: 520px;
+  margin: 12vh auto 0;
+  text-align: center;
+  color: var(--fg-lo);
+}
+.empty h2 {
+  margin: 0 0 6px;
+  font-size: var(--t-title);
+  color: var(--fg-hi);
+}
+.empty p {
+  margin: 0;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* focus mode: an edge that floats the sidebar in, and a handle that shows where it is */
+.edge {
+  position: fixed;
+  left: 0;
+  top: var(--h-bar);
+  bottom: var(--h-status);
+  width: 10px;
+  z-index: 60;
+}
+.handle {
+  position: fixed;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 61;
+  width: 6px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--line-3);
+  opacity: 0.6;
+  cursor: pointer;
+  transition:
+    opacity var(--d-base) var(--ease),
+    width var(--d-fast) var(--ease);
+}
+.handle:hover,
+.handle:focus-visible {
+  opacity: 1;
+  width: 8px;
+  background: var(--fg-lo);
+}
+
+/* switcher */
+.swIn {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line-2);
+  color: var(--fg-lo);
+}
+.swIn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.swIn input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--fg-hi);
+  font-size: 16px;
+}
+.swIn input::placeholder {
+  color: var(--fg-lo);
+}
+.swList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  max-height: 460px;
+  overflow-y: auto;
+  padding: var(--s-2);
+}
+.swGroup {
+  padding: 10px 12px 4px;
+}
+.swRow {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto auto;
+  gap: var(--s-5);
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: var(--r-menu);
+  cursor: pointer;
+}
+.swRow[aria-selected='true'] {
+  background: var(--sel);
+}
+.swText {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--fg-hi);
+}
+.swText small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.swIcon {
+  display: grid;
+  place-items: center;
+  color: var(--fg-lo);
+}
+.swIcon svg {
+  width: 16px;
+  height: 16px;
+}
+.dot.swDot {
+  width: 9px;
+  height: 9px;
+  justify-self: center;
+}
+.swFoot {
+  display: flex;
+  gap: 18px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line-2);
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.swFoot span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+  60%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes slideIn {
+  from {
+    transform: translateX(-24px);
+    opacity: 0.4;
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes popX {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+/* space header extras, from the mock's .shead */
+.spaceTitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.headActs {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: none;
+}
+.tkchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 7px;
+  line-height: 20px;
+  white-space: nowrap;
+  font: 500 var(--t-meta) var(--font-mono);
+  color: var(--fg);
+  background: var(--well);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-chip);
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+  flex-shrink: 0;
+}
+.tkNone {
+  color: var(--fg-lo);
+  font-family: var(--font-ui);
+  border-style: dashed;
+  cursor: pointer;
+}
+.tkNone:hover {
+  color: var(--fg-hi);
+}
+.spaceRow {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.spaceMain {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.spinner {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--line-3);
+  border-top-color: var(--cyan);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.setupError {
+  margin: 12px 0;
+  padding: 10px 12px;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--t-meta) / 1.5 var(--font-mono);
+  color: var(--red-tx);
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-control);
+}
+
+.askField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--fg-hi);
+}
+.askError {
+  margin: 0;
+  color: var(--red-tx);
+  font-size: var(--t-meta);
+}
+.askHint {
+  margin: 0;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.askLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue-tx);
+  font: inherit;
+  cursor: pointer;
+}
+.askLink:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .d-working::after,
+  .d-setup::after {
+    animation: none;
+  }
+}
+
+.wbList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wbList li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wbList b {
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.wbList small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+
+.historyEmpty {
+  margin: 0;
+  padding: 4px 18px 8px 30px;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+
+/* The space's activity bar and Strukt's own side panels around the editor (D4.6). Values
+   from the mock's `.actbar`, `.ab`, `.side`, `.side-title`, `.sec-h2` and `.kv`. */
+.editorWithBar {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+.actbar {
+  width: 48px;
+  flex: none;
+  background: var(--nav);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  gap: 2px;
+  overflow: hidden;
+}
+.ab {
+  position: relative;
+  width: 48px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--fg-lo);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color var(--d-fast) var(--ease);
+}
+.ab svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.5;
+}
+.ab:hover,
+.abOn {
+  color: var(--fg-hi);
+}
+.abOn::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--fg-hi);
+  border-radius: 0 2px 2px 0;
+}
+.actbar .fill {
+  flex: 1;
+}
+.lblUp {
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+
+/* Problems in the status bar, as VS Code's status bar shows them. */
+.problems {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.problems svg {
+  width: 13px;
+  height: 13px;
+}
+/* Settings for this space, in the space panel: the settings rows, narrowed to the panel. */
+.spaceSettings {
+  padding: 0;
+}
+.spaceSettings > div:first-child {
+  margin-top: 4px;
+}
+.spaceSettings input {
+  width: 140px;
+  min-width: 0;
+}
+
+/* Extensions installing in the background, in the status bar. */
+.installing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--fg-status);
+}
+.installing svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* After a view is hidden from its right-click menu: at the window's foot, with Undo. */
+.navNotice {
+  position: fixed;
+  top: auto;
+  /* Toasts rise from the bottom center, 16 px above the status bar (Window v3). */
+  bottom: calc(var(--h-status) + 16px);
+  z-index: 150;
+}
+.navNotice > svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--fg-lo);
+}
+/* The status bar's slot pips: small squares, as in the redesign. */
+.status [role='img'] > i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+
+/* Window v3's state icons: one shape per state, its tone from the state. */
+.stateIcon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  stroke-width: 2;
+}
+.turns {
+  animation: spin 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .turns {
+    animation: none;
+  }
+}
+:root[data-motion='on'] .turns {
+  animation: none;
+}
+.mkWrap {
+  display: grid;
+  place-items: center;
+  color: var(--tone, var(--fg-lo));
+}
+.tone-yellow {
+  --tone: var(--yellow-tx);
+  color: var(--yellow-tx);
+}
+.tone-green {
+  --tone: var(--green-tx);
+  color: var(--green-tx);
+}
+.tone-blue {
+  --tone: var(--blue-tx);
+  color: var(--blue-tx);
+}
+.tone-orange {
+  --tone: var(--orange-tx);
+  color: var(--orange-tx);
+}
+.tone-red {
+  --tone: var(--red-tx);
+  color: var(--red-tx);
+}
+.tone-cyan {
+  --tone: var(--cyan);
+  color: var(--cyan);
+}
+.tone-muted {
+  --tone: var(--fg-lo);
+  color: var(--fg-lo);
+}
+/* The engine is stopped: the marks go grey and stand still, the text keeps its contrast. */
+.srowStopped .mkWrap,
+.srowStopped .rsMark {
+  color: var(--fg-lo);
+  opacity: 0.6;
+}
+.srowStopped .stateIcon {
+  animation: none;
+}
+
+/* Settings in the sidebar (Window v3): Close settings, Search settings, then the sections. */
+.setSide {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.setSideH {
+  padding: 10px 8px 4px;
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.niSm {
+  height: 28px;
+  font-weight: 400;
+}
+.find input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg-hi);
+  font: inherit;
+}
+.find input::placeholder {
+  color: var(--fg-lo);
+}
+.find:focus-within {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}

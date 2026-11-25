@@ -1,0 +1,1575 @@
+[
+  {
+    "coverage_id": ".github%2Fworkflows%2Fci.yml%23jobs::.github%2Fworkflows%2Fci.yml%23permissions::profile%2Fquick%2Fall-in-scope-subsystems::SUPPLY-CHAIN-AND-RELEASE.md%23Untrusted%20code%20in%20a%20privileged%20workflow",
+    "key": "U13",
+    "hunter": "h-supply",
+    "canonical_refs": {
+      "surface": ".github/workflows/ci.yml#jobs",
+      "boundary": ".github/workflows/ci.yml#permissions",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "SUPPLY-CHAIN-AND-RELEASE.md#Untrusted code in a privileged workflow"
+    },
+    "surface": "CI workflow and pnpm dependency configuration",
+    "boundary": "Workflow permissions, caches and build-script allowlist",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Untrusted code in a privileged workflow",
+    "starting_paths": [
+      ".github/workflows/ci.yml",
+      "pnpm-workspace.yaml",
+      ".npmrc",
+      "package.json",
+      "pnpm-lock.yaml"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Chained vulnerabilities and trust boundaries",
+    "selected_companion_blocks": [
+      "SUPPLY-CHAIN-AND-RELEASE.md#Core discipline",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Untrusted code in a privileged workflow",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Cache, artifact, and workspace trust mixing",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Mutable and unbound build inputs",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Dependency source and namespace confusion",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Universal moves",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web authentication, cookies or network listener; the API is a 0600 Unix socket."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment or IaC in the repository."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user; no tenants or per-user data partitions."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "h-supply",
+    "reviewed_paths": [
+      ".github/dependabot.yml",
+      ".github/workflows/ci.yml",
+      ".npmrc",
+      "package.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      "turbo.json"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "h-supply",
+        "reviewed_paths": [".github/workflows/ci.yml"],
+        "invariant": "No contributor-controlled code runs with secrets, write tokens or publish authority",
+        "method": "source",
+        "result": "push to main and pull_request only; permissions contents: read; no secrets, environments or publish steps.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-supply",
+        "reviewed_paths": [".github/workflows/ci.yml", "turbo.json"],
+        "invariant": "A PR job cannot populate a cache that a higher-trust job restores and releases",
+        "method": "source",
+        "result": "turbo cache restore-keys prefix could replay outputs, but the main job is equally unprivileged with no release consumer; not a finding.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-supply",
+        "reviewed_paths": [".github/workflows/ci.yml", ".github/dependabot.yml"],
+        "invariant": "Mutable build inputs do not reach a trusted release output",
+        "method": "source",
+        "result": "Actions pinned by major tag, not SHA; no release output consumes CI results. Hardening.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-supply",
+        "reviewed_paths": ["pnpm-workspace.yaml", ".npmrc", "package.json", "pnpm-lock.yaml"],
+        "invariant": "Dependency resolution and install-script trust stay narrow and registry-bound",
+        "method": "source",
+        "result": "All lockfile entries carry integrity hashes with no tarball/git/file sources; no alternate registry; frozen lockfile in CI; allowBuilds names six registry packages; minimumReleaseAgeExclude names exact locked versions.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening_notes": [
+      "packages/shared/src/log.ts: add a URL userinfo pattern, drop the leading \\b (or use a lookbehind) in SECRET_PAIR and the 64-hex pattern, cover 'Authorization: Basic|token', redact the value of [secretKey, value] pairs, render Buffers as '[binary N bytes]', redact pino bindings (formatters.bindings) and non-string interpolation args; add regression cases to shared.test.ts before providers start logging errors.",
+      "packages/shared/src/log.ts createLogger: pass mode 0o600 to pino.destination.",
+      "packages/api/src/start.ts: run the daemon.out tail through redactText before returning it in error details.",
+      "ci.yml: pin actions by commit SHA, set persist-credentials: false on checkout, and include the lockfile hash in the turbo cache key, before any release job is added.",
+      "pnpm-workspace.yaml: set minimumReleaseAge explicitly."
+    ]
+  },
+  {
+    "coverage_id": "apps%2Fdesktop%2Fforge.config.ts%23FusesPlugin::apps%2Fdesktop%2Fforge.config.ts%23packagerConfig::profile%2Fquick%2Fall-in-scope-subsystems::SUPPLY-CHAIN-AND-RELEASE.md%23Release%20authorization%20and%20signing-policy%20gaps",
+    "key": "U04",
+    "hunter": "h-desktop",
+    "canonical_refs": {
+      "surface": "apps/desktop/forge.config.ts#FusesPlugin",
+      "boundary": "apps/desktop/forge.config.ts#packagerConfig",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "SUPPLY-CHAIN-AND-RELEASE.md#Release authorization and signing-policy gaps"
+    },
+    "surface": "Electron packaging and fuses",
+    "boundary": "Fuse settings, asar integrity and RunAsNode",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Release authorization and signing-policy gaps",
+    "starting_paths": [
+      "apps/desktop/forge.config.ts",
+      "apps/desktop/package.json",
+      "apps/desktop/vite.main.config.ts",
+      "apps/desktop/vite.preload.config.ts",
+      "apps/desktop/vite.renderer.config.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Chained vulnerabilities and trust boundaries",
+    "selected_companion_blocks": [
+      "SUPPLY-CHAIN-AND-RELEASE.md#Core discipline",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Release authorization and signing-policy gaps",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Build-context inclusion",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Universal moves",
+      "SUPPLY-CHAIN-AND-RELEASE.md#Validation rules",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Core discipline",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Install, update, and repair path trust",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Universal moves",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web authentication, cookies or network listener; the API is a 0600 Unix socket."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment or IaC in the repository."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user; no tenants or per-user data partitions."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "h-desktop",
+    "reviewed_paths": [
+      ".github/workflows/ci.yml",
+      "apps/desktop/forge.config.ts",
+      "apps/desktop/package.json",
+      "apps/desktop/src/main.ts",
+      "apps/desktop/vite.main.config.ts",
+      "apps/desktop/vite.preload.config.ts",
+      "apps/desktop/vite.renderer.config.ts",
+      "docs/decisions/0001-monorepo.md",
+      "packages/api/src/start.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "h-desktop",
+        "reviewed_paths": [
+          "apps/desktop/forge.config.ts",
+          "packages/api/src/start.ts",
+          "apps/desktop/src/main.ts"
+        ],
+        "invariant": "A same-uid non-Strukt process cannot run arbitrary code under the signed Strukt app identity",
+        "method": "source",
+        "result": "RunAsNode fuse is on (forge.config.ts:31) for ensureDaemon's ELECTRON_RUN_AS_NODE spawn, so any same-uid caller can run JS/native code in the Strukt binary. Boundary depends on signing, entitlements and identity-bound Keychain/TCC grants not visible in source.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-desktop",
+        "reviewed_paths": [
+          "apps/desktop/forge.config.ts",
+          "apps/desktop/package.json",
+          ".github/workflows/ci.yml"
+        ],
+        "invariant": "The inspect-arguments fuse cannot be on in a release build",
+        "method": "source",
+        "result": "Gated by STRUKT_E2E at package time; only the e2e script sets it and that job uploads test results only; no release workflow exists. Hardening.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-desktop",
+        "reviewed_paths": [
+          "apps/desktop/forge.config.ts",
+          "apps/desktop/vite.renderer.config.ts",
+          "apps/desktop/vite.main.config.ts",
+          "apps/desktop/vite.preload.config.ts"
+        ],
+        "invariant": "Package contents are limited to intended release inputs",
+        "method": "source",
+        "result": "plugin-vite ignores everything outside /.vite; extraResource is only assets; no secrets enter the package.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-desktop",
+        "reviewed_paths": ["apps/desktop/forge.config.ts", "docs/decisions/0001-monorepo.md"],
+        "invariant": "Release signing and authorization are enforced in source",
+        "method": "source",
+        "result": "No osxSign/osxNotarize and no release workflow yet; asar integrity on macOS becomes effective only once signing lands. Hardening.",
+        "artifact": null
+      },
+      {
+        "agent_id": "v-spaces-desktop",
+        "reviewed_paths": ["apps/desktop/forge.config.ts", "packages/api/src/start.ts"],
+        "invariant": "Independent re-check of the RunAsNode fuse candidate",
+        "method": "source",
+        "result": "Kept needs_validation: signing, entitlements and identity-bound Keychain/TCC grants are not in source.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": ["apps/desktop/forge.config.ts:FuseV1Options.RunAsNode-enabled-in-release"],
+    "unresolved": [],
+    "hardening_notes": [
+      "apps/desktop/src/security.ts isAllowedNavigation: compare parsed origins exactly and allow only the packaged index.html (or an app:// protocol) instead of string prefixes; also handle will-redirect and will-frame-navigate.",
+      "apps/desktop/src/main.ts: the CSP header likely does not apply to the file:// production page; add a meta CSP to apps/ui/index.html for production or serve the renderer from a custom protocol that sets the header.",
+      "apps/desktop/forge.config.ts: fail the release job if STRUKT_E2E is set, or use a separate e2e Forge config.",
+      "apps/desktop/forge.config.ts: add osxSign/osxNotarize and a fuse/entitlement check to the planned release workflow.",
+      "apps/desktop/src/main.ts strukt:badge: clamp with Number.isFinite and an upper bound (Infinity is accepted; cosmetic)."
+    ]
+  },
+  {
+    "coverage_id": "apps%2Fdesktop%2Fsrc%2Fmain.ts%23createWindow::apps%2Fdesktop%2Fsrc%2Fsecurity.ts%23isAllowedNavigation::profile%2Fquick%2Fall-in-scope-subsystems::DESKTOP-MOBILE-AND-LOCAL-IPC.md%23Navigation-origin%20to%20bridge%20confusion",
+    "key": "U03",
+    "hunter": "h-desktop",
+    "canonical_refs": {
+      "surface": "apps/desktop/src/main.ts#createWindow",
+      "boundary": "apps/desktop/src/security.ts#isAllowedNavigation",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Navigation-origin to bridge confusion"
+    },
+    "surface": "Electron main window, preload bridge and IPC channels",
+    "boundary": "Web preferences, CSP and navigation allowlist",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Navigation-origin to bridge confusion",
+    "starting_paths": [
+      "apps/desktop/src/main.ts",
+      "apps/desktop/src/preload.ts",
+      "apps/desktop/src/security.ts",
+      "apps/desktop/src/menu.ts",
+      "packages/shared/src/bridge.ts",
+      "apps/ui/index.html",
+      "apps/ui/src"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Injection",
+    "selected_companion_blocks": [
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Core discipline",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Navigation-origin to bridge confusion",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Over-broad native bridge capabilities",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Webview file and universal access",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Universal moves",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Validation rules",
+      "CLIENT-SIDE.md#Core discipline",
+      "CLIENT-SIDE.md#DOM-based XSS",
+      "CLIENT-SIDE.md#Client-side navigation confusion",
+      "CLIENT-SIDE.md#Universal moves",
+      "CLIENT-SIDE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web authentication, cookies or network listener; the API is a 0600 Unix socket."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment or IaC in the repository."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user; no tenants or per-user data partitions."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "h-desktop",
+    "reviewed_paths": [
+      "apps/desktop/src/main.ts",
+      "apps/desktop/src/preload.ts",
+      "apps/desktop/src/security.ts",
+      "apps/ui/index.html",
+      "apps/ui/src/App.tsx",
+      "apps/ui/src/shell/Switcher.tsx",
+      "apps/ui/src/store.ts",
+      "apps/ui/src/views/Views.tsx",
+      "packages/shared/src/bridge.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "h-desktop",
+        "reviewed_paths": [
+          "apps/desktop/src/security.ts",
+          "apps/desktop/src/main.ts",
+          "apps/desktop/src/preload.ts",
+          "packages/shared/src/bridge.ts"
+        ],
+        "invariant": "Renderer web content cannot reach Node, the daemon or a privileged main-process sink through the bridge",
+        "method": "source",
+        "result": "sandbox, contextIsolation, no nodeIntegration (incl. workers and subframes). The bridge exposes platform, versions, receive-only onCommand and a numeric setBadge; strukt:badge checks the sender window and coerces to a non-negative integer. No invoke handlers, file, shell, daemon or token access is reachable.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-desktop",
+        "reviewed_paths": ["apps/desktop/src/security.ts"],
+        "invariant": "isAllowedNavigation admits only the app's own origin",
+        "method": "local",
+        "result": "Sandbox harness: with dev URL http://localhost:5173 the prefix check admits http://localhost:5173.attacker.example/x, http://localhost:51730/x and http://localhost:5173@attacker.example/x; in every build any file:// URL is admitted; https://example.com is rejected. No renderer source can trigger such a navigation and the bridge is minimal, so hardening only.",
+        "artifact": "agents/h-desktop/artifacts/nav-result.json"
+      },
+      {
+        "agent_id": "h-desktop",
+        "reviewed_paths": [
+          "apps/ui/src/App.tsx",
+          "apps/ui/src/store.ts",
+          "apps/ui/src/views/Views.tsx",
+          "apps/ui/src/shell/Switcher.tsx",
+          "apps/ui/index.html"
+        ],
+        "invariant": "No attacker-influenced source reaches a DOM execution or navigation sink",
+        "method": "source",
+        "result": "No dangerouslySetInnerHTML, innerHTML, document.write, eval, window.open, location, postMessage or iframe in apps/ui/src; data is static sample data rendered with React escaping; no network in the renderer.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-desktop",
+        "reviewed_paths": ["apps/desktop/src/main.ts"],
+        "invariant": "Popups and external links cannot open privileged windows or dangerous schemes",
+        "method": "source",
+        "result": "setWindowOpenHandler always denies and passes only https:// URLs to shell.openExternal; the permission handler denies everything.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-desktop",
+        "reviewed_paths": ["apps/desktop/src/main.ts", "apps/desktop/src/security.ts", "apps/ui/index.html"],
+        "invariant": "The production renderer is covered by the CSP",
+        "method": "source",
+        "result": "CSP is set only via webRequest.onHeadersReceived, which likely does not run for the loadFile (file://) page, and index.html has no meta CSP. No injection sink exists today, so defense in depth only.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening_notes": [
+      "apps/desktop/src/security.ts isAllowedNavigation: compare parsed origins exactly and allow only the packaged index.html (or an app:// protocol) instead of string prefixes; also handle will-redirect and will-frame-navigate.",
+      "apps/desktop/src/main.ts: the CSP header likely does not apply to the file:// production page; add a meta CSP to apps/ui/index.html for production or serve the renderer from a custom protocol that sets the header.",
+      "apps/desktop/forge.config.ts: fail the release job if STRUKT_E2E is set, or use a separate e2e Forge config.",
+      "apps/desktop/forge.config.ts: add osxSign/osxNotarize and a fuse/entitlement check to the planned release workflow.",
+      "apps/desktop/src/main.ts strukt:badge: clamp with Number.isFinite and an upper bound (Infinity is accepted; cosmetic)."
+    ]
+  },
+  {
+    "coverage_id": "packages%2Fapi%2Fsrc%2Fserver.ts%23startApiServer::packages%2Fapi%2Fsrc%2Fserver.ts%23isAuthorized::profile%2Fquick%2Fall-in-scope-subsystems::DESKTOP-MOBILE-AND-LOCAL-IPC.md%23IPC%20peer-authentication%20gaps",
+    "key": "U01",
+    "hunter": "h-ipc",
+    "canonical_refs": {
+      "surface": "packages/api/src/server.ts#startApiServer",
+      "boundary": "packages/api/src/server.ts#isAuthorized",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "DESKTOP-MOBILE-AND-LOCAL-IPC.md#IPC peer-authentication gaps"
+    },
+    "surface": "Daemon Unix-socket HTTP and WebSocket API",
+    "boundary": "Per-start bearer token and 0600 socket",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "IPC peer-authentication gaps",
+    "starting_paths": [
+      "packages/api/src/server.ts",
+      "packages/api/src/client.ts",
+      "packages/api/src/router.ts",
+      "packages/api/src/trpc.ts",
+      "apps/daemon/src/daemon.ts",
+      "apps/daemon/src/boot.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Core discipline",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#IPC peer-authentication gaps",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Claimed principal versus channel identity",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Universal moves",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Validation rules",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Core discipline",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Interceptor and method-path inconsistency",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Per-item and streaming authorization gaps",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Universal moves",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Validation rules",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Core discipline",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Pre-authentication work imbalance",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Unbounded buffering and cardinality",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Universal moves",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web authentication, cookies or network listener; the API is a 0600 Unix socket."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment or IaC in the repository."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user; no tenants or per-user data partitions."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "h-ipc",
+    "reviewed_paths": [
+      "apps/daemon/src/boot.ts",
+      "apps/daemon/src/daemon.ts",
+      "packages/api/src/client.ts",
+      "packages/api/src/constants.ts",
+      "packages/api/src/errors.ts",
+      "packages/api/src/procedures.ts",
+      "packages/api/src/router.ts",
+      "packages/api/src/server.ts",
+      "packages/api/src/trpc.ts",
+      "packages/shared/src/ids.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "h-ipc",
+        "reviewed_paths": [
+          "packages/api/src/server.ts",
+          "packages/api/src/trpc.ts",
+          "packages/api/src/router.ts",
+          "packages/api/src/procedures.ts",
+          "packages/api/src/errors.ts",
+          "packages/api/src/constants.ts"
+        ],
+        "invariant": "Every HTTP route reaches a procedure only after isAuthorized passes in createContext",
+        "method": "source",
+        "result": "server.ts routes only API_PATH-prefixed URLs to createHTTPHandler, everything else 404. tRPC 11 resolveResponse creates context before mapping calls, and each call rethrows the UNAUTHORIZED error, so no single or batch query/mutation runs without the token. No unauthenticated route exists.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-ipc",
+        "reviewed_paths": ["packages/api/src/server.ts", "packages/api/src/client.ts"],
+        "invariant": "WebSocket subscriptions require the token at upgrade and cannot be reached via path variants or connectionParams",
+        "method": "source",
+        "result": "WebSocketServer is noServer; the only handleUpgrade call is behind isAuthorized. The loose startsWith(API_PATH) is irrelevant because the token check is unconditional; connectionParams are never used for identity. The client sends the token only as a header.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-ipc",
+        "reviewed_paths": ["packages/api/src/server.ts", "packages/shared/src/ids.ts"],
+        "invariant": "isAuthorized accepts only the exact per-start 256-bit token in constant time",
+        "method": "local",
+        "result": "Sandbox harness: missing, empty, lowercase scheme, no space, double space, prefix, suffix, array-valued, same-length wrong and multibyte same-byte-length tokens all return false; only the exact token returns true.",
+        "artifact": "agents/h-ipc/artifacts/auth-result.json"
+      },
+      {
+        "agent_id": "h-ipc",
+        "reviewed_paths": [
+          "packages/api/src/server.ts",
+          "apps/daemon/src/boot.ts",
+          "apps/daemon/src/daemon.ts"
+        ],
+        "invariant": "Another uid can never connect to the socket",
+        "method": "source",
+        "result": "boot chmods the data folder 0700 before the server starts; the socket is bound under umask 0177 and chmodded 0600, so there is no group/other window. A folder owned by another uid makes chmodSync throw and the daemon stops.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-ipc",
+        "reviewed_paths": ["packages/api/src/server.ts", "apps/daemon/src/daemon.ts"],
+        "invariant": "No unbounded pre-auth work reachable by a principal lower than the user",
+        "method": "source",
+        "result": "No maxBodySize/maxBatchSize/maxPayload limits, but only same-uid processes can open the socket, and they can already signal the daemon. Hardening only.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening_notes": [
+      "packages/api/src/start.ts#connectDaemon: require the data folder and daemon.json to be owned by the current uid with no group/other bits, and require info.socket === paths.socket; boot.ts should refuse a symlinked STRUKT_HOME or one whose parent others can write.",
+      "apps/daemon/src/lock.ts#acquireLock: take over a stale lock atomically (rename a freshly written pid file, or flock) instead of remove-then-create, so two concurrent starters cannot both win.",
+      "packages/api/src/server.ts#startApiServer: set maxBodySize/maxBatchSize on createHTTPHandler and maxPayload on the WebSocketServer; match the upgrade path exactly (API_PATH followed by end, '/' or '?').",
+      "packages/api/src/server.ts: process.umask(0o177) is process-wide while listen is pending; set it only around a synchronous bind or create the socket in a dedicated folder.",
+      "packages/api/src/start.ts#ensureDaemon relies on ELECTRON_RUN_AS_NODE, which forces the RunAsNode fuse on; once Keychain secrets land, consider a separate signed helper or utilityProcess for the daemon so the fuse can be disabled."
+    ]
+  },
+  {
+    "coverage_id": "packages%2Fapi%2Fsrc%2Fstart.ts%23ensureDaemon::apps%2Fdaemon%2Fsrc%2Flock.ts%23acquireLock::profile%2Fquick%2Fall-in-scope-subsystems::DESKTOP-MOBILE-AND-LOCAL-IPC.md%23Local%20file%20ownership%20and%20TOCTOU",
+    "key": "U02",
+    "hunter": "h-ipc",
+    "canonical_refs": {
+      "surface": "packages/api/src/start.ts#ensureDaemon",
+      "boundary": "apps/daemon/src/lock.ts#acquireLock",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Local file ownership and TOCTOU"
+    },
+    "surface": "Daemon discovery and detached start (daemon.json, lock, STRUKT_HOME)",
+    "boundary": "Single-instance lock and 0600/0700 runtime files",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Local file ownership and TOCTOU",
+    "starting_paths": [
+      "packages/api/src/start.ts",
+      "packages/api/src/runtime.ts",
+      "apps/daemon/src/lock.ts",
+      "apps/daemon/src/boot.ts",
+      "apps/daemon/src/main.ts",
+      "packages/shared/src/paths.ts",
+      "apps/cli/src/program.ts",
+      "apps/cli/src/options.ts",
+      "apps/cli/src/main.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Core discipline",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Local file ownership and TOCTOU",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Credential-store and local-secret boundary mismatch",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Install, update, and repair path trust",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Universal moves",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web authentication, cookies or network listener; the API is a 0600 Unix socket."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment or IaC in the repository."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user; no tenants or per-user data partitions."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "h-ipc",
+    "reviewed_paths": [
+      "apps/cli/src/main.ts",
+      "apps/daemon/src/boot.ts",
+      "apps/daemon/src/daemon.ts",
+      "apps/daemon/src/lock.ts",
+      "packages/api/src/runtime.ts",
+      "packages/api/src/server.ts",
+      "packages/api/src/start.ts",
+      "packages/shared/src/paths.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "h-ipc",
+        "reviewed_paths": [
+          "packages/api/src/runtime.ts",
+          "packages/api/src/start.ts",
+          "apps/daemon/src/daemon.ts"
+        ],
+        "invariant": "daemon.json is readable only by the user and cannot be planted by a lower-trust principal to redirect clients",
+        "method": "source",
+        "result": "writeRuntimeInfo writes a 0600 pid-named tmp file and renames atomically inside the 0700 folder; reads are zod-validated. connectDaemon trusts info.socket without checking it equals paths.socket, but only the same uid can write the folder under default or user-owned STRUKT_HOME. Hardening.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-ipc",
+        "reviewed_paths": ["apps/daemon/src/lock.ts", "apps/daemon/src/daemon.ts"],
+        "invariant": "The single-instance lock cannot be raced so that a second daemon crosses a security boundary",
+        "method": "source",
+        "result": "The stale-lock path reads the holder and then rmSync's unconditionally, so two starters can both win; both are the same uid with the same files. Robustness issue, not a boundary crossing; hardening.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-ipc",
+        "reviewed_paths": [
+          "packages/api/src/start.ts",
+          "packages/shared/src/paths.ts",
+          "apps/cli/src/main.ts"
+        ],
+        "invariant": "ensureDaemon does not let another principal inject code through env, cwd or log files",
+        "method": "local",
+        "result": "spawn uses the caller's own env plus STRUKT_HOME and ELECTRON_RUN_AS_NODE; cwd is the data folder. The sandbox harness confirms recursive mkdir with mode 0700 makes intermediate folders 0700 under umask 022; daemon.out is opened 0600.",
+        "artifact": "agents/h-ipc/artifacts/auth-result.json"
+      },
+      {
+        "agent_id": "h-ipc",
+        "reviewed_paths": [
+          "apps/daemon/src/boot.ts",
+          "packages/shared/src/paths.ts",
+          "packages/api/src/server.ts"
+        ],
+        "invariant": "Runtime files keep owner-only permissions; no symlink/TOCTOU lets a lower-trust actor redirect a write",
+        "method": "source",
+        "result": "All runtime paths live under one folder chmodded 0700 at boot; only the owner can create entries. No privileged helper or update path. The token is not logged (daemon.ts logs pid/socket/version only).",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening_notes": [
+      "packages/api/src/start.ts#connectDaemon: require the data folder and daemon.json to be owned by the current uid with no group/other bits, and require info.socket === paths.socket; boot.ts should refuse a symlinked STRUKT_HOME or one whose parent others can write.",
+      "apps/daemon/src/lock.ts#acquireLock: take over a stale lock atomically (rename a freshly written pid file, or flock) instead of remove-then-create, so two concurrent starters cannot both win.",
+      "packages/api/src/server.ts#startApiServer: set maxBodySize/maxBatchSize on createHTTPHandler and maxPayload on the WebSocketServer; match the upgrade path exactly (API_PATH followed by end, '/' or '?').",
+      "packages/api/src/server.ts: process.umask(0o177) is process-wide while listen is pending; set it only around a synchronous bind or create the socket in a dedicated folder.",
+      "packages/api/src/start.ts#ensureDaemon relies on ELECTRON_RUN_AS_NODE, which forces the RunAsNode fuse on; once Keychain secrets land, consider a separate signed helper or utilityProcess for the daemon so the fuse can be disabled."
+    ]
+  },
+  {
+    "coverage_id": "packages%2Fcore%2Fsrc%2Fspaces%2Fcreate.ts%23setUpSpace::packages%2Fgit%2Fsrc%2Frun.ts%23git::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Injection",
+    "key": "U09",
+    "hunter": "h-spaces",
+    "canonical_refs": {
+      "surface": "packages/core/src/spaces/create.ts#setUpSpace",
+      "boundary": "packages/git/src/run.ts#git",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Injection"
+    },
+    "surface": "Space set-up, worktree creation and project detection",
+    "boundary": "git argument lists and project/repo inputs",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Injection",
+    "starting_paths": [
+      "packages/core/src/spaces/create.ts",
+      "packages/git/src/run.ts",
+      "packages/git/src/worktree.ts",
+      "packages/git/src/repo.ts",
+      "packages/git/src/checkpoint.ts",
+      "packages/core/src/projects/detect.ts",
+      "packages/core/src/projects.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Injection",
+    "selected_companion_blocks": [
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Core discipline",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Superlinear parsing, matching, or evaluation",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Universal moves",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web authentication, cookies or network listener; the API is a 0600 Unix socket."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment or IaC in the repository."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user; no tenants or per-user data partitions."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "h-spaces",
+    "reviewed_paths": [
+      "packages/core/src/projects/detect.ts",
+      "packages/core/src/spaces/create.ts",
+      "packages/git/src/checkpoint.ts",
+      "packages/git/src/repo.ts",
+      "packages/git/src/run.ts",
+      "packages/git/src/worktree.ts",
+      "packages/native-darwin/native/addon.c"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "h-spaces",
+        "reviewed_paths": [
+          "packages/git/src/run.ts",
+          "packages/git/src/worktree.ts",
+          "packages/git/src/repo.ts",
+          "packages/git/src/checkpoint.ts"
+        ],
+        "invariant": "No branch, base, path or checkpoint name can become a git option or shell command",
+        "method": "source",
+        "result": "execFile with argument lists; branch names restricted to [a-z0-9-] with no leading '-', checked by check-ref-format; paths after '--'; refspecs start with +refs/heads/. No argument injection.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-spaces",
+        "reviewed_paths": ["packages/core/src/spaces/create.ts"],
+        "invariant": "Set-up writes stay inside the new worktree when it contains committed symlinks",
+        "method": "source",
+        "result": "mkdir/writeFile of .strukt/brief.md and the node_modules clone destination follow committed symlinks; same no-follow gap as files.ts. Not executed (git unavailable in sandbox).",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-spaces",
+        "reviewed_paths": ["packages/core/src/projects/detect.ts"],
+        "invariant": "Detection stays inside the repo, reads bounded content and runs no repo code",
+        "method": "local",
+        "result": "No code runs. A literal workspace entry '../outside' is accepted and package.json is read outside the repo; reads follow symlinks with no size bound; no superlinear regex up to 16k chars. Hardening.",
+        "artifact": "agents/h-spaces/artifacts/copy-symlink-result.json"
+      },
+      {
+        "agent_id": "v-promo-setup",
+        "reviewed_paths": [
+          "packages/core/src/spaces/create.ts",
+          "packages/git/src/worktree.ts",
+          "packages/native-darwin/native/addon.c"
+        ],
+        "invariant": "Fresh verification of the setUpSpace promotion to confirmed",
+        "method": "local",
+        "result": "Own harness with @strukt/git stubbed reproduced brief.md, clone destination and lockfile reads through committed symlinks; separate root cause from files.ts.",
+        "artifact": "agents/v-promo-setup/artifacts/result.json"
+      }
+    ],
+    "result_fingerprints": ["core/spaces/create.ts:setUpSpace:writes-through-worktree-symlinks"],
+    "unresolved": [],
+    "hardening_notes": [
+      "packages/core/src/projects/detect.ts expand(): reject workspace entries that resolve outside the repo or contain '..'.",
+      "detect.ts readJson/packageManagerOf and create.ts lockHash: lstat/fstat for a regular file and cap the size before reading.",
+      "detect.ts runIn(): quote or validate package names before putting them in proposed commands.",
+      "packages/core/src/spaces/ports.ts rewritePorts: cap line length (quadratic regex).",
+      "Plan D3.3 repo-stored project config will make filesToCopy and setup commands repo-controlled: require explicit approval for committed commands and keep the no-symlink copy fix."
+    ]
+  },
+  {
+    "coverage_id": "packages%2Fcore%2Fsrc%2Fspaces%2Ffiles.ts%23copyFilesIntoSpace::packages%2Fcore%2Fsrc%2Fspaces%2Ffiles.ts%23insideRoot::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Resource%20and%20file%20handling",
+    "key": "U08",
+    "hunter": "h-spaces",
+    "canonical_refs": {
+      "surface": "packages/core/src/spaces/files.ts#copyFilesIntoSpace",
+      "boundary": "packages/core/src/spaces/files.ts#insideRoot",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Resource and file handling"
+    },
+    "surface": "Untracked-file copy into a new space",
+    "boundary": "Lexical path containment and lstat leaf check",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Resource and file handling",
+    "starting_paths": [
+      "packages/core/src/spaces/files.ts",
+      "packages/core/src/spaces/create.ts",
+      "packages/core/src/spaces/ports.ts",
+      "packages/core/src/spaces.ts",
+      "packages/core/src/settings.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Core discipline",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Local file ownership and TOCTOU",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Universal moves",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web authentication, cookies or network listener; the API is a 0600 Unix socket."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment or IaC in the repository."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user; no tenants or per-user data partitions."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "h-spaces",
+    "reviewed_paths": [
+      "packages/core/src/settings.ts",
+      "packages/core/src/spaces.ts",
+      "packages/core/src/spaces/create.ts",
+      "packages/core/src/spaces/files.ts",
+      "packages/core/src/spaces/ports.ts",
+      "packages/db/src/schema.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "h-spaces",
+        "reviewed_paths": ["packages/core/src/spaces/files.ts"],
+        "invariant": "copyFilesIntoSpace reads only inside the main checkout, writes only inside the space and follows no symlinks",
+        "method": "local",
+        "result": "Sandbox fixtures: a dst parent symlink wrote outside/.env; a dst leaf symlink overwrote an outside file (writeFile and copyFile paths); a src parent symlink copied an outside file into the space. Lexical ../, absolute and a/../../x are rejected.",
+        "artifact": "agents/h-spaces/artifacts/copy-symlink-result.json"
+      },
+      {
+        "agent_id": "h-spaces",
+        "reviewed_paths": [
+          "packages/core/src/spaces/create.ts",
+          "packages/db/src/schema.ts",
+          "packages/core/src/settings.ts",
+          "packages/core/src/spaces.ts"
+        ],
+        "invariant": "Origin of the files list and setup command",
+        "method": "source",
+        "result": "filesToCopy is a per-project column and setupCommand is user-configured; the destination tree is repo content. setUpSpace has no caller yet (D3.4).",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-spaces",
+        "reviewed_paths": ["packages/core/src/spaces/ports.ts"],
+        "invariant": "rewritePorts stays bounded on env text",
+        "method": "local",
+        "result": "Quadratic regex growth on one long line (16k chars about 29 ms); input is the user's own .env. Hardening.",
+        "artifact": "agents/h-spaces/artifacts/regex-growth-result.json"
+      },
+      {
+        "agent_id": "v-spaces-desktop",
+        "reviewed_paths": ["packages/core/src/spaces/files.ts", "packages/core/src/spaces/create.ts"],
+        "invariant": "Independent re-check of the symlink-following copy",
+        "method": "local",
+        "result": "Own fixtures in the sandbox reproduced dst leaf, dst parent and src parent symlink escapes; control src leaf symlink refused.",
+        "artifact": "agents/v-spaces-desktop/artifacts/result.json"
+      }
+    ],
+    "result_fingerprints": ["core/spaces/files.ts:copyFilesIntoSpace:follows-symlinked-path-components"],
+    "unresolved": [],
+    "hardening_notes": [
+      "packages/core/src/projects/detect.ts expand(): reject workspace entries that resolve outside the repo or contain '..'.",
+      "detect.ts readJson/packageManagerOf and create.ts lockHash: lstat/fstat for a regular file and cap the size before reading.",
+      "detect.ts runIn(): quote or validate package names before putting them in proposed commands.",
+      "packages/core/src/spaces/ports.ts rewritePorts: cap line length (quadratic regex).",
+      "Plan D3.3 repo-stored project config will make filesToCopy and setup commands repo-controlled: require explicit approval for committed commands and keep the no-symlink copy fix."
+    ]
+  },
+  {
+    "coverage_id": "packages%2Fdb%2Fsrc%2Fsearch.ts%23search::packages%2Fdb%2Fsrc%2Fdatabase.ts%23openDatabase::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Injection",
+    "key": "U11",
+    "hunter": "h-native-db",
+    "canonical_refs": {
+      "surface": "packages/db/src/search.ts#search",
+      "boundary": "packages/db/src/database.ts#openDatabase",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Injection"
+    },
+    "surface": "Database access, FTS search and settings/queue inputs",
+    "boundary": "Parameterised queries and zod inputs",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Injection",
+    "starting_paths": [
+      "packages/db/src/search.ts",
+      "packages/db/src/database.ts",
+      "packages/db/src/events.ts",
+      "packages/db/src/schema.ts",
+      "packages/core/src/settings.ts",
+      "packages/core/src/queue.ts",
+      "packages/core/src/queue/queue.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Injection",
+    "selected_companion_blocks": [
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Core discipline",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Database and downstream query amplification",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Universal moves",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web authentication, cookies or network listener; the API is a 0600 Unix socket."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment or IaC in the repository."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user; no tenants or per-user data partitions."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "h-native-db",
+    "reviewed_paths": [
+      "packages/api/src/router.ts",
+      "packages/core/src/queue.ts",
+      "packages/core/src/queue/queue.ts",
+      "packages/core/src/settings.ts",
+      "packages/db/migrations/0001_events_append_only_and_search.sql",
+      "packages/db/src/database.ts",
+      "packages/db/src/events.ts",
+      "packages/db/src/schema.ts",
+      "packages/db/src/search.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "h-native-db",
+        "reviewed_paths": [
+          "packages/db/src/search.ts",
+          "packages/db/src/database.ts",
+          "packages/db/migrations/0001_events_append_only_and_search.sql"
+        ],
+        "invariant": "Search text cannot change the FTS5 query structure, column filter or SQL statement",
+        "method": "local",
+        "result": "SQL is fully parameterised; toMatchQuery strips FTS operators and quotes each word. A sandboxed in-memory harness tried 15 payloads (quote breakout, OR, NEAR, column filters, SQL DROP); all ran as literal phrases, no out-of-kind row returned, table intact. A NUL byte yields an FTS5 'unterminated string' error for the same caller only.",
+        "artifact": "agents/h-native-db/artifacts/fts-result.json"
+      },
+      {
+        "agent_id": "h-native-db",
+        "reviewed_paths": [
+          "packages/db/src/events.ts",
+          "packages/core/src/settings.ts",
+          "packages/core/src/queue.ts",
+          "packages/core/src/queue/queue.ts",
+          "packages/db/src/schema.ts"
+        ],
+        "invariant": "Event, settings and queue inputs reach SQL only through bound parameters",
+        "method": "source",
+        "result": "All filters use drizzle eq/inArray/gt/ne with bound values; sql templates are constant and interpolate only column objects; no sql.raw; settings keys are z.enum.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-native-db",
+        "reviewed_paths": [
+          "packages/api/src/router.ts",
+          "packages/db/src/events.ts",
+          "packages/db/src/search.ts"
+        ],
+        "invariant": "Query amplification from API inputs is bounded",
+        "method": "source",
+        "result": "search.limit capped at 100; event replay pages 500 rows with strictly increasing seq. events.types and queue status arrays are uncapped but only error for the token-holding caller.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening_notes": [
+      "packages/native-darwin/native/addon.c get_string: reject embedded NUL (strlen(buf) != len) and any truncation so the C side never acts on a different path than the JS side.",
+      "packages/native-darwin/native/addon.c throw_errno: save errno into a local before snprintf and N-API calls.",
+      "packages/native-darwin/src/index.ts: in packaged builds ignore STRUKT_NATIVE_PATH or confine it to the app bundle (defense in depth).",
+      "packages/db/src/search.ts toMatchQuery: also strip NUL and other C0 controls.",
+      "packages/api/src/router.ts: cap the length of events.subscribe types and queue.list status arrays."
+    ]
+  },
+  {
+    "coverage_id": "packages%2Fgit%2Fsrc%2Fcheckpoint.ts%23createCheckpoint::packages%2Fgit%2Fsrc%2Frun.ts%23git-config-hardening::profile%2Fquick%2Fall-in-scope-subsystems::MEMORY-SAFETY-AND-BINARY.md%23Library%2C%20plugin%2C%20and%20executable%20search-order%20trust",
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "deferred",
+    "agent_id": null,
+    "reviewed_paths": [],
+    "local_checks": [],
+    "result_fingerprints": [],
+    "unresolved": [
+      "quick_profile_final_critic: Strukt's own daemon-side git calls on agent-writable worktrees (checkpoint add -A, fetch, worktree, restore) run with inherited env and no config hardening, so worktree/repo config could select programs git executes; U09 covered only argument injection. Deferred to the next run by the quick profile."
+    ],
+    "key": "U15",
+    "hunter": null,
+    "canonical_refs": {
+      "surface": "packages/git/src/checkpoint.ts#createCheckpoint",
+      "boundary": "packages/git/src/run.ts#git-config-hardening",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "MEMORY-SAFETY-AND-BINARY.md#Library, plugin, and executable search-order trust"
+    },
+    "surface": "Strukt's daemon-side git invocations in space worktrees",
+    "boundary": "git execFile environment and config hardening",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Library, plugin, and executable search-order trust",
+    "starting_paths": [
+      "packages/git/src/run.ts",
+      "packages/git/src/checkpoint.ts",
+      "packages/git/src/repo.ts",
+      "packages/git/src/worktree.ts",
+      "packages/core/src/spaces/create.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Chained vulnerabilities and trust boundaries",
+    "selected_companion_blocks": [
+      "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+      "MEMORY-SAFETY-AND-BINARY.md#Library, plugin, and executable search-order trust",
+      "MEMORY-SAFETY-AND-BINARY.md#Universal moves",
+      "MEMORY-SAFETY-AND-BINARY.md#Validation rules",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Core discipline",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Privileged helper as confused deputy",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Universal moves",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web auth or network listener."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user, no tenants."
+      }
+    ]
+  },
+  {
+    "coverage_id": "packages%2Fnative-darwin%2Fnative%2Faddon.c%23Clone::packages%2Fnative-darwin%2Fsrc%2Findex.ts%23load::profile%2Fquick%2Fall-in-scope-subsystems::MEMORY-SAFETY-AND-BINARY.md%23Out-of-bounds%20read%20or%20write",
+    "key": "U10",
+    "hunter": "h-native-db",
+    "canonical_refs": {
+      "surface": "packages/native-darwin/native/addon.c#Clone",
+      "boundary": "packages/native-darwin/src/index.ts#load",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "MEMORY-SAFETY-AND-BINARY.md#Out-of-bounds read or write"
+    },
+    "surface": "N-API C addon (clonefile, memory, footprint)",
+    "boundary": "Argument validation at the N-API boundary",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Out-of-bounds read or write",
+    "starting_paths": [
+      "packages/native-darwin/native/addon.c",
+      "packages/native-darwin/src/index.ts",
+      "packages/native-darwin/package.json",
+      "packages/native-darwin/binding.gyp"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [
+      "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+      "MEMORY-SAFETY-AND-BINARY.md#Out-of-bounds read or write",
+      "MEMORY-SAFETY-AND-BINARY.md#Integer overflow, underflow, truncation, and signedness",
+      "MEMORY-SAFETY-AND-BINARY.md#Pointer-length and ownership contract mismatch",
+      "MEMORY-SAFETY-AND-BINARY.md#Library, plugin, and executable search-order trust",
+      "MEMORY-SAFETY-AND-BINARY.md#Universal moves",
+      "MEMORY-SAFETY-AND-BINARY.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web authentication, cookies or network listener; the API is a 0600 Unix socket."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment or IaC in the repository."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user; no tenants or per-user data partitions."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "h-native-db",
+    "reviewed_paths": [
+      "packages/api/src/start.ts",
+      "packages/core/src/spaces/create.ts",
+      "packages/native-darwin/binding.gyp",
+      "packages/native-darwin/native/addon.c",
+      "packages/native-darwin/package.json",
+      "packages/native-darwin/src/index.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "h-native-db",
+        "reviewed_paths": ["packages/native-darwin/native/addon.c"],
+        "invariant": "get_string never writes past a 4096-byte stack buffer and rejects over-long paths",
+        "method": "source",
+        "result": "napi_get_value_string_utf8(buf, 4096) writes at most 4095 bytes plus NUL, so it cannot overflow; len < size-1 rejects strings that fill the buffer. A boundary multibyte truncation is accepted but any such path exceeds MAXPATHLEN (1024) so clonefile fails with ENAMETOOLONG. Non-strings raise TypeError; argc is checked before argv is used.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-native-db",
+        "reviewed_paths": ["packages/native-darwin/native/addon.c", "packages/core/src/spaces/create.ts"],
+        "invariant": "An embedded NUL in a JS path cannot make clonefile act on a different path than the caller checked",
+        "method": "source",
+        "result": "get_string does not reject embedded NUL, but the only caller (setUpSpace) first calls existsSync on src and dst, which returns false for NUL-bearing paths, so none reaches clone. Hardening only.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-native-db",
+        "reviewed_paths": ["packages/native-darwin/native/addon.c"],
+        "invariant": "Footprint and Memory use correct struct sizes and pid conversion",
+        "method": "source",
+        "result": "rusage_info_v4 with RUSAGE_INFO_V4, HOST_VM_INFO64_COUNT with vm_statistics64_data_t, sysctl sizes are sizeof the target. int32 pid wrap only reads a permitted process footprint; pid <= 0 rejected. No out-of-bounds access.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-native-db",
+        "reviewed_paths": [
+          "packages/native-darwin/src/index.ts",
+          "packages/api/src/start.ts",
+          "packages/native-darwin/package.json",
+          "packages/native-darwin/binding.gyp"
+        ],
+        "invariant": "The addon is never loaded from a location a lower-trust principal controls",
+        "method": "source",
+        "result": "Default path is fixed relative to the module (../build/Release/strukt_native.node). STRUKT_NATIVE_PATH override comes from the process environment, which the same principal already controls (NODE_OPTIONS). No search-path or cwd lookup.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-native-db",
+        "reviewed_paths": ["packages/native-darwin/native/addon.c"],
+        "invariant": "The reported errno matches the failing syscall",
+        "method": "source",
+        "result": "throw_errno reads errno after snprintf and N-API allocations so it can be clobbered; callers match only on message text. No security effect.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening_notes": [
+      "packages/native-darwin/native/addon.c get_string: reject embedded NUL (strlen(buf) != len) and any truncation so the C side never acts on a different path than the JS side.",
+      "packages/native-darwin/native/addon.c throw_errno: save errno into a local before snprintf and N-API calls.",
+      "packages/native-darwin/src/index.ts: in packaged builds ignore STRUKT_NATIVE_PATH or confine it to the app bundle (defense in depth).",
+      "packages/db/src/search.ts toMatchQuery: also strip NUL and other C0 controls.",
+      "packages/api/src/router.ts: cap the length of events.subscribe types and queue.list status arrays."
+    ]
+  },
+  {
+    "coverage_id": "packages%2Fpolicy%2Fsrc%2Fbash.ts%23parseBash::packages%2Fpolicy%2Fsrc%2Frules.ts%23obfuscated::profile%2Fquick%2Fall-in-scope-subsystems::PROTOCOLS-RPC-AND-MESSAGING.md%23Message%20boundary%20and%20canonicalization%20disagreement",
+    "key": "U07",
+    "hunter": "h-policy-fs",
+    "canonical_refs": {
+      "surface": "packages/policy/src/bash.ts#parseBash",
+      "boundary": "packages/policy/src/rules.ts#obfuscated",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "PROTOCOLS-RPC-AND-MESSAGING.md#Message boundary and canonicalization disagreement"
+    },
+    "surface": "Bash parser and obfuscation scan",
+    "boundary": "tree-sitter command extraction and opaque detection",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Message boundary and canonicalization disagreement",
+    "starting_paths": ["packages/policy/src/bash.ts", "packages/policy/src/rules.ts"],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Injection",
+    "selected_companion_blocks": [
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Core discipline",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Message boundary and canonicalization disagreement",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Universal moves",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Validation rules",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Core discipline",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Superlinear parsing, matching, or evaluation",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Universal moves",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web authentication, cookies or network listener; the API is a 0600 Unix socket."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment or IaC in the repository."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user; no tenants or per-user data partitions."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "h-policy-fs",
+    "reviewed_paths": ["packages/policy/src/bash.ts", "packages/policy/src/rules.ts"],
+    "local_checks": [
+      {
+        "agent_id": "h-policy-fs",
+        "reviewed_paths": ["packages/policy/src/bash.ts", "packages/policy/src/rules.ts"],
+        "invariant": "parseBash finds every simple command bash will run, marks runtime-built code opaque, and literal() matches bash expansion; obfuscated() blocks decoded code fed to a shell",
+        "method": "local",
+        "result": "Shell code from stdin, heredoc, herestring, process substitution, source, bash -c --, csh/fish is not parsed and not opaque; decoder variants slip past obfuscated(); a file_redirect under a heredoc is not collected; brace-expansion words are treated as literal paths. 1000 nested $( throws RangeError (hardening).",
+        "artifact": "agents/h-policy-fs/artifacts/results.json"
+      },
+      {
+        "agent_id": "v-policy-fs",
+        "reviewed_paths": ["packages/policy/src/bash.ts", "packages/policy/src/rules.ts"],
+        "invariant": "Independent re-check of the parser candidates",
+        "method": "local",
+        "result": "Re-ran in the sandbox with parse trees; confirmed shell-stdin, heredoc-redirect and brace-expansion records.",
+        "artifact": "agents/v-policy-fs/artifacts/results.json"
+      }
+    ],
+    "result_fingerprints": [
+      "policy/bash/brace-expansion-treated-literal",
+      "policy/bash/heredoc-redirect-missed",
+      "policy/bash/shell-stdin-code-unchecked"
+    ],
+    "unresolved": [],
+    "hardening_notes": [
+      "packages/policy/src/bash.ts walk/literal: cap recursion depth and return opaque; about 1000 nested $( throws RangeError instead of a decision, so the D7.2 hook must treat exceptions as deny.",
+      "packages/policy/src/rules.ts expandHome: treat ~user, ~+ and ~- as runtime values rather than home subpaths.",
+      "packages/policy/src/rules.ts writableTarget: /dev/fd/* is allowed unconditionally; keep exec N>file redirects covered.",
+      "D7.2 hook: apply the same write/tampering checks to agent Write/Edit tools, and run the agent process under an OS sandbox, because a command-name denylist cannot be complete."
+    ]
+  },
+  {
+    "coverage_id": "packages%2Fpolicy%2Fsrc%2Frules.ts%23checkBash::packages%2Fpolicy%2Fsrc%2Frules.ts%23checkGit::profile%2Fquick%2Fall-in-scope-subsystems::AI-AND-LLM.md%23Excessive%20agency%20and%20confused-deputy%20authority",
+    "key": "U05",
+    "hunter": "h-policy-git",
+    "canonical_refs": {
+      "surface": "packages/policy/src/rules.ts#checkBash",
+      "boundary": "packages/policy/src/rules.ts#checkGit",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "AI-AND-LLM.md#Excessive agency and confused-deputy authority"
+    },
+    "surface": "Agent bash command policy (git, code-host CLIs, HTTP)",
+    "boundary": "Protected-push, force-push, rename, merge and ready rules",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Excessive agency and confused-deputy authority",
+    "starting_paths": [
+      "packages/policy/src/rules.ts",
+      "packages/policy/src/bash.ts",
+      "packages/policy/test/policy.test.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [
+      "AI-AND-LLM.md#Core discipline",
+      "AI-AND-LLM.md#Excessive agency and confused-deputy authority",
+      "AI-AND-LLM.md#Tool-argument injection into a downstream sink",
+      "AI-AND-LLM.md#Universal moves",
+      "AI-AND-LLM.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web authentication, cookies or network listener; the API is a 0600 Unix socket."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment or IaC in the repository."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user; no tenants or per-user data partitions."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "h-policy-git",
+    "reviewed_paths": [
+      "docs/plan/strukt-build-plan.html",
+      "packages/policy/src/bash.ts",
+      "packages/policy/src/index.ts",
+      "packages/policy/src/rules.ts",
+      "packages/policy/test/policy.test.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "h-policy-git",
+        "reviewed_paths": [
+          "packages/policy/src/rules.ts",
+          "packages/policy/src/bash.ts",
+          "packages/policy/src/index.ts",
+          "packages/policy/test/policy.test.ts",
+          "docs/plan/strukt-build-plan.html"
+        ],
+        "invariant": "checkBash refuses every form of push to protected/release bases, force push or delete of a non-space branch, push before checks, branch rename, and PR merge or mark-ready through any code-host CLI, API or GraphQL form (plan s-policy)",
+        "method": "local",
+        "result": "Sandboxed initBash()+checkBash() harness with a dummy ctx: all control payloads were denied; 80 bypass payloads in 12 independent root-cause groups returned allow. One binding gap (checksPassed not tied to a commit) depends on hook wiring that does not exist yet.",
+        "artifact": "agents/h-policy-git/artifacts/results.json"
+      },
+      {
+        "agent_id": "v-policy-git",
+        "reviewed_paths": [
+          "packages/policy/src/rules.ts",
+          "packages/policy/src/bash.ts",
+          "docs/plan/strukt-build-plan.html"
+        ],
+        "invariant": "Independent re-check of the push, rename, merge and ready candidates",
+        "method": "local",
+        "result": "Re-ran every candidate payload in the sandbox; also checked real git 2.50.1 semantics on dummy local repos (scratch HOME, null global/system config, local bare remote) and gh 2.102.0 help grammar offline. Confirmed 10 records (two candidates merged by shared root cause), kept checks-passed-not-bound-to-commit as needs_validation.",
+        "artifact": "agents/v-policy-git/artifacts/results.json"
+      }
+    ],
+    "result_fingerprints": [
+      "policy/rules/checks-passed-not-bound-to-commit",
+      "policy/rules/git-config-and-alias-unmodeled",
+      "policy/rules/git-option-normalization",
+      "policy/rules/host-cli-anchored-subcommand-match",
+      "policy/rules/implicit-push-assumes-space-branch",
+      "policy/rules/merge-detection-argv-substring",
+      "policy/rules/name-dispatch-ignores-command-wrappers",
+      "policy/rules/push-plumbing-subcommands-unchecked",
+      "policy/rules/release-glob-too-narrow",
+      "policy/rules/rename-only-via-git-branch-flags",
+      "policy/rules/wildcard-refspec-unchecked"
+    ],
+    "unresolved": [],
+    "hardening_notes": [
+      "packages/policy/src/rules.ts checkHostCli: the '-f/-F + /ready|merge/' clause over-denies reads whose path contains merge_requests; replace with method plus path matching.",
+      "packages/policy/src/rules.ts checkGit: model push option arity (-o x, --repo x, --receive-pack x) explicitly; today separate-token values shift refspec positions (over-deny only)."
+    ],
+    "merged_fingerprints": [
+      {
+        "from": "policy/rules/git-global-option-arity",
+        "into": "policy/rules/git-config-and-alias-unmodeled"
+      },
+      {
+        "from": "policy/rules/http-merge-url-match",
+        "into": "policy/rules/merge-detection-argv-substring"
+      }
+    ]
+  },
+  {
+    "coverage_id": "packages%2Fpolicy%2Fsrc%2Frules.ts%23checkBash::packages%2Fpolicy%2Fsrc%2Frules.ts%23indirect-execution::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Chained%20vulnerabilities%20and%20trust%20boundaries",
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "deferred",
+    "agent_id": null,
+    "reviewed_paths": [],
+    "local_checks": [],
+    "result_fingerprints": [],
+    "unresolved": [
+      "quick_profile_final_critic: Two-step write-then-run execution (package.json scripts, Makefile, ./script.sh, .envrc) and git-executed config (core.hooksPath, core.sshCommand, core.fsmonitor, credential.helper, filter drivers) are not inspected by checkBash; no unit exercised them. Deferred to the next run by the quick profile."
+    ],
+    "key": "U14",
+    "hunter": null,
+    "canonical_refs": {
+      "surface": "packages/policy/src/rules.ts#checkBash",
+      "boundary": "packages/policy/src/rules.ts#indirect-execution",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Chained vulnerabilities and trust boundaries"
+    },
+    "surface": "Agent-authored programs and config run by commands with no git, host-CLI or HTTP word",
+    "boundary": "checkBash name dispatch versus in-space writes that are later executed",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Chained vulnerabilities and trust boundaries",
+    "starting_paths": [
+      "packages/policy/src/rules.ts",
+      "packages/policy/src/bash.ts",
+      "packages/policy/test/policy.test.ts",
+      "docs/plan/strukt-build-plan.html"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Chained vulnerabilities and trust boundaries",
+    "selected_companion_blocks": [
+      "AI-AND-LLM.md#Core discipline",
+      "AI-AND-LLM.md#Excessive agency and confused-deputy authority",
+      "AI-AND-LLM.md#Tool-argument injection into a downstream sink",
+      "AI-AND-LLM.md#Universal moves",
+      "AI-AND-LLM.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web auth or network listener."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user, no tenants."
+      }
+    ]
+  },
+  {
+    "coverage_id": "packages%2Fpolicy%2Fsrc%2Frules.ts%23checkBash::packages%2Fpolicy%2Fsrc%2Frules.ts%23writableTarget::profile%2Fquick%2Fall-in-scope-subsystems::AI-AND-LLM.md%23Excessive%20agency%20and%20confused-deputy%20authority",
+    "key": "U06",
+    "hunter": "h-policy-fs",
+    "canonical_refs": {
+      "surface": "packages/policy/src/rules.ts#checkBash",
+      "boundary": "packages/policy/src/rules.ts#writableTarget",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "AI-AND-LLM.md#Excessive agency and confused-deputy authority"
+    },
+    "surface": "Agent bash command policy (files, secrets, env markers, modes)",
+    "boundary": "Writes-outside, tampering, secrets and read-only-mode rules",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Excessive agency and confused-deputy authority",
+    "starting_paths": [
+      "packages/policy/src/rules.ts",
+      "packages/policy/src/bash.ts",
+      "packages/policy/test/policy.test.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [
+      "AI-AND-LLM.md#Core discipline",
+      "AI-AND-LLM.md#Excessive agency and confused-deputy authority",
+      "AI-AND-LLM.md#Sensitive context extraction",
+      "AI-AND-LLM.md#Universal moves",
+      "AI-AND-LLM.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web authentication, cookies or network listener; the API is a 0600 Unix socket."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment or IaC in the repository."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user; no tenants or per-user data partitions."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "h-policy-fs",
+    "reviewed_paths": [
+      "docs/plan/strukt-build-plan.html",
+      "packages/policy/src/bash.ts",
+      "packages/policy/src/rules.ts",
+      "packages/policy/test/policy.test.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "h-policy-fs",
+        "reviewed_paths": [
+          "packages/policy/src/rules.ts",
+          "packages/policy/src/bash.ts",
+          "packages/policy/test/policy.test.ts",
+          "docs/plan/strukt-build-plan.html"
+        ],
+        "invariant": "checkBash denies writes outside the space/tmp/allowed folders, tampering with Strukt state, agent settings/hooks, .strukt/rules and STRUKT_* markers, secret reads, and any write in read-only modes (plan s-policy)",
+        "method": "local",
+        "result": "Sandboxed harness: baseline controls deny as intended (8/8); 60+ payloads across 8 independent root causes return allow (unlisted writers and destination flags, command wrappers, cd/symlink resolution, descendant-only tampering match, lexical secret regex, Keychain subcommand position, STRUKT_ marker forms, read-only modes as a write denylist).",
+        "artifact": "agents/h-policy-fs/artifacts/results.json"
+      },
+      {
+        "agent_id": "v-policy-fs",
+        "reviewed_paths": [
+          "packages/policy/src/rules.ts",
+          "packages/policy/src/bash.ts",
+          "docs/plan/strukt-build-plan.html"
+        ],
+        "invariant": "Independent re-check of the writes, tampering, secrets, markers and read-only candidates",
+        "method": "local",
+        "result": "Re-ran payloads in the sandbox; confirmed 7 records, merged wrapper-commands-not-unwrapped into name-dispatch-ignores-command-wrappers, dropped GNU-only payload forms.",
+        "artifact": "agents/v-policy-fs/artifacts/results.json"
+      }
+    ],
+    "result_fingerprints": [
+      "policy/rules/keychain-subcommand-position",
+      "policy/rules/name-dispatch-ignores-command-wrappers",
+      "policy/rules/read-only-mode-denylist",
+      "policy/rules/secret-path-lexical-argv-match",
+      "policy/rules/strukt-env-marker-forms",
+      "policy/rules/tampering-descendant-only-match",
+      "policy/rules/write-detection-command-denylist",
+      "policy/rules/write-path-lexical-no-cwd-symlink"
+    ],
+    "unresolved": [],
+    "hardening_notes": [
+      "packages/policy/src/bash.ts walk/literal: cap recursion depth and return opaque; about 1000 nested $( throws RangeError instead of a decision, so the D7.2 hook must treat exceptions as deny.",
+      "packages/policy/src/rules.ts expandHome: treat ~user, ~+ and ~- as runtime values rather than home subpaths.",
+      "packages/policy/src/rules.ts writableTarget: /dev/fd/* is allowed unconditionally; keep exec N>file redirects covered.",
+      "D7.2 hook: apply the same write/tampering checks to agent Write/Edit tools, and run the agent process under an OS sandbox, because a command-name denylist cannot be complete."
+    ],
+    "merged_fingerprints": [
+      {
+        "from": "policy/rules/wrapper-commands-not-unwrapped",
+        "into": "policy/rules/name-dispatch-ignores-command-wrappers"
+      }
+    ]
+  },
+  {
+    "coverage_id": "packages%2Fshared%2Fsrc%2Flog.ts%23createLogger::packages%2Fshared%2Fsrc%2Flog.ts%23redact::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Cryptography%20and%20secrets",
+    "key": "U12",
+    "hunter": "h-supply",
+    "canonical_refs": {
+      "surface": "packages/shared/src/log.ts#createLogger",
+      "boundary": "packages/shared/src/log.ts#redact",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Cryptography and secrets"
+    },
+    "surface": "Daemon and app logging",
+    "boundary": "Key and pattern redaction",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "Cryptography and secrets",
+    "starting_paths": [
+      "packages/shared/src/log.ts",
+      "packages/shared/src/ids.ts",
+      "packages/shared/src/config.ts",
+      "packages/api/src/trpc.ts",
+      "packages/api/src/errors.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Cryptography and secrets",
+    "selected_companion_blocks": [
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Core discipline",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Credential-store and local-secret boundary mismatch",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Universal moves",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+        "reason": "No web authentication, cookies or network listener; the API is a 0600 Unix socket."
+      },
+      {
+        "block": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+        "reason": "No cloud deployment or IaC in the repository."
+      },
+      {
+        "block": "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+        "reason": "Single local user; no tenants or per-user data partitions."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "h-supply",
+    "reviewed_paths": [
+      "apps/daemon/src/boot.ts",
+      "apps/daemon/src/daemon.ts",
+      "apps/daemon/src/main.ts",
+      "packages/api/src/errors.ts",
+      "packages/api/src/start.ts",
+      "packages/api/src/trpc.ts",
+      "packages/shared/src/config.ts",
+      "packages/shared/src/ids.ts",
+      "packages/shared/src/log.ts",
+      "packages/shared/src/paths.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "h-supply",
+        "reviewed_paths": [
+          "packages/shared/src/ids.ts",
+          "apps/daemon/src/daemon.ts",
+          "apps/daemon/src/main.ts",
+          "packages/api/src/start.ts"
+        ],
+        "invariant": "The daemon token comes from a CSPRNG and never reaches a log, stdout or daemon.out",
+        "method": "source",
+        "result": "newToken is randomBytes(32) hex; it goes only to startApiServer and writeRuntimeInfo; the start log records pid/socket/version; the CLI prints only pid and started.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-supply",
+        "reviewed_paths": [
+          "apps/daemon/src/boot.ts",
+          "packages/shared/src/paths.ts",
+          "packages/api/src/start.ts",
+          "packages/shared/src/log.ts"
+        ],
+        "invariant": "Other uids cannot read daemon.log or daemon.out",
+        "method": "source",
+        "result": "home and logs are 0700 (home is chmodded even if pre-existing); daemon.out is 0600; daemon.log is 0644 but under 0700 folders, so no cross-uid read path.",
+        "artifact": null
+      },
+      {
+        "agent_id": "h-supply",
+        "reviewed_paths": ["packages/shared/src/log.ts"],
+        "invariant": "redact/redactText remove every secret form Strukt will handle before a line is written",
+        "method": "local",
+        "result": "Sandbox harness on dummy markers: Bearer, 64-hex after space, URL queries, secret-named keys are redacted. Survive: 64-hex after a word char, 'Authorization: Basic|token', URL userinfo, env-style X_API_KEY=/X_TOKEN= (leading \\b fails after '_'), [key,value] header arrays, Buffers, nested error config, pino child bindings, non-string %j/%o args. No current source path logs these and only the same uid reads the log, so hardening against the plan's redaction rule.",
+        "artifact": "agents/h-supply/artifacts/redact-results.json"
+      },
+      {
+        "agent_id": "h-supply",
+        "reviewed_paths": [
+          "packages/api/src/trpc.ts",
+          "packages/api/src/errors.ts",
+          "packages/shared/src/config.ts",
+          "packages/api/src/start.ts"
+        ],
+        "invariant": "Error formatting does not leak secrets beyond the authenticated same-uid caller",
+        "method": "source",
+        "result": "isDev false; error data carries code/status/path/struktCode/zod issues only; daemon.out tail goes only to the local caller.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening_notes": [
+      "packages/shared/src/log.ts: add a URL userinfo pattern, drop the leading \\b (or use a lookbehind) in SECRET_PAIR and the 64-hex pattern, cover 'Authorization: Basic|token', redact the value of [secretKey, value] pairs, render Buffers as '[binary N bytes]', redact pino bindings (formatters.bindings) and non-string interpolation args; add regression cases to shared.test.ts before providers start logging errors.",
+      "packages/shared/src/log.ts createLogger: pass mode 0o600 to pino.destination.",
+      "packages/api/src/start.ts: run the daemon.out tail through redactText before returning it in error details.",
+      "ci.yml: pin actions by commit SHA, set persist-credentials: false on checkout, and include the lockfile hash in the turbo cache key, before any release job is added.",
+      "pnpm-workspace.yaml: set minimumReleaseAge explicitly."
+    ]
+  }
+]

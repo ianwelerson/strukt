@@ -1,0 +1,20 @@
+{
+  "name": "@strukt/strukt-vscode",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Built-in VS Code extension: AI changes, decorations and commands.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./protocol": "./src/protocol.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/vscode": "1.140.0"
+  }
+}

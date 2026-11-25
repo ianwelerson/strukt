@@ -1,0 +1,52 @@
+{
+  "name": "@strukt/ui",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The React renderer: shell, Home, Work, Code Review, Activity, Skills, Settings.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint .",
+    "dev": "vite",
+    "check:wrap": "node scripts/wrap-check.mjs"
+  },
+  "dependencies": {
+    "@strukt/brand": "workspace:*",
+    "@strukt/editor": "workspace:*",
+    "@strukt/shared": "workspace:*",
+    "@strukt/strukt-vscode": "workspace:*",
+    "@strukt/ui-kit": "workspace:*",
+    "@xterm/addon-fit": "0.12.0-beta.322",
+    "@xterm/addon-web-links": "0.13.0-beta.322",
+    "@xterm/xterm": "6.1.0-beta.327",
+    "clsx": "2.1.1",
+    "lucide-react": "1.69.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "5.0.16"
+  },
+  "devDependencies": {
+    "@strukt/api": "workspace:*",
+    "@strukt/core": "workspace:*",
+    "@strukt/db": "workspace:*",
+    "@strukt/git": "workspace:*",
+    "@strukt/governor": "workspace:*",
+    "@strukt/home": "workspace:*",
+    "@strukt/native-darwin": "workspace:*",
+    "@strukt/provider-mcp": "workspace:*",
+    "@strukt/provider-openai-compatible": "workspace:*",
+    "@strukt/providers": "workspace:*",
+    "@strukt/skills": "workspace:*",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.8",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.2.1",
+    "playwright-core": "1.64.1",
+    "vite": "8.3.6"
+  }
+}

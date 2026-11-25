@@ -1,0 +1,403 @@
+.card {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  border-radius: var(--r-panel);
+}
+.input,
+.textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--line-ctl);
+  border-radius: 8px;
+  color: var(--fg-hi);
+  outline: 0;
+  font-size: var(--t-body);
+  transition: box-shadow var(--d-fast) var(--ease);
+}
+.input {
+  height: 34px;
+  padding: 0 var(--s-4);
+}
+.textarea {
+  padding: 9px var(--s-4);
+  min-height: 84px;
+  resize: vertical;
+  line-height: 1.55;
+}
+.input:focus-visible,
+.textarea:focus-visible {
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent);
+  outline: none;
+}
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--fg-lo);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fieldLabel {
+  color: var(--fg);
+  font-size: var(--t-meta);
+  font-weight: 500;
+}
+.hint {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.error {
+  color: var(--red-tx);
+  font-size: var(--t-meta);
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  z-index: 100;
+  animation: fade var(--d-base) var(--ease);
+}
+.dialog {
+  position: fixed;
+  z-index: 101;
+  left: 50%;
+  top: 14vh;
+  transform: translateX(-50%);
+  width: 620px;
+  max-width: calc(100vw - 32px);
+  background: color-mix(in oklab, var(--bg) 97%, var(--fg));
+  border: 0;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 0 0 1px var(--line-2),
+    0 30px 80px -20px var(--lift);
+  overflow: hidden;
+  animation: rise var(--d-base) var(--ease);
+}
+.bare {
+  top: 88px;
+  width: 700px;
+}
+/* A tall dialog stays in the window: its body scrolls between the title and the buttons. */
+.dialog:not(.bare) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(86vh - 16px);
+}
+.dialog:not(.bare) > .dialogHead,
+.dialog:not(.bare) > .dialogFoot {
+  flex: none;
+}
+.dialog:not(.bare) > .dialogBody {
+  min-height: 0;
+  overflow-y: auto;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.dialogHead {
+  padding: 18px 20px 6px;
+}
+/* The X in the corner, as on the wizard sheets: the head leaves room for it. */
+.dialogClose {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+}
+.dialogHeadClose {
+  padding-right: 52px;
+}
+.dialogTitle {
+  margin: 0;
+  font-size: var(--t-title);
+  font-weight: 600;
+  color: var(--fg-hi);
+}
+.dialogDesc {
+  margin: 3px 0 0;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.dialogBody {
+  padding: var(--s-5) 20px var(--s-1);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dialogFoot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: nowrap;
+  padding: 16px 20px 18px;
+}
+/* Rows sit 2px apart so the row in use and the hovered one read as two (R3-99i). */
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 200px;
+  max-width: calc(100vw - 16px);
+  max-height: min(420px, var(--radix-dropdown-menu-content-available-height));
+  overflow-y: auto;
+  background: color-mix(in oklab, var(--bg) 97%, var(--fg));
+  border: 0;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 1px var(--line-2),
+    0 24px 60px -18px var(--lift);
+  padding: 6px;
+  z-index: 150;
+  animation: rise var(--d-fast) var(--ease);
+}
+/* A right-click menu: the same box, sized to the room Radix gives a context menu. */
+.contextMenu {
+  max-height: min(420px, var(--radix-context-menu-content-available-height));
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  min-width: 0;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--fg);
+  font-size: var(--t-body);
+  cursor: pointer;
+  outline: none;
+}
+/* Icons sit on the label's center line at one size, and never squeeze. */
+.menuItem > svg,
+.menuLead > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+/* A long label ends in an ellipsis inside the menu instead of running past its edge. */
+.menuLabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menuItem[data-highlighted] {
+  background: var(--sel);
+  color: var(--fg-hi);
+}
+.menuItem[data-disabled] {
+  opacity: 0.5;
+}
+.menuItem[data-current]:not(.menuItemRich) {
+  color: var(--fg-hi);
+}
+/* The check on the choice in use; other choices keep the space so labels don't shift. */
+.menuCheck {
+  display: inline-flex;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  color: var(--accent);
+}
+.menuKey ~ .menuCheck,
+.menuTrail ~ .menuCheck {
+  margin-left: 0;
+}
+.menuCheck svg {
+  width: 14px;
+  height: 14px;
+}
+.menuKey {
+  margin-left: auto;
+  color: var(--fg-lo);
+  font: var(--t-label) var(--font-mono);
+}
+.menuRich {
+  border-radius: var(--r-card);
+  padding: var(--s-2);
+}
+.menuHeading {
+  padding: 8px 10px 6px;
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.menuItemRich {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  grid-auto-columns: auto;
+  grid-auto-flow: column;
+  gap: 10px;
+  height: auto;
+  padding: 8px 10px;
+  border-radius: var(--r-menu);
+}
+.menuItemRich.noLead {
+  grid-template-columns: minmax(0, 1fr);
+}
+.menuItemRich[data-current] {
+  background: var(--sel);
+}
+.menuLead {
+  display: grid;
+  place-items: center;
+  font: 600 var(--t-meta) var(--font-mono);
+  color: var(--fg-lo);
+}
+.menuText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.menuText b {
+  color: var(--fg-hi);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menuText small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.menuTrail {
+  display: inline-flex;
+  align-items: center;
+  color: var(--fg-lo);
+}
+.menuSep {
+  height: 1px;
+  margin: 2px 6px 4px;
+  background: var(--line);
+}
+.tabList {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  height: var(--h-panel);
+  padding: 0 var(--s-5);
+  border: 0;
+  background: transparent;
+  color: var(--fg-lo);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  margin-bottom: -1px;
+}
+.tab[data-state='active'] {
+  color: var(--fg-hi);
+  border-bottom-color: var(--accent);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* Spinner and floating notice: the mock's `.spin` and `.wake`. */
+.spinner {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid var(--line-3);
+  border-top-color: var(--blue);
+  animation: ui-spin 0.8s linear infinite;
+  flex: none;
+}
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.floatingNotice {
+  position: absolute;
+  top: var(--s-5);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: var(--s-3) 14px;
+  background: var(--well);
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-menu);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.44);
+  font: var(--t-body) var(--font-ui);
+  color: var(--fg-hi);
+  white-space: nowrap;
+  animation: ui-notice-in var(--d-base) var(--ease);
+}
+@keyframes ui-notice-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+}
+/* Skeleton: bars where content is about to load. */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.skeletonLine {
+  display: block;
+  height: 10px;
+  border-radius: var(--r-chip);
+  background: linear-gradient(90deg, var(--track) 0%, var(--well) 50%, var(--track) 100%);
+  background-size: 200% 100%;
+  animation: ui-skeleton 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+@keyframes ui-skeleton {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+/* A pane whose content changed (PaneSwap, a tab's content): the new content fades and rises in. */
+.paneSwap {
+  animation: ui-pane-in var(--d-base) var(--ease);
+}
+@keyframes ui-pane-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .floatingNotice,
+  .skeletonLine,
+  .paneSwap {
+    animation: none;
+  }
+}
+/* The dialog itself takes focus when it opens on its content: no ring around the whole sheet. */
+.dialog:focus,
+.dialog:focus-visible {
+  outline: none;
+}

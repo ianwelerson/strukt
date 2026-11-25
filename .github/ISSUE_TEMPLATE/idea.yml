@@ -1,0 +1,14 @@
+name: Idea
+description: A feature or change you'd like to see.
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: The problem, description: What gets in your way today. }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: Your idea }
+  - type: input
+    id: step
+    attributes: { label: Related plan step, placeholder: 'D3.2' }

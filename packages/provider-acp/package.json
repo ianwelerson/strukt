@@ -1,0 +1,26 @@
+{
+  "name": "@strukt/provider-acp",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Agents that speak the Agent Client Protocol, as experimental agent providers: the generic provider, local ACP commands and the fake ACP agent for tests.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "2.0.2",
+    "@strukt/policy": "workspace:*",
+    "@strukt/providers": "workspace:*",
+    "@strukt/shared": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}

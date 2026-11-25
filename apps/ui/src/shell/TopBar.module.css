@@ -1,0 +1,114 @@
+/* Window v3's top bar (ADR 0069): 48 px, title left, switch centered, actions right. */
+.bar {
+  flex: none;
+  height: var(--h-bar);
+  /* --bar-inset clears the window controls when no sidebar sits beside the bar. */
+  padding: 0 var(--s-5) 0 calc(var(--s-8) + var(--bar-inset, 0px));
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  min-width: 0;
+  user-select: none;
+  -webkit-app-region: drag;
+  /* The bar's own width decides the narrow layouts below, whatever sits beside it. */
+  container: bar / inline-size;
+}
+.grid {
+  height: 100%;
+  display: grid;
+  /* The actions never shrink under the switch: when they need more than their half, the
+     title side gives it up and the switch moves left instead of being covered. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(min-content, 1fr);
+  align-items: center;
+  column-gap: var(--s-6);
+  min-width: 0;
+}
+.bar button,
+.bar a,
+.bar input,
+.bar label,
+.bar [role='tablist'],
+.bar [role='radiogroup'],
+.bar [role='group'] {
+  -webkit-app-region: no-drag;
+}
+.l {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.l > * {
+  flex-shrink: 0;
+}
+/* The line after the title takes only what is left; the title is cut once it is gone. */
+.l > .title {
+  flex: 0 1 auto;
+}
+.l > .sub {
+  flex: 1 1 0;
+}
+/* No view switch: the title side takes the room the switch would have. */
+.noCenter .grid {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.title {
+  margin: 0;
+  min-width: 2ch;
+  font-size: var(--t-title);
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.005em;
+  color: var(--fg-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sub {
+  margin: 0;
+  min-width: 0;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+.r {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  min-width: 0;
+  white-space: nowrap;
+}
+.r > * {
+  flex-shrink: 0;
+}
+.sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 var(--s-1);
+  background: var(--line);
+  flex: none;
+}
+/* A narrow bar: the line after the title goes before the title is cut. */
+@media (max-width: 1180px) {
+  .sub {
+    display: none;
+  }
+}
+
+/* A narrow bar (860 px windows): the switch leaves the center and sits by the actions, so the
+   title keeps the room. The title is cut first, down to 48 px. */
+@container bar (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .l > .title {
+    min-width: 48px;
+  }
+}

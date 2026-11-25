@@ -1,0 +1,47 @@
+{
+  "1a_dst_leaf_symlink": {
+    "r": {
+      "copied": [".env"],
+      "missing": [],
+      "ports": {
+        "PORT": 56000
+      }
+    },
+    "victimNow": "TOKEN=dummy-1a\nPORT=56000\n"
+  },
+  "1b_dst_parent_symlink": {
+    "r": {
+      "copied": ["conf/local.json"],
+      "missing": [],
+      "ports": {}
+    },
+    "createdOutside": true,
+    "outsideListing": ["local.json"]
+  },
+  "1c_src_parent_symlink": {
+    "r": {
+      "copied": ["secrets/.env"],
+      "missing": [],
+      "ports": {}
+    },
+    "inSpace": "OUTSIDE=dummy-1c\n"
+  },
+  "1d_src_leaf_symlink_control": {
+    "copied": [],
+    "missing": [".env"],
+    "ports": {}
+  },
+  "2a_strukt_dir_symlink": {
+    "worktree": "fx/2a/spaces/feat-demo-mw393gf7",
+    "briefOutside": "dummy brief 2a\n",
+    "struktIsLink": true
+  },
+  "2b_dep_dir_parent_symlink": {
+    "clones": [["fx/2b/main/apps/web/node_modules", "fx/2b/spaces/feat-dep-mw393gf8/apps/web/node_modules"]],
+    "createdOutside": true
+  },
+  "2c_lockfile_symlink_followed": {
+    "dependencies": "cloned",
+    "clones": [["fx/2c/main/node_modules", "fx/2c/spaces/feat-lock-mw393gf9/node_modules"]]
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "servers": [
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.0xpi.sdsentry/sds-lookup",
+        "description": "SDS lookup, GHS pictograms, HazCom dates; customers: list my chemicals, sheets due, PPE, hazards.",
+        "title": "SDSentry: Safety Data Sheet Lookup, GHS Pictograms \u0026 HazCom",
+        "version": "1.3.1",
+        "websiteUrl": "https://sdsentry.0xpi.com",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://sdsentry.0xpi.com/mcp-sds",
+            "headers": [
+              {
+                "description": "Optional: Bearer \u003cSDSentry access token\u003e for the signed-in binder tools (list_my_chemicals, sheets_due_for_review, ppe_for_chemical, hazards_for_chemical). Public tools need none.",
+                "isSecret": true,
+                "name": "Authorization"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-11-04T02:09:19.680231Z",
+          "publishedAt": "2026-11-04T02:09:19.680231Z",
+          "updatedAt": "2026-11-04T02:09:19.680231Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.mcparmory/sentry",
+        "description": "Track errors, manage performance alerts, and configure dashboards and monitors",
+        "repository": { "url": "https://github.com/mcparmory/registry", "source": "github" },
+        "version": "1.0.2",
+        "packages": [
+          {
+            "registryType": "pypi",
+            "identifier": "mcparmory-sentry",
+            "version": "1.0.2",
+            "runtimeHint": "uvx",
+            "transport": { "type": "stdio" }
+          },
+          {
+            "registryType": "oci",
+            "identifier": "ghcr.io/mcparmory/sentry:1.0.2",
+            "runtimeHint": "docker",
+            "transport": { "type": "stdio" }
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-05-12T12:49:09.609234Z",
+          "publishedAt": "2026-05-12T12:49:09.609234Z",
+          "updatedAt": "2026-05-12T12:49:09.609234Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.regsentry/tracking-inspector",
+        "description": "Inspect authorized website tracking, compare consent observations, and get remediation guidance.",
+        "title": "RegSentry Website Tracking Inspector",
+        "version": "2.0.0",
+        "websiteUrl": "https://regsentry.com/agents",
+        "remotes": [{ "type": "streamable-http", "url": "https://regsentry.com/mcp" }]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-10-29T18:14:43.782909Z",
+          "publishedAt": "2026-10-29T18:14:43.782909Z",
+          "updatedAt": "2026-10-29T18:14:43.782909Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.Humanleap/sentrydock",
+        "description": "Delegate standing watches over companies and topics. Get signed webhook alerts. OAuth/API.",
+        "version": "1.1.1",
+        "websiteUrl": "https://www.sentrydock.com/agents",
+        "remotes": [{ "type": "streamable-http", "url": "https://www.sentrydock.com/mcp" }]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-10-03T13:08:21.659359Z",
+          "publishedAt": "2026-10-03T13:08:21.659359Z",
+          "updatedAt": "2026-10-03T13:08:21.659359Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.Jackxiaozhiren/datasentry",
+        "description": "Local-first MCP server for data-quality discovery, evidence, drift, and controlled repair.",
+        "title": "DataSentry",
+        "repository": { "url": "https://github.com/Jackxiaozhiren/datasentry", "source": "github" },
+        "version": "2.0.0",
+        "websiteUrl": "https://jackxiaozhiren.github.io/datasentry/",
+        "packages": [
+          {
+            "registryType": "pypi",
+            "registryBaseUrl": "https://pypi.org",
+            "identifier": "datasentry-ai",
+            "version": "2.0.0",
+            "runtimeHint": "uvx",
+            "transport": { "type": "stdio" },
+            "runtimeArguments": [{ "type": "named", "name": "--from", "value": "datasentry-ai==2.0.0" }],
+            "packageArguments": [
+              { "type": "positional", "value": "datasentry" },
+              { "type": "positional", "value": "mcp" }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-10-19T10:59:19.751358Z",
+          "publishedAt": "2026-10-19T10:59:19.751358Z",
+          "updatedAt": "2026-10-19T10:59:19.751358Z",
+          "isLatest": true
+        }
+      }
+    }
+  ],
+  "metadata": { "nextCursor": "io.github.Jackxiaozhiren/datasentry:2.0.0", "count": 5 }
+}

@@ -1,0 +1,243 @@
+/* The project page's Connections tab (the mock's .pj-mcp, .icard, .recbox). */
+.pad {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 28px 40px;
+  overflow-y: auto;
+}
+.recList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.appRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.appRow > :last-child:not(:first-child) {
+  padding: 0 16px 8px 56px;
+}
+/* The header reads as one row: icon, words, then Add MCP server. */
+.info,
+.rec {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--tint-blue-line);
+  border-radius: 12px;
+  background: var(--tint-blue);
+}
+.info > svg {
+  flex: none;
+  color: var(--blue-tx);
+}
+.info > div,
+.rec > div {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.info b,
+.rec b {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.info span,
+.muted {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.muted code,
+.info code {
+  font-size: var(--t-meta);
+}
+.pend {
+  border-color: var(--tint-yellow-line);
+  background: var(--tint-yellow);
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.title h3 {
+  margin: 0;
+  color: var(--fg-hi);
+  font-size: var(--t-section);
+  font-weight: 600;
+}
+.count {
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--well);
+  color: var(--fg);
+  font-size: var(--t-meta);
+  line-height: 20px;
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+}
+.title .right {
+  margin-left: auto;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.head b {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.head .right {
+  margin-left: auto;
+}
+.badge {
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: var(--t-label);
+  font-weight: 600;
+  white-space: nowrap;
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+  flex-shrink: 0;
+}
+.ok {
+  background: color-mix(in srgb, var(--green) 10%, transparent);
+  color: var(--green-tx);
+}
+.warn {
+  background: color-mix(in srgb, var(--yellow) 12%, transparent);
+  color: var(--yellow-tx);
+}
+.bad {
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+  color: var(--red-tx);
+}
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: var(--t-meta);
+}
+.kv dt {
+  color: var(--fg-lo);
+}
+.kv dd {
+  overflow: hidden;
+  margin: 0;
+  color: var(--fg-hi);
+  font: var(--t-meta)/19.5px var(--font-mono);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kv dd.ui {
+  font-family: inherit;
+  font-size: var(--t-body);
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-body);
+}
+.row:first-child {
+  border-top: 0;
+}
+.row b {
+  color: var(--fg-hi);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.row .right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.empty {
+  color: var(--fg-lo);
+  font-size: var(--t-body);
+}
+/* An empty section: what is missing, and the button that fills it. */
+.emptyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 10px 14px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-card);
+  color: var(--fg-lo);
+  font-size: var(--t-body);
+}
+.emptyRow > :last-child {
+  margin-left: auto;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.err {
+  color: var(--red-tx);
+  font-size: var(--t-meta);
+}
+.warnings {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.why {
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+
+/* .strukt/mcp.json changed here: add it to the config space (ConfigSpaceNote). */
+.cfgNote {
+  display: flex;
+  margin: 10px 0 0;
+}

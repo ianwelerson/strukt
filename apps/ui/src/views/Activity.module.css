@@ -1,0 +1,843 @@
+/* Activity, from the mock's #activity (.act-body, .vitals, .card, .flow, .timeline, .two,
+   .ptable, .ev) and the Work header's Capacity popover (.cappop, .mcard, .cp-now, .cp-row). */
+.body {
+  container: activity / inline-size;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s-8) var(--s-9) 40px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-7);
+}
+
+/* The vitals stay one row, like the mock, however many there are (five, or six with the time
+   sheet) once each card gets about 165 px; a long note wraps inside its card instead of being
+   cut. Narrower, they go three and then two to a row. */
+.vitals {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+}
+@container activity (max-width: 1040px) {
+  .vitals {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container activity (max-width: 520px) {
+  .vitals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.vital {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: var(--s-5) var(--s-6);
+  min-width: 0;
+}
+.vbtn {
+  /* A button centers its content when the row makes it taller; keep it at the top like the rest. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--d-fast) var(--ease);
+}
+.vbtn:hover,
+.vbtn[data-state='open'] {
+  border-color: var(--line-3);
+}
+.vbtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.k {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.kt {
+  min-width: 0;
+  text-wrap: pretty;
+}
+.more {
+  flex: none;
+  margin-left: auto;
+  width: 14px;
+  height: 14px;
+  color: var(--fg-lo);
+}
+.vbtn:hover .more,
+.vbtn[data-state='open'] .more {
+  color: var(--fg-hi);
+}
+.v {
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--fg-hi);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.v small {
+  /* The note stays whole: beside the value when there is room, on its own line when not. */
+  display: inline-block;
+  padding-left: 2px;
+  font-size: var(--t-meta);
+  font-weight: 400;
+  color: var(--fg-lo);
+  white-space: nowrap;
+}
+.bar {
+  display: block;
+  margin-top: 9px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  min-width: 0;
+}
+/* A card's title, its note and its controls on one line: the note shortens first. */
+.cardH {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 50px;
+  padding: var(--s-5) var(--s-6);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+  white-space: nowrap;
+}
+.cardH > * {
+  flex-shrink: 0;
+}
+.cardH h2 {
+  margin: 0;
+  font-size: var(--t-section);
+  font-weight: 600;
+  color: var(--fg-hi);
+}
+.cardH > .hsub {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hsub {
+  color: var(--fg-lo);
+  font-size: var(--t-body);
+}
+.r {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.legend i {
+  width: 18px;
+  border-top: 2px solid var(--blue);
+}
+.legend i.faint {
+  border-top: 1px dashed var(--line-3);
+}
+
+/* Live flow */
+.flow {
+  padding: 10px 12px 8px;
+  overflow-x: auto;
+}
+.flow svg {
+  display: block;
+  width: 100%;
+  min-width: 960px;
+  /* A wide window keeps the flow's text at reading size: past this it stops growing. */
+  max-width: 1280px;
+  margin: 0 auto;
+  height: auto;
+  font-family: var(--font-ui);
+}
+.colh {
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  fill: var(--fg-lo);
+}
+.node {
+  fill: var(--panel);
+  stroke: var(--line-2);
+}
+.engine {
+  fill: var(--panel);
+  stroke: var(--accent-2);
+}
+.track {
+  fill: var(--track);
+}
+.t1 {
+  font-size: var(--t-section);
+  font-weight: 600;
+  fill: var(--fg-hi);
+}
+.t1s {
+  font-size: var(--t-body);
+  font-weight: 600;
+  fill: var(--fg-hi);
+}
+.t2 {
+  font-size: var(--t-meta);
+  fill: var(--fg-lo);
+}
+.okText {
+  fill: var(--green);
+}
+.warnText {
+  fill: var(--yellow);
+}
+.mono {
+  font: var(--t-meta) var(--font-mono);
+  fill: var(--fg-hi);
+}
+.spaceNode {
+  cursor: pointer;
+}
+.spaceNode:hover .node {
+  stroke: var(--line-3);
+}
+.edgeLive {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 1.6;
+}
+.edgeIdle {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-dasharray: 3 4;
+}
+.edgeTone {
+  fill: none;
+  stroke: var(--tone);
+  stroke-opacity: 0.85;
+  stroke-width: 1.6;
+}
+.edgeFrozen {
+  fill: none;
+  stroke: var(--tone);
+  stroke-opacity: 0.7;
+  stroke-dasharray: 3 4;
+}
+.dot {
+  fill: var(--blue);
+}
+.toneDot {
+  fill: var(--tone);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .toneDot {
+    display: none;
+  }
+}
+
+/* Memory timeline */
+.timeline {
+  padding: 10px 12px;
+}
+/* Drawn at its real width (MemoryTimeline measures it), so labels stay at the label size. */
+.chart {
+  position: relative;
+  min-width: 0;
+}
+.chart svg {
+  display: block;
+  font-family: var(--font-ui);
+  overflow: visible;
+}
+.bandRed {
+  fill: color-mix(in srgb, var(--red) 7%, transparent);
+}
+.bandYellow {
+  fill: color-mix(in srgb, var(--yellow) 6%, transparent);
+}
+.grid {
+  stroke: var(--line-2);
+  stroke-dasharray: 3 4;
+}
+.axis {
+  font-size: var(--t-label);
+  fill: var(--fg-lo);
+}
+.area {
+  fill: color-mix(in srgb, var(--green) 8%, transparent);
+}
+.line {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 1.8;
+}
+.mark {
+  cursor: default;
+  outline: none;
+}
+.markLine {
+  stroke: var(--tone);
+  stroke-opacity: 0.5;
+}
+.mark:hover .markLine,
+.mark:focus-visible .markLine {
+  stroke-opacity: 1;
+}
+.markDot {
+  fill: var(--tone);
+}
+.markBadge {
+  fill: var(--tone);
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.mark:focus-visible .markBadge,
+.mark:focus-visible .markDot {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.markCount {
+  font-size: var(--t-label);
+  font-weight: 600;
+  fill: var(--bg);
+}
+.markHit {
+  fill: transparent;
+}
+.markText {
+  font-size: var(--t-label);
+  fill: var(--fg);
+}
+/* A marker's events, on hover or focus. */
+.markList {
+  position: absolute;
+  z-index: 2;
+  min-width: 220px;
+  max-width: min(420px, 90%);
+  padding: 6px 0;
+  background: var(--well);
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-menu);
+  box-shadow: var(--shadow-pop);
+  pointer-events: none;
+  animation: listIn var(--d-fast) var(--ease);
+}
+@keyframes listIn {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .markList {
+    animation: none;
+  }
+}
+.markRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px;
+  font-size: var(--t-meta);
+  color: var(--fg);
+  white-space: nowrap;
+}
+.markRow span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.markRow i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.markAt {
+  flex: none;
+  color: var(--fg-lo);
+  font-variant-numeric: tabular-nums;
+}
+.markMore {
+  padding: 3px 12px 0 27px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.emptyLine {
+  margin: 0;
+  padding: var(--s-6);
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: var(--s-7);
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Processes */
+.ptable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-body);
+}
+.ptable th {
+  padding: 9px var(--s-6);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  color: var(--fg-lo);
+  text-align: left;
+}
+.ptable th.num {
+  text-align: right;
+}
+.ptable td {
+  padding: var(--s-3) var(--s-6);
+  border-bottom: 1px solid var(--line);
+}
+.ptable tr:last-child td {
+  border-bottom: 0;
+}
+.ptable td.m {
+  font: var(--t-meta) var(--font-mono);
+  text-align: right;
+  color: var(--fg-hi);
+  white-space: nowrap;
+}
+.pname {
+  padding-left: 30px !important;
+  max-width: 0;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.grp td {
+  background: color-mix(in srgb, var(--fg-hi) 2%, transparent);
+  font-weight: 600;
+  color: var(--fg-hi);
+}
+.grp span {
+  font-size: var(--t-meta);
+  font-weight: 400;
+  color: var(--fg-lo);
+}
+.emptyCell {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+
+/* Events */
+.ev > div {
+  display: grid;
+  grid-template-columns: 52px 120px 1fr;
+  gap: var(--s-4);
+  padding: 9px var(--s-6);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-body);
+}
+.tm {
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg-lo);
+}
+.who {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Capacity popover */
+.cap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.cph b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.cph small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.now {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  font-size: var(--t-body);
+}
+.now small {
+  font-size: var(--t-label);
+  color: var(--fg-lo);
+}
+.lbl {
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.note {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+/* Spaces waiting for a work slot while pacing is off, in line order (ADR 0038). */
+.waitLine {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--t-meta);
+}
+.waitLine span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.prio {
+  width: 12px;
+  height: 12px;
+  color: var(--orange-tx);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  padding: var(--s-2) 2px;
+}
+.row > span:first-child {
+  flex: 1;
+}
+.row b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 500;
+  font-size: var(--t-body);
+}
+.row small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+
+/* Live flow: calls in the last 15 minutes, nodes with dashed frames, failed services. */
+.edgeRecent {
+  fill: none;
+  stroke: var(--line-3);
+  stroke-opacity: 0.7;
+  stroke-dasharray: 3 4;
+}
+.dashed {
+  stroke: var(--line-3);
+  stroke-dasharray: 4 3;
+}
+.errText {
+  fill: var(--red);
+}
+
+/* The mock's .hovcard: follows the pointer over the Live flow. */
+.hovcard {
+  position: fixed;
+  z-index: 160;
+  width: 340px;
+  background: var(--well);
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-dialog);
+  padding: var(--s-5) var(--s-6);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  animation: hovIn var(--d-fast) var(--ease);
+}
+@keyframes hovIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hovcard {
+    animation: none;
+  }
+}
+.hch {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.hch b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.hch small {
+  display: block;
+  color: var(--fg-lo);
+  font-size: var(--t-label);
+}
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  font-size: var(--t-meta);
+  margin: 0;
+}
+.kvRow {
+  display: contents;
+}
+.kv dt {
+  color: var(--fg-lo);
+}
+.kv dd {
+  margin: 0;
+  color: var(--fg-hi);
+  font: var(--t-label) var(--font-mono);
+  text-align: right;
+  white-space: normal;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.kv dd.ui {
+  font-family: var(--font-ui);
+  font-size: var(--t-meta);
+}
+.hcf {
+  font-size: var(--t-label);
+  color: var(--fg-lo);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s-3);
+}
+
+.windows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--s-3);
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.vmore {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--blue-tx);
+  font-size: var(--t-meta);
+}
+
+/* Activity's sections, under the header. */
+.tabs {
+  padding: 0 var(--s-9);
+  border-bottom: 1px solid var(--line);
+}
+.tabs > div > div {
+  border-bottom: 0;
+}
+
+/* Time: one row per space, with its project avatar. */
+.titem {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.tnone {
+  width: 18px;
+  flex: none;
+}
+.tlink {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+.tlink:hover {
+  color: var(--fg-hi);
+  text-decoration: underline;
+}
+.tnote {
+  padding: var(--s-4) var(--s-6);
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  border-top: 1px solid var(--line);
+}
+.tnote .tlink {
+  color: var(--blue-tx);
+  font-size: var(--t-meta);
+}
+
+/* Disk, Logs and Runs. */
+.dim {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--s-3);
+  padding: 0 6px;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--well);
+  color: var(--fg-lo);
+  font-size: var(--t-label);
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tlink .tag {
+  margin: 0 var(--s-2) 0 0;
+}
+.errLine {
+  color: var(--red-tx);
+}
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  font-size: var(--t-body);
+}
+.pbar {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.pbar b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--blue);
+  transition: width var(--d-fast) var(--ease);
+}
+.alist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.alist li {
+  display: flex;
+  flex-direction: column;
+}
+.alist span {
+  color: var(--fg-hi);
+}
+.alist small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.logSearch {
+  width: 200px;
+}
+.logs {
+  max-height: 640px;
+  overflow-y: auto;
+}
+.logRow {
+  display: grid;
+  grid-template-columns: 96px 56px 110px 1fr;
+  gap: var(--s-4);
+  align-items: baseline;
+  padding: 7px var(--s-6);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-body);
+}
+.lvl {
+  font: var(--t-label) var(--font-mono);
+  text-transform: uppercase;
+}
+.logMsg {
+  min-width: 0;
+  color: var(--fg-hi);
+  overflow-wrap: anywhere;
+}
+.logMsg code {
+  display: block;
+  margin-top: 2px;
+  font: var(--t-label) var(--font-mono);
+  color: var(--fg-lo);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.runRow {
+  cursor: pointer;
+}
+.runRow:hover td {
+  background: var(--hover);
+}
+.steps {
+  padding-left: 30px;
+  font-size: var(--t-meta);
+  color: var(--fg);
+}
+.steps > div {
+  padding: 2px 0;
+}
+
+/* Events: View all under the latest few, and the dialog's tools and scrolling list. */
+.evFoot {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--s-2) var(--s-4);
+}
+.evTools {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-4);
+}
+.evSearch {
+  flex: 1;
+}
+.evAll {
+  max-height: 56vh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+.evAll > div {
+  grid-template-columns: 52px 200px 1fr;
+}

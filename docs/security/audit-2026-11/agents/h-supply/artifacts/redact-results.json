@@ -1,0 +1,91 @@
+{
+  "marker": "DUMMYSECRETzq81",
+  "results": {
+    "daemonToken64hex": {
+      "survives": false,
+      "output": "\"token [redacted]\""
+    },
+    "daemonTokenAfterUnderscore": {
+      "survives": true,
+      "output": "\"daemon_abababababababababababababababababababababababababababababababab\""
+    },
+    "bearerHeader": {
+      "survives": false,
+      "output": "\"Authorization: [redacted]\""
+    },
+    "basicHeader": {
+      "survives": true,
+      "output": "\"Authorization: Basic DUMMYSECRETzq81\""
+    },
+    "tokenSchemeHeader": {
+      "survives": true,
+      "output": "\"Authorization: token DUMMYSECRETzq81\""
+    },
+    "urlUserinfo": {
+      "survives": true,
+      "output": "\"https://user:DUMMYSECRETzq81@example.invalid/repo.git\""
+    },
+    "gitRemoteOauth2": {
+      "survives": true,
+      "output": "\"https://oauth2:DUMMYSECRETzq81@git.example.invalid/a/b.git\""
+    },
+    "gitRemoteXAccessToken": {
+      "survives": false,
+      "output": "\"https://x-access-token:[redacted]\""
+    },
+    "dsnUrl": {
+      "survives": true,
+      "output": "\"postgres://app:DUMMYSECRETzq81@db.example.invalid/x\""
+    },
+    "envKeyLine": {
+      "survives": true,
+      "output": "\"ANTHROPIC_API_KEY=DUMMYSECRETzq81\""
+    },
+    "objSecretKey": {
+      "survives": false,
+      "output": "{\"apiKey\":\"[redacted]\",\"nested\":{\"Authorization\":\"[redacted]\"}}"
+    },
+    "objUrlField": {
+      "survives": true,
+      "output": "{\"remote\":\"https://u:DUMMYSECRETzq81@h.invalid/r\"}"
+    },
+    "headerPairs": {
+      "survives": true,
+      "output": "{\"headers\":[[\"authorization\",\"Basic DUMMYSECRETzq81\"],[\"x-other\",\"ok\"]]}"
+    },
+    "map": {
+      "survives": false,
+      "output": "{}"
+    },
+    "bufferSecret": {
+      "survives": true,
+      "output": "{\"0\":68,\"1\":85,\"2\":77,\"3\":77,\"4\":89,\"5\":83,\"6\":69,\"7\":67,\"8\":82,\"9\":69,\"10\":84,\"11\":122,\"12\":113,\"13\":56,\"14\":49}"
+    },
+    "errorNested": {
+      "survives": true,
+      "output": "{\"type\":\"Error\",\"message\":\"request failed\",\"stack\":\"Error: request failed\\n    at <anonymous> (<scratch>/agents/h-supply/scratch/redact-harness.mts:24:30)\\n    at ModuleJob.run (node:internal/modules/es"
+    },
+    "errorCause": {
+      "survives": true,
+      "output": "{\"type\":\"Error\",\"message\":\"outer\",\"stack\":\"Error: outer\\n    at <anonymous> (<scratch>/agents/h-supply/scratch/redact-harness.mts:28:15)\\n    at ModuleJob.run (node:internal/modules/esm/module_job:569:2"
+    },
+    "queryToken": {
+      "survives": false,
+      "output": "\"https://h.invalid/p?[redacted]\""
+    }
+  },
+  "logger": {
+    "childBinding": {
+      "survives": true,
+      "line": "{\"level\":30,\"time\":\"2026-11-05T07:48:41.194Z\",\"pid\":60896,\"name\":\"strukt\",\"token\":\"DUMMYSECRETzq81\",\"msg\":\"child binding\"}\n"
+    },
+    "interpolationObject": {
+      "survives": true,
+      "line": "{\"level\":30,\"time\":\"2026-11-05T07:48:41.194Z\",\"pid\":60896,\"name\":\"strukt\",\"msg\":\"interp {\\\"password\\\":\\\"DUMMYSECRETzq81\\\"}\"}\n"
+    },
+    "errField": {
+      "survives": true,
+      "line": "{\"level\":30,\"time\":\"2026-11-05T07:48:41.194Z\",\"pid\":60896,\"name\":\"strukt\",\"err\":{\"type\":\"Error\",\"message\":\"request failed\",\"stack\":\"Error: request failed\\n    at <anonymous> (<scratch>/agents/h-supply/scratch/redact-harness.mts:24:30)\\n    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+name: Dependency audit
+
+# Checks the lockfile against the npm advisory database. Runs weekly so new
+# advisories show up even when no one touches dependencies, and on any change to
+# the lockfile or the workspace overrides.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths: [pnpm-lock.yaml, pnpm-workspace.yaml, '**/package.json', patches/**]
+  push:
+    branches: [main]
+    paths: [pnpm-lock.yaml, pnpm-workspace.yaml, '**/package.json', patches/**]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: pnpm audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # Reads the lockfile only; no install needed.
+      - run: pnpm audit --audit-level moderate

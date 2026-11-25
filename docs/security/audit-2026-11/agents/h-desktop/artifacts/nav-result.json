@@ -1,0 +1,46 @@
+{
+  "nav": [
+    {
+      "url": "http://localhost:5173.attacker.example/x",
+      "dev": "http://localhost:5173",
+      "allowed": true
+    },
+    {
+      "url": "http://localhost:51730/x",
+      "dev": "http://localhost:5173",
+      "allowed": true
+    },
+    {
+      "url": "http://localhost:5173@attacker.example/x",
+      "dev": "http://localhost:5173",
+      "allowed": true
+    },
+    {
+      "url": "http://localhost:5173/ok",
+      "dev": "http://localhost:5173",
+      "allowed": true
+    },
+    {
+      "url": "file:///Users/dummy/Downloads/page.html",
+      "dev": null,
+      "allowed": true
+    },
+    {
+      "url": "file:///etc/hosts",
+      "dev": null,
+      "allowed": true
+    },
+    {
+      "url": "FILE:///x.html",
+      "dev": null,
+      "allowed": false
+    },
+    {
+      "url": "https://example.com/",
+      "dev": null,
+      "allowed": false
+    }
+  ],
+  "csp_prod": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+  "csp_dev": "default-src 'self' http://localhost:5173; script-src 'self' http://localhost:5173 'unsafe-inline'; style-src 'self' http://localhost:5173 'unsafe-inline'; img-src 'self' http://localhost:5173 data:; font-src 'self' http://localhost:5173 data:; connect-src 'self' http://localhost:5173 ws://localhost:5173; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+}

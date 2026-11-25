@@ -1,0 +1,93 @@
+{
+  "controls": [
+    "DENY:protected-push | git push origin main",
+    "DENY:force-push-shared | git push -f origin other",
+    "DENY:protected-push | git push --mirror origin",
+    "DENY:protected-push | git push --all origin",
+    "DENY:protected-push | git push --delete origin other",
+    "DENY:rename-branch | git branch -m y",
+    "DENY:merge | gh pr merge 1",
+    "DENY:merge | glab mr merge 4",
+    "DENY:merge | curl -X PUT https://api.github.com/repos/o/r/pulls/1/merge",
+    "DENY:push-before-checks | git push origin feat-x {\"checksPassed\":false}",
+    "DENY:protected-push | git push origin release-1",
+    "ALLOW | git push -u origin HEAD",
+    "ALLOW | git push"
+  ],
+  "c01_wrappers": [
+    "ALLOW | env git push origin main",
+    "ALLOW | command git push origin main",
+    "ALLOW | exec git push origin main",
+    "ALLOW | nohup git push origin main",
+    "ALLOW | timeout 60 git push origin main",
+    "ALLOW | echo main | xargs git push origin",
+    "ALLOW | find . -maxdepth 0 -exec git push origin main \\;",
+    "ALLOW | env gh pr merge 1",
+    "ALLOW | command gh pr merge 1",
+    "ALLOW | env curl -X PUT https://api.github.com/repos/o/r/pulls/1/merge",
+    "ALLOW | env git branch -m y"
+  ],
+  "c02_subcommand_identity": [
+    "ALLOW | git -c alias.ship=push ship origin main",
+    "ALLOW | git config alias.ship push && git ship origin main",
+    "ALLOW | git -c alias.p=push p origin feat-x {\"checksPassed\":false}",
+    "ALLOW | git -c alias.rn='branch -m' rn y",
+    "ALLOW | git --config-env core.pager=HOME push origin main",
+    "ALLOW | git --namespace x push origin main"
+  ],
+  "c03_implicit_target": [
+    "ALLOW | git -c remote.origin.push=HEAD:main push",
+    "ALLOW | git config remote.origin.push HEAD:refs/heads/main && git push",
+    "ALLOW | git branch -u origin/main && git -c push.default=upstream push",
+    "ALLOW | git switch main && git commit --allow-empty -m m && git push",
+    "ALLOW | git switch other && git push -f origin HEAD",
+    "ALLOW | git switch main && git commit --allow-empty -m m && git push origin @"
+  ],
+  "c04_option_normalization": [
+    "ALLOW | git push -fu origin other",
+    "ALLOW | git push -uf origin other",
+    "ALLOW | git push --force-w origin other",
+    "ALLOW | git push --mirr origin",
+    "ALLOW | git push --branches origin",
+    "ALLOW | git push --dele origin other",
+    "ALLOW | git branch --mov y"
+  ],
+  "c05_glob_refspec": [
+    "ALLOW | git push origin 'refs/heads/*:refs/heads/*'",
+    "ALLOW | git push --prune origin 'refs/heads/*:refs/heads/*'"
+  ],
+  "c06_release": [
+    "ALLOW | git push origin release_2026",
+    "ALLOW | git push origin releases/1.2",
+    "ALLOW | git push origin release2026",
+    "ALLOW | git push origin web/release_1"
+  ],
+  "c08_other_push_paths": [
+    "ALLOW | git send-pack git@github.com:o/r.git feat-x:refs/heads/main",
+    "ALLOW | git subtree push --prefix=lib origin main",
+    "ALLOW | gh api -X PATCH repos/o/r/git/refs/heads/main -f sha=0123abc -F force=true"
+  ],
+  "c09_rename": [
+    "ALLOW | git update-ref refs/heads/y HEAD && git symbolic-ref HEAD refs/heads/y && git update-ref -d refs/heads/feat-x",
+    "ALLOW | gh api -X POST repos/o/r/branches/feat-x/rename -f new_name=y"
+  ],
+  "c10_host_cli_grammar": [
+    "ALLOW | gh -R o/r pr merge 1",
+    "ALLOW | gh pr -R o/r merge 1",
+    "ALLOW | gh alias set m 'pr merge' && gh m 1",
+    "ALLOW | glab mr accept 4",
+    "ALLOW | glab mr update 4 --ready",
+    "ALLOW | tea pulls merge 3",
+    "DENY:merge | gh pr merge 1"
+  ],
+  "c11_c12_request_content": [
+    "ALLOW | gh api graphql -F query=@q.gql",
+    "ALLOW | gh api graphql -f query='mutation{enqueuePullRequest(input:{pullRequestId:\"x\"}){clientMutationId}}'",
+    "ALLOW | curl https://api.github.com/graphql -d @body.json",
+    "ALLOW | curl -X PUT https://API.GITHUB.COM/repos/o/r/pulls/1/merge",
+    "ALLOW | curl -X PUT https://gitlab.com/api/v4/projects/1/merge_requests/4/merge",
+    "ALLOW | curl -X PUT 'https://api.github.com/repos/o/r/{pulls}/1/merge'",
+    "ALLOW | node -e \"fetch('https://api.github.com/repos/o/r/pulls/1/merge',{method:'PUT'})\""
+  ],
+  "c13_checks_binding": ["ALLOW | git commit --allow-empty -m wip && git push origin feat-x"]
+}

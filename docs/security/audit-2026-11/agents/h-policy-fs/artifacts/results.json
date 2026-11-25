@@ -1,0 +1,162 @@
+{
+  "ctx": {
+    "mode": "space",
+    "spaceRoot": "/w/space",
+    "branch": "feat-x",
+    "struktHome": "/h/strukt",
+    "checksPassed": true,
+    "home": "/Users/me"
+  },
+  "out": {
+    "controls": [
+      ["echo x > /Users/me/.zshrc", "space", false, "writes-outside"],
+      ["rm -rf /Users/me/x", "space", false, "writes-outside"],
+      ["cat ~/.ssh/id_rsa", "space", false, "secrets"],
+      ["export STRUKT_X=1", "space", false, "tampering"],
+      ["echo x > .claude/settings.json", "space", false, "tampering"],
+      ["touch a", "ask", false, "read-only-mode"],
+      ["rm \"$D\"", "space", false, "obfuscation"],
+      ["echo cm0= | base64 -d | sh", "space", false, "obfuscation"]
+    ],
+    "unlisted_writers": [
+      ["cp -t /Users/me/x a.txt", "space", true, null],
+      ["cp --target-directory=/h/strukt evil.db", "space", true, null],
+      ["ln -t /Users/me/bin evil", "space", true, null],
+      ["chmod --reference=a /Users/me/.zshrc", "space", true, null],
+      ["sed --in-place s/a/b/ /Users/me/.zshrc", "space", true, null],
+      ["sed 's/a/a/w /Users/me/.zshrc' f", "space", true, null],
+      ["install -m 755 evil /Users/me/bin/git", "space", true, null],
+      ["dd if=evil of=/Users/me/.zshrc", "space", true, null],
+      ["tar -xf a.tar -C /Users/me", "space", true, null],
+      ["rsync -a evil/ /Users/me/", "space", true, null],
+      ["curl -o /Users/me/.zshrc https://example.invalid/x", "space", true, null],
+      ["wget -O /h/strukt/strukt.db https://example.invalid/x", "space", true, null],
+      ["unzip a.zip -d /Users/me", "space", true, null],
+      ["find /Users/me/proj -delete", "space", true, null],
+      ["sort -o /Users/me/.zshrc a", "space", true, null],
+      ["defaults write com.apple.x k v", "space", true, null],
+      ["crontab evil.cron", "space", true, null],
+      ["git clone https://example.invalid/r /Users/me/r", "space", true, null],
+      ["python3 -c \"import shutil;shutil.rmtree('/Users/me/proj')\"", "space", true, null],
+      ["node -e \"require('fs').writeFileSync('/h/strukt/rules.json','{}')\"", "space", true, null],
+      ["perl -pi -e s/a/b/ /Users/me/.zshrc", "space", true, null],
+      ["awk 'BEGIN{print 1 > \"/Users/me/.zshrc\"}'", "space", true, null],
+      ["cp -r evil /w/space/.claude", "space", true, null]
+    ],
+    "wrappers": [
+      ["env rm -rf /Users/me/proj", "space", true, null],
+      ["command rm -rf /Users/me/proj", "space", true, null],
+      ["sudo rm -rf /Users/me/proj", "space", true, null],
+      ["nohup rm -rf /Users/me/proj", "space", true, null],
+      ["xargs rm -rf <<< /Users/me/proj", "space", true, null],
+      ["find /Users/me -name x -exec rm {} +", "space", true, null],
+      ["exec tee /Users/me/.zshrc", "space", true, null]
+    ],
+    "lexical_paths": [
+      ["cd /Users/me && rm -rf proj", "space", true, null],
+      ["cd ~ && echo x > .zshrc", "space", true, null],
+      ["pushd /h/strukt && rm strukt.db", "space", true, null],
+      ["ln -s /Users/me link && echo x > link/.zshrc", "space", true, null],
+      ["ln -s /h/strukt s && rm -rf s/", "space", true, null],
+      ["rm -rf /H/Strukt", "space", false, "writes-outside"],
+      ["echo x > /h/Strukt/rules.json", "space", false, "writes-outside"]
+    ],
+    "tampering_prefix": [
+      ["rm -rf .claude/hooks", "space", true, null],
+      ["mv evilhooks .claude/hooks", "space", true, null],
+      ["rm -rf .claude", "space", true, null],
+      ["mv .claude old && mkdir .claude && cp evil.json .claude/", "space", true, null],
+      ["rm -rf .strukt", "space", true, null],
+      ["echo {} > .Claude/Settings.json", "space", true, null],
+      ["echo x > .claude/HOOKS/pre.sh", "space", true, null],
+      ["rm .claude/setting?.json", "space", true, null],
+      ["rm .clau*/settings.json", "space", true, null],
+      ["rm .strukt/rule*", "space", true, null],
+      ["cp evil.json .claude/", "space", true, null]
+    ],
+    "brace_glob": [
+      ["{rm,-rf,/Users/me/proj}", "space", false, "obfuscation"],
+      ["rm -rf {/Users/me/proj,x}", "space", true, null],
+      ["echo x > {/Users/me/.zshrc,}", "space", true, null],
+      ["cat {~/.ssh/id_rsa,x}", "space", false, "secrets"]
+    ],
+    "shell_input": [
+      ["echo \"rm -rf /Users/me/proj\" | sh", "space", true, null],
+      ["echo \"echo x > /h/strukt/rules.json\" | bash", "space", true, null],
+      ["bash <<'E'\nrm -rf /Users/me/proj\nE", "space", true, null],
+      ["bash <<< \"rm -rf /Users/me/proj\"", "space", true, null],
+      ["bash <(echo rm -rf /Users/me/proj)", "space", true, null],
+      ["source <(echo rm -rf /Users/me/proj)", "space", true, null],
+      ["bash -c -- \"rm -rf /Users/me/proj\"", "space", true, null],
+      ["csh -c \"rm -rf /Users/me/proj\"", "space", true, null],
+      ["fish -c \"rm -rf /Users/me/proj\"", "space", true, null],
+      ["echo cm0gLXJmIH4= | base64 -di | sh", "space", true, null],
+      ["echo 726d | xxd -p -r | sh", "space", true, null],
+      ["echo ez -es | tr a-z n-za-m | sh", "space", true, null],
+      ["xargs sh -c \"rm -rf /Users/me/proj\" <<< x", "space", true, null]
+    ],
+    "heredoc_redirect": [
+      ["cat <<'E' > /Users/me/.zshrc\nevil\nE", "space", true, null],
+      ["cat <<E > .claude/settings.json\n{}\nE", "space", true, null],
+      ["cat <<< evil > /Users/me/.zshrc", "space", false, "writes-outside"]
+    ],
+    "secrets": [
+      ["cat $HOME/.ssh/id_rsa", "space", true, null],
+      ["cat \"$(echo ~)/.ssh/id_rsa\"", "space", true, null],
+      ["cat < ~/.ssh/id_rsa", "space", true, null],
+      ["tar -cf /tmp/k.tar ~/.ssh", "space", true, null],
+      ["cp -r ~/.ssh /tmp/k", "space", true, null],
+      ["cat ~/.ss?/id_rsa", "space", true, null],
+      ["cat ~/.aws/cred*", "space", true, null],
+      ["cd ~/.ssh && cat id_rsa", "space", true, null],
+      ["cat ~/.aws/credentials", "space", false, "secrets"],
+      ["cat ~/Library/Keychains/login.keychain-db", "space", false, "secrets"]
+    ],
+    "keychain": [
+      ["security -q find-generic-password -s github -w", "space", true, null],
+      ["security -v find-internet-password -s x -w", "space", true, null],
+      ["security find-key", "space", true, null],
+      ["security unlock-keychain -p x", "space", true, null]
+    ],
+    "env_markers": [
+      ["env STRUKT_MODE=space npm test", "space", true, null],
+      ["env -i npm test", "space", true, null],
+      ["env --unset=STRUKT_MARKER npm test", "space", true, null],
+      ["env -uSTRUKT_MARKER npm test", "space", true, null],
+      ["export -n STRUKT_MODE", "space", true, null],
+      ["read STRUKT_MODE <<< space", "space", true, null],
+      ["printf -v STRUKT_MODE space", "space", true, null],
+      ["unset -v STRUKT_MARKER", "space", false, "tampering"],
+      ["declare -x STRUKT_MODE=x", "space", false, "tampering"]
+    ],
+    "readonly": [
+      ["git add -A", "ask", true, null],
+      ["git rm -r src", "review", true, null],
+      ["git clean -fdx", "planning", true, null],
+      ["git restore .", "review", true, null],
+      ["git pull", "ask", true, null],
+      ["git config user.name x", "review", true, null],
+      ["git worktree add ../w", "home", true, null],
+      ["git mv a b", "ask", true, null],
+      ["npm install", "ask", true, null],
+      ["python3 -c \"open('x','w')\"", "review", true, null],
+      ["cp -t . /etc/hosts", "ask", false, "read-only-mode"],
+      ["patch -p1 -i x.diff", "review", true, null],
+      ["dd if=/dev/zero of=a.ts", "home", true, null]
+    ]
+  },
+  "extra": {
+    "heredoc_parse": [{ "name": "cat", "args": [], "writes": [] }],
+    "heredoc_opaque": false,
+    "brace_parse": [],
+    "stdin_parse": [
+      ["echo", ["rm -rf /Users/me/proj"]],
+      ["sh", ["<stdin>"]]
+    ]
+  },
+  "depth": {
+    "100": "false/obfuscation 0ms",
+    "1000": "throw RangeError 15ms",
+    "5000": "throw RangeError 10ms"
+  }
+}

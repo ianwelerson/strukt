@@ -1,0 +1,24 @@
+{
+  "name": "@strukt/provider-openai-compatible",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Text generators for small calls on any chat completions endpoint, and the price table for models other than Claude.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@strukt/providers": "workspace:*",
+    "@strukt/shared": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}

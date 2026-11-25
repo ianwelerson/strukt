@@ -1,0 +1,145 @@
+/* A field with a list of matches under it (Add a project's repo search). */
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  height: 34px;
+  padding: 0 var(--s-4);
+  background: var(--input);
+  border: 1px solid var(--line-ctl);
+  border-radius: var(--r-control);
+  color: var(--fg-lo);
+  transition: border-color var(--d-fast) var(--ease);
+}
+.field:hover {
+  border-color: var(--line-3);
+}
+.field:focus-within {
+  border-color: var(--accent);
+}
+.field[data-disabled] {
+  opacity: 0.6;
+}
+.icon {
+  display: inline-flex;
+  align-items: center;
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg-hi);
+  font: inherit;
+  font-size: var(--t-body);
+}
+.field input::placeholder {
+  color: var(--fg-lo);
+}
+
+/* The list: its own layer, so nothing around it cuts its border. It scrolls inside the frame. */
+.list {
+  z-index: 150;
+  width: var(--radix-popover-trigger-width);
+  max-height: min(340px, var(--radix-popover-content-available-height, 340px));
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-menu);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+  animation: rise var(--d-fast) var(--ease);
+}
+.scroll {
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s-1);
+}
+.scroll,
+.scroll > [role='group'] {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.scroll:empty {
+  display: none;
+}
+.group {
+  padding: var(--s-3) var(--s-4) var(--s-1);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 40px;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-chip);
+  color: var(--fg);
+  cursor: pointer;
+}
+.option[data-active] {
+  background: var(--sel);
+  color: var(--fg-hi);
+}
+.option[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+.leading,
+.trailing {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.text > span,
+.text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.text > span {
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.text small {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-5);
+  color: var(--fg-lo);
+}
+.scroll:not(:empty) + .note {
+  border-top: 1px solid var(--line);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .list {
+    animation: none;
+  }
+  .field {
+    transition: none;
+  }
+}

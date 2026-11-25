@@ -1,0 +1,41 @@
+{
+  "name": "@strukt/daemon",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The background engine process.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@strukt/api": "workspace:*",
+    "@strukt/core": "workspace:*",
+    "@strukt/db": "workspace:*",
+    "@strukt/editor": "workspace:*",
+    "@strukt/governor": "workspace:*",
+    "@strukt/home": "workspace:*",
+    "@strukt/native-darwin": "workspace:*",
+    "@strukt/policy": "workspace:*",
+    "@strukt/provider-acp": "workspace:*",
+    "@strukt/provider-claude": "workspace:*",
+    "@strukt/provider-github": "workspace:*",
+    "@strukt/provider-linear": "workspace:*",
+    "@strukt/provider-mcp": "workspace:*",
+    "@strukt/provider-openai-compatible": "workspace:*",
+    "@strukt/providers": "workspace:*",
+    "@strukt/shared": "workspace:*",
+    "@strukt/skills": "workspace:*",
+    "@strukt/verify": "workspace:*",
+    "node-pty": "1.1.0",
+    "undici": "8.12.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "tsx": "4.23.15"
+  }
+}

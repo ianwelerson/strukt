@@ -1,0 +1,14 @@
+[
+  {
+    "name": "vercel-react-best-practices",
+    "status": "installed",
+    "source": "vercel-labs/agent-skills",
+    "ref": null,
+    "hash": "3219a1944e404ffc14d1d9d6aef6dd2e3855b81387ee0a044ccbfe14d34c2357",
+    "path": "/Users/me/code/app/.claude/skills/vercel-react-best-practices",
+    "scope": "project",
+    "agents": ["Claude Code"],
+    "mode": "copy",
+    "security": null
+  }
+]

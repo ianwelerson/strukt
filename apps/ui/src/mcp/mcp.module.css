@@ -1,0 +1,767 @@
+/* ---------- a server's state ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: var(--t-label);
+  font-weight: 600;
+  white-space: nowrap;
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+  flex-shrink: 0;
+}
+.ok {
+  background: color-mix(in srgb, var(--green) 10%, transparent);
+  color: var(--green-tx);
+}
+.warn {
+  background: color-mix(in srgb, var(--yellow) 12%, transparent);
+  color: var(--yellow-tx);
+}
+.bad {
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+  color: var(--red-tx);
+}
+.off {
+  background: var(--hover);
+  color: var(--fg-lo);
+}
+/* Published by the service itself (ADR 0040). */
+.official {
+  gap: 4px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent-tx);
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+}
+/* Who a third-party server runs through. */
+.origin {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.reason {
+  color: var(--fg);
+  font-size: var(--t-meta);
+  line-height: 1.45;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.acts {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.err {
+  color: var(--red-tx);
+  font-size: var(--t-meta);
+  margin: 0;
+}
+.waiting {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+
+/* ---------- a secret ---------- */
+.secrets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+.secret {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.secretName {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--fg-hi);
+}
+.secretRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.secretRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.why {
+  color: var(--fg);
+  font-size: var(--t-meta);
+  margin: 0;
+}
+.note {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  margin: 0;
+}
+
+/* ---------- adding a server ---------- */
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.run code {
+  display: block;
+  font-size: var(--t-meta);
+  color: var(--fg-hi);
+  background: var(--input);
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  padding: 6px 9px;
+  overflow-wrap: anywhere;
+}
+.warnings {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+.missing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  border-radius: 10px;
+  background: var(--tint-yellow);
+  border: 1px solid var(--tint-yellow-line);
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+
+/* ---------- adding an API source ---------- */
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto auto;
+  align-items: center;
+  gap: var(--s-3);
+}
+.pairSecret {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.returns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.returns code {
+  font-size: var(--t-meta);
+  color: var(--fg-hi);
+}
+.fields {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-meta);
+}
+.fields th {
+  text-align: left;
+  color: var(--fg-lo);
+  font-size: var(--t-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0 var(--s-3) var(--s-2) 0;
+}
+.fields td {
+  padding: var(--s-2) var(--s-3) var(--s-2) 0;
+  border-top: 1px solid var(--line-2);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- the server card ---------- */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  padding: 14px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  background: var(--bg);
+  min-width: 0;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.head b {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+/* The name, with the Official badge beside it. */
+.head .name,
+.srowName .name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 2px;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.head small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.headR {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.kv {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+  font-size: var(--t-meta);
+}
+.kv dt {
+  color: var(--fg-lo);
+}
+.kv dd {
+  margin: 0;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.kv dd.ui {
+  font-family: inherit;
+}
+.cardActs {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.cardActs > :last-child {
+  margin-left: auto;
+}
+
+/* ---------- what it gives you (a server's profile) ---------- */
+.give {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s-4);
+  min-width: 0;
+}
+.giveHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+.giveHead > :first-child {
+  flex: none;
+  white-space: nowrap;
+}
+.giveHead small {
+  min-width: 0;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.giveChev {
+  margin-left: auto;
+  flex: none;
+  color: var(--fg-lo);
+  transform: rotate(-90deg);
+  transition: transform var(--d-base) var(--ease);
+}
+.giveHead[aria-expanded='true'] .giveChev {
+  transform: none;
+}
+.giveBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.giveOps {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+.giveAsk {
+  color: var(--fg-lo);
+  font-size: var(--t-label);
+}
+.giveNew {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-radius: 10px;
+  background: var(--tint-blue);
+  border: 1px solid var(--tint-blue-line);
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+.giveNew > svg {
+  color: var(--green-tx);
+  flex: none;
+}
+.giveNew > span {
+  flex: 1;
+  min-width: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .giveChev {
+    transition: none;
+  }
+}
+
+/* ---------- a key from the project env ---------- */
+.envOffer {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.envAsk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  border-radius: 10px;
+  background: var(--tint-blue);
+  border: 1px solid var(--tint-blue-line);
+}
+.envAsk code,
+.why code {
+  font-size: var(--t-meta);
+  color: var(--fg-hi);
+}
+.keyName {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+/* The label above the variable's name: words, so the body font. */
+.keyLabel {
+  font-size: var(--t-meta);
+  color: var(--fg-hi);
+}
+
+/* ---------- a server as one row of a list (a project's Connections) ---------- */
+.slist {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.srow {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+}
+.srow:first-child {
+  border-top: 0;
+}
+.srowHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: 8px 10px 8px 6px;
+}
+.srowToggle {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.srowToggle:hover {
+  background: var(--hover);
+}
+.srowToggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.srowChev {
+  flex: none;
+  color: var(--fg-lo);
+  transition: transform var(--d-base) var(--ease);
+}
+.srowToggle[aria-expanded='true'] .srowChev {
+  transform: rotate(90deg);
+}
+.srowName {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.srowName b {
+  color: var(--fg-hi);
+  font-weight: 600;
+  font-size: var(--t-body);
+}
+.srowName small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.srowWhere {
+  font-family: var(--font-mono);
+}
+.srowMeta {
+  flex: none;
+  min-width: 56px;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  text-align: right;
+  white-space: nowrap;
+}
+.srowBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  min-width: 0;
+  padding: 0 16px 14px 62px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .srowChev {
+    transition: none;
+  }
+}
+
+/* A field's label with its info mark on the same center line. */
+.fieldHead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+/* In a card's details dialog: no rule above, the dialog frames it. */
+.give[data-panel] {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* ---------- how Strukt uses a server, in its details dialog ---------- */
+.mapping {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.maprow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg);
+  min-width: 0;
+}
+.maprow span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mapOk {
+  color: var(--green-tx);
+}
+.mapNo {
+  color: var(--fg-lo);
+}
+.kvRow {
+  display: contents;
+}
+
+/* ---------- custom headers or variables: a table of keys and values ---------- */
+.kvt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.kvtHead,
+.kvtRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto var(--h-control-sm);
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.kvtHead {
+  color: var(--fg-lo);
+  font-size: var(--t-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.kvtProblem,
+.kvtNote {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--t-meta);
+}
+.kvtProblem {
+  color: var(--red-tx);
+}
+.kvtNote {
+  color: var(--fg-lo);
+}
+
+/* ---------- a disclosure: optional fields, folded until you open them ---------- */
+.fold {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  min-width: 0;
+}
+.foldHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--t-meta);
+  cursor: pointer;
+}
+.foldHead:hover,
+.foldHead:focus-visible {
+  color: var(--fg-hi);
+}
+.foldHead:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.foldHead svg {
+  flex: none;
+  color: var(--fg-lo);
+  transition: transform var(--d-base) var(--ease);
+}
+.foldHead[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.foldBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  min-width: 0;
+  padding-left: var(--s-5);
+  border-left: 2px solid var(--line);
+}
+@media (prefers-reduced-motion: reduce) {
+  .foldHead svg {
+    transition: none;
+  }
+}
+
+/* ---------- a dialog title with the Official badge right after it ---------- */
+.titleLine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* ---------- who publishes a server, where you connect it ---------- */
+.publisher {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--t-meta);
+  line-height: 1.45;
+}
+.publisher a {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- the registry search at the top of Add an MCP server ---------- */
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.pickList {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  max-height: 232px;
+  overflow-y: auto;
+}
+.pickRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-width: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pickRow:first-child {
+  border-top: 0;
+}
+.pickRow:hover,
+.pickRow[aria-pressed='true'] {
+  background: var(--hover);
+}
+.pickRow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.pickText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.pickName {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.pickName b {
+  color: var(--fg-hi);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.pickText small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pickUse {
+  flex: none;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+}
+
+/* ---------- a server's details dialog: sections of aligned rows ---------- */
+.dsec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.dkv {
+  margin: 0;
+  font-size: var(--t-meta);
+}
+.dkv > div {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: baseline;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+.dkv > div:first-child {
+  border-top: 0;
+}
+.dkv dt {
+  color: var(--fg-lo);
+}
+.dkv dd {
+  margin: 0;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.dkv dd.ui {
+  font-family: inherit;
+}
+/* A value with its action beside it (Category, Map to a kind). */
+.dkvWith {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.dkvWith > button {
+  margin: -4px 0;
+}
+/* What a server lets you do: quiet tags with a dot, read as a list rather than as buttons. */
+.giveOp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+.giveOp::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--fg-lo);
+}

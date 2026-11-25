@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+/**
+ * What a release needs from its version and CHANGELOG.md, shared by `pnpm release`, the Start a
+ * release workflow and the release workflow (docs/releasing.md).
+ *
+ *   node tooling/scripts/release-notes.mjs 0.9.1-alpha.1           prints the version's notes
+ *   node tooling/scripts/release-notes.mjs 0.9.1-alpha.1 --check   fails when it has no section
+ *   node tooling/scripts/release-notes.mjs 0.9.1-alpha.1 --tag-message <file>
+ *     adds the tested services' section from the tag's message, and warns when one failed or
+ *     wasn't checked
+ *
+ * A version's notes are its `## 0.9.1-alpha.1` section, else its `## 0.9.1` section. Without
+ * `--check`, a version with neither prints the `## Unreleased` section (branch test builds).
+ */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+export const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+
+/** `0.9.1-alpha.1` from `v0.9.1-alpha.1` or `0.9.1-alpha.1`; null for anything else. */
+export function parseVersion(input) {
+  const version = String(input ?? '')
+    .trim()
+    .replace(/^v/, '');
+  return VERSION.test(version) ? version : null;
+}
+
+/**
+ * `test` for a version with a suffix (0.9.1-alpha.1, 0.9.1-test.3): it publishes itself as a
+ * prerelease once its checks pass. `stable` for 0.9.1: it waits as a draft for a person.
+ */
+export const channel = (version) => (version.includes('-') ? 'test' : 'stable');
+
+/** The lines under `## <heading>` up to the next `## `, trimmed; null when there is no such heading. */
+export function section(changelog, heading) {
+  const lines = changelog.split('\n');
+  const start = lines.findIndex((l) => l.trim() === `## ${heading}`);
+  if (start < 0) return null;
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((l) => l.startsWith('## '));
+  return (end < 0 ? rest : rest.slice(0, end)).join('\n').trim();
+}
+
+/** The heading that holds a version's notes (`0.9.1-alpha.1`, else `0.9.1`), or null. */
+export function notesHeading(changelog, version) {
+  const base = version.replace(/-.*$/, '');
+  for (const heading of [version, base]) if (section(changelog, heading) !== null) return heading;
+  return null;
+}
+
+/** What to say when a version has no section of its own or of its base version. */
+export function missingSection(version) {
+  const base = version.replace(/-.*$/, '');
+  const headings = base === version ? `"## ${version}"` : `"## ${version}" or "## ${base}"`;
+  return `CHANGELOG.md has no ${headings} section. Add the version's notes first.`;
+}
+
+/**
+ * What stops a release of `version` from this checkout, in the order `pnpm release` and
+ * `pnpm release:local` check it: on main, nothing uncommitted, main the same as origin/main, a
+ * changelog section, and its tag free or already on this commit (a re-run). Empty when it can go.
+ */
+export function releaseProblems({ version, branch, dirty, head, originMain, changelog, tagCommit }) {
+  const problems = [];
+  if (branch !== 'main') problems.push('Release from main. Switch to main first.');
+  if (dirty) problems.push('There are uncommitted changes. Commit or stash them first.');
+  if (head !== originMain) problems.push('main differs from origin/main. Push or pull first.');
+  if (!notesHeading(changelog, version)) problems.push(missingSection(version));
+  if (tagCommit && tagCommit !== head)
+    problems.push(
+      `v${version} exists already, on another commit (${tagCommit.slice(0, 8)}). A tag never moves: release a new version.`,
+    );
+  return problems;
+}
+
+/** A version's notes: its own section, its base version's, else Unreleased's (or empty). */
+export function releaseNotes(changelog, version) {
+  const heading = notesHeading(changelog, version);
+  return section(changelog, heading ?? 'Unreleased') ?? '';
+}
+
+/**
+ * The tested services' checks (packages/service-checks) live in the tag's message under this
+ * heading. `pnpm release` writes them there and the release workflow adds them to the notes.
+ */
+export const SERVICES_HEADING = '### Tested services';
+
+/** The section for a version whose services weren't checked, and why. */
+export const notCheckedSection = (why) => `${SERVICES_HEADING}\n\n**Not checked** for this version: ${why}`;
+
+/** The checks' section from a tag's message, or a Not checked one when it has none. */
+export function servicesSection(tagMessage) {
+  const lines = String(tagMessage ?? '').split('\n');
+  const start = lines.findIndex((l) => l.trim() === SERVICES_HEADING);
+  if (start < 0)
+    return notCheckedSection('its tag has no check results. Tag it with pnpm release to run them.');
+  return lines.slice(start).join('\n').trim();
+}
+
+/** A warning for the workflow's log when a service failed or wasn't checked, else null. */
+export function servicesWarning(sectionText) {
+  if (sectionText.includes('**Failed**'))
+    return 'A tested service failed its release check. The notes mark it.';
+  if (sectionText.includes('**Not checked**'))
+    return 'Some tested services were not checked for this version. The notes say so.';
+  return null;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const args = process.argv.slice(2);
+  const version = parseVersion(args.find((a) => !a.startsWith('--')));
+  const fail = (message) => {
+    process.stderr.write(`${message}\n`);
+    process.exit(1);
+  };
+  if (!version) fail('Give a version like 0.9.1 or 0.9.1-alpha.1.');
+  const changelog = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8');
+  if (args.includes('--check')) {
+    const heading = notesHeading(changelog, version);
+    if (!heading) fail(missingSection(version));
+    process.stdout.write(`CHANGELOG.md has a "## ${heading}" section for ${version}.\n`);
+  } else {
+    let notes = releaseNotes(changelog, version);
+    const messageAt = args.indexOf('--tag-message');
+    if (messageAt >= 0) {
+      const file = args[messageAt + 1];
+      let message = '';
+      try {
+        message = file ? readFileSync(file, 'utf8') : '';
+      } catch {
+        // No message: the section says the services weren't checked.
+      }
+      const services = servicesSection(message);
+      const warning = servicesWarning(services);
+      if (warning) process.stderr.write(`::warning::${warning}\n`);
+      notes = `${notes}\n\n${services}`;
+    }
+    process.stdout.write(`${notes}\n`);
+  }
+}

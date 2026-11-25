@@ -1,0 +1,165 @@
+{
+  "servers": [
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "com.mcparmory/resend",
+        "description": "Send, track, and manage transactional emails at scale",
+        "repository": { "url": "https://github.com/mcparmory/registry", "source": "github" },
+        "version": "1.0.2",
+        "packages": [
+          {
+            "registryType": "pypi",
+            "identifier": "mcparmory-resend",
+            "version": "1.0.2",
+            "runtimeHint": "uvx",
+            "transport": { "type": "stdio" }
+          },
+          {
+            "registryType": "oci",
+            "identifier": "ghcr.io/mcparmory/resend:1.0.2",
+            "runtimeHint": "docker",
+            "transport": { "type": "stdio" }
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-05-12T12:29:14.570116Z",
+          "publishedAt": "2026-05-12T12:29:14.570116Z",
+          "updatedAt": "2026-05-12T12:29:14.570116Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.friendlygeorge/resend-mcp-server",
+        "description": "MCP server for Resend — transactional email API for AI assistants...",
+        "repository": { "url": "https://github.com/friendlygeorge/resend-mcp-server", "source": "github" },
+        "version": "1.0.0",
+        "packages": [
+          {
+            "registryType": "npm",
+            "identifier": "@supernova123/resend-mcp-server",
+            "version": "1.0.0",
+            "transport": { "type": "stdio" },
+            "environmentVariables": [
+              {
+                "description": "Your API key for the service",
+                "isRequired": true,
+                "format": "string",
+                "isSecret": true,
+                "name": "YOUR_API_KEY"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-06-06T15:09:56.665555Z",
+          "publishedAt": "2026-06-06T15:09:56.665555Z",
+          "updatedAt": "2026-06-06T15:09:56.665555Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.helbertparanhos/resend-email-mcp",
+        "description": "Complete Resend email MCP: full API coverage + debug layer (deliverability, DNS, bounces).",
+        "title": "Resend Email MCP",
+        "repository": { "url": "https://github.com/helbertparanhos/resend-email-mcp", "source": "github" },
+        "version": "1.0.1",
+        "packages": [
+          {
+            "registryType": "npm",
+            "registryBaseUrl": "https://registry.npmjs.org",
+            "identifier": "resend-email-mcp",
+            "version": "1.0.1",
+            "transport": { "type": "stdio" },
+            "environmentVariables": [
+              {
+                "description": "Resend API key (https://resend.com/api-keys)",
+                "isRequired": true,
+                "isSecret": true,
+                "name": "RESEND_API_KEY"
+              },
+              {
+                "description": "Default sender address (verified domain), e.g. 'Acme \u003chello@acme.com\u003e'",
+                "name": "RESEND_FROM"
+              },
+              { "description": "Default Reply-To address", "name": "RESEND_REPLY_TO" },
+              { "description": "Set to 'true' to block every mutating tool", "name": "RESEND_READONLY" },
+              {
+                "description": "Directory that local-file attachments are restricted to (disk reads disabled unless set)",
+                "name": "RESEND_ATTACHMENTS_DIR"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-06-09T03:00:55.696918Z",
+          "publishedAt": "2026-06-09T03:00:55.696918Z",
+          "updatedAt": "2026-06-09T03:00:55.696918Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrfentmen/resend-mcp",
+        "description": "Query the Resend API (key; set RESEND_API_KEY, Bearer): domains, domain details, email details.",
+        "repository": { "url": "https://github.com/mrfentmen/premium-mcps", "source": "github" },
+        "version": "1.1.0",
+        "packages": [
+          {
+            "registryType": "npm",
+            "identifier": "@mrfentmen/resend-mcp",
+            "version": "1.1.0",
+            "transport": { "type": "stdio" }
+          }
+        ]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-10-17T06:52:52.732607Z",
+          "publishedAt": "2026-10-17T06:52:52.732607Z",
+          "updatedAt": "2026-10-17T06:52:52.732607Z",
+          "isLatest": true
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.presendapp/presend-deps",
+        "description": "Check an npm/PyPI package before an AI agent installs it: 5 focused supply-chain tools.",
+        "title": "Presend dependency checks",
+        "repository": { "url": "https://github.com/presendapp/presend-source", "source": "github" },
+        "version": "1.0.0",
+        "remotes": [{ "type": "streamable-http", "url": "https://presend.pages.dev/mcp-deps" }]
+      },
+      "_meta": {
+        "io.modelcontextprotocol.registry/official": {
+          "status": "active",
+          "statusChangedAt": "2026-10-03T18:24:10.995057Z",
+          "publishedAt": "2026-10-03T18:24:10.995057Z",
+          "updatedAt": "2026-10-03T18:24:10.995057Z",
+          "isLatest": true
+        }
+      }
+    }
+  ],
+  "metadata": { "nextCursor": "io.github.presendapp/presend-deps:1.0.0", "count": 5 }
+}

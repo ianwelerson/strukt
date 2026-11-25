@@ -1,0 +1,60 @@
+{
+  "run_id": "audit-2026-11",
+  "repo": "strukt",
+  "target": "repository root (worktree of branch security-audit-2026-11)",
+  "source_ref": {
+    "commit": "5473039b2249999afb39289dddd44aac6729e0c6",
+    "branch_base": "build-integration",
+    "dirty": false
+  },
+  "profile": "quick",
+  "scope_paths": [
+    "apps/daemon",
+    "packages/api",
+    "apps/cli",
+    "apps/desktop",
+    "apps/ui/index.html",
+    "packages/policy",
+    "packages/git",
+    "packages/core",
+    "packages/native-darwin",
+    "packages/shared",
+    "packages/db",
+    ".github/workflows/ci.yml",
+    "pnpm-workspace.yaml",
+    ".npmrc"
+  ],
+  "budget": {
+    "max_hunters": 8,
+    "note": "Owner bound: at most about 8 hunters; verifiers only for real candidates."
+  },
+  "execution_policy": "sandboxed-source-and-local-only",
+  "sandbox": "macOS sandbox-exec: deny network (incl. unix sockets); env -i with HOME/TMPDIR in scratch, PATH=/usr/bin:/bin, LANG=C; file-read-data denied under the user home and scratchpad except the target worktree, node toolchain and the agent's own scratch; .git and .private unreadable; writes only to the agent scratch; exec allowlist node/esbuild/bash/perl; ulimit -t 30, ulimit -f 4096 (2 MiB); perl alarm 60 s; --max-old-space-size=256. Per-sandbox process count is bounded by the exec allowlist (RLIMIT_NPROC is per-uid on macOS).",
+  "output_layout": "The owner chose docs/security/audit-2026-11 inside the target and wants it committed. Agent scratch lives outside the target in the session scratchpad; only parent-promoted artifacts are retained under agents/<id>/artifacts/.",
+  "selected_companions": [
+    "DESKTOP-MOBILE-AND-LOCAL-IPC.md",
+    "PROTOCOLS-RPC-AND-MESSAGING.md",
+    "CLIENT-SIDE.md",
+    "AI-AND-LLM.md",
+    "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md",
+    "MEMORY-SAFETY-AND-BINARY.md",
+    "SUPPLY-CHAIN-AND-RELEASE.md"
+  ],
+  "prior_runs": [],
+  "reconnaissance": "Performed by the parent directly (small codebase, about 5k lines of product source) instead of four delegated research agents, to stay inside the owner's agent bound.",
+  "shared_file_owner": "parent",
+  "run_status": "complete",
+  "agents_spent": {
+    "reconnaissance": 0,
+    "hunters": 7,
+    "critics": 1,
+    "verifiers": 4
+  },
+  "deviations": [
+    "Reconnaissance done by the parent instead of four research agents.",
+    "Hunter and verifier prompts pointed agents at the exact skill sections to read instead of pasting them verbatim.",
+    "Quick profile: candidates were validated in batches per area (three batch verifiers plus one fresh Phase 5 verifier for a promotion) rather than one verifier per fingerprint, to stay inside the owner bound.",
+    "One verifier ran the host's version-control CLI and the code-host CLI help on dummy local repositories in its scratch folder (null global/system config, scratch HOME, local bare remote) to confirm option semantics; trusted toolchain, not target code.",
+    "Absolute host paths in promoted harness files were replaced with <repo>, <scratch>, <node> and <home> placeholders after promotion."
+  ]
+}

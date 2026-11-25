@@ -1,0 +1,59 @@
+{
+  "A_dst_parent_symlink": {
+    "result": {
+      "copied": ["conf/.env"],
+      "missing": [],
+      "ports": {
+        "PORT": 56000
+      }
+    },
+    "wroteOutside": true,
+    "outsideFile": "fx/A/outside/.env",
+    "content": "SECRET=dummy-a\nPORT=56000\n"
+  },
+  "B_dst_leaf_symlink": {
+    "result": {
+      "copied": [".env"],
+      "missing": [],
+      "ports": {
+        "PORT": 56000
+      }
+    },
+    "victim": "fx/B/outside/victim.txt",
+    "victimNow": "SECRET=dummy-b\nPORT=56000\n",
+    "victimMode": "644"
+  },
+  "B2_copyFile_leaf_symlink": {
+    "result": {
+      "copied": ["config/master.key"],
+      "missing": [],
+      "ports": {}
+    },
+    "victimNow": "dummy-key\n"
+  },
+  "C_src_parent_symlink": {
+    "result": {
+      "copied": ["secrets/.env"],
+      "missing": [],
+      "ports": {}
+    },
+    "copiedIntoSpace": "OUTSIDE_SECRET=dummy-c\n"
+  },
+  "D_insideRoot": {
+    "../x": "rejected: Path leaves the project: ../x",
+    "/etc/passwd": "rejected: Path leaves the project: /etc/passwd",
+    "a/../../x": "rejected: Path leaves the project: a/../../x",
+    "a/../b": "fx/D/b"
+  },
+  "E_detect_outside_literal_glob": [
+    {
+      "name": "outside",
+      "appPath": "../outside",
+      "run": "pnpm --filter outside-pkg dev"
+    },
+    {
+      "name": "main",
+      "appPath": "."
+    }
+  ]
+}

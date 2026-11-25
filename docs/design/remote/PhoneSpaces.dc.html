@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spaces</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#61afef}a:hover{color:#8cc4f4}
+.ph{width:390px;height:844px;background:#16191d;color:#b4bac5;font:15px/1.45 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.top{padding:52px 20px 6px;display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:30px;font-weight:700;color:#e1e4ea}
+.mac{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:15px;background:#23272e;border:1px solid #34383e;color:#e1e4ea;font:13px/1 -apple-system,system-ui,sans-serif;text-decoration:none}
+.list{flex:1;overflow:hidden;padding:0 16px;display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#8a92a0;margin:12px 4px 4px}
+.grp{background:#1c1f24;border:1px solid #34383e;border-radius:12px;overflow:hidden}
+.sp{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid #34383e;text-decoration:none;color:inherit}
+.sp:first-child{border-top:0}
+.st{width:10px;height:10px;border-radius:50%;flex:none}
+.g{flex:1;min-width:0}
+.nm{color:#e1e4ea;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln{font-size:13px;color:#8a92a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj{font-size:12px;color:#8a92a0;border:1px solid #34383e;border-radius:6px;padding:1px 6px;flex:none}
+.tabs{display:flex;border-top:1px solid #34383e;background:#121417;padding:8px 0 30px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:#8a92a0;position:relative;text-decoration:none}
+.tab.on{color:#528bff}
+.badge{position:absolute;top:-4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:#e06c75;color:#121417;font:700 11.5px/18px -apple-system,system-ui,sans-serif;text-align:center}
+</style>
+</helmet>
+<div class="ph">
+  <div class="top">
+    <h1>Spaces</h1>
+    <a class="mac" href="PhoneMac.dc.html"><span class="st" style="width:8px; height:8px; background:#98c379" aria-hidden="true"></span>MacBook Pro</a>
+  </div>
+  <div class="list">
+    <p class="lbl">Needs you</p>
+    <div class="grp">
+      <a class="sp" href="PhoneSpace.dc.html"><span class="st" style="background:#e5c07b" aria-hidden="true"></span><div class="g"><div class="nm">fix-login-timeout</div><div class="ln">Waiting for your approval</div></div><span class="pj">web</span></a>
+      <a class="sp" href="PhoneSpace.dc.html"><span class="st" style="background:#e5c07b" aria-hidden="true"></span><div class="g"><div class="nm">checkout-redesign</div><div class="ln">Asked a question 4 minutes ago</div></div><span class="pj">web</span></a>
+    </div>
+    <p class="lbl">Running</p>
+    <div class="grp">
+      <a class="sp" href="PhoneSpace.dc.html"><span class="st" style="background:#61afef" aria-hidden="true"></span><div class="g"><div class="nm">api-rate-limits</div><div class="ln">Writing tests for the limiter</div></div><span class="pj">api</span></a>
+      <a class="sp" href="PhoneSpace.dc.html"><span class="st" style="background:#61afef" aria-hidden="true"></span><div class="g"><div class="nm">search-index-speedup</div><div class="ln">Running local checks</div></div><span class="pj">api</span></a>
+    </div>
+    <p class="lbl">Waiting for memory</p>
+    <div class="grp">
+      <a class="sp" href="PhoneSpace.dc.html"><span class="st" style="background:#5c626f" aria-hidden="true"></span><div class="g"><div class="nm">docs-new-onboarding</div><div class="ln">Starts when a slot frees up</div></div><span class="pj">site</span></a>
+    </div>
+    <p class="lbl">Done today</p>
+    <div class="grp">
+      <a class="sp" href="PhoneSpace.dc.html"><span class="st" style="background:#98c379" aria-hidden="true"></span><div class="g"><div class="nm">webhook-retries</div><div class="ln">Draft PR #142 opened</div></div><span class="pj">api</span></a>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a class="tab" href="PhoneInbox.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"></path><path d="M5 5h14l2 8v6H3v-6z"></path></svg>Inbox<span class="badge">3</span></a>
+    <a class="tab on" href="PhoneSpaces.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="3" width="8" height="8" rx="2"></rect><rect x="3" y="13" width="8" height="8" rx="2"></rect><rect x="13" y="13" width="8" height="8" rx="2"></rect></svg>Spaces</a>
+    <a class="tab" href="PhoneUpNext.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"></path><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></svg>Up next</a>
+    <a class="tab" href="PhoneHome.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>Home</a>
+    <a class="tab" href="PhoneReview.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle><path d="M6 8.5v7M18 15.5V9a3 3 0 0 0-3-3h-4"></path><path d="m13 4-2 2 2 2"></path></svg>Reviews</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

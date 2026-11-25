@@ -1,0 +1,20 @@
+{
+  "isAuthorized": {
+    "none": false,
+    "empty": false,
+    "lower": false,
+    "noSpace": false,
+    "extraSpace": false,
+    "prefix": false,
+    "suffix": false,
+    "arrayHdr": false,
+    "wrongSameLen": false,
+    "multibyteSameByteLen": false,
+    "correct": true
+  },
+  "mkdirRecursiveModes": {
+    "base": "700",
+    "home": "700",
+    "logs": "700"
+  }
+}

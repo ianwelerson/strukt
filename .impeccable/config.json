@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/plan/strukt-build-plan.html"
+        ],
+        "createdAt": "2026-11-05T04:43:24.374Z",
+        "reason": "Claude decision: inline code spans and pill chips in a reading document intentionally use tight padding"
+      }
+    ]
+  }
+}

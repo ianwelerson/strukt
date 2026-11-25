@@ -1,0 +1,41 @@
+---
+/**
+ * /download/arm64/ and /download/x64/: the site's own download address. It shows as a page view
+ * in the site's analytics, then sends you to the downloads Worker, which counts the real download.
+ * While downloads are closed it says so and sends you back to the home page.
+ */
+import Analytics from '../../components/Analytics.astro';
+import { archName, DOWNLOADS_OPEN, latestUrl, type Arch } from '../../downloads';
+
+export function getStaticPaths() {
+  return (['arm64', 'x64'] as const).map((arch) => ({ params: { arch } }));
+}
+
+const arch = Astro.params.arch as Arch;
+const target = DOWNLOADS_OPEN ? latestUrl(arch) : '/';
+const title = DOWNLOADS_OPEN ? `Downloading Strukt for ${archName[arch]}` : 'Strukt downloads open soon';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <meta http-equiv="refresh" content={`2;url=${target}`} />
+    <Analytics />
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0e0f11; color: #e6e6e6; font: 15px/1.5 system-ui, sans-serif; }
+      a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <p>
+      {DOWNLOADS_OPEN ? 'Your download starts in a moment.' : 'Downloads open soon.'}
+      <a href={target}>{DOWNLOADS_OPEN ? 'Start it now' : 'Back to Strukt'}</a>
+    </p>
+    <script is:inline define:vars={{ target }}>
+      setTimeout(() => location.replace(target), 400);
+    </script>
+  </body>
+</html>

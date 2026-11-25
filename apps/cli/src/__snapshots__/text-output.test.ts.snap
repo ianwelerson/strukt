@@ -1,0 +1,1134 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`text output of every command group > activity prints words and tables, never JSON 1`] = `
+"$ strukt activity flow
+at        <time>
+windowMs  N
+services  none
+links     none
+spaces    none
+today     none
+upkeep    none
+away      false
+
+$ strukt activity usage
+period           today
+since            <time>
+at               <time>
+costUsd          N
+tokens           N
+cacheSavingsUsd  N
+byProvider       none
+byModel          none
+byProject        none
+bySpace          none
+tree
+  home
+    costUsd  N
+    tokens   N
+    items    none
+  projects  none
+  review
+    costUsd  N
+    tokens   N
+    items    none
+  strukt
+    costUsd  N
+    tokens   N
+    items    none
+  you
+    costUsd  N
+    tokens   N
+  onItsOwn
+    costUsd  N
+    tokens   N
+accounts         none
+rateLimits       none
+
+$ strukt activity time
+day             <time>
+mode            counted
+workingMinutes  N
+start
+end
+items           none
+text            N-N-N  0m
+
+$ strukt activity time-range
+days            N
+since           <time>
+workingMinutes  N
+agentMinutes    N
+byProject       none
+byDay
+  DAY            MINUTES  AGENTMINUTES
+  <time>  N        N
+  <time>  N        N
+  <time>  N        N
+  <time>  N        N
+  <time>  N        N
+  <time>  N        N
+  <time>  N        N
+
+$ strukt activity disk
+at
+measuring    true
+clonesKnown  true
+spaces       none
+strukt       none
+total
+  allocated  N
+  shared     N
+  own        N
+  logical    N
+  files      N
+error
+
+$ strukt activity logs
+lines  none
+file
+
+$ strukt activity runs
+Nothing to show.
+
+$ strukt activity calls
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > ai prints words and tables, never JSON 1`] = `
+"$ strukt ai timeline
+No messages yet.
+
+chapter
+chapters  none
+cards     none
+lastSeq   N
+live
+  status             idle
+  turnId
+  startedAt
+  partial
+  activity
+  steps              N
+  waiting            none
+  hold
+  provider
+  model
+  effort
+  context
+    used     N
+    window   N
+    percent  N
+  suggestNewChapter  false
+  compactPending     false
+  sessionOpen        false
+  suggestion
+  takenOver          false
+  capabilities
+    sendNow   false
+    compact   false
+    fork      false
+    effort    false
+    takeOver  false
+    rollback  false
+
+$ strukt ai usage
+turns     none
+totalUsd  N
+
+$ strukt ai changes
+available  true
+all        none
+thisTurn   none
+turnId
+
+$ strukt ai turn-files
+turn
+paths  none
+
+$ strukt ai commands
+NAME
+review
+rebase
+test
+checks
+explain
+summary
+plan
+pr-feedback
+verify
+simplify
+commit
+questions
+
+$ strukt ai providers
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > ask-tabs prints words and tables, never JSON 1`] = `
+"$ strukt ask-tabs list
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > budgets prints words and tables, never JSON 1`] = `
+"$ strukt budgets status
+month    N-N
+since    <time>
+budgets  none
+"
+`;
+
+exports[`text output of every command group > chapters prints words and tables, never JSON 1`] = `
+"$ strukt chapters list
+Nothing to show.
+
+$ strukt chapters search
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > checks prints words and tables, never JSON 1`] = `
+"$ strukt checks list
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > claude-accounts prints words and tables, never JSON 1`] = `
+"$ strukt claude-accounts list
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > code-review prints words and tables, never JSON 1`] = `
+"$ strukt code-review list
+items        none
+hiddenCount  N
+hosts        none
+"
+`;
+
+exports[`text output of every command group > config-space prints words and tables, never JSON 1`] = `
+"$ strukt config-space status
+projectId   <project>
+available   true
+space
+waiting     none
+toAdd       none
+conflicts   none
+candidates  none
+"
+`;
+
+exports[`text output of every command group > connections prints words and tables, never JSON 1`] = `
+"$ strukt connections list
+Nothing to show.
+
+$ strukt connections experimental
+enabled       false
+integrations  none
+"
+`;
+
+exports[`text output of every command group > dashboard-builder prints words and tables, never JSON 1`] = `""`;
+
+exports[`text output of every command group > dashboard-chat prints words and tables, never JSON 1`] = `""`;
+
+exports[`text output of every command group > dashboards prints words and tables, never JSON 1`] = `
+"$ strukt dashboards list
+Nothing to show.
+
+$ strukt dashboards files list
+Nothing to show.
+
+$ strukt dashboards changes list
+Nothing to show.
+
+$ strukt dashboards repo status
+connected   false
+repo
+path
+headSha
+fetchedAt
+fetchError
+changes     none
+"
+`;
+
+exports[`text output of every command group > diagnostics prints words and tables, never JSON 1`] = `""`;
+
+exports[`text output of every command group > doctor prints words and tables, never JSON 1`] = `""`;
+
+exports[`text output of every command group > editor prints words and tables, never JSON 1`] = `
+"$ strukt editor status
+state           stopped
+pid
+port
+restarts        N
+lastError
+generation      N
+stoppedBecause
+install
+versions
+  workbench  N.N
+  vscode     N.N
+  server     N.N
+  commit     <sha>
+
+$ strukt editor import-preview
+source
+  userDir        /vscode/User
+  extensionsDir  /vscode/extensions
+found        true
+settings
+  count    N
+  skipped  none
+keybindings
+  count  N
+snippets
+  files  none
+extensions   none
+theme
+unreadable   none
+last
+
+$ strukt editor theme
+name       One Dark Pro Night Flat
+source     default
+label      One Dark Pro Night Flat
+kind       dark
+installed  true
+colors
+  editor.background  <color>
+themes     none
+offer
+
+$ strukt editor search-themes
+results  none
+error
+
+$ strukt editor user-data
+settings     none
+keybindings  none
+snippets     none
+
+$ strukt editor fit
+projectId   <project>
+mode        auto
+source      default
+off         false
+languages
+  ID
+  javascript
+suggestOff  false
+dismissed   false
+note        false
+"
+`;
+
+exports[`text output of every command group > environments prints words and tables, never JSON 1`] = `
+"$ strukt environments list
+ID                     NAME  PROJECTID
+<id>  Main  <project>
+
+$ strukt environments suggest
+Nothing to show.
+
+$ strukt environments gone
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > generators prints words and tables, never JSON 1`] = `
+"$ strukt generators list
+Small calls use: the default agent, now nothing.
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > governor prints words and tables, never JSON 1`] = `""`;
+
+exports[`text output of every command group > home prints words and tables, never JSON 1`] = `""`;
+
+exports[`text output of every command group > inbox prints words and tables, never JSON 1`] = `
+"$ strukt inbox list
+Nothing to show.
+
+$ strukt inbox count
+spaces   N
+cards    N
+bySpace  none
+
+$ strukt inbox always-allowed
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > limits prints words and tables, never JSON 1`] = `
+"$ strukt limits list
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > mcp prints words and tables, never JSON 1`] = `
+"$ strukt mcp list
+No MCP servers yet. Add one with strukt mcp add.
+
+$ strukt mcp project-recommendations
+Nothing to show.
+
+$ strukt mcp suggestions
+Nothing to show.
+
+$ strukt mcp recommendations
+Nothing to show.
+
+$ strukt mcp official-lookups
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > mcp-server prints words and tables, never JSON 1`] = `
+"$ strukt mcp-server callers
+No outside agent has called yet.
+"
+`;
+
+exports[`text output of every command group > outbox prints words and tables, never JSON 1`] = `
+"$ strukt outbox list
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > project-chat prints words and tables, never JSON 1`] = `""`;
+
+exports[`text output of every command group > projects prints words and tables, never JSON 1`] = `
+"$ strukt projects list
+ID                     NAME                REPOPATH
+<project>  <repo-name>  <repo>
+
+$ strukt projects inspect
+<repo-name> (<repo>): single repo, npm, default branch main.
+NAME                FOLDER      ADDED
+<repo-name>  whole repo  yes
+
+$ strukt projects branches
+Nothing to show.
+
+$ strukt projects starters
+ID            NAME
+vite          Vite
+next          Next.js
+astro         Astro
+sveltekit     SvelteKit
+vue           Vue
+react-router  React Router
+expo          Expo
+hono          Hono
+
+$ strukt projects icon
+Nothing to show.
+
+$ strukt projects icon-candidates
+Nothing to show.
+
+$ strukt projects remove-check
+projectId   <project>
+name        <repo-name>
+repoPath    <repo>
+sharedRepo  false
+spaces
+  open
+    ID                     TITLE        BRANCH       FOLDER
+    <space>  Cart totals  cart-totals  <repo>
+  archived  N
+  busy      none
+dirty       none
+branches
+  NAME  FOLDER
+  main  <repo>
+stashes     N
+hasRemote   false
+clean       false
+
+$ strukt projects overview
+project
+  id                <project>
+  repoId            <id>
+  name              <repo-name>
+  appPath           .
+  icon
+    kind    letter
+    letter  S
+    color   <color>
+  extendsId
+  trackers          none
+  statusMap         none
+  commands
+    setup  npm install
+    run    npm run dev
+  filesToCopy       none
+  resourceLimits    none
+  aiSettings        none
+  prSettings        none
+  createdAt         <time>
+  updatedAt         <time>
+  repoPath          <repo>
+  defaultBranch     main
+  remoteUrl
+  codeHostProvider
+usage
+  projectId  <project>
+  period     month
+  since      <time>
+  at         <time>
+  costUsd    N
+  tokens     N
+  days
+    DAY         COSTUSD  TOKENS
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+    N-N-N  N        N
+  byModel    none
+  bySpace    none
+  chat
+    costUsd  N
+    tokens   N
+  auto
+    costUsd  N
+    tokens   N
+spaces
+  open      N
+  done      N
+  byStatus
+    new  N
+environments
+  ID                     NAME  PROJECTID
+  <id>  Main  <project>
+workflow
+  id      free-form
+  name    Free-form
+  phases  none
+  gates   none
+context
+  about
+  references  none
+  skills      none
+  memory      none
+integrations
+  trackers       none
+  trackerToLink
+  codeHost
+  servers        none
+dashboards    none
+savedInRepo
+  state        not_set_up
+  changed      none
+  committedOn
+  committedAt
+  configSpace
+budget
+"
+`;
+
+exports[`text output of every command group > prs prints words and tables, never JSON 1`] = `
+"$ strukt prs draft
+title         Cart totals
+body          ## What changed
+Cart totals
+
+## How to test
+N. Check out \`cart-totals\` and run the project's checks.
+N. Try the change described above.
+base          main
+head          cart-totals
+commits       N
+checks
+checksPassed  false
+noChecks      true
+host
+ticket
+source        local
+
+$ strukt prs show
+pr
+comments  none
+issues    none
+next      No PR yet.
+actions   open
+retarget
+outbox    none
+noChecks  true
+
+$ strukt prs list
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > queue prints words and tables, never JSON 1`] = `
+"$ strukt queue list
+ID                     TITLE         KIND   STATUS  PROJECTID
+<brief>  Fix the cart  brief  queued  <project>
+
+$ strukt queue next
+itemId   <brief>
+heldBy
+stackOn
+"
+`;
+
+exports[`text output of every command group > references prints words and tables, never JSON 1`] = `
+"$ strukt references list
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > repo-config prints words and tables, never JSON 1`] = `
+"$ strukt repo-config status
+projectId  <project>
+root       <repo>
+repoName   <repo-name>
+available  true
+files      none
+pending    N
+pulled     none
+problems   none
+main
+  branch        main
+  clean         true
+  otherChanges  N
+branch
+  suggested    strukt/config
+  base         main
+  committedOn
+secrets    none
+"
+`;
+
+exports[`text output of every command group > reviews prints words and tables, never JSON 1`] = `
+"$ strukt reviews list
+Nothing to show.
+
+$ strukt reviews plan
+kind    full
+files   none
+reason  Nothing was reviewed yet.
+"
+`;
+
+exports[`text output of every command group > run prints words and tables, never JSON 1`] = `
+"$ strukt run status
+state      idle
+command
+port
+pid
+exitCode
+startedAt
+lines      none
+lastSeq    N
+"
+`;
+
+exports[`text output of every command group > search prints words and tables, never JSON 1`] = `
+"$ strukt search
+TITLE         KIND        REF                    SNIPPET
+Cart totals   space       <space>  [Cart] totals
+Fix the cart  queue_item  <brief>  Fix the [cart]
+"
+`;
+
+exports[`text output of every command group > settings prints words and tables, never JSON 1`] = `
+"$ strukt settings get
+features.home                 true
+features.work                 true
+features.reviews              true
+features.activity             true
+features.skills               true
+features.time                 false
+features.travel               false
+queue.slots.mode              auto
+queue.slots.ceiling           N
+queue.slots.fixed             N
+queue.paused                  false
+queue.slots.perProject        N
+memory.pacing                 true
+memory.startAt                N
+memory.tightBelow             N
+memory.criticalBelow          N
+memory.emergencyBelow         N
+memory.warmEditors            N
+memory.heavyGroupMb           N
+memory.terminalWarn           true
+memory.terminalPercent        N
+memory.terminalTightPercent   N
+memory.keepAwake              true
+memory.keepAwakeThroughLimit  false
+travel.lowBandwidth           false
+travel.suggest                true
+memory.swapAt                 N
+travel.probeUrl
+spaces.runMode                normal
+spaces.archiveDone            false
+ai.stagedCommits              false
+spaces.decideMode             ask
+spaces.autonomy               medium
+spaces.defaultMode            editor
+ai.provider                   claude
+experimental.integrations     false
+experimental.providers        none
+experimental.acpAgents        none
+ai.claudeAccounts             none
+ai.smallCalls
+ai.generators                 none
+ai.claudeAuth                 api_key
+ai.autoModel                  true
+ai.model
+ai.effort                     default
+ai.effortLarge                default
+ai.monthlyBudget              N
+ai.projectBudget              N
+ai.budgetAlertAt              N
+ai.budgetReached              wait
+ai.showCost                   true
+ai.planFirst                  false
+ai.accountConnectors          true
+ai.promptSuggestions          true
+ai.coAuthor                   false
+ai.codeMode                   off
+ai.subAgents                  N
+ai.about
+ai.suggestChapterAt           N
+ai.saveTokens                 false
+ai.compactAt                  N
+workflow.default              free-form
+gates.review                  true
+gates.handoffComment          true
+ai.explain                    true
+prs.openDraft                 true
+prs.oneCommit                 true
+prs.fixConflicts              true
+prs.keepUpToDate              false
+prs.watch                     blocks_merge
+prs.runCiOnce                 false
+checks.timeoutMinutes         N
+checks.quietMinutes           N
+prs.ciWaitMinutes             N
+prs.descriptionPrompt
+prs.proofs                    true
+verify.preview                true
+verify.sizes
+verify.tolerance              N
+verify.paths                  /
+verify.nonUiFiles             **/*.test.*, **/*.spec.*, **/*.md, docs/**, **/__tests__/**
+verify.waitFor
+verify.flow
+verify.commitHeader
+verify.testEmail
+verify.realDataRequests
+verify.cmsTokenParam
+review.sync                   true
+review.syncOff                none
+skills.suggest                true
+policy.alwaysAllow            none
+skills.hiddenSuggestions      none
+review.preReview              false
+review.model
+review.effort                 default
+review.runTests               ask
+review.prompt
+review.checkoutRoot
+time.workingDay               counted
+time.hours                    N
+time.breakMinutes             N
+home.dailyChapter             true
+home.suggestChapter           true
+home.autoChapter              false
+home.morningBrief             true
+home.briefAt                  N:N
+home.digestMinutes            N
+work.moveStarted              true
+work.suggestMoves             true
+work.pollMinutes              N
+work.triggers                 true
+work.triggersPerDay           N
+prompts.space
+prompts.review
+prompts.pr
+prompts.commits
+prompts.handoff
+prompts.explanation
+appearance.density            comfortable
+appearance.reducedMotion      system
+editor.explorerRoot           project
+editor.mode                   auto
+experience.mode               developer
+experience.complexity         standard
+advanced.devPreview           false
+advanced.mcpServer            false
+diagnostics.record            false
+diagnostics.intervalSeconds   N
+diagnostics.maxMb             N
+diagnostics.keepDays          N
+setup.completedAt             N
+setup.codeFolder
+setup.projectFolders          none
+notifications.enabled         true
+telemetry.enabled             false
+
+$ strukt settings explain
+KEY                           VALUE                                             SOURCE
+features.home                 true                                              default
+features.work                 true                                              default
+features.reviews              true                                              default
+features.activity             true                                              default
+features.skills               true                                              default
+features.time                 false                                             default
+features.travel               false                                             default
+queue.slots.mode              auto                                              default
+queue.slots.ceiling           N                                                 default
+queue.slots.fixed             N                                                 default
+queue.paused                  false                                             default
+queue.slots.perProject        N                                                 default
+memory.pacing                 true                                              default
+memory.startAt                N                                                default
+memory.tightBelow             N                                                default
+memory.criticalBelow          N                                                default
+memory.emergencyBelow         N                                                 default
+memory.warmEditors            N                                                 default
+memory.heavyGroupMb           N                                               default
+memory.terminalWarn           true                                              default
+memory.terminalPercent        N                                                default
+memory.terminalTightPercent   N                                                 default
+memory.keepAwake              true                                              default
+memory.keepAwakeThroughLimit  false                                             default
+travel.lowBandwidth           false                                             default
+travel.suggest                true                                              default
+memory.swapAt                 N                                                default
+travel.probeUrl                                                                 default
+spaces.runMode                normal                                            default
+spaces.archiveDone            false                                             default
+ai.stagedCommits              false                                             default
+spaces.decideMode             ask                                               default
+spaces.autonomy               medium                                            default
+spaces.defaultMode            editor                                            default
+ai.provider                   claude                                            default
+experimental.integrations     false                                             default
+experimental.providers        none                                              default
+experimental.acpAgents        none                                              default
+ai.claudeAccounts             none                                              default
+ai.smallCalls                                                                   default
+ai.generators                 none                                              default
+ai.claudeAuth                 api_key                                           default
+ai.autoModel                  true                                              default
+ai.model                                                                        default
+ai.effort                     default                                           default
+ai.effortLarge                default                                           default
+ai.monthlyBudget              N                                                 default
+ai.projectBudget              N                                                 default
+ai.budgetAlertAt              N                                                default
+ai.budgetReached              wait                                              default
+ai.showCost                   true                                              default
+ai.planFirst                  false                                             default
+ai.accountConnectors          true                                              default
+ai.promptSuggestions          true                                              default
+ai.coAuthor                   false                                             default
+ai.codeMode                   off                                               default
+ai.subAgents                  N                                                 default
+ai.about                                                                        default
+ai.suggestChapterAt           N                                                default
+ai.saveTokens                 false                                             default
+ai.compactAt                  N                                            default
+workflow.default              free-form                                         default
+gates.review                  true                                              default
+gates.handoffComment          true                                              default
+ai.explain                    true                                              default
+prs.openDraft                 true                                              default
+prs.oneCommit                 true                                              default
+prs.fixConflicts              true                                              default
+prs.keepUpToDate              false                                             default
+prs.watch                     blocks_merge                                      default
+prs.runCiOnce                 false                                             default
+checks.timeoutMinutes         N                                                default
+checks.quietMinutes           N                                                 default
+prs.ciWaitMinutes             N                                                default
+prs.descriptionPrompt                                                           default
+prs.proofs                    true                                              default
+verify.preview                true                                              default
+verify.sizes                                                                    default
+verify.tolerance              N                                               default
+verify.paths                  /                                                 default
+verify.nonUiFiles             **/*.test.*, **/*.spec.*, **/*.md, docs/**, **/…  default
+verify.waitFor                                                                  default
+verify.flow                                                                     default
+verify.commitHeader                                                             default
+verify.testEmail                                                                default
+verify.realDataRequests                                                         default
+verify.cmsTokenParam                                                            default
+review.sync                   true                                              default
+review.syncOff                none                                              default
+skills.suggest                true                                              default
+policy.alwaysAllow            none                                              default
+skills.hiddenSuggestions      none                                              default
+review.preReview              false                                             default
+review.model                                                                    default
+review.effort                 default                                           default
+review.runTests               ask                                               default
+review.prompt                                                                   default
+review.checkoutRoot                                                             default
+time.workingDay               counted                                           default
+time.hours                    N                                                 default
+time.breakMinutes             N                                                default
+home.dailyChapter             true                                              default
+home.suggestChapter           true                                              default
+home.autoChapter              false                                             default
+home.morningBrief             true                                              default
+home.briefAt                  N:N                                             default
+home.digestMinutes            N                                                default
+work.moveStarted              true                                              default
+work.suggestMoves             true                                              default
+work.pollMinutes              N                                                 default
+work.triggers                 true                                              default
+work.triggersPerDay           N                                                default
+prompts.space                                                                   default
+prompts.review                                                                  default
+prompts.pr                                                                      default
+prompts.commits                                                                 default
+prompts.handoff                                                                 default
+prompts.explanation                                                             default
+appearance.density            comfortable                                       default
+appearance.reducedMotion      system                                            default
+editor.explorerRoot           project                                           default
+editor.mode                   auto                                              default
+experience.mode               developer                                         default
+experience.complexity         standard                                          default
+advanced.devPreview           false                                             default
+advanced.mcpServer            false                                             default
+diagnostics.record            false                                             default
+diagnostics.intervalSeconds   N                                                default
+diagnostics.maxMb             N                                                default
+diagnostics.keepDays          N                                                 default
+setup.completedAt             N                                                 default
+setup.codeFolder                                                                default
+setup.projectFolders          none                                              default
+notifications.enabled         true                                              default
+telemetry.enabled             false                                             default
+
+$ strukt settings export
+Your settings export has N app settings, N project, N workflows, N MCP servers, N dashboards and your editor settings.
+Save it with: strukt settings export --json > strukt-settings.json
+"
+`;
+
+exports[`text output of every command group > setup prints words and tables, never JSON 1`] = `
+"$ strukt setup code-repos
+folder
+folders  none
+repos
+  NAME                FOLDER
+  <repo-name>  <tmp>
+
+$ strukt setup folders
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > skills prints words and tables, never JSON 1`] = `
+"$ strukt skills installed
+Nothing to show.
+
+$ strukt skills updates
+Nothing to show.
+
+$ strukt skills suggestions
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > spaces prints words and tables, never JSON 1`] = `
+"$ strukt spaces listening
+spaceId    <space>
+portStart
+urls       none
+ports      none
+checkedAt  <time>
+
+$ strukt spaces list
+ID                     TITLE        KIND     STATUS  PROJECTID
+<space>  Cart totals  default  new     <project>
+
+$ strukt spaces timeline
+SEQ  TYPE           TEXT
+N    space.created  Space created
+
+$ strukt spaces hooks
+spaceId  <space>
+missing
+canFix   false
+
+$ strukt spaces hooks-problems
+Nothing to show.
+
+$ strukt spaces welcome-back
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > status prints words and tables, never JSON 1`] = `""`;
+
+exports[`text output of every command group > terminals prints words and tables, never JSON 1`] = `
+"$ strukt terminals list
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > tickets prints words and tables, never JSON 1`] = `
+"$ strukt tickets trackers
+trackers      none
+cannotCreate  none
+"
+`;
+
+exports[`text output of every command group > travel prints words and tables, never JSON 1`] = `
+"$ strukt travel status
+mode          normal
+offline       false
+lowBandwidth  false
+connectivity
+  online     true
+  since      <time>
+  checkedAt
+  lastOkAt
+  timeouts   N
+  watching   false
+suggestion
+outbox        N
+limits        none
+held          none
+dataAge
+  work
+  spaces
+  reviews
+paused        none
+
+$ strukt travel last-prepare
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > triggers prints words and tables, never JSON 1`] = `
+"$ strukt triggers list
+Nothing to show.
+"
+`;
+
+exports[`text output of every command group > verify prints words and tables, never JSON 1`] = `
+"$ strukt verify state
+spaceId     <space>
+sha
+ui
+files       N
+source
+sizes       N×N, N×N, N×N
+tolerance   N
+references  none
+preview
+visual
+proofs
+browser
+  installed  false
+  video      false
+  version
+running     false
+
+$ strukt verify browser
+installed  false
+video      false
+version
+bytes
+"
+`;
+
+exports[`text output of every command group > work prints words and tables, never JSON 1`] = `
+"$ strukt work board
+cards
+  ID                           TITLE         STATUS      PROJECTID
+  space:<space>  Cart totals   Setting up  <project>
+  <brief>        Fix the cart  Brief       <project>
+sources  none
+counts
+  none  N
+slots
+  mode   auto
+  limit  N
+  used   N
+paused   false
+notice
+  reason  no_tracker
+  text    No tracker is connected. Connect one to see the issues assigned to you.
+  action
+    label  Connect a tracker
+    kind   connect
+"
+`;
+
+exports[`text output of every command group > workflows prints words and tables, never JSON 1`] = `
+"$ strukt workflows list
+ID             NAME
+free-form      Free-form
+ship-draft-pr  Ship as draft PR
+
+$ strukt workflows removed
+Nothing to show.
+
+$ strukt workflows state
+spaceId   <space>
+workflow
+  id       free-form
+  name     Free-form
+  builtIn  true
+git
+  sha          <sha>
+  base         main
+  baseRef      main
+  ahead        N
+  behind       N
+  dirty        N
+  inBase       N
+  forcePushed  false
+phases    none
+current   -N
+finished  false
+waiting   false
+next      Free-form: no phases. No checks set for this project. Push and open the PR yourself when it's ready.
+actions   none
+"
+`;

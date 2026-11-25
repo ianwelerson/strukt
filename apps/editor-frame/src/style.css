@@ -1,0 +1,153 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #16191d;
+}
+
+#workbench {
+  height: 100vh;
+  width: 100vw;
+}
+
+/* The open tab's accent is 2px, as in the mock and on the AI panel's tab beside the editor
+   (the workbench draws 1px). The color is Strukt's accent (tab.activeBorderTop, dividers.ts).
+   The workbench's own rules, with `html` in front to win. */
+html
+  .monaco-workbench
+  .part.editor
+  > .content
+  .editor-group-container
+  > .title
+  .tabs-container
+  > .tab.active.tab-border-top
+  > .tab-border-top-container,
+html
+  .monaco-workbench
+  .part.editor
+  > .content
+  .editor-group-container
+  > .title
+  .tabs-container
+  > .tab.active.tab-border-top:not(:focus)
+  > .tab-border-top-container,
+html
+  .monaco-workbench
+  .part.editor
+  > .content
+  .editor-group-container
+  > .title
+  .tabs-container
+  > .tab.selected.tab-border-top:not(:focus)
+  > .tab-border-top-container {
+  height: 2px;
+}
+
+/* The workbench's parts in Strukt's sizes (DESIGN.md, Scales), so the seams between the app's
+   chrome and the workbench don't show. Heights the layout computes are set in chrome.ts; these
+   draw the rows at the same heights. Colors come from the app's tokens (dividers.ts). */
+
+/* Body type: 13.5 px, as in the app (VS Code: 13). Code keeps editor.fontSize. */
+html .monaco-workbench-part,
+html .monaco-workbench .part > .content,
+html
+  .monaco-workbench
+  .part.editor
+  > .content
+  .editor-group-container
+  > .title
+  .tabs-container
+  > .tab
+  .tab-label
+  a,
+html .monaco-workbench .part.editor > .content .editor-group-container > .title .title-label a {
+  font-size: 13.5px;
+}
+
+/* Side bar and panel titles: 40 px, like Strukt's panel titles (VS Code: 35). The label is
+   the app's: 11.5 px uppercase, bold, 18 px in from the edge. */
+html .monaco-workbench .part > .title,
+html .monaco-workbench .part > .header-or-footer,
+html .monaco-workbench .part > .title > .title-actions {
+  height: 40px;
+}
+html .monaco-workbench .part > .title > .title-label {
+  line-height: 40px;
+  padding-left: 10px;
+}
+html .monaco-workbench .part > .title > .title-label h2 {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+html .monaco-workbench .part > .content > .monaco-progress-container {
+  top: 38px;
+}
+
+/* The panel's view tabs (Problems, Terminal, Run): centered on the 40 px row, 11.5 px. */
+html
+  .monaco-workbench
+  .pane-composite-part
+  > .title
+  > .composite-bar-container
+  > .composite-bar
+  > .monaco-action-bar {
+  line-height: 32px;
+}
+html
+  .monaco-workbench
+  .pane-composite-part
+  > .title
+  > .composite-bar-container
+  > .composite-bar
+  > .monaco-action-bar
+  .action-item:not(.icon)
+  .action-label {
+  font-size: 11.5px;
+  letter-spacing: 0.4px;
+}
+html
+  .monaco-workbench
+  .pane-composite-part
+  > .title
+  > .composite-bar-container
+  > .composite-bar
+  > .monaco-action-bar
+  .action-item.icon {
+  height: 40px;
+}
+
+/* A view's section headers (Open Editors, the folder, Outline): 30 px, 11.5 px uppercase bold,
+   like the Space panel's sections, which open in the same place (VS Code: 22 px, 11 px). */
+html .monaco-pane-view {
+  --pane-header-size: 30px;
+}
+html .monaco-pane-view .pane > .pane-header,
+html .monaco-pane-view .pane > .pane-header h3.title {
+  font-size: 11.5px;
+  letter-spacing: 0.4px;
+}
+
+/* What the workbench opens over itself, in Strukt's shapes (DESIGN.md, Radii): menus and hovers
+   as the app's menus (8 px), the command palette as the app's Go to dialog (14 px). Colors come
+   from the app's tokens (WORKBENCH_FROM_TOKENS); the shadow is the theme's own. */
+html .monaco-workbench .monaco-menu-container,
+html .monaco-workbench .monaco-menu-container .monaco-scrollable-element,
+html .context-view .monaco-menu-container,
+html .context-view .monaco-menu-container .monaco-scrollable-element,
+html .monaco-workbench .monaco-hover,
+html .monaco-workbench .editor-widget.suggest-widget {
+  border-radius: 8px;
+}
+html .monaco-workbench .quick-input-widget {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* Inside Strukt, the workbench's notifications show as Strukt's notices beside the editor
+   (notices.ts), so its own toasts and center stay hidden. Opened on its own, they show. */
+html.strukt-hosted .monaco-workbench .notifications-toasts,
+html.strukt-hosted .monaco-workbench .notifications-center {
+  display: none !important;
+}

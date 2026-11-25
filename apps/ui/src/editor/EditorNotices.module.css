@@ -1,0 +1,83 @@
+/* The workbench's notices, in the look of Strukt's own (Work's toast, the app's cards). */
+.stack {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s-3);
+  width: min(420px, 60vw);
+  pointer-events: auto;
+}
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line-3);
+  border-radius: 10px;
+  padding: 10px 8px 10px 14px;
+  box-shadow: var(--shadow-pop);
+  color: var(--fg-hi);
+  font-size: var(--t-body);
+  animation: rise var(--d-base) var(--ease);
+}
+.notice > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--blue-tx);
+}
+.notice[data-severity='warning'] > svg {
+  color: var(--yellow-tx);
+}
+.notice[data-severity='error'] > svg {
+  color: var(--red-tx);
+}
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  overflow-wrap: anywhere;
+}
+.source {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice,
+  .spin {
+    animation: none;
+  }
+}

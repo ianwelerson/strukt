@@ -1,0 +1,140 @@
+{
+  "viewer": {
+    "id": "usr-1",
+    "name": "Dev Example",
+    "email": "dev@example.invalid"
+  },
+  "teams": {
+    "team-hbr": {
+      "key": "HBR",
+      "states": [
+        {
+          "id": "s-backlog",
+          "name": "Backlog",
+          "type": "backlog",
+          "position": 0
+        },
+        {
+          "id": "s-todo",
+          "name": "Todo",
+          "type": "unstarted",
+          "position": 1
+        },
+        {
+          "id": "s-progress",
+          "name": "In Progress",
+          "type": "started",
+          "position": 2
+        },
+        {
+          "id": "s-review",
+          "name": "In Review",
+          "type": "started",
+          "position": 3
+        },
+        {
+          "id": "s-done",
+          "name": "Done",
+          "type": "completed",
+          "position": 4
+        },
+        {
+          "id": "s-canceled",
+          "name": "Canceled",
+          "type": "canceled",
+          "position": 5
+        }
+      ]
+    }
+  },
+  "issues": [
+    {
+      "id": "iss-12",
+      "identifier": "HBR-12",
+      "title": "Rate limit the export endpoint",
+      "url": "https://linear.app/harbor/issue/HBR-12/rate-limit-the-export-endpoint",
+      "estimate": 3,
+      "updatedAt": "2026-11-04T09:00:00.000Z",
+      "stateId": "s-progress",
+      "team": "team-hbr",
+      "parent": null,
+      "labels": ["api"],
+      "description": "Limit exports to 10 per minute per workspace.",
+      "comments": [
+        {
+          "id": "c-1",
+          "body": "Use the shared limiter.",
+          "createdAt": "2026-11-03T10:00:00.000Z",
+          "user": {
+            "name": "Lead"
+          }
+        }
+      ],
+      "assigned": true,
+      "priority": 2,
+      "priorityLabel": "High",
+      "project": {
+        "id": "proj-launch",
+        "name": "Public launch"
+      }
+    },
+    {
+      "id": "iss-14",
+      "identifier": "HBR-14",
+      "title": "Waitlist export as CSV",
+      "url": "https://linear.app/harbor/issue/HBR-14/waitlist-export-as-csv",
+      "estimate": 5,
+      "updatedAt": "2026-11-04T10:00:00.000Z",
+      "stateId": "s-todo",
+      "team": "team-hbr",
+      "parent": "HBR-10",
+      "labels": [],
+      "description": "",
+      "comments": [],
+      "assigned": true,
+      "priority": 1,
+      "priorityLabel": "Urgent"
+    },
+    {
+      "id": "iss-15",
+      "identifier": "HBR-15",
+      "title": "Empty state for the prospects list",
+      "url": "https://linear.app/harbor/issue/HBR-15/empty-state",
+      "estimate": null,
+      "updatedAt": "2026-11-02T10:00:00.000Z",
+      "stateId": "s-backlog",
+      "team": "team-hbr",
+      "parent": null,
+      "labels": ["web", "design"],
+      "description": "",
+      "comments": [],
+      "assigned": true,
+      "priority": 0,
+      "priorityLabel": "No priority"
+    },
+    {
+      "id": "iss-10",
+      "identifier": "HBR-10",
+      "title": "Waitlist",
+      "url": "https://linear.app/harbor/issue/HBR-10/waitlist",
+      "estimate": null,
+      "updatedAt": "2026-10-20T10:00:00.000Z",
+      "stateId": "s-progress",
+      "team": "team-hbr",
+      "parent": null,
+      "labels": [],
+      "description": "The waitlist epic.",
+      "comments": [],
+      "assigned": false,
+      "priority": 4,
+      "priorityLabel": "Low"
+    }
+  ],
+  "relations": [
+    {
+      "type": "blocks",
+      "from": "HBR-12",
+      "to": "HBR-14"
+    }
+  ]
+}

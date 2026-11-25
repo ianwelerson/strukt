@@ -1,0 +1,108 @@
+# Takes a published release's files to the downloads site, so the website always offers the
+# newest version without a change of its own (docs/releasing.md#the-website-follows-by-itself).
+#
+# OFF FOR NOW (ADR 0037): a published release no longer starts this. `pnpm release:local` runs the
+# same upload from the owner's Mac. It still runs by hand from Actions › Downloads, and when
+# release.yml calls it.
+#
+# When on, it runs for every published release:
+#   - a test version that published itself: release.yml calls this after its checks pass;
+#   - a release a person publishes (a stable version, or a draft from a branch): its `release`
+#     event starts this;
+#   - by hand from Actions › Downloads, for a tag, to send a release again.
+#
+# The files come from the GitHub release, so only what passed release.yml's checks goes out.
+# THE HOOK: the "Upload to the downloads site" step is where the R2 upload and the writing of
+# releases.json plug in. Until then it lists what it would upload and succeeds.
+name: Downloads
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: 'The release tag, like v0.9.1-alpha.1'
+        required: true
+        type: string
+  # Off for now (ADR 0037): `pnpm release:local` uploads each release itself. Put this back with
+  # release.yml's tag trigger to turn GitHub builds back on.
+  # release:
+  #   types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The release tag to send again, like v0.9.1-alpha.1'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  # One upload at a time: releases.json is written last and must end up naming the newest release.
+  group: downloads
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Upload
+    runs-on: ubuntu-latest
+    # The Cloudflare secrets will live in this environment.
+    environment: downloads
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: release
+        name: Read the release
+        run: |
+          if ! info="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease)"; then
+            echo "::error::There is no release $TAG."
+            exit 1
+          fi
+          if [ "$(jq -r .isDraft <<< "$info")" = true ]; then
+            echo "::error::$TAG is still a draft. Publish it first."
+            exit 1
+          fi
+          version="${TAG#v}"
+          if [ "$(jq -r .isPrerelease <<< "$info")" = true ]; then channel=alpha; else channel=stable; fi
+          {
+            echo "version=$version"
+            echo "channel=$channel"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Download the release's files
+        run: |
+          rm -rf dist
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dist \
+            --pattern '*.dmg' --pattern '*.zip' --pattern 'SHA256SUMS.txt'
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+
+      # THE HOOK: the R2 upload (infra/downloads/scripts/upload.ts, docs/releasing.md). It gets:
+      #   dist/                     both DMGs, both ZIPs and SHA256SUMS.txt, checksums verified
+      #   VERSION, TAG, CHANNEL     0.9.1-alpha.1, v0.9.1-alpha.1, alpha or stable
+      # It uploads the files first and writes the channel manifests (what releases.json is built
+      # from) last, so no Mac is offered a file that isn't there yet. Re-running it is a no-op.
+      # It hashes each file again and checks it against SHA256SUMS.txt. The manifests keep each
+      # ZIP's SHA-256 and size, which unsigned test builds check their updates with (ADR 0025).
+      # In the `downloads` environment: R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY as secrets (an R2
+      # token with Object Read & Write on the `strukt` bucket only), and R2_ACCOUNT_ID as a variable
+      # or a secret (the account id isn't secret).
+      - name: Upload to the downloads site
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          CHANNEL: ${{ steps.release.outputs.channel }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID || vars.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          if [ -z "$R2_ACCOUNT_ID" ] || [ -z "$R2_ACCESS_KEY_ID" ] || [ -z "$R2_SECRET_ACCESS_KEY" ]; then
+            echo "::notice::No R2 credentials in the downloads environment: $TAG ($CHANNEL) stays on GitHub only. It would upload:"
+            ls -l dist
+            exit 0
+          fi
+          info="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body,publishedAt)"
+          jq -r .body <<< "$info" > "$RUNNER_TEMP/notes.md"
+          npx --yes tsx@4.23.15 infra/downloads/scripts/upload.ts --version "$VERSION" --channel "$CHANNEL" \
+            --dir dist --notes-file "$RUNNER_TEMP/notes.md" --date "$(jq -r .publishedAt <<< "$info")"

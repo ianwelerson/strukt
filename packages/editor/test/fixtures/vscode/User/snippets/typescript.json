@@ -1,0 +1,4 @@
+{
+  // A user snippet.
+  "Log": { "prefix": "log", "body": ["console.log($1);"], "description": "Log to the console" }
+}

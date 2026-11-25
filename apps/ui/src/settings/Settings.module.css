@@ -1,0 +1,146 @@
+/* Settings › Editor and the import from VS Code. Values from the mock's .req rows; colors are tokens. */
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.desc {
+  margin: 0;
+  color: var(--fg-lo);
+}
+.desc code,
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  color: var(--fg);
+}
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+  color: var(--fg-lo);
+}
+.warn {
+  margin: 0;
+  color: var(--yellow-tx);
+}
+.error {
+  margin: 0;
+  color: var(--red-tx);
+}
+.reqs {
+  overflow: hidden;
+  padding: 0;
+}
+.req {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  padding: var(--s-4) 16px;
+  border-top: 1px solid var(--line);
+}
+.req:first-child {
+  border-top: 0;
+}
+.rq {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: var(--t-label);
+  font-weight: 700;
+}
+.ok {
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+  color: var(--green-tx);
+}
+.warn.rq {
+  background: color-mix(in srgb, var(--yellow) 14%, transparent);
+  color: var(--yellow-tx);
+}
+.off {
+  background: var(--well);
+  color: var(--fg-lo);
+}
+.rqt {
+  flex: 1;
+  min-width: 0;
+}
+.rqt b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.rqt small {
+  display: block;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  overflow-wrap: anywhere;
+}
+.check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.checkGap {
+  flex: none;
+  width: 16px;
+}
+.exts {
+  max-height: 240px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+.ext {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-3) 14px;
+  border-top: 1px solid var(--line);
+}
+.ext:first-child {
+  border-top: 0;
+}
+.extName {
+  flex: 1;
+  min-width: 0;
+}
+.extName b {
+  display: block;
+  overflow: hidden;
+  color: var(--fg);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.extName small {
+  display: block;
+  color: var(--fg-lo);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+}
+.extState {
+  flex: none;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.extMissing {
+  color: var(--yellow-tx);
+}
+.value {
+  color: var(--fg);
+}
+
+/* A checkbox in place of a row's 22 px mark keeps the text lined up. */
+.req > .check {
+  margin: 0 3px;
+}

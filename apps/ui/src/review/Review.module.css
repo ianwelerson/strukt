@@ -1,0 +1,343 @@
+/* The review cards of the space Overview: the strip, key-value rows, notes and actions. */
+/* Now, Waits on and Next, side by side. Stacked in a narrow window. */
+/* Now, waits on, next: three columns split by lines, inside their card with no box of their own. */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+.strip > div {
+  padding: 2px 14px;
+  min-width: 0;
+}
+.strip > div:first-child {
+  padding-left: 0;
+}
+.strip > div + div {
+  border-left: 1px solid var(--line);
+}
+.strip dt {
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.strip dd {
+  margin: 4px 0 0;
+  color: var(--fg-hi);
+  font-size: var(--t-body);
+}
+/* Stacked in a narrow window and in the side panel, where three columns would break words. */
+.stripBox {
+  container-type: inline-size;
+}
+@media (max-width: 860px) {
+  .strip {
+    grid-template-columns: 1fr;
+  }
+  .strip > div {
+    padding: 8px 0;
+  }
+  .strip > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+@container (max-width: 440px) {
+  .strip {
+    grid-template-columns: 1fr;
+  }
+  .strip > div {
+    padding: 8px 0;
+  }
+  .strip > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+.body {
+  padding: 4px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  font-size: var(--t-body);
+  margin: 0;
+}
+.kv dt {
+  color: var(--fg-lo);
+}
+.kv dd {
+  margin: 0;
+  color: var(--fg-hi);
+  font: var(--t-meta) / 19.5px var(--font-mono);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kv dd.ui {
+  font-family: var(--font-ui);
+  font-size: var(--t-body);
+}
+.kv a {
+  color: var(--blue-tx);
+  text-decoration: none;
+}
+.kv a:hover {
+  text-decoration: underline;
+}
+.mut {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  margin: 0;
+}
+.ok {
+  color: var(--green-tx);
+  font-size: var(--t-body);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.banner {
+  border: 1px solid var(--tint-yellow-line);
+  background: var(--tint-yellow);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: var(--t-meta);
+  color: var(--fg);
+}
+.banner .note {
+  margin: 0;
+}
+/* A link inside a note, like the mock's inline links: plain text in the accent color. */
+.link {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue-tx);
+  font: inherit;
+  cursor: pointer;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.error {
+  border: 1px solid var(--tint-red-line);
+  background: var(--tint-red);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: var(--t-meta);
+  color: var(--fg);
+}
+.tail {
+  margin: 0;
+  max-height: 120px;
+  overflow: auto;
+  font: var(--t-label) / 1.5 var(--font-mono);
+  color: var(--fg-lo);
+  white-space: pre-wrap;
+}
+
+/* Open a draft PR, from the mock's dialog with .aqgrid fields and the .chk checkbox. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--t-label);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.field {
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  padding: 7px 11px;
+  min-width: 0;
+}
+.field small {
+  display: block;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.field b {
+  font-weight: 500;
+  color: var(--fg-hi);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--t-body);
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.check input {
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
+.check b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 500;
+  font-size: var(--t-body);
+}
+.check small {
+  display: block;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--tint-yellow-line);
+  background: var(--tint-yellow);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: var(--t-body);
+  color: var(--fg);
+}
+.hint > span:first-child {
+  color: var(--yellow-tx);
+  display: inline-flex;
+}
+.hint > span:nth-child(2) {
+  flex: 1;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.foot .left {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+}
+/* One action under a section: as wide as the section, like the mock's buttons in .info-b. */
+/* A card's actions: a row of buttons at their own width, wrapping when the card is narrow. */
+.fill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The space's earlier PRs, under this round's: one quiet row each. */
+.earlier {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.earlier h3 {
+  margin: 0;
+}
+.earlier ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.earlier li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+}
+.earlier a {
+  color: var(--fg);
+  text-decoration: none;
+  font-size: var(--t-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.earlier a b {
+  color: var(--blue-tx);
+  font-weight: 500;
+}
+.earlier a:hover {
+  text-decoration: underline;
+}
+.earlier li > .mut {
+  white-space: nowrap;
+}
+
+/* Three facts in one row (Start a new PR). */
+.grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* Mark ready's confirm: what still stands in the way, in a box tinted all round. */
+.unmet {
+  padding: 10px 12px;
+  border-radius: var(--r-menu);
+  background: var(--tint-yellow);
+  box-shadow: inset 0 0 0 1px var(--tint-yellow-line);
+  font-size: var(--t-meta);
+  color: var(--fg);
+}
+.unmet b {
+  color: var(--yellow-tx);
+  font-weight: 600;
+}
+.unmet ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+/* A gated action's reason, beside it in the bar (Window v3). */
+.gate {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  max-width: 240px;
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `spaces` ADD `priority` integer DEFAULT false NOT NULL;

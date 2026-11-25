@@ -1,0 +1,16 @@
+gh version 2.102.0 (2026-09-30)
+--- gh -R o/r pr merge --help
+Merge a pull request on GitHub.
+
+--- gh pr -R o/r merge --help
+Merge a pull request on GitHub.
+
+--- gh alias set m 'pr merge'
+X Could not create alias m: name already taken, use the --clobber flag to overwrite it
+--- gh m --help
+Merge a pull request on GitHub.
+
+--- gh api --help (@file)
+35:- if the value starts with `@`, the rest of the value is interpreted as a
+66:  -F, --field key=value          Add a typed parameter in key=value format (use "@<path>" or "@-" to read value from file or stdin)
+92:  $ gh api gists -F 'files[myfile.txt][content]=@myfile.txt'

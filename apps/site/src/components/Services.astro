@@ -1,0 +1,40 @@
+---
+// The Ready services, from the same list as the user guide's services page
+// (packages/shared/src/services.ts, through ../services.ts), each with its own logo.
+import { SERVICE_STATUS_LABELS } from '@strukt/shared/services';
+import { logoOf, siteServices } from '../services';
+---
+<ul class="services">
+  {siteServices.map((s) => {
+    const logo = logoOf(s.id);
+    return (
+      <li class:list={['svc', s.status]} data-service={s.id} data-status={s.status}>
+        <span class="logo" aria-hidden="true">
+          {logo ? (
+            <svg viewBox="0 0 24 24"><path d={logo.path} /></svg>
+          ) : (
+            s.mark
+          )}
+        </span>
+        <span class="who">
+          <span class="nm">{s.name}</span>
+          {s.via && <span class="via">{s.via}</span>}
+        </span>
+        <span class="st">{SERVICE_STATUS_LABELS[s.status]}</span>
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .services { list-style: none; margin: 32px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1040px; }
+  .svc { display: flex; align-items: center; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--tile); }
+  .logo { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); color: var(--hi); font: 600 13px/1 var(--mono); }
+  .logo svg { width: 22px; height: 22px; fill: currentColor; }
+  .who { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .nm { color: var(--hi); font-size: 17px; font-weight: 600; line-height: 1.25; }
+  .via { color: var(--lo); font-size: 14px; line-height: 1.35; }
+  .st { flex: none; font: 12.5px/1 var(--mono); padding: 5px 8px; border-radius: 6px; background: var(--amber); color: var(--ink); white-space: nowrap; }
+  @media (max-width: 1100px) { .services { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .services { grid-template-columns: minmax(0, 1fr); } }
+</style>

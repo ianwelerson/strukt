@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code Review</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#61afef}a:hover{color:#8cc4f4}
+.ph{width:390px;height:844px;background:#16191d;color:#b4bac5;font:15px/1.45 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.top{padding:52px 20px 4px}
+h1{margin:0;font-size:30px;font-weight:700;color:#e1e4ea}
+.sub{font-size:13px;color:#8a92a0;margin:2px 0 10px}
+.list{flex:1;overflow:hidden;padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.pr{background:#1c1f24;border:1px solid #34383e;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.hd{display:flex;align-items:center;gap:8px;font-size:13px;color:#8a92a0}
+.ti{margin:0;color:#e1e4ea;font-weight:600;font-size:16px}
+.ai{margin:0;font-size:14px}
+.facts{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+.f{display:inline-flex;align-items:center;gap:5px}
+.ok{color:#98c379}.warn{color:#e5c07b}.bad{color:#e06c75}
+.acts{display:flex;gap:8px}
+.b{height:36px;padding:0 14px;border-radius:9px;border:1px solid #4b5058;background:#23272e;color:#e1e4ea;font:600 14px/1 -apple-system,system-ui,sans-serif}
+.note{font-size:13px;color:#8a92a0;text-align:center;margin:4px 0 0}
+.tabs{display:flex;border-top:1px solid #34383e;background:#121417;padding:8px 0 30px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:#8a92a0;position:relative;text-decoration:none}
+.tab.on{color:#528bff}
+.badge{position:absolute;top:-4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:#e06c75;color:#121417;font:700 11.5px/18px -apple-system,system-ui,sans-serif;text-align:center}
+</style>
+</helmet>
+<div class="ph">
+  <div class="top">
+    <h1>Reviews</h1>
+    <p class="sub">3 PRs wait for your review</p>
+  </div>
+  <div class="list">
+    <div class="pr">
+      <div class="hd">acme/api #151 by a teammate</div>
+      <p class="ti">Cache tenant settings in memory</p>
+      <p class="ai">AI pre-review: 2 things to check. The cache never expires after a settings change, and one test mocks the clock wrong.</p>
+      <div class="facts"><span class="f ok">Checks passed</span><span class="f">+212 −40</span><span class="f warn">2 to check</span></div>
+      <div class="acts"><button class="b">Read the review</button><button class="b">Ask the AI</button></div>
+    </div>
+    <div class="pr">
+      <div class="hd">acme/web #318 by a teammate</div>
+      <p class="ti">New empty state for invoices</p>
+      <p class="ai">AI pre-review: looks good. Copy and layout only.</p>
+      <div class="facts"><span class="f ok">Checks passed</span><span class="f">+64 −12</span></div>
+      <div class="acts"><button class="b">Read the review</button></div>
+    </div>
+    <div class="pr">
+      <div class="hd">acme/api #149 by a teammate</div>
+      <p class="ti">Drop the legacy export job</p>
+      <p class="ai">AI pre-review running.</p>
+      <div class="facts"><span class="f bad">1 check failed</span><span class="f">+8 −430</span></div>
+    </div>
+    <p class="note">Approve, request changes and merge on your Mac.</p>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a class="tab" href="PhoneInbox.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"></path><path d="M5 5h14l2 8v6H3v-6z"></path></svg>Inbox<span class="badge">3</span></a>
+    <a class="tab" href="PhoneSpaces.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="3" width="8" height="8" rx="2"></rect><rect x="3" y="13" width="8" height="8" rx="2"></rect><rect x="13" y="13" width="8" height="8" rx="2"></rect></svg>Spaces</a>
+    <a class="tab" href="PhoneUpNext.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"></path><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></svg>Up next</a>
+    <a class="tab" href="PhoneHome.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>Home</a>
+    <a class="tab on" href="PhoneReview.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle><path d="M6 8.5v7M18 15.5V9a3 3 0 0 0-3-3h-4"></path><path d="m13 4-2 2 2 2"></path></svg>Reviews</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

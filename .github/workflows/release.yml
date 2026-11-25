@@ -1,0 +1,350 @@
+# Builds the desktop app for Apple silicon Macs (ADR 0060: no Intel build), checks what it built,
+# and attaches the DMG, the ZIP (what updates install from) and their checksums to a GitHub release.
+#
+#   1. Version: works out the version and stops early when its release is already published.
+#   2. Build: builds the DMG and ZIP, then mounts the DMG and checks the app inside
+#      (tooling/scripts/check-build.mjs): the version, the signature when signing is on, and that
+#      the app opens and its engine answers. A build that fails a check uploads nothing.
+#   3. Release: only when the build passes. A draft release gets the files and the changelog notes.
+#      A test version (0.9.1-alpha.1) built from its tag then publishes itself as a prerelease. A
+#      stable version (0.9.1), or any build of a branch, stays a draft for a person to publish.
+#   4. Downloads: after a release publishes itself, .github/workflows/downloads.yml takes its
+#      files to the website. A release a person publishes starts that workflow on its own.
+#
+# A tag `v0.9.1-alpha.1` runs this, pushed by `pnpm release` or by the Start a release workflow.
+# Every step is safe to re-run: a draft is filled again, a published release is never changed.
+#
+# Signing is optional (D19.1). Without the secrets below it builds unsigned test builds, which
+# testers allow once in System Settings › Privacy & Security, and updates stay off in them. Adding
+# the secrets to the `release` environment turns on signing, notarization and updates; nothing
+# else changes. See docs/releasing.md.
+#
+#   APPLE_CERTIFICATE_P12        the Developer ID Application certificate and key, .p12, base64
+#   APPLE_CERTIFICATE_PASSWORD   its export password
+#   Notarization, either an App Store Connect API key:
+#     APPLE_API_KEY              the .p8 file's contents
+#     APPLE_API_KEY_ID, APPLE_API_ISSUER
+#   or an Apple ID:
+#     APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
+#
+# OFF FOR NOW (ADR 0037): releases are built on the owner's Mac with `pnpm release:local`, which
+# runs this workflow's checks (tooling/scripts/check-make.mjs) and publishes the release itself.
+# A pushed tag no longer starts this workflow. It still runs by hand from Actions › Release. To
+# turn GitHub builds back on, put back the `push: tags: ['v*']` trigger below and the one in
+# downloads.yml, and remove the Off step in release-start.yml.
+name: Release
+
+on:
+  # push:
+  #   tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build, like 0.5.0-test.1 (empty: 0.0.0-test.<run number>)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - id: v
+        name: Work out the version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          if [ "$REF_TYPE" = tag ]; then
+            version="${REF_NAME#v}"
+          elif [ -n "$INPUT_VERSION" ]; then
+            version="${INPUT_VERSION#v}"
+          else
+            version="0.0.0-test.$RUN_NUMBER"
+          fi
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::$version is not a version like 0.5.0 or 0.5.0-test.1."
+            exit 1
+          fi
+          case "$version" in *-*) prerelease=true ;; *) prerelease=false ;; esac
+          # A test version publishes itself, but only when this run builds its tag: a test build of
+          # a branch has no tag yet, and publishing it would create one there.
+          publish=false
+          if [ "$prerelease" = true ] && [ "$REF_TYPE" = tag ]; then publish=true; fi
+          # A published release is never changed: stop before spending an hour of Mac runners.
+          if draft="$(gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2> /dev/null)" \
+            && [ "$draft" != true ]; then
+            echo "::error::v$version is already published. Release a new version instead."
+            exit 1
+          fi
+          {
+            echo "version=$version"
+            echo "tag=v$version"
+            echo "prerelease=$prerelease"
+            echo "publish=$publish"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build (${{ matrix.arch }})
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    # Signing secrets live only in this protected environment.
+    environment: release
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      # The commit the app, the daemon and the CLI report, for the version handshake.
+      STRUKT_BUILD_ID: ${{ github.sha }}
+      # Where a signed build looks for updates (update.electronjs.org reads this repo's releases).
+      STRUKT_UPDATE_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/electron
+          key: electron-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      # The engine helper's pinned Node (apps/desktop/src/build/engineHelper.ts), checked by sha256.
+      - uses: actions/cache@v4
+        with:
+          path: apps/desktop/node_modules/.cache/strukt-engine
+          key: strukt-engine-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/src/build/engineHelper.ts') }}
+      - run: pnpm install --frozen-lockfile
+      - name: Native addon
+        run: pnpm --filter @strukt/native-darwin build:native
+      - name: Set the version
+        working-directory: apps/desktop
+        run: npm pkg set version="$VERSION"
+
+      - name: Signing certificate
+        env:
+          P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          if [ -z "$P12" ]; then
+            echo "::notice::No signing certificate: this is an unsigned test build, and updates stay off in it."
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/strukt-signing.keychain-db"
+          password="$(openssl rand -hex 24)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/developer-id.p12"
+          security import "$RUNNER_TEMP/developer-id.p12" -k "$keychain" -P "$P12_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/security
+          rm -f "$RUNNER_TEMP/developer-id.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          # shellcheck disable=SC2046
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identity="$(security find-identity -v -p codesigning "$keychain" \
+            | sed -n 's/.*"\(Developer ID Application: .*\)"$/\1/p' | head -n 1)"
+          if [ -z "$identity" ]; then
+            echo "::error::The certificate holds no Developer ID Application identity."
+            exit 1
+          fi
+          {
+            echo "APPLE_SIGNING_IDENTITY=$identity"
+            echo "APPLE_KEYCHAIN=$keychain"
+          } >> "$GITHUB_ENV"
+
+      - name: Notarization key
+        env:
+          API_KEY: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          if [ -n "$API_KEY" ]; then
+            printf '%s' "$API_KEY" > "$RUNNER_TEMP/notary-key.p8"
+            echo "APPLE_API_KEY=$RUNNER_TEMP/notary-key.p8" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build the DMG and ZIP
+        env:
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: pnpm --filter @strukt/desktop make
+
+      - name: Sign, notarize and staple the DMG
+        if: env.APPLE_SIGNING_IDENTITY != ''
+        env:
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          app="$(find apps/desktop/out -maxdepth 2 -name 'Strukt.app' -type d | head -n 1)"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          if [ -n "${APPLE_API_KEY:-}" ] && [ -n "$APPLE_API_KEY_ID" ] && [ -n "$APPLE_API_ISSUER" ]; then
+            notary=(--key "$APPLE_API_KEY" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER")
+          elif [ -n "$APPLE_ID" ] && [ -n "$APPLE_APP_SPECIFIC_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; then
+            notary=(--apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID")
+          else
+            echo "::warning::Signed but not notarized: testers still allow it once in Privacy & Security."
+            exit 0
+          fi
+          spctl --assess --type execute --verbose=2 "$app"
+          find apps/desktop/out/make -name '*.dmg' -print0 | while IFS= read -r -d '' dmg; do
+            codesign --sign "$APPLE_SIGNING_IDENTITY" --keychain "$APPLE_KEYCHAIN" --timestamp "$dmg"
+            xcrun notarytool submit "$dmg" "${notary[@]}" --wait
+            xcrun stapler staple "$dmg"
+          done
+          echo "STRUKT_NOTARIZED=1" >> "$GITHUB_ENV"
+
+      # The DMG people download, checked the way they get it, and the ZIP updates install from
+      # (tooling/scripts/check-make.mjs, which `pnpm release:local` runs too). A failure here stops
+      # the job before anything is uploaded, so the release job never runs.
+      - name: Check the DMG and ZIP
+        run: |
+          signed=no; if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then signed=yes; fi
+          notarized=no; if [ "${STRUKT_NOTARIZED:-}" = 1 ]; then notarized=yes; fi
+          node tooling/scripts/check-make.mjs apps/desktop/out/make --arch "${{ matrix.arch }}" \
+            --version "$VERSION" --build "$STRUKT_BUILD_ID" --signed "$signed" --notarized "$notarized"
+
+      - name: Note whether this build is signed
+        run: |
+          mkdir -p dist
+          if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then echo signed; else echo unsigned; fi \
+            > "dist/signing-${{ matrix.arch }}.txt"
+          find apps/desktop/out/make -type f \( -name '*.dmg' -o -name '*.zip' \) -exec cp {} dist/ \;
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strukt-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
+          # Only the publish job needs these. The release keeps its own copy, so a short
+          # life keeps Actions storage free for the next release.
+          retention-days: 3
+
+      - name: Remove the signing keychain
+        if: always()
+        run: |
+          if [ -n "${APPLE_KEYCHAIN:-}" ]; then security delete-keychain "$APPLE_KEYCHAIN" || true; fi
+          rm -f "$RUNNER_TEMP/notary-key.p8"
+
+  release:
+    name: Release
+    # The build passed every check, or this never runs.
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.version.outputs.tag }}
+      VERSION: ${{ needs.version.outputs.version }}
+      PRERELEASE: ${{ needs.version.outputs.prerelease }}
+      PUBLISH: ${{ needs.version.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .nvmrc
+            CHANGELOG.md
+            tooling/scripts/release-notes.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: strukt-*
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum -- *.dmg *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Attach to a draft release
+        run: |
+          if grep -qx unsigned dist/signing-*.txt; then
+            intro="Unsigned test build of Strukt $VERSION. macOS blocks it the first time: open it, then choose Open Anyway in System Settings › Privacy & Security. Checksums are in SHA256SUMS.txt."
+          else
+            intro="Strukt $VERSION, signed and notarized. Checksums are in SHA256SUMS.txt."
+          fi
+          # The version's section of CHANGELOG.md: `## 0.5.0-test.1`, else `## 0.5.0`, else Unreleased.
+          # Then the tested services' checks, from the tag's message (pnpm release writes them
+          # there). release-notes.mjs warns when one failed or wasn't checked. Never a reason to stop.
+          message="$RUNNER_TEMP/tag-message.txt"
+          : > "$message"
+          object="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.type + " " + .object.sha' 2> /dev/null || true)"
+          if [ "${object%% *}" = tag ]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/tags/${object#* }" --jq .message > "$message" 2> /dev/null || true
+          fi
+          changes="$(node tooling/scripts/release-notes.mjs "$VERSION" --tag-message "$message")"
+          printf '%s\n\n%s\n' "$intro" "$changes" > "$RUNNER_TEMP/notes.md"
+          assets=(dist/*.dmg dist/*.zip dist/SHA256SUMS.txt)
+          if draft="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2> /dev/null)"; then
+            if [ "$draft" != true ]; then
+              echo "::error::$TAG is already published. This workflow only fills drafts."
+              exit 1
+            fi
+            # A re-run: the same draft gets this run's files and notes.
+            gh release upload "$TAG" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --repo "$GITHUB_REPOSITORY"
+          else
+            flags=(--draft --title "Strukt $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --target "$GITHUB_SHA")
+            if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
+            gh release create "$TAG" "${assets[@]}" "${flags[@]}" --repo "$GITHUB_REPOSITORY"
+          fi
+
+      - id: publish
+        name: Publish a test version
+        run: |
+          if [ "$PUBLISH" != true ]; then
+            if [ "$PRERELEASE" = true ]; then
+              echo "::notice::$TAG is a test build of a branch. It stays a draft: publish it by hand, or release it from main with Start a release."
+            else
+              echo "::notice::$TAG is a stable version. It waits as a draft: check it, then publish it in Releases."
+            fi
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh release edit "$TAG" --draft=false --prerelease --latest=false --repo "$GITHUB_REPOSITORY"
+          echo "::notice::Published $TAG as a prerelease."
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+  # The website follows by itself: a release that published itself goes to the downloads site
+  # here. A release a person publishes starts downloads.yml through its `release` event instead
+  # (a release published by this workflow's token starts no other workflow, so it is called here).
+  downloads:
+    name: Downloads
+    needs: [version, release]
+    if: needs.release.outputs.published == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/downloads.yml
+    with:
+      tag: ${{ needs.version.outputs.tag }}
+    secrets: inherit

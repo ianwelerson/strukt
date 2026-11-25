@@ -1,0 +1,485 @@
+/* Settings › Connections: MCP servers, recommendations and Discover. Values from the mock. */
+
+/* A server's settings: a secret to replace or add, with its button. */
+.envRow3 {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.envRow3 code {
+  font-size: var(--t-meta);
+  overflow-wrap: anywhere;
+}
+/* Sign in through the browser, with the link to copy while it waits. */
+.signIn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.signWait {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: stretch;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+}
+.signActs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.signRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.signRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.signLink {
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: var(--s-7);
+}
+.secTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  margin: 0 0 10px;
+}
+.secTitle h3 {
+  margin: 0;
+  white-space: nowrap;
+  font-size: var(--t-section);
+  font-weight: 600;
+  color: var(--fg-hi);
+}
+.n {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.r {
+  margin-left: auto;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A section's own add button: after the note on the right, or at the end on its own. Its right
+   edge is the cards' right edge, at any width. */
+.act,
+.actEnd {
+  display: inline-flex;
+  align-self: center;
+  flex: none;
+}
+.actEnd {
+  margin-left: auto;
+}
+.maprow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg);
+  min-width: 0;
+}
+.maprow span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ok {
+  color: var(--green-tx);
+}
+.no {
+  color: var(--fg-lo);
+}
+.lo {
+  color: var(--fg-lo);
+}
+.warn {
+  color: var(--yellow-tx);
+}
+.cardText {
+  margin: 0;
+  font-size: var(--t-body);
+  color: var(--fg-lo);
+}
+.recbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 12px 16px;
+}
+.recbox + .recbox {
+  margin-top: 8px;
+}
+.recMain {
+  flex: 1;
+  min-width: 0;
+}
+.recMain b {
+  color: var(--fg-hi);
+}
+.recMain div {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.searchRow {
+  display: flex;
+  margin-bottom: 12px;
+}
+.reg {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--panel);
+}
+.rr2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  align-items: start;
+}
+.rr2:first-child {
+  border-top: 0;
+}
+.rr2 b {
+  font: 600 var(--t-body) var(--font-mono);
+  color: var(--fg-hi);
+  overflow-wrap: anywhere;
+}
+.rr2 small {
+  display: block;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  margin: 2px 0 4px;
+}
+.rr2 code {
+  font-size: var(--t-label);
+}
+.meta {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+}
+.sel {
+  height: 26px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line-2);
+  background: var(--well);
+  color: var(--fg);
+  font-size: var(--t-meta);
+  padding: 0 6px;
+}
+.note {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  margin: 8px 0 0;
+}
+.empty {
+  font-size: var(--t-body);
+  color: var(--fg-lo);
+  margin: 0;
+}
+
+/* dialogs */
+.cmd {
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg-hi);
+  background: var(--input);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+.dlg {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.envRow {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.envRow code {
+  font-size: var(--t-meta);
+  overflow-wrap: anywhere;
+}
+.warnings {
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.warnings li + li {
+  margin-top: 2px;
+}
+.mapGrid {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 220px;
+  gap: 8px 10px;
+  align-items: center;
+  font-size: var(--t-body);
+}
+.mapGrid code {
+  grid-column: 2 / 4;
+  font-size: var(--t-label);
+  color: var(--fg-lo);
+  margin-top: -4px;
+  overflow-wrap: anywhere;
+}
+.formRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tools {
+  display: flex;
+  flex-direction: column;
+}
+/* A tool's name with what it may do beside it. */
+.toolHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: 2px;
+}
+.tools div {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.tools div:first-child {
+  border-top: 0;
+}
+.tools b {
+  font: 500 var(--t-body) var(--font-mono);
+  color: var(--fg-hi);
+}
+.tools small {
+  display: block;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.error {
+  color: var(--yellow-tx);
+  font-size: var(--t-meta);
+  margin: 0;
+}
+
+/* Discover: one row per registry server, the logo, what it is, what it's for and Connect. */
+.dr {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  padding: var(--s-4) var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.dr:first-child {
+  border-top: 0;
+}
+.drText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.drText b {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.drId {
+  overflow: hidden;
+  color: var(--fg-lo);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drDesc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.drRun {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  color: var(--fg-lo);
+  font-size: var(--t-label);
+}
+.drRun code {
+  overflow: hidden;
+  padding: 1px var(--s-2);
+  border-radius: var(--r-chip);
+  background: var(--well);
+  font-size: var(--t-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drSide {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+/* Experimental integrations: a section title that opens and closes (closed by default). */
+.secFold {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.secFold h3 {
+  margin: 0;
+  font-size: var(--t-section);
+  font-weight: 600;
+  color: var(--fg-hi);
+}
+.secFold:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: var(--r-chip);
+}
+.secChev {
+  flex: none;
+  color: var(--fg-lo);
+  transform: rotate(-90deg);
+  transition: transform var(--d-base) var(--ease);
+}
+.secFold[aria-expanded='true'] .secChev {
+  transform: none;
+}
+.secBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.secBody > p {
+  margin: 0;
+}
+.expRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+.expRow > div {
+  flex: 1;
+  min-width: 0;
+}
+.expRow b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.expRow small {
+  display: block;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.expGaps {
+  margin: 0;
+  padding-left: 16px;
+}
+.expGaps li + li {
+  margin-top: 2px;
+}
+.expConfirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.expConfirm ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.expConfirm p {
+  margin: 0;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.expHint {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+
+/* No official server among the matches: look on the service's website. */
+.lookupRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+/* A local agent's details, in its dialog. */
+.expKv {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+  font-size: var(--t-meta);
+}
+.expKv dt {
+  color: var(--fg-lo);
+}
+.expKv dd {
+  margin: 0;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}

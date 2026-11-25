@@ -1,0 +1,1657 @@
+/* AI panel, AI mode, Changes and the diff overlay. Values come from the mock; colors are tokens. */
+
+.conversation {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  position: relative;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  padding: var(--s-3) var(--s-8);
+  border-bottom: 1px solid var(--line);
+  min-height: 46px;
+  min-width: 0;
+  container: aitop / inline-size;
+}
+/* A narrow conversation: the buttons beside the chapter keep their icons, their names go to tooltips. */
+@container aitop (max-width: 600px) {
+  .top .btnText {
+    display: none;
+  }
+}
+.panel .top {
+  gap: var(--s-3);
+  height: 44px;
+  min-height: 44px;
+  padding: 0 var(--s-3) 0 var(--s-2);
+}
+.top .right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+}
+
+/* the chapter selector */
+.chsel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: var(--h-control);
+  min-width: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--fg-hi);
+  cursor: pointer;
+}
+.chsel:hover,
+.chsel[data-state='open'] {
+  background: var(--hover);
+}
+.chsel span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chsel svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--fg-lo);
+}
+
+/* the agent tabs over the side panel */
+/* The AI panel's tab row: the workbench's editor tabs (multiEditorTabsControl), in the tab
+   tokens the theme bridge reads from the same theme, so both rows match side by side. */
+.atabs {
+  position: relative;
+  display: flex;
+  background: var(--tab-row);
+  /* Tabs that don't fit scroll sideways (the wheel scrolls them), with no scroll bar. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.atabs > .atab {
+  flex: none;
+}
+/* The row's bottom line runs under every tab, the open one included, and the open tab's own
+   bottom edge (when the theme has one) draws over it: the workbench's tabsBorder and
+   activeBorder. */
+.atabs::after,
+.atab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+  z-index: 1;
+}
+.atab[aria-selected='true']::after {
+  background: var(--tab-on-edge);
+  z-index: 2;
+}
+.atab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 0 0 10px;
+  font-size: var(--t-body);
+  color: var(--tab-fg);
+  background: var(--tab);
+  border-right: 1px solid var(--line);
+  cursor: pointer;
+  user-select: none;
+}
+.atab:hover {
+  background: var(--tab-hover);
+}
+.atab[aria-selected='true'] {
+  color: var(--tab-on-fg);
+  background: var(--tab-on);
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.atabLabel {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The close button: always on the open tab, on hover on the others, as in the workbench. */
+.atabClose {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 0;
+  cursor: pointer;
+}
+.atabClose svg {
+  border-radius: 5px;
+  padding: 2px;
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+}
+.atab:hover .atabClose,
+.atab[aria-selected='true'] .atabClose,
+.atabClose:focus-visible {
+  opacity: 1;
+}
+.atabClose:hover svg {
+  background: var(--hover);
+}
+.atabPlus {
+  padding: 0 12px;
+  border: 0;
+  font: inherit;
+}
+.atabsFill {
+  flex: 1;
+  min-width: 12px;
+}
+/* An Ask tab dragged over another: the drop goes before it, as the workbench marks it. */
+.atabDrop {
+  background: var(--hover);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.atabsRight {
+  position: sticky;
+  right: 0;
+  background: var(--tab-row);
+  display: flex;
+  align-items: center;
+  padding-right: var(--s-3);
+}
+.askTabNote {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+/* AI mode with Ask tabs open: the tab row over the conversation */
+.aiColumn {
+  display: grid;
+  grid-template-rows: 40px minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+}
+/* attachments and @mentions waiting to go with the message */
+.attached {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.attachedChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  padding: 2px 4px 2px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-chip);
+  font-size: var(--t-meta);
+  color: var(--fg);
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+  white-space: nowrap;
+}
+.attachedChip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the next message the agent suggests (D22.4): a click puts it in the box */
+.nextChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+  min-width: 0;
+}
+.nextChip {
+  max-width: 100%;
+  min-width: 0;
+  /* Never stretch in a column or grid. */
+  width: fit-content;
+  white-space: nowrap;
+}
+.nextChip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* slash command suggestions, above the box */
+.suggest {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--s-3);
+  padding: 4px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-menu);
+  background: var(--panel);
+  max-height: 240px;
+  overflow-y: auto;
+}
+.suggestItem {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--r-chip);
+  background: none;
+  font: inherit;
+  font-size: var(--t-meta);
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+.suggestItem:hover,
+.suggestOn {
+  background: var(--hover);
+  color: var(--fg-hi);
+}
+.suggestItem code {
+  color: var(--fg-hi);
+}
+.suggestItem small {
+  margin-left: auto;
+  font-size: var(--t-label);
+  color: var(--fg-lo);
+}
+
+.msgs {
+  overflow-y: auto;
+  min-height: 0;
+  padding: var(--s-8) var(--s-8) var(--s-4);
+}
+.panel .msgs {
+  padding: var(--s-6);
+}
+.panel .msgsIn {
+  gap: 14px;
+}
+.msgsIn {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-7);
+}
+
+.user {
+  align-self: flex-end;
+  max-width: 82%;
+  background: var(--sel);
+  color: var(--fg-hi);
+  padding: 10px 14px;
+  border-radius: 14px 14px 4px 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.user small {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+/* your message with Edit beside it (D22.1) */
+.userWrap {
+  align-self: flex-end;
+  max-width: 82%;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.userWrap .user {
+  max-width: none;
+  min-width: 0;
+}
+.userEditBtn {
+  flex: none;
+  opacity: 0;
+  transition: opacity var(--d-fast) var(--ease);
+}
+.userWrap:hover .userEditBtn,
+.userEditBtn:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .userEditBtn {
+    opacity: 1;
+  }
+}
+.userEdit {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: 10px 12px;
+  border: 1px solid var(--accent-2);
+  border-radius: var(--r-card);
+  background: var(--input);
+}
+.userEdit textarea {
+  background: none;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  min-height: 56px;
+  font: inherit;
+  font-size: var(--t-body);
+  color: var(--fg-hi);
+}
+.userEditBar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.userEditBar span {
+  flex: 1;
+  min-width: 160px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+/* an earlier attempt, folded under the message you edited (D22.1) */
+.attempt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.attemptIn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  padding-left: var(--s-6);
+  border-left: 2px solid var(--line-2);
+  opacity: 0.85;
+}
+.rollback {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-menu);
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.rollback span {
+  flex: 1;
+  min-width: 180px;
+}
+/* Revert the AI's changes from turn N?: each file, and that only its turn's lines go back. */
+.revertFlow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.revertList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-control);
+  list-style: none;
+}
+.revertItem {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-body);
+}
+.revertItem:first-child {
+  border-top: 0;
+}
+.revertPath {
+  overflow: hidden;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  color: var(--fg-hi);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.revertMeta {
+  flex-shrink: 0;
+  margin: 0 0 0 auto;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+}
+p.revertMeta {
+  margin: 0;
+}
+
+.ai {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.ai p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ai code,
+.carry code,
+.changesFoot code {
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg-hi);
+  background: var(--well);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+
+.sysline {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.sysline::before,
+.sysline::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-2);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  border: 1px solid var(--tint-red-line);
+  border-radius: var(--r-menu);
+  padding: 9px 12px;
+  color: var(--fg-hi);
+  background: var(--tint-red);
+}
+.error svg {
+  flex: none;
+  color: var(--red-tx);
+}
+
+.fold {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-body);
+  color: var(--fg-lo);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-menu);
+  padding: 7px 11px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--d-fast) var(--ease);
+}
+.fold:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.steps {
+  margin: 6px 0 0;
+  padding: 0 0 0 var(--s-6);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  list-style: none;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.steps li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stepBad {
+  color: var(--red-tx);
+}
+/* A step with more under it: its diff or a subagent's steps. */
+.steps li.stepWith {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.stepRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.stepCounts {
+  flex: none;
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  border-radius: 5px;
+  font: var(--t-label) var(--font-mono);
+  cursor: pointer;
+}
+.stepCounts:hover {
+  background: var(--hover);
+}
+.steps .stepCounts span {
+  overflow: visible;
+}
+.stepDiff {
+  font: var(--t-label) / 18px var(--font-mono);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-menu);
+  max-height: 240px;
+  overflow: auto;
+}
+.stepHunk + .stepHunk {
+  border-top: 1px solid var(--line);
+}
+.stepHunk > div {
+  white-space: pre;
+  padding: 0 10px;
+}
+/* What the model thought: summarized, wrapped, set off by a rule. */
+.steps li.thought {
+  align-items: flex-start;
+  border-left: 2px solid var(--line-2);
+  padding-left: 8px;
+}
+.thought p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.subagent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-left: 1px solid var(--line-2);
+  margin-left: 6px;
+  padding-left: 10px;
+}
+.subagent .steps {
+  margin: 0;
+  padding: 0;
+}
+
+.workingBox {
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-menu);
+  min-width: 0;
+}
+/* The row itself, a button once there are steps to show. */
+.working {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  font: inherit;
+  font-size: var(--t-body);
+  color: var(--fg);
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  padding: 9px 12px;
+  min-width: 0;
+  text-align: left;
+}
+/* The Ask tab's row and other one-line rows keep the box on the row. */
+div.working:not(.workingBox > .working) {
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-menu);
+}
+button.working {
+  cursor: pointer;
+  transition: background var(--d-fast) var(--ease);
+}
+button.working:hover {
+  background: var(--hover);
+}
+button.working:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: -2px;
+}
+.working b {
+  color: var(--blue-tx);
+  font-weight: 600;
+  flex: none;
+}
+.working .activity {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  color: var(--fg);
+}
+.working .elapsed {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-4);
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+  flex: none;
+}
+.workingChevron {
+  display: inline-flex;
+  align-items: center;
+  color: var(--fg-lo);
+  flex: none;
+}
+/* The steps of this turn under the row, following the newest one. */
+.steps.workingSteps {
+  margin: 0;
+  padding: 8px 12px 10px 34px;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  max-height: 320px;
+  overflow: auto;
+  animation: fade var(--d-base) var(--ease);
+}
+.workingSteps li.thought p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.stepSpin,
+.stepMark {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+}
+.stepSpin {
+  border: 1.5px solid var(--line-3);
+  border-top-color: var(--blue);
+  animation: spin 0.8s linear infinite;
+}
+.stepMark {
+  background: var(--green);
+  transform: scale(0.75);
+}
+.stepMarkBad {
+  background: var(--red);
+}
+/* The first line of what a call returned, under the step's words. */
+.stepOut {
+  padding-left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: var(--t-meta) / 18px var(--font-mono);
+  color: var(--fg-lo);
+}
+.stepOut span {
+  min-width: 0;
+}
+.stepOut small {
+  flex: none;
+  font: inherit;
+  color: var(--fg-lo);
+  opacity: 0.8;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.spin {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid var(--line-3);
+  border-top-color: var(--blue);
+  animation: spin 0.8s linear infinite;
+  flex: none;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .stepSpin,
+  .steps.workingSteps {
+    animation: none;
+  }
+}
+
+.ask {
+  border: 1px solid var(--tint-yellow-line);
+  border-radius: var(--r-card);
+  background: var(--tint-yellow);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.askLabel {
+  color: var(--yellow-tx);
+}
+.opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+.opt:hover:not(:disabled) {
+  border-color: var(--line-3);
+  background: var(--hover);
+}
+.opt:disabled {
+  cursor: default;
+}
+.opt b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.opt small {
+  display: block;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.optNum {
+  margin-top: 2px;
+  font: 600 var(--t-meta) var(--font-mono);
+  color: var(--fg-lo);
+}
+.ask h3 {
+  margin: 0;
+  font-size: var(--t-section);
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+
+.carry {
+  border: 1px solid var(--tint-blue-line);
+  background: var(--tint-blue);
+  border-radius: var(--r-card);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+/* the chapter before this one */
+.chapter {
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  overflow: hidden;
+  container: chapter / inline-size;
+}
+.chHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.chHead svg {
+  flex: none;
+  color: var(--fg-lo);
+}
+.chHead b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.chHead small {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  white-space: nowrap;
+}
+.chBody {
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chBody ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+/* The chapter's buttons on one line; in a narrow panel they keep their icons and drop their names. */
+.chActions {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: nowrap;
+}
+@container chapter (max-width: 400px) {
+  .chActions .btnText {
+    display: none;
+  }
+}
+.carry ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.carry .note {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.carryLabel {
+  color: var(--blue-tx);
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 9px 12px;
+  margin-bottom: var(--s-4);
+  border: 1px solid var(--tint-yellow-line);
+  border-radius: var(--r-card);
+  background: var(--tint-yellow);
+  font-size: var(--t-body);
+}
+.hint .hintText {
+  flex: 1;
+}
+.hintIcon {
+  color: var(--yellow-tx);
+  display: inline-flex;
+}
+
+.composer {
+  padding: var(--s-5) var(--s-8) var(--s-7);
+}
+.panel .composer {
+  padding: 12px 14px 14px;
+}
+.panel .box {
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.panel .box textarea {
+  min-height: 44px;
+  font-size: var(--t-body);
+}
+.composerIn {
+  max-width: 780px;
+  margin: 0 auto;
+}
+.waiting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--s-3);
+}
+.waitingRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 6px 6px 6px 12px;
+  border: 1px dashed var(--line-3);
+  border-radius: var(--r-menu);
+  font-size: var(--t-body);
+  color: var(--fg);
+}
+.waitingRow span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.box {
+  background: var(--input);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color var(--d-fast) var(--ease);
+  container: composer / inline-size;
+}
+.box:focus-within {
+  border-color: var(--accent-2);
+}
+.box textarea {
+  background: none;
+  border: 0;
+  outline: 0;
+  resize: none;
+  color: var(--fg-hi);
+  font: inherit;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  min-height: 46px;
+  max-height: 240px;
+}
+.box textarea::placeholder {
+  color: var(--fg-lo);
+}
+/*
+ * The picker, the surface's chips, the note, the context ring and Send, always in one row, aligned
+ * on the center line. The note takes only the room left over. As the box narrows: the provider's
+ * name drops, then the note and the ring's word, and when the rest still would not fit beside the
+ * picker, the composer hides the picker (measured in ComposerFrame). Send is always last.
+ */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 32px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  flex-wrap: nowrap;
+  position: relative;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+  container: composer-bar / inline-size;
+}
+.bar > * {
+  flex: none;
+}
+.pickerLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picker {
+  max-width: 100%;
+}
+/* Out of the row but still laid out, so the composer knows when it fits again. */
+.bar > .pickerHidden {
+  position: absolute;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.barTools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ctx {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-meta);
+  color: var(--fg);
+  margin-left: auto;
+  margin-right: var(--s-3);
+  white-space: nowrap;
+}
+/*
+ * The surface's note after its chips ("Actions ask before they run"). It takes only the room
+ * left over, so it ellipsizes before anything else gives up room.
+ */
+.bar > .barNote {
+  flex: 1 1 0;
+}
+.bar > .barNoteHidden {
+  visibility: hidden;
+}
+.barNote {
+  margin-left: var(--s-2);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A narrow box: a taller box to write in, still one row of controls. */
+@container composer (max-width: 600px) {
+  .box textarea {
+    min-height: 60px;
+  }
+}
+@container composer-bar (max-width: 640px) {
+  .pickerLead {
+    display: none;
+  }
+}
+@container composer-bar (max-width: 420px) {
+  .ctxWord,
+  .toolWord {
+    display: none;
+  }
+}
+/* The approval level's word goes before the other words: its icon still says which. */
+@container composer-bar (max-width: 560px) {
+  .levelWord {
+    display: none;
+  }
+}
+/* Don't ask: the chip reads as a warning. */
+.levelFull,
+.levelFull svg {
+  color: var(--yellow-tx);
+}
+/* A very narrow box: the ring alone says how full the context is (its name has the number). */
+@container composer-bar (max-width: 260px) {
+  .ctx {
+    gap: 0;
+    font-size: 0;
+  }
+}
+@container composer-bar (max-width: 340px) {
+  .barTools button:has(> svg) {
+    gap: 0;
+    font-size: 0;
+  }
+}
+/* Where a chat reports no context, Send still sits at the end. */
+.ctxGap {
+  margin-left: auto;
+}
+.send {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-menu);
+  background: var(--accent-2);
+  color: var(--on-accent);
+}
+.send:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-2) 88%, white);
+  color: var(--on-accent);
+}
+/* The mock's send button keeps its look while the box is empty; it just does nothing. */
+.send.send:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.send.stop,
+.send.stop:hover:not(:disabled) {
+  background: var(--well);
+  color: var(--red-tx);
+  border: 1px solid var(--line-2);
+}
+.ring {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex: none;
+  background: conic-gradient(var(--ring, var(--green)) calc(var(--p) * 1%), var(--line-2) 0);
+  display: grid;
+  place-items: center;
+}
+.ring::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--input);
+}
+
+/* Changes panel */
+.changes {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+  height: 100%;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+}
+.changesHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 16px;
+  height: var(--h-panel);
+  border-bottom: 1px solid var(--line);
+  background: var(--nav);
+}
+.changesHead b {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.changesHead .count {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.changesHead .seg {
+  margin-left: auto;
+}
+.changeList {
+  overflow-y: auto;
+  padding: 6px 0;
+  margin: 0;
+  list-style: none;
+}
+.change {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  width: 100%;
+  font-size: var(--t-body);
+  background: none;
+  border: 0;
+  color: var(--fg);
+  cursor: pointer;
+  text-align: left;
+}
+.change:hover {
+  background: var(--hover);
+}
+.change[aria-current='true'] {
+  background: var(--sel);
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--purple);
+  flex: none;
+}
+.noDot {
+  width: 7px;
+  flex: none;
+}
+.file {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.file .name {
+  color: var(--fg-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fic {
+  flex: none;
+  color: var(--fg-lo);
+}
+.file .dir {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.counts {
+  margin-left: auto;
+  font: var(--t-label) var(--font-mono);
+  white-space: nowrap;
+}
+.add {
+  color: var(--green-tx);
+}
+.del {
+  color: var(--red-tx);
+}
+.changesFoot {
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.footActs {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+.allActs {
+  padding: var(--s-3) var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.changesEmpty {
+  padding: var(--s-6) var(--s-6);
+  color: var(--fg-lo);
+  font-size: var(--t-body);
+}
+
+/* Diff overlay over the conversation */
+.diff {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  z-index: 2;
+  animation: fade var(--d-base) var(--ease);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diff {
+    animation: none;
+  }
+}
+/* Values from the mock's `.diffov`, `.hunk` and `.drow`; colors are tokens. */
+.diffHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.diffHead b {
+  font-family: var(--font-mono);
+  color: var(--fg-hi);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.diffHead .right {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.diffBody {
+  overflow: auto;
+}
+.diffError {
+  padding: var(--s-4) var(--s-6);
+  color: var(--fg-lo);
+}
+.split {
+  font: var(--t-meta)/20px var(--font-mono);
+  min-width: 0;
+}
+.hunk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  background: color-mix(in srgb, var(--blue) 5%, transparent);
+  color: var(--fg-lo);
+  font: var(--t-meta) var(--font-mono);
+  border-block: 1px solid var(--line);
+}
+.hunkActs {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  font-family: var(--font-ui);
+}
+.drow {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px 1fr;
+}
+.drow > span {
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 10px;
+}
+.drow .ln {
+  color: var(--muted);
+  text-align: right;
+  padding: 0 8px;
+  user-select: none;
+}
+.side {
+  color: var(--fg);
+}
+.dDel {
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+}
+.dAdd {
+  background: color-mix(in srgb, var(--green) 10%, transparent);
+}
+.emp {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--fg-hi) 2%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+/* AI mode layout */
+.aiMode,
+.editorMode {
+  display: grid;
+  /* In a narrow window the right panel gives way (down to its 300 px minimum) before the
+     editor gets narrower than the workbench can lay out its side bar and editor in. Never
+     wider than the window. */
+  grid-template-columns: minmax(max(0px, min(520px, 100% - 300px)), 1fr) minmax(300px, var(--w-panel));
+  min-height: 0;
+  flex: 1;
+}
+.noPanel {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* A narrow window: the panel is a sheet over the content, placed against this box. */
+.sheetHost {
+  position: relative;
+}
+.side {
+  position: relative;
+  display: grid;
+  grid-template-rows: 40px minmax(0, 1fr);
+  border-left: 1px solid var(--line);
+  min-height: 0;
+  min-width: 0;
+}
+.sideWrap {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.editorHost {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.panel {
+  min-height: 0;
+  min-width: 0;
+}
+.empty {
+  margin: 10vh auto 0;
+  max-width: 460px;
+  text-align: center;
+  color: var(--fg-lo);
+}
+.empty h2 {
+  margin: 0 0 6px;
+  font-size: var(--t-title);
+  color: var(--fg-hi);
+}
+.empty p {
+  margin: 0;
+}
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 9px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  font-size: var(--t-body);
+}
+.banner span {
+  flex: 1;
+}
+
+/* Asking a closed chapter, and chapter search */
+.asks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  margin-bottom: var(--s-4);
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.askItem {
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.askItem b {
+  color: var(--fg-hi);
+  font-weight: 600;
+}
+.askItem p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.hits {
+  list-style: none;
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.hit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--r-menu);
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+}
+.hit:hover {
+  background: var(--hover);
+}
+
+/* the new chapter dialog */
+.carryOpts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.footLeft {
+  margin-right: auto;
+}
+
+/* Rename chapter: why the name did not save. */
+.err {
+  margin: var(--s-3) 0 0;
+  color: var(--red-tx);
+  font-size: var(--t-meta);
+}
+
+/* Under a sign-in error: Connect Claude, or the way to the API key. */
+.signInFix {
+  margin: var(--s-2) 0 var(--s-4);
+}
+.signInNote {
+  margin: var(--s-2) 0 0;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+
+/* AI mode's note when the project's editor is off (ADR 0035). */
+.editorOff {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+}
+.editorOff > svg {
+  flex: none;
+}
+.editorOffLink {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--blue-tx);
+  font: inherit;
+  cursor: pointer;
+}
+.editorOffLink:hover {
+  text-decoration: underline;
+}
+
+/* Always allow and its rule: the rule shortens with an ellipsis so the card's buttons keep one line. */
+.always {
+  flex-shrink: 1;
+  min-width: 0;
+}
+.always code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Explain what changed: a quiet pill under the reply, in the accent text color. */
+.explain {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 28px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: none;
+  color: var(--accent-tx);
+  font: inherit;
+  font-size: var(--t-meta);
+  cursor: pointer;
+  transition: background 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.explain:hover {
+  background: var(--hover);
+}
+
+/* Window v3's side panel: AI, Changes and Checks as tabs in a 36 px row, then the tab's content. */
+/* Agent tabs (Window v3), above the chat once a space has more than one agent. */
+.agentSwitch {
+  display: flex;
+  align-items: center;
+  gap: var(--ib-gap);
+  height: var(--h-row);
+  padding: 0 var(--s-6);
+  border-bottom: 1px solid var(--line);
+}
+.agentTab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 26px;
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  cursor: pointer;
+}
+.agentTab[aria-selected='true'] {
+  background: var(--hover);
+  color: var(--fg-hi);
+}
+.rowCtl {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-6);
+}
+.sidePanel {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--h-row) minmax(0, 1fr);
+  border-left: 1px solid var(--line);
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg);
+}
+.ptabs {
+  display: flex;
+  align-items: center;
+  gap: var(--ib-gap);
+  padding: 0 var(--s-3) 0 var(--s-4);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.pbody {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.pbody > * {
+  flex: 1;
+  min-height: 0;
+}
+.pbody > .side {
+  border-left: 0;
+}
+/* No agent tab row (no Ask tab open): the conversation takes the whole panel. */
+.sideSolo {
+  grid-template-rows: minmax(0, 1fr);
+}
+.pchecks {
+  overflow-y: auto;
+  padding: var(--s-5) var(--s-5) var(--s-7);
+}

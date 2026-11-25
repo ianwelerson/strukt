@@ -1,0 +1,129 @@
+/* Inbox cards, from the mock's .qcard (question, yellow) and .confirm (blue), and .opt rows.
+   Tints are the token colour mixed into transparent: #e5c07b55 is 33%, #e5c07b0d is 5%. */
+.card {
+  --card-tone: var(--yellow);
+  border: 1px solid color-mix(in srgb, var(--card-tone) 33%, transparent);
+  background: color-mix(in srgb, var(--card-tone) 5%, transparent);
+  border-radius: var(--r-card);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.confirm {
+  --card-tone: var(--accent);
+  padding: 14px 16px;
+  gap: 12px;
+}
+.done {
+  --card-tone: var(--line-3);
+}
+.label {
+  color: var(--card-tone);
+}
+.done .label {
+  color: var(--fg-lo);
+}
+.card h3 {
+  margin: 0;
+  color: var(--fg-hi);
+  font-size: var(--t-section);
+  font-weight: 600;
+}
+.card p {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--t-body);
+}
+.detail {
+  margin: 0;
+  font: var(--t-meta)/1.5 var(--font-mono);
+  color: var(--fg-hi);
+  background: var(--input);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-menu);
+  padding: 7px 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 160px;
+  overflow: auto;
+}
+/* A card's buttons on one line. A field in the row takes the room left. */
+.actions {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: nowrap;
+  align-items: center;
+  min-width: 0;
+}
+.actions > input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.opt {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: var(--panel);
+  width: 100%;
+  text-align: left;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background var(--d-fast) var(--ease),
+    border-color var(--d-fast) var(--ease);
+}
+.opt:hover:not(:disabled) {
+  border-color: var(--line-3);
+  background: var(--hover);
+}
+.opt:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.opt:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.opt.chosen {
+  opacity: 1;
+  border-color: var(--line-3);
+}
+.num {
+  font: 600 var(--t-meta) var(--font-mono);
+  color: var(--fg-lo);
+  margin-top: 2px;
+}
+.opt b {
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.opt small {
+  display: block;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.star {
+  color: var(--yellow-tx);
+}
+/* Read by screen readers, not shown. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opt {
+    transition: none;
+  }
+}

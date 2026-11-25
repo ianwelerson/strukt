@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inbox</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#61afef}a:hover{color:#8cc4f4}
+.ph{width:390px;height:844px;background:#16191d;color:#b4bac5;font:15px/1.45 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.top{padding:52px 20px 10px;display:flex;flex-direction:column;gap:4px}
+.bar{display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:30px;font-weight:700;color:#e1e4ea}
+.mac{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:15px;background:#23272e;border:1px solid #34383e;color:#e1e4ea;font:13px/1 -apple-system,system-ui,sans-serif}
+.dot{width:8px;height:8px;border-radius:50%;background:#98c379;flex:none}
+.sub{font-size:13px;color:#8a92a0;margin:0}
+.list{flex:1;overflow:hidden;padding:6px 16px;display:flex;flex-direction:column;gap:12px}
+.card{background:#1c1f24;border:1px solid #34383e;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.hd{display:flex;align-items:center;gap:8px;font-size:13px;color:#8a92a0}
+.kind{font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:6px;border:1px solid}
+.k-appr{color:#e5c07b;border-color:#5c4d2e}
+.k-q{color:#61afef;border-color:#2d4a63}
+.k-todo{color:#c678dd;border-color:#523a5c}
+.k-watch{color:#e06c75;border-color:#5c3438}
+.ti{color:#e1e4ea;font-weight:600;font-size:16px;margin:0}
+.bd{margin:0;font-size:14px}
+.acts{display:flex;gap:8px}
+.b{height:36px;padding:0 14px;border-radius:9px;border:1px solid #4b5058;background:#23272e;color:#e1e4ea;font:600 14px/1 -apple-system,system-ui,sans-serif}
+.b.pri{background:#4972c2;border-color:#4972c2;color:#fff}
+.tabs{display:flex;border-top:1px solid #34383e;background:#121417;padding:8px 0 30px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:#8a92a0;position:relative;text-decoration:none}
+.tab.on{color:#528bff}
+.badge{position:absolute;top:-4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:#e06c75;color:#121417;font:700 11.5px/18px -apple-system,system-ui,sans-serif;text-align:center}
+</style>
+</helmet>
+<div class="ph">
+  <div class="top">
+    <div class="bar">
+      <h1>Inbox</h1>
+      <a class="mac" href="PhoneMac.dc.html"><span class="dot" aria-hidden="true"></span>MacBook Pro</a>
+    </div>
+    <p class="sub">3 spaces need you</p>
+  </div>
+  <div class="list">
+    <a class="card" href="PhoneApproval.dc.html" style="text-decoration:none; color:inherit">
+      <div class="hd"><span class="kind k-appr">Approval</span>fix-login-timeout in web</div>
+      <p class="ti">Run a database migration?</p>
+      <p class="bd">The agent wants to run <code style="font-family:'SF Mono',Menlo,monospace; color:#e1e4ea">pnpm db:migrate</code> on your local database.</p>
+      <div class="acts"><span class="b pri" style="display:inline-flex; align-items:center">Allow once</span><span class="b" style="display:inline-flex; align-items:center">Deny</span></div>
+    </a>
+    <div class="card">
+      <div class="hd"><span class="kind k-q">Question</span>checkout-redesign in web</div>
+      <p class="ti">Keep the old coupon field?</p>
+      <p class="bd">Recommended: remove it. The new summary has its own coupon row.</p>
+      <div class="acts"><button class="b">Remove it</button><button class="b">Keep it</button><button class="b">Reply</button></div>
+    </div>
+    <div class="card">
+      <div class="hd"><span class="kind k-todo">To-do</span>api-rate-limits in api</div>
+      <p class="ti">Add STRIPE_TEST_KEY to the space's env</p>
+      <p class="bd">Do this on your Mac. Secrets never go through your phone.</p>
+    </div>
+    <div class="card">
+      <div class="hd"><span class="kind k-watch">Watch</span>webhook-retries in api</div>
+      <p class="ti">Checks failed on PR #142</p>
+      <p class="bd">2 tests in webhooks.test.ts. The agent can try a fix.</p>
+      <div class="acts"><button class="b">Ask the agent to fix</button></div>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a class="tab on" href="PhoneInbox.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"></path><path d="M5 5h14l2 8v6H3v-6z"></path></svg>Inbox<span class="badge">3</span></a>
+    <a class="tab" href="PhoneSpaces.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="13" y="3" width="8" height="8" rx="2"></rect><rect x="3" y="13" width="8" height="8" rx="2"></rect><rect x="13" y="13" width="8" height="8" rx="2"></rect></svg>Spaces</a>
+    <a class="tab" href="PhoneUpNext.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"></path><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></svg>Up next</a>
+    <a class="tab" href="PhoneHome.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>Home</a>
+    <a class="tab" href="PhoneReview.dc.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle><path d="M6 8.5v7M18 15.5V9a3 3 0 0 0-3-3h-4"></path><path d="m13 4-2 2 2 2"></path></svg>Reviews</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

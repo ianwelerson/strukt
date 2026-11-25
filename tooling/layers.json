@@ -1,0 +1,122 @@
+{
+  "shared": {
+    "dir": "packages/shared",
+    "layer": 0
+  },
+  "db": {
+    "dir": "packages/db",
+    "layer": 1
+  },
+  "native-darwin": {
+    "dir": "packages/native-darwin",
+    "layer": 1
+  },
+  "git": {
+    "dir": "packages/git",
+    "layer": 1
+  },
+  "providers": {
+    "dir": "packages/providers",
+    "layer": 2
+  },
+  "core": {
+    "dir": "packages/core",
+    "layer": 3
+  },
+  "policy": {
+    "dir": "packages/policy",
+    "layer": 3
+  },
+  "governor": {
+    "dir": "packages/governor",
+    "layer": 3
+  },
+  "verify": {
+    "dir": "packages/verify",
+    "layer": 3
+  },
+  "provider-claude": {
+    "dir": "packages/provider-claude",
+    "layer": 4
+  },
+  "provider-github": {
+    "dir": "packages/provider-github",
+    "layer": 4
+  },
+  "provider-linear": {
+    "dir": "packages/provider-linear",
+    "layer": 4
+  },
+  "provider-mcp": {
+    "dir": "packages/provider-mcp",
+    "layer": 4
+  },
+  "provider-acp": {
+    "dir": "packages/provider-acp",
+    "layer": 4
+  },
+  "provider-openai-compatible": {
+    "dir": "packages/provider-openai-compatible",
+    "layer": 4
+  },
+  "home": {
+    "dir": "packages/home",
+    "layer": 4
+  },
+  "skills": {
+    "dir": "packages/skills",
+    "layer": 4
+  },
+  "api": {
+    "dir": "packages/api",
+    "layer": 5
+  },
+  "service-checks": {
+    "dir": "packages/service-checks",
+    "layer": 5
+  },
+  "editor": {
+    "dir": "packages/editor",
+    "layer": 3
+  },
+  "strukt-vscode": {
+    "dir": "packages/strukt-vscode",
+    "layer": 0
+  },
+  "ui-kit": {
+    "dir": "packages/ui-kit",
+    "layer": 1
+  },
+  "daemon": {
+    "dir": "apps/daemon",
+    "layer": 6
+  },
+  "cli": {
+    "dir": "apps/cli",
+    "layer": 6
+  },
+  "tui": {
+    "dir": "apps/tui",
+    "layer": 6
+  },
+  "ui": {
+    "dir": "apps/ui",
+    "layer": 6
+  },
+  "editor-frame": {
+    "dir": "apps/editor-frame",
+    "layer": 6
+  },
+  "desktop": {
+    "dir": "apps/desktop",
+    "layer": 6
+  },
+  "brand": {
+    "dir": "packages/brand",
+    "layer": 0
+  },
+  "downloads": {
+    "dir": "infra/downloads",
+    "layer": 0
+  }
+}

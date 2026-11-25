@@ -1,0 +1,38 @@
+{
+  "name": "@strukt/api",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The tRPC router, zod schemas and procedure metadata.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/test-helpers.ts",
+    "./client": "./src/client-entry.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@strukt/core": "workspace:*",
+    "@strukt/db": "workspace:*",
+    "@strukt/editor": "workspace:*",
+    "@strukt/governor": "workspace:*",
+    "@strukt/home": "workspace:*",
+    "@strukt/provider-mcp": "workspace:*",
+    "@strukt/shared": "workspace:*",
+    "@strukt/skills": "workspace:*",
+    "@strukt/verify": "workspace:*",
+    "@trpc/client": "11.24.0",
+    "@trpc/server": "11.24.0",
+    "tsx": "4.23.15",
+    "ws": "8.22.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@strukt/git": "workspace:*",
+    "@strukt/providers": "workspace:*",
+    "@types/ws": "8.18.2"
+  }
+}

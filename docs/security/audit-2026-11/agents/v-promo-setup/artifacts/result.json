@@ -1,0 +1,22 @@
+{
+  "A_strukt_symlink": {
+    "wt": "A/spaces/b-a-mw399xe1",
+    "struktIsSymlink": true,
+    "briefInVictim": "dummy brief A\n",
+    "briefRealpath": "A/victim/brief.md"
+  },
+  "A0_control_real_dir": {
+    "briefInside": true,
+    "victimHasBrief": false
+  },
+  "B_dep_parent_symlink": {
+    "dependencies": "cloned",
+    "clones": [["B/repo/apps/web/node_modules", "B/spaces/b-b-mw399xe4/apps/web/node_modules"]],
+    "dstRealpath": "B/victim/web/node_modules",
+    "createdInVictim": true
+  },
+  "C_lockfile_symlink": {
+    "dependencies": "cloned",
+    "clones": [["C/repo/node_modules", "C/spaces/b-c-mw399xe4/node_modules"]]
+  }
+}

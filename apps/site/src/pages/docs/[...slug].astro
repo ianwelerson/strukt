@@ -1,0 +1,178 @@
+---
+/**
+ * The user guide on the site, one page per file of docs/user, with the guide's own order on the
+ * left. Each page can be copied as Markdown, as written in the repo.
+ */
+import '@fontsource/schibsted-grotesk/400.css';
+import '@fontsource/schibsted-grotesk/500.css';
+import '@fontsource/schibsted-grotesk/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import markUrl from '@strukt/brand/mark.svg?url';
+import iconUrl from '@strukt/brand/app-icon.svg?url';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Download from '../../components/Download.astro';
+import { docPath } from '../../docLinks';
+
+/** The guide's order, as its README lists it. Pages not named here come last. */
+const GROUPS: { h: string; ids: string[] }[] = [
+  { h: 'Start here', ids: ['readme', 'getting-started', 'concepts', 'screens'] },
+  {
+    h: 'Guides',
+    ids: ['strukt-folder', 'services', 'mcp', 'dashboards', 'security-and-privacy', 'troubleshooting'],
+  },
+  { h: 'Reference', ids: ['reference/settings', 'reference/cli', 'reference/tui', 'reference/shortcuts'] },
+];
+
+/** A page's title: its first heading, else its file name. */
+const titleOf = (e: CollectionEntry<'docs'>) =>
+  e.id === 'readme' ? 'Overview' : (/^#\s+(.+)$/m.exec(e.body ?? '')?.[1]?.replace(/`/g, '') ?? e.id);
+
+export async function getStaticPaths() {
+  const all = await getCollection('docs');
+  return all.map((entry) => ({
+    params: { slug: entry.id === 'readme' ? undefined : entry.id },
+    props: { entry, all },
+  }));
+}
+
+const { entry, all } = Astro.props as { entry: CollectionEntry<'docs'>; all: CollectionEntry<'docs'>[] };
+const { Content } = await render(entry);
+const byId = new Map(all.map((e) => [e.id, e]));
+const named = new Set(GROUPS.flatMap((g) => g.ids));
+const groups = [
+  ...GROUPS.map((g) => ({ h: g.h, pages: g.ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])) })),
+  { h: 'More', pages: all.filter((e) => !named.has(e.id)) },
+].filter((g) => g.pages.length);
+const pageTitle = titleOf(entry);
+const title = entry.id === 'readme' ? 'Strukt docs' : `${pageTitle}: Strukt docs`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content="The Strukt user guide: spaces, the engine, Home, Work, Code Review and every setting." />
+    <link rel="icon" type="image/svg+xml" href={iconUrl} />
+    <meta name="theme-color" content="#0e0f11" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-in">
+        <a class="brand" href="/"><img src={markUrl} width="26" height="26" alt="" />Strukt</a>
+        <nav aria-label="Site">
+          <a href="/">Home</a>
+          <a href="/docs/" aria-current="page">Docs</a>
+        </nav>
+        <Download size="small" />
+      </div>
+    </header>
+
+    <div class="docs">
+      <nav class="side" aria-label="Guide">
+        {groups.map((g) => (
+          <div class="group">
+            <p class="gh">{g.h}</p>
+            <ul>
+              {g.pages.map((p) => (
+                <li>
+                  <a href={docPath(p.id)} aria-current={p.id === entry.id ? 'page' : undefined}>{titleOf(p)}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      <main class="page">
+        <div class="tools">
+          <button type="button" class="copy" data-copy>Copy page as Markdown</button>
+          <span class="copied" role="status" data-copied></span>
+        </div>
+        <article class="prose">
+          <Content />
+        </article>
+      </main>
+    </div>
+
+    <script type="text/markdown" id="page-md" set:text={entry.body ?? ''} />
+    <script>
+      const button = document.querySelector<HTMLButtonElement>('[data-copy]');
+      const said = document.querySelector<HTMLElement>('[data-copied]');
+      button?.addEventListener('click', async () => {
+        const text = document.getElementById('page-md')?.textContent ?? '';
+        try {
+          await navigator.clipboard.writeText(text);
+          if (said) said.textContent = 'Copied';
+        } catch {
+          if (said) said.textContent = 'Your browser blocked copying';
+        }
+        setTimeout(() => {
+          if (said) said.textContent = '';
+        }, 2400);
+      });
+    </script>
+
+    <style is:global>
+      :root {
+        --ink: #0e0f11; --tile: #15171a; --line: #26292e;
+        --fg: #c6c9ce; --hi: #f1efe9; --lo: #9399a2;
+        --amber: #f0b43c; --amber-hi: #f6c35e;
+        --sans: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+        --ease: cubic-bezier(.2, .8, .2, 1);
+        --top: 64px;
+      }
+      html { background: var(--ink); scroll-padding-top: calc(var(--top) + 16px); }
+      body { margin: 0; background: var(--ink); color: var(--fg); font: 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+      ::selection { background: var(--amber); color: var(--ink); }
+      a { color: var(--amber); }
+      a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+
+      .top { position: sticky; top: 0; z-index: 10; background: var(--ink); border-bottom: 1px solid var(--line); }
+      .top-in { max-width: 1240px; margin: 0 auto; height: var(--top); padding: 0 24px; display: flex; align-items: center; gap: 24px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; color: var(--hi); letter-spacing: -.02em; text-decoration: none; }
+      .top nav { display: flex; gap: 4px; margin-right: auto; }
+      .top nav a { padding: 6px 10px; border-radius: 7px; font-size: 15px; color: var(--lo); text-decoration: none; }
+      .top nav a:hover, .top nav a[aria-current] { color: var(--hi); background: var(--tile); }
+
+      .docs { max-width: 1240px; margin: 0 auto; padding: 32px 24px 80px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; }
+      .side { position: sticky; top: calc(var(--top) + 24px); align-self: start; max-height: calc(100vh - var(--top) - 48px); overflow: auto; }
+      .group + .group { margin-top: 22px; }
+      .gh { margin: 0 0 6px; font: 600 12.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--amber); }
+      .side ul { list-style: none; margin: 0; padding: 0; }
+      .side a { display: block; padding: 5px 10px; margin-left: -10px; border-radius: 7px; color: var(--lo); text-decoration: none; font-size: 15px; }
+      .side a:hover { color: var(--hi); }
+      .side a[aria-current] { color: var(--hi); background: var(--tile); }
+
+      .page { min-width: 0; }
+      .tools { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 8px; }
+      .copy { font: 500 14px var(--sans); color: var(--fg); background: var(--tile); border: 1px solid var(--line); border-radius: 8px; height: 32px; padding: 0 12px; cursor: pointer; }
+      .copy:hover { color: var(--hi); }
+      .copied { font-size: 14px; color: var(--lo); min-width: 1ch; }
+
+      .prose { max-width: 72ch; }
+      .prose h1 { margin: 0 0 18px; font-size: 40px; line-height: 1.1; letter-spacing: -.03em; color: var(--hi); text-wrap: balance; }
+      .prose h2 { margin: 44px 0 12px; font-size: 26px; line-height: 1.2; letter-spacing: -.02em; color: var(--hi); }
+      .prose h3 { margin: 32px 0 8px; font-size: 19px; color: var(--hi); }
+      .prose h4 { margin: 24px 0 6px; font-size: 16px; color: var(--hi); }
+      .prose p, .prose li { text-wrap: pretty; }
+      .prose strong { color: var(--hi); font-weight: 600; }
+      .prose code { font: 14px var(--mono); color: var(--hi); background: var(--tile); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+      .prose pre { background: var(--tile) !important; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+      .prose pre code { border: 0; padding: 0; background: none; }
+      .prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 14.5px; margin: 16px 0; }
+      .prose th, .prose td { border-bottom: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+      .prose th { color: var(--hi); font-weight: 600; }
+      .prose blockquote { margin: 16px 0; padding: 4px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--tile); color: var(--fg); }
+      .prose hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+
+      @media (max-width: 860px) {
+        .docs { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 20px; }
+        .side { position: static; max-height: none; }
+        .top-in { gap: 12px; padding: 0 16px; }
+        .prose h1 { font-size: 32px; }
+      }
+    </style>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+/* The mode's dropdown, and under it the number that mode uses. */
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  width: 220px;
+  max-width: 100%;
+}
+.wide {
+  width: 100%;
+}
+.mode {
+  width: 100%;
+}
+.num {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+.head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.lbl {
+  color: var(--fg);
+  font-size: var(--t-meta);
+}

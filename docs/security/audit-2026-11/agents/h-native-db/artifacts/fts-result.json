@@ -1,0 +1,97 @@
+{
+  "results": [
+    {
+      "input": "alpha",
+      "match": "\"alpha\"*",
+      "ok": true,
+      "hits": ["s1"]
+    },
+    {
+      "input": "x\" OR \"secret",
+      "match": "\"x\" \"OR\" \"secret\"*",
+      "ok": true,
+      "hits": []
+    },
+    {
+      "input": "title:alpha",
+      "match": "\"titlealpha\"*",
+      "ok": true,
+      "hits": []
+    },
+    {
+      "input": "NEAR(alpha beta)",
+      "match": "\"NEARalpha\" \"beta\"*",
+      "ok": true,
+      "hits": []
+    },
+    {
+      "input": "alpha OR delta",
+      "match": "\"alpha\" \"OR\" \"delta\"*",
+      "ok": true,
+      "hits": []
+    },
+    {
+      "input": "\"",
+      "match": null,
+      "ok": true,
+      "hits": []
+    },
+    {
+      "input": "*",
+      "match": null,
+      "ok": true,
+      "hits": []
+    },
+    {
+      "input": "-",
+      "match": "\"-\"*",
+      "ok": true,
+      "hits": []
+    },
+    {
+      "input": "a\" ) OR kind:inbox_item --",
+      "match": "\"a\" \"OR\" \"kindinbox_item\" \"--\"*",
+      "ok": true,
+      "hits": []
+    },
+    {
+      "input": "'; DROP TABLE search; --",
+      "match": "\"';\" \"DROP\" \"TABLE\" \"search;\" \"--\"*",
+      "ok": true,
+      "hits": []
+    },
+    {
+      "input": "body:gamma",
+      "match": "\"bodygamma\"*",
+      "ok": true,
+      "hits": []
+    },
+    {
+      "input": "+",
+      "match": "\"+\"*",
+      "ok": true,
+      "hits": []
+    },
+    {
+      "input": ".",
+      "match": "\".\"*",
+      "ok": true,
+      "hits": []
+    },
+    {
+      "input": "ref:i1",
+      "match": "\"refi1\"*",
+      "ok": true,
+      "hits": []
+    },
+    {
+      "input": "\u0000",
+      "match": "\"\u0000\"*",
+      "ok": false,
+      "err": "unterminated string"
+    }
+  ],
+  "tableIntact": {
+    "n": 2
+  }
+}

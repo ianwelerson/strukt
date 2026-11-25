@@ -1,0 +1,183 @@
+---
+/**
+ * The hero's tour of the app: real screens, one tab each. It moves on by itself every few seconds
+ * while it's on screen (never with reduced motion), and stops for good once you pick a tab or press
+ * pause.
+ */
+export interface Stop {
+  id: string;
+  tab: string;
+  src: string;
+  alt: string;
+  caption: string;
+}
+interface Props {
+  stops: Stop[];
+}
+const { stops } = Astro.props;
+---
+<div class="tour" data-tour>
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Screens in Strukt">
+      {stops.map((s, i) => (
+        <button
+          role="tab"
+          id={`tab-${s.id}`}
+          aria-controls={`shot-${s.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-i={i}
+        >
+          <span>{s.tab}</span>
+          <i class="fill" aria-hidden="true"></i>
+        </button>
+      ))}
+    </div>
+    <button class="play" type="button" aria-label="Pause the tour" data-play>
+      <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9" /></svg>
+      <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" /></svg>
+    </button>
+  </div>
+  <div class="frame">
+    {stops.map((s, i) => (
+      <figure
+        class:list={['slide', { on: i === 0 }]}
+        id={`shot-${s.id}`}
+        role="tabpanel"
+        aria-labelledby={`tab-${s.id}`}
+        hidden={i !== 0}
+      >
+        <img
+          src={s.src}
+          width="2880"
+          height="1800"
+          alt={s.alt}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority={i === 0 ? 'high' : 'auto'}
+          decoding="async"
+        />
+        <figcaption>{s.caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+</div>
+
+<script>
+  const STEP = 6500;
+  for (const root of document.querySelectorAll<HTMLElement>('[data-tour]')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const stops = [...root.querySelectorAll<HTMLElement>('.slide')];
+    const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let at = 0;
+    let timer = 0;
+    let started = 0;
+    let left = STEP;
+    let paused = still.matches;
+    let visible = false;
+
+    const show = (i: number, focus = false) => {
+      at = (i + stops.length) % stops.length;
+      tabs.forEach((t, n) => {
+        const on = n === at;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        t.classList.remove('run');
+      });
+      stops.forEach((s, n) => {
+        const on = n === at;
+        if (on) s.hidden = false;
+        s.classList.toggle('on', on);
+        if (!on) setTimeout(() => !s.classList.contains('on') && (s.hidden = true), 600);
+      });
+      if (focus) tabs[at].focus();
+      left = STEP;
+      schedule();
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      const tab = tabs[at];
+      tab.classList.remove('run');
+      if (paused || !visible) return;
+      void tab.offsetWidth; // restart the fill animation
+      tab.style.setProperty('--left', `${left}ms`);
+      tab.style.setProperty('--from', String(1 - left / STEP));
+      tab.classList.add('run');
+      started = performance.now();
+      timer = window.setTimeout(() => show(at + 1), left);
+    };
+    const setPaused = (p: boolean) => {
+      if (p && !paused) left = Math.max(0, left - (performance.now() - started));
+      paused = p;
+      root.classList.toggle('paused', p);
+      play.setAttribute('aria-label', p ? 'Play the tour' : 'Pause the tour');
+      schedule();
+    };
+
+    tabs.forEach((t, i) =>
+      t.addEventListener('click', () => {
+        setPaused(true);
+        show(i);
+      }),
+    );
+    root.querySelector('[role="tablist"]')!.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      const to = k === 'ArrowRight' ? at + 1 : k === 'ArrowLeft' ? at - 1 : k === 'Home' ? 0 : k === 'End' ? -1 : null;
+      if (to === null) return;
+      e.preventDefault();
+      setPaused(true);
+      show(to, true);
+    });
+    play.addEventListener('click', () => setPaused(!paused));
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      schedule();
+    }, { threshold: 0.4 }).observe(root);
+    root.classList.toggle('paused', paused);
+    if (paused) play.setAttribute('aria-label', 'Play the tour');
+  }
+</script>
+
+<style>
+  .tour { position: relative; }
+  .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+  .tabs::-webkit-scrollbar { display: none; }
+  [role='tab'] {
+    position: relative; flex: none; padding: 9px 14px 11px; border: 0; border-radius: 8px; background: none; cursor: pointer;
+    font: 500 15px/1.2 var(--sans); color: var(--lo); transition: color .16s var(--ease), background-color .16s var(--ease);
+  }
+  [role='tab']:hover { color: var(--fg); background: var(--tile); }
+  [role='tab'][aria-selected='true'] { color: var(--hi); }
+  [role='tab']:focus-visible, .play:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .fill { position: absolute; left: 14px; right: 14px; bottom: 3px; height: 2px; border-radius: 2px; background: var(--line); transform-origin: left; opacity: 0; transition: opacity .2s var(--ease); }
+  [aria-selected='true'] .fill { opacity: 1; }
+  .fill::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--amber); transform: scaleX(0); transform-origin: left; }
+  [aria-selected='true'] .fill::after { transform: scaleX(1); }
+  .run .fill::after { animation: fill var(--left) linear both; }
+  @keyframes fill { from { transform: scaleX(var(--from)); } to { transform: scaleX(1); } }
+
+  .play { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--ink); color: var(--fg); cursor: pointer; transition: color .16s var(--ease), border-color .16s var(--ease); }
+  .play:hover { color: var(--hi); border-color: var(--lo); }
+  .play svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .play .i-play { fill: currentColor; stroke-width: 1.2; }
+  .i-play, .paused .i-pause { display: none; }
+  .paused .i-play { display: block; }
+
+  .frame { position: relative; display: grid; }
+  .slide { grid-area: 1 / 1; margin: 0; opacity: 0; filter: blur(6px); transform: scale(.985); transition: opacity .55s var(--ease), filter .55s var(--ease), transform .7s var(--ease); }
+  .slide.on { opacity: 1; filter: none; transform: none; }
+  .slide img { width: 100%; border-radius: 12px; border: 1px solid var(--line); background: var(--tile); box-shadow: 0 40px 80px -40px rgb(0 0 0 / .8); }
+  .slide figcaption { margin-top: 14px; font-size: 14.5px; color: var(--lo); }
+
+  /* On phones the full window is too small to read: show its left part, running off the screen edge. */
+  @media (max-width: 760px) {
+    .frame { overflow: hidden; }
+    .slide img { width: 175%; max-width: none; border-right: 0; border-radius: 12px 0 0 12px; -webkit-mask-image: linear-gradient(to right, #000 75%, transparent); mask-image: linear-gradient(to right, #000 75%, transparent); }
+    [role='tab'] { font-size: 14.5px; padding: 8px 11px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide { transition: none; filter: none; transform: none; }
+    .run .fill::after { animation: none; }
+  }
+</style>

@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["src", "e2e", "perf", "*.ts"],
+  // Language fixtures hold errors on purpose: the editor has to mark them.
+  "exclude": ["e2e/fixtures"]
+}
