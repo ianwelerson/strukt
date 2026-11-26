@@ -1,4 +1,4 @@
-import { and, eq, settings, spaces, type Database, type Json } from '@strukt/db';
+import { and, eq, ne, settings, spaces, type Database, type Json } from '@strukt/db';
 import {
   AUTONOMY_LEVELS,
   CLAUDE_ACCOUNT_ID,
@@ -9,6 +9,7 @@ import {
   readProjectConfig,
   StruktError,
   writeProjectConfigSection,
+  type AutonomyLevel,
   type ProjectConfigRef,
 } from '@strukt/shared';
 import { existsSync } from 'node:fs';
@@ -526,8 +527,48 @@ export function createSettings(database: Database, options: SettingsOptions = {}
       if (parsed.success) out[key] = parsed.data;
     }
     // In the repo's .strukt/, the file wins over values from before it existed.
-    if (folder) Object.assign(out, fileValues(readProjectConfig(folder).strukt));
+    if (folder) Object.assign(out, fromRepoFile(scopeId, fileValues(readProjectConfig(folder).strukt)));
     return out as Partial<Settings>;
+  }
+
+  /** The key that records a project's approval level you chose on this Mac (not a setting). */
+  const CONFIRMED_AUTONOMY = 'confirmed.spaces.autonomy';
+  const RANK: Record<AutonomyLevel, number> = { light: 0, medium: 1, full: 2 };
+
+  /**
+   * A repo file is content anyone with commit access wrote (threat model): it can't take a safety
+   * control away on its own. Its approval level counts up to yours, above it only when you chose
+   * that level for the project here. Its calls that write real data add to yours, never replace
+   * them.
+   */
+  function fromRepoFile(projectId: string, values: Record<string, unknown>): Record<string, unknown> {
+    const out = { ...values };
+    const app = rows(and(eq(settings.scope, 'global'), eq(settings.scopeId, '')));
+    const appValue = (key: SettingKey) => {
+      const row = app.find((r) => currentKey(r.key) === key);
+      const parsed = row ? SettingsSchema.shape[key].safeParse(row.value) : null;
+      return parsed?.success ? parsed.data : SettingsSchema.shape[key].parse(undefined);
+    };
+    const level = out['spaces.autonomy'] as AutonomyLevel | undefined;
+    if (level) {
+      const yours = appValue('spaces.autonomy') as AutonomyLevel;
+      const confirmed = rows(
+        and(
+          eq(settings.scope, 'project'),
+          eq(settings.scopeId, projectId),
+          eq(settings.key, CONFIRMED_AUTONOMY),
+        ),
+      )[0]?.value;
+      if (RANK[level] > RANK[yours] && confirmed !== level) out['spaces.autonomy'] = yours;
+    }
+    if (typeof out['verify.realDataRequests'] === 'string') {
+      const lines = [appValue('verify.realDataRequests') as string, out['verify.realDataRequests']]
+        .flatMap((t) => t.split('\n'))
+        .map((l) => l.trim())
+        .filter(Boolean);
+      out['verify.realDataRequests'] = [...new Set(lines)].join('\n');
+    }
+    return out;
   }
 
   /** The values in a project file's `strukt` section that still validate. */
@@ -547,7 +588,9 @@ export function createSettings(database: Database, options: SettingsOptions = {}
   /** What an app project gets from the whole repo's `project.json`, under its own file. */
   const inheritedAt = (projectId: string): Partial<Settings> => {
     const folder = folderOf(projectId);
-    return (folder ? fileValues(readInheritedProjectConfig(folder).strukt) : {}) as Partial<Settings>;
+    return (
+      folder ? fromRepoFile(projectId, fileValues(readInheritedProjectConfig(folder).strukt)) : {}
+    ) as Partial<Settings>;
   };
 
   /** A project's values: the whole repo's (for an app project), then its own. */
@@ -559,9 +602,15 @@ export function createSettings(database: Database, options: SettingsOptions = {}
   /** Writes a project's own settings to its file in `.strukt/` (sorted, other sections kept). */
   function writeProjectFile(folder: ProjectConfigRef, projectId: string, values: Record<string, unknown>) {
     writeProjectConfigSection(folder, 'strukt', values);
-    // Values from before the file existed now live in it.
+    // Values from before the file existed now live in it (your confirmed level stays on this Mac).
     db.delete(settings)
-      .where(and(eq(settings.scope, 'project'), eq(settings.scopeId, projectId)))
+      .where(
+        and(
+          eq(settings.scope, 'project'),
+          eq(settings.scopeId, projectId),
+          ne(settings.key, CONFIRMED_AUTONOMY),
+        ),
+      )
       .run();
   }
 
@@ -608,6 +657,21 @@ export function createSettings(database: Database, options: SettingsOptions = {}
     const scopeId = scopeIdOf(scope);
     const folder = scope.scope === 'project' ? folderOf(scopeId) : null;
     if (folder) {
+      // Your choice of approval level, kept on this Mac: the repo file alone can't raise it.
+      if (key === 'spaces.autonomy')
+        db.insert(settings)
+          .values({
+            scope: 'project',
+            scopeId,
+            key: CONFIRMED_AUTONOMY,
+            value: parsed.data as Json,
+            updatedAt: Date.now(),
+          })
+          .onConflictDoUpdate({
+            target: [settings.scope, settings.scopeId, settings.key],
+            set: { value: parsed.data as Json, updatedAt: Date.now() },
+          })
+          .run();
       writeProjectFile(folder, scopeId, { ...storedAt('project', scopeId), [key]: parsed.data });
       database.events.append({
         type: 'settings.changed',

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { isAbsolute, join, normalize } from 'node:path';
+import { constants } from 'node:fs';
+import { lstat, open, readFile, rm } from 'node:fs/promises';
+import { isAbsolute, normalize } from 'node:path';
 import {
   changedFiles,
   fileDiff,
@@ -13,6 +14,7 @@ import {
 import { StruktError } from '@strukt/shared';
 import type { Turn } from '@strukt/db';
 import type { SpacesService } from '../spaces';
+import { assertNoSymlinks } from '../spaces/files';
 import { follow, isBinary, revertLines, splitLines, turnHunks, type FileState, type TurnHunk } from './hunks';
 import type { TurnSnapshots } from './runtime';
 import type { AiStore } from './store';
@@ -158,12 +160,52 @@ export function createChanges(deps: {
     return space.worktreePath ? { path: space.worktreePath, base: space.base } : null;
   }
 
+  /** The file as it is now. Behind a symlink it counts as gone: Strukt never reads through one. */
   async function workingFile(root: string, path: string): Promise<{ exists: boolean; text: string }> {
     try {
-      return { exists: true, text: await readFile(join(root, path), 'utf8') };
+      const full = await assertNoSymlinks(root, path);
+      const info = await lstat(full);
+      if (!info.isFile()) return { exists: false, text: '' };
+      return { exists: true, text: await readFile(full, 'utf8') };
     } catch {
       return { exists: false, text: '' };
     }
+  }
+
+  /**
+   * Where a revert may write: inside the space, with no symlink on the way (an agent could swap a
+   * folder for a link to anywhere, and Strukt writes outside the agent's sandbox).
+   */
+  async function writablePath(root: string, path: string): Promise<string> {
+    try {
+      return await assertNoSymlinks(root, path);
+    } catch {
+      throw new StruktError(
+        'CONFLICT',
+        `${path} is behind a link now, so Strukt won't change it. Undo it by hand.`,
+      );
+    }
+  }
+
+  /** Writes a file without following a link at its own name. */
+  async function writeNoFollow(file: string, text: string, mode: number | undefined): Promise<void> {
+    const handle = await open(
+      file,
+      constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW,
+      mode ?? 0o644,
+    );
+    try {
+      await handle.writeFile(text);
+      if (mode !== undefined) await handle.chmod(mode);
+    } finally {
+      await handle.close();
+    }
+  }
+
+  /** Removes a regular file, never a link or what it points to. */
+  async function removeFile(file: string): Promise<void> {
+    const info = await lstat(file).catch(() => null);
+    if (info?.isFile()) await rm(file, { force: true });
   }
 
   /** Every turn of the space with the files it wrote, oldest first, and the latest turn. */
@@ -339,18 +381,15 @@ export function createChanges(deps: {
           `You changed these lines in ${hunk.path} after the AI did, so Strukt won't revert them. Undo them by hand, or Keep.`,
         );
       const root = folder(spaceId)!.path;
-      const file = join(root, hunk.path);
+      const file = await writablePath(root, hunk.path);
       const working = await workingFile(root, hunk.path);
       const lines = revertLines(splitLines(working.text), hunk.line - 1, {
         added: hunk.addedLines,
         removed: hunk.removed,
       });
       const text = lines.join('');
-      if (!text && hunk.createdFile) await rm(file, { force: true });
-      else {
-        const mode = working.exists ? (await stat(file)).mode : undefined;
-        await writeFile(file, text, mode !== undefined ? { mode } : {});
-      }
+      if (!text && hunk.createdFile) await removeFile(file);
+      else await writeNoFollow(file, text, working.exists ? (await lstat(file)).mode : undefined);
       store.markHunk({ spaceId, hunkId: id, turnId: hunk.turnId, path: hunk.path, mark: 'reverted' });
       return { path: hunk.path };
     },
@@ -413,12 +452,13 @@ export function createChanges(deps: {
           kept.push(f.path);
           continue;
         }
-        const file = join(root, f.path);
-        if (!f.before.exists) await rm(file, { force: true });
-        else {
-          const mode = now.exists ? (await stat(file)).mode : undefined;
-          await writeFile(file, f.before.text, mode !== undefined ? { mode } : {});
+        const file = await writablePath(root, f.path).catch(() => null);
+        if (!file) {
+          kept.push(f.path);
+          continue;
         }
+        if (!f.before.exists) await removeFile(file);
+        else await writeNoFollow(file, f.before.text, now.exists ? (await lstat(file)).mode : undefined);
         restored.push(f.path);
       }
       const back = new Set(restored);

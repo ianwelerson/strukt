@@ -7,7 +7,7 @@ import {
   type FakeProvider,
   type FakeScript,
 } from '@strukt/providers/testing';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -256,6 +256,11 @@ describe('AI runtime', () => {
     });
     core.settings.set({ key: 'ai.subAgents', value: 0 });
     expect(agent('t3')).toMatchObject({ decision: 'deny', reason: expect.stringMatching(/off in Settings/) });
+    // t1 never sent its result (a stopped turn): once a turn ends it no longer holds the slot.
+    core.settings.set({ key: 'ai.subAgents', value: 1 });
+    await core.ai.runtime.send(space.id, { text: 'again' });
+    await idle(space.id);
+    expect(agent('t4').decision).not.toBe('deny');
   });
 
   it('switches models and refuses ones the provider does not have', async () => {
@@ -679,6 +684,38 @@ describe('changes', () => {
     expect(hunks.files[0]!.hunks[0]).toMatchObject({ line: 1, added: 1, removed: [] });
     await core.ai.changes.revert(space.id, hunks.files[0]!.hunks[0]!.id);
     await expect(readFile(path.join(tmp, 'new.ts'), 'utf8')).rejects.toThrow();
+  });
+
+  it('never reverts through a link the agent put in place of a folder', async () => {
+    await git(['init', '-q', '-b', 'main', tmp], { cwd: tmp });
+    const outside = await mkdtemp(path.join(os.tmpdir(), 'strukt-outside-'));
+    await writeFile(path.join(outside, 'v.txt'), 'line1\nline2\n');
+    const space = setup(async function* ({ session }) {
+      if (session.turns === 1) {
+        await mkdir(path.join(tmp, 'cfg'), { recursive: true });
+        await writeFile(path.join(tmp, 'cfg', 'v.txt'), 'line1\nline2\n');
+        yield {
+          type: 'tool_use',
+          id: 'w1',
+          name: 'Write',
+          input: { file_path: path.join(tmp, 'cfg', 'v.txt') },
+        };
+      } else {
+        // A later turn swaps the folder for a link to somewhere outside the space.
+        await rm(path.join(tmp, 'cfg'), { recursive: true, force: true });
+        await symlink(outside, path.join(tmp, 'cfg'));
+      }
+      yield { type: 'text', text: 'Done.' };
+    });
+    await core.ai.runtime.send(space.id, { text: 'write it' });
+    await idle(space.id);
+    const before = await core.ai.changes.hunks(space.id);
+    const id = before.files[0]!.hunks[0]!.id;
+    await core.ai.runtime.send(space.id, { text: 'now the link' });
+    await idle(space.id);
+    await expect(core.ai.changes.revert(space.id, id)).rejects.toThrow();
+    expect(await readFile(path.join(outside, 'v.txt'), 'utf8')).toBe('line1\nline2\n');
+    await rm(outside, { recursive: true, force: true });
   });
 });
 

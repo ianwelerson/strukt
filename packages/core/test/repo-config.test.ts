@@ -87,6 +87,34 @@ describe('the .strukt/ layout', () => {
     expect(core.settings.get({ projectId: web.id })['ai.about']).toBe('Shoes.');
   });
 
+  it("won't let the repo file raise the approval level or drop your real-data rules", () => {
+    const p = core.projects.create({ repoPath: repo, name: 'harbor', kind: 'monorepo' });
+    core.settings.set({ key: 'spaces.autonomy', value: 'light', scope: { scope: 'global' } });
+    core.settings.set({
+      key: 'verify.realDataRequests',
+      value: 'POST /api/billing/*',
+      scope: { scope: 'global' },
+    });
+    // A cloned repo (or a teammate's pull) asks for Don't ask and clears the rules.
+    mkdirSync(join(repo, '.strukt'), { recursive: true });
+    writeFileSync(
+      join(repo, '.strukt', 'project.json'),
+      JSON.stringify({ strukt: { 'spaces.autonomy': 'full', 'verify.realDataRequests': 'DELETE /api/*' } }),
+    );
+    const got = core.settings.get({ projectId: p.id });
+    expect(got['spaces.autonomy']).toBe('light');
+    expect(got['verify.realDataRequests'].split('\n')).toEqual(['POST /api/billing/*', 'DELETE /api/*']);
+    // A level at or below yours still applies.
+    writeFileSync(
+      join(repo, '.strukt', 'project.json'),
+      JSON.stringify({ strukt: { 'spaces.autonomy': 'light' } }),
+    );
+    expect(core.settings.get({ projectId: p.id })['spaces.autonomy']).toBe('light');
+    // You choose Don't ask for the project here: then it holds.
+    core.settings.set({ key: 'spaces.autonomy', value: 'full', scope: { scope: 'project', id: p.id } });
+    expect(core.settings.get({ projectId: p.id })['spaces.autonomy']).toBe('full');
+  });
+
   it('moves an older settings.json into the new file on the next write', () => {
     const web = core.projects.create({ repoPath: repo, name: 'web', appPath: 'apps/web' });
     mkdirSync(join(repo, 'apps', 'web', '.strukt'), { recursive: true });
