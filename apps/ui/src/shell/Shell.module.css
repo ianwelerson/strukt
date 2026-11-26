@@ -4,15 +4,12 @@
 .app {
   height: 100vh;
   display: grid;
-  /* Window v3 (ADR 0069): no title bar. Each screen has its own 48 px bar. */
-  grid-template-rows: minmax(0, 1fr) var(--h-status);
+  /* The title row (the window controls, the sidebar toggle and Search), then the sidebar and the
+     screen with its own 48 px bar (ADR 0069), then the status bar. */
+  grid-template-rows: var(--h-title) minmax(0, 1fr) var(--h-status);
   /* One quiet chrome around one defined canvas: title bar, sidebar and status bar share it. */
   background: var(--chrome);
   overflow: hidden;
-}
-/* Focus mode hides the sidebar: the bar clears the window controls itself. */
-.app.focus {
-  --bar-inset: 68px;
 }
 .body {
   position: relative;
@@ -60,8 +57,9 @@
   min-width: 0;
 }
 
-/* title bar */
+/* The title row: as tall as the window controls' area, across the whole window. */
 .titlebar {
+  height: var(--h-title);
   display: grid;
   /* The sides keep their content and stay even when there is room; the search box gives way. */
   grid-template-columns: minmax(max-content, 1fr) minmax(0, 560px) minmax(max-content, 1fr);
@@ -69,6 +67,8 @@
   align-items: center;
   padding: 0 14px;
   background: var(--chrome);
+  border-bottom: 1px solid var(--line);
+  box-sizing: border-box;
   user-select: none;
   -webkit-app-region: drag;
 }
@@ -82,52 +82,47 @@
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  padding: 0 6px 0 var(--s-4);
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: color-mix(in oklab, var(--bg) 70%, var(--chrome));
+  padding: 0 6px 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-menu);
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
   color: var(--fg-lo);
+  font: inherit;
   font-size: var(--t-meta);
   white-space: nowrap;
   overflow: hidden;
   cursor: pointer;
   transition:
-    background var(--d-fast) var(--ease),
-    color var(--d-fast) var(--ease),
-    opacity var(--d-base) var(--ease);
+    box-shadow var(--d-fast) var(--ease),
+    color var(--d-fast) var(--ease);
 }
 .crumb svg {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   flex: none;
 }
+.crumb span {
+  flex: 1;
+  text-align: left;
+}
 .crumb:hover {
-  background: var(--bg);
-  border-color: var(--line-2);
   color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
-.crumb b {
-  color: var(--fg-hi);
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.crumb:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
-.crumb kbd {
-  margin-left: auto;
-}
-.focus .crumb {
-  opacity: 0.55;
-}
-.focus .crumb:hover,
-.focus .crumb:focus-visible {
-  opacity: 1;
+.crumbOn {
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .tbLeft {
   justify-self: start;
   display: flex;
   align-items: center;
-  /* Clears the window controls (traffic lights at x 14, about 52 px wide). */
-  padding-left: 68px;
+  /* Clears the window controls: 16 px in, three 12 px lights 8 px apart (apps/desktop main.ts). */
+  padding-left: 76px;
 }
 .tbRight {
   justify-self: end;
@@ -165,27 +160,6 @@
   animation: slideIn var(--d-base) var(--ease);
   z-index: 75;
 }
-/* The sidebar's top row: the window controls sit here on the bar's center line (20 px in, 12 px
-   lights 8 px apart), then the fold toggle and, in a development build, the Preview pill. */
-.navHead {
-  flex: none;
-  height: var(--h-bar);
-  display: flex;
-  align-items: center;
-  gap: var(--ib-gap);
-  padding: 0 var(--s-5) 0 86px;
-  min-width: var(--w-nav);
-  -webkit-app-region: drag;
-}
-.navRail .navHead {
-  min-width: 0;
-  width: var(--w-rail);
-  padding: 0;
-}
-.navHead button,
-.navHead [data-state] {
-  -webkit-app-region: no-drag;
-}
 .previewPill {
   display: inline-flex;
   width: fit-content;
@@ -196,44 +170,9 @@
 .grow {
   flex: 1;
 }
-/* Search and switch (⌘K), at the top of the sidebar. */
-.find {
-  height: 30px;
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  width: 100%;
-  margin-bottom: var(--s-2);
-  padding: 0 6px 0 var(--s-3);
-  border: 0;
-  border-radius: var(--r-menu);
-  background: var(--well);
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--fg-lo);
-  font-size: var(--t-body);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    color var(--d-fast) var(--ease),
-    box-shadow var(--d-fast) var(--ease);
-}
-.find svg {
-  width: 15px;
-  height: 15px;
-  flex: none;
-}
-.find kbd {
-  margin-left: auto;
-}
-.find:hover {
-  color: var(--fg);
-  box-shadow: inset 0 0 0 1px var(--line-2);
-}
-.findOn {
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
 .navTop {
-  padding: 0 12px 0;
+  /* The first row (30 px) sits on the center line of the screen's bar, level with its title. */
+  padding: calc((var(--h-bar) - 30px) / 2) 12px 0;
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -827,7 +766,8 @@ button.scopeBtn:hover,
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 6px 0 10px;
+  /* The first button (34 px) sits on the center line of the screen's bar, level with its title. */
+  padding: calc((var(--h-bar) - 34px) / 2) 0 10px;
   overflow-y: auto;
   overflow-x: hidden;
   flex: 1;
@@ -1761,6 +1701,39 @@ button.scopeBtn:hover,
 .niSm {
   height: 28px;
   font-weight: 400;
+}
+/* The search field at the top of Settings' sections. */
+.find {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  margin-bottom: var(--s-2);
+  padding: 0 6px 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-menu);
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg-lo);
+  font-size: var(--t-body);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color var(--d-fast) var(--ease),
+    box-shadow var(--d-fast) var(--ease);
+}
+.find svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.find kbd {
+  margin-left: auto;
+}
+.find:hover {
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
 .find input {
   flex: 1;

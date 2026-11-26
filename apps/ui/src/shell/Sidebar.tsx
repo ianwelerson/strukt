@@ -81,7 +81,7 @@ export const NAV: { id: ViewId; label: string; icon: ReactNode }[] = [
 export type NavItem = (typeof NAV)[number];
 
 /** The views in the sidebar's top block; the rest are icons in its footer (Window v3). */
-export const TOP_VIEWS: readonly ViewId[] = ['home', 'work', 'reviews'];
+export const TOP_VIEWS: readonly ViewId[] = ['home', 'work', 'reviews', 'skills', 'mcp'];
 
 /** The guide's section for where you are, so Help opens on the screen you came from. */
 export function helpFor(route: Route): [string, string?] {
@@ -633,7 +633,7 @@ function SectionHead() {
 }
 
 /** A space's initials for the rail: the first letters of its first two words that count. */
-/** A development build: the Preview pill, in the sidebar's top row. */
+/** A development build: the Preview pill, at the right of the title row. */
 function PreviewPill() {
   if (typeof window === 'undefined' || !window.strukt?.preview) return null;
   return (
@@ -645,40 +645,69 @@ function PreviewPill() {
   );
 }
 
-/** Search and switch, at the top of the sidebar (⌘K). */
-function SearchButton({ rail }: { rail?: boolean }) {
+/**
+ * The window's title row: the window controls on the left, then the sidebar toggle, Search and
+ * switch (⌘K) centered on the window, and on the right the Preview pill in a development build
+ * and Help. It spans the
+ * sidebar and the content, so a folded or hidden sidebar never pushes anything under the controls.
+ * The row is the window's drag area.
+ */
+export function TitleBar() {
   const setSwitcher = useUi((s) => s.setSwitcher);
   const open = useUi((s) => s.switcherOpen);
-  if (rail)
-    return (
-      <Tooltip content="Search" shortcut={shortcutKeys('switcher')} side="right">
-        <button
-          type="button"
-          className={styles.rb}
-          aria-label="Search and switch"
-          onClick={() => setSwitcher(true)}
-        >
-          <Search />
-        </button>
-      </Tooltip>
-    );
+  const toggleSidebar = useUi((s) => s.toggleSidebar);
+  const openHelp = useUi((s) => s.openHelp);
+  const state = useUi();
+  const onHelp = 'view' in state.route && state.route.view === 'help';
+  const mode = state.focus ? 'hidden' : sidebarModeFor(state);
+  const label =
+    mode === 'hidden'
+      ? state.peek
+        ? 'Hide the sidebar'
+        : 'Show the sidebar'
+      : mode === 'rail'
+        ? 'Open the sidebar'
+        : 'Fold the sidebar to the rail';
   return (
-    <button
-      type="button"
-      className={clsx(styles.find, open && styles.findOn)}
-      aria-label="Search and switch"
-      onClick={() => setSwitcher(true)}
-    >
-      <Search aria-hidden="true" />
-      <span>Search</span>
-      <Kbd>{shortcutKeys('switcher')}</Kbd>
-    </button>
+    <div className={styles.titlebar} data-testid="titlebar" data-area="title">
+      <div className={styles.tbLeft}>
+        <IconButton
+          label={label}
+          shortcut={shortcutKeys('sidebar')}
+          icon={<PanelLeft size={16} />}
+          onClick={toggleSidebar}
+        />
+      </div>
+      <button
+        type="button"
+        className={clsx(styles.crumb, open && styles.crumbOn)}
+        aria-label="Search and switch"
+        onClick={() => setSwitcher(true)}
+      >
+        <Search aria-hidden="true" />
+        <span>Search</span>
+        <Kbd>{shortcutKeys('switcher')}</Kbd>
+      </button>
+      <div className={styles.tbRight}>
+        <PreviewPill />
+        <IconButton
+          label="Help"
+          shortcut={shortcutKeys('help')}
+          icon={<CircleHelp size={16} />}
+          aria-current={onHelp ? 'page' : undefined}
+          onClick={() => {
+            const [page, anchor] = helpFor(state.route);
+            openHelp(page, anchor);
+          }}
+        />
+      </div>
+    </div>
   );
 }
 
 /**
- * The sidebar's foot (Window v3): Activity, Skills and MCP as icons on the left, History, Help
- * and Settings on the right. On Settings the left ones go. A feature that is off leaves no gap.
+ * The sidebar's foot (Window v3): Activity as an icon on the left, History and Settings on the
+ * right. On Settings the left ones go. A feature that is off leaves no gap.
  */
 function Foot({
   icons,
@@ -696,8 +725,6 @@ function Foot({
   rail?: boolean;
 }) {
   const go = useUi((s) => s.go);
-  const route = useUi((s) => s.route);
-  const openHelp = useUi((s) => s.openHelp);
   const onSettings = isOn('settings');
   const side = rail ? ('right' as const) : undefined;
   const cls = rail ? styles.rb : styles.fb;
@@ -730,20 +757,6 @@ function Foot({
           onClick={onHistory}
         >
           <History />
-        </button>
-      </Tooltip>
-      <Tooltip content="Help" shortcut={shortcutKeys('help')} side={side}>
-        <button
-          type="button"
-          className={cls}
-          aria-label="Help"
-          aria-current={isOn('help') ? 'page' : undefined}
-          onClick={() => {
-            const [page, anchor] = helpFor(route);
-            openHelp(page, anchor);
-          }}
-        >
-          <CircleHelp />
         </button>
       </Tooltip>
       <Tooltip content="Settings" shortcut={shortcutKeys('settings')} side={side}>
@@ -797,21 +810,13 @@ function Rail({
   const needs = useNeedsYou().spaces;
   const route = useUi((s) => s.route);
   const go = useUi((s) => s.go);
-  const toggleSidebar = useUi((s) => s.toggleSidebar);
   const reviews = useReviewCountPolling(top.some((n) => n.id === 'reviews'));
   const facts = useAllFacts();
   const { engineUp, asOf } = useStoppedSince();
   const live = byStatus(spaces.filter((s) => s.status !== 'done'));
   return (
     <>
-      <div className={styles.navHead} aria-hidden="true" />
       <div className={styles.rail}>
-        <Tooltip content="Open the sidebar" shortcut={shortcutKeys('sidebar')} side="right">
-          <button type="button" className={styles.rb} aria-label="Open the sidebar" onClick={toggleSidebar}>
-            <PanelLeft />
-          </button>
-        </Tooltip>
-        <SearchButton rail />
         {top.map((n) => (
           <Tooltip key={n.id} content={n.label} side="right">
             <ContextMenu items={menuOf(n)}>
@@ -918,23 +923,11 @@ export function Sidebar() {
       >
         {expanded ? (
           <>
-            {/* The window controls sit here, on the bar's center line; the row is the drag area. */}
-            <div className={styles.navHead}>
-              <IconButton
-                label={peek ? 'Hide the sidebar' : 'Fold the sidebar to the rail'}
-                shortcut={shortcutKeys('sidebar')}
-                icon={<PanelLeft size={16} />}
-                onClick={() => (peek ? setPeek(false) : toggleSidebar())}
-              />
-              <span className={styles.grow} />
-              <PreviewPill />
-            </div>
             {onSettings ? (
               <SettingsNav />
             ) : (
               <>
                 <div className={styles.navTop}>
-                  <SearchButton />
                   {top.map((n) => (
                     <ContextMenu key={n.id} items={menuOf(n)}>
                       <button

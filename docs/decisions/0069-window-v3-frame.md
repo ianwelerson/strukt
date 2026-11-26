@@ -4,7 +4,7 @@ Status: accepted on 23 November 2026. Replaces the title bar and the per-screen 
 
 ## Decision
 
-1. **No title bar.** The window controls sit at native size in the sidebar's top row, on the center line of the bar beside it (20 px in, centered on 48 px). Search moves to the top of the sidebar (⌘K), the sidebar toggle sits in that top row, and in a development build the Preview pill does too.
+1. **No title bar** (replaced on 25 November 2026, see the update below). The window controls sit at native size in the sidebar's top row, on the center line of the bar beside it (20 px in, centered on 48 px). Search moves to the top of the sidebar (⌘K), the sidebar toggle sits in that top row, and in a development build the Preview pill does too.
 2. **One 48 px bar per screen** (`shell/TopBar`): the title on the left, the view switch centered on the content, actions on the right with the primary last. Home, Work, Code Review, Activity, Skills, MCP, Help, Settings, a project and a space all use it, so a screen's title and counts come from one place. The bar is the window's drag area.
 3. **A space has one 36 px row under its bar** (`views/SpaceRow`), the same in Overview, AI and Editor: the step track, the current step, the ticket and the time. Controls that belong to one view sit at its right end. The branch lives in the status bar.
 4. **Narrow windows.** Below 1,180 px the sidebar folds to the 64 px rail on every screen, and a space's side panel is closed and opens as a modal sheet with a scrim. Focus moves into the sheet and stays, Esc or a click on the scrim closes it and focus goes back to the panel toggle. The sheet stops above the content's composer. ⌘B still opens the full sidebar by hand.
@@ -25,5 +25,9 @@ Status: accepted on 23 November 2026. Replaces the title bar and the per-screen 
 ## Consequences
 
 - `--h-titlebar` is gone; `--h-bar`, `--h-row`, `--w-rail` (64) and `--w-panel` (360) size the frame. The desktop window moves its traffic lights to x 20, y 17.
-- Help, History and Settings are icons in the sidebar's foot with Activity, Skills and MCP. On Settings the left icons go.
+- History and Settings are icons in the sidebar's foot with Activity. On Settings the left icon goes. (25 November 2026: Skills and MCP moved up to the views, and Help to the title row.)
 - Tests that found a view switch as a radio find it as a tab.
+
+## Update, 25 November 2026: a title row again
+
+With the sidebar folded to the rail, the window controls took the top of the rail and pushed the fold toggle and Search below them. The window now has a 40 px title row across its whole width: the window controls (16 px in, centered on the row), the sidebar toggle, Search and switch (⌘K) centered on the window, and on the right the Preview pill in a development build and Help (⌘?). A line separates it from the sidebar and the screen below. The row is the drag area. Skills and MCP join Home, Work and Code Review in the sidebar's views, and its foot keeps Activity, History and Settings. The sidebar and the rail start right under it, with no top row of their own, and focus mode needs no inset for the controls. Each screen keeps its own 48 px bar under the title row.

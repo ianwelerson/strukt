@@ -1,9 +1,9 @@
 /**
- * F6 and ⇧F6 move between the window's areas (Window v3, ADR 0069): the sidebar, the bar, the
- * space's row, the content, the side panel and the status bar. Areas mark themselves with
+ * F6 and ⇧F6 move between the window's areas (Window v3, ADR 0069): the title row, the sidebar,
+ * the bar, the space's row, the content, the side panel and the status bar. Areas mark themselves with
  * `data-area`; one that isn't on screen is skipped.
  */
-export const AREAS = ['sidebar', 'bar', 'row', 'content', 'panel', 'status'] as const;
+export const AREAS = ['title', 'sidebar', 'bar', 'row', 'content', 'panel', 'status'] as const;
 export type Area = (typeof AREAS)[number];
 
 const TABBABLE =

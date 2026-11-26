@@ -2,8 +2,7 @@
 .bar {
   flex: none;
   height: var(--h-bar);
-  /* --bar-inset clears the window controls when no sidebar sits beside the bar. */
-  padding: 0 var(--s-5) 0 calc(var(--s-8) + var(--bar-inset, 0px));
+  padding: 0 var(--s-5) 0 var(--s-8);
   border-bottom: 1px solid var(--line);
   background: var(--bg);
   min-width: 0;

@@ -58,17 +58,18 @@ describe('one bar per screen', () => {
     [{ project: 'web', tab: 'overview' }, 'web'],
     [{ space: 'yearly' }, 'Yearly price shown as monthly'],
   ];
-  it.each(screens)('%o has one top bar with its title, and no title bar', (route, title) => {
+  it.each(screens)('%o has one top bar with its title, under the title row', (route, title) => {
     act(() => useUi.getState().go(route));
     render(<App />);
     const bars = screen.getAllByTestId('topbar');
     expect(bars).toHaveLength(1);
     expect(within(bars[0]!).getByRole('heading', { level: 1, name: title })).toBeTruthy();
-    // Search moved into the sidebar; nothing else sits above the screens. On Settings the
-    // sidebar holds Settings' own search.
+    // The title row holds Search on every screen. On Settings the sidebar also has Settings' own search.
+    expect(
+      within(screen.getByTestId('titlebar')).getByRole('button', { name: 'Search and switch' }),
+    ).toBeTruthy();
     if ('view' in route && route.view === 'settings')
       expect(within(nav()).getByRole('searchbox', { name: 'Search settings' })).toBeTruthy();
-    else expect(within(nav()).getByRole('button', { name: 'Search and switch' })).toBeTruthy();
     expect(document.body.textContent).not.toContain('undefined');
   });
 
@@ -92,7 +93,9 @@ describe('narrow windows', () => {
     render(<App />);
     narrow();
     await waitFor(() => expect(useUi.getState().autoRail).toBe(true));
-    expect(within(nav()).getByRole('button', { name: 'Open the sidebar' })).toBeTruthy();
+    expect(
+      within(screen.getByTestId('titlebar')).getByRole('button', { name: 'Open the sidebar' }),
+    ).toBeTruthy();
   });
 
   it('open the side panel as a modal sheet that Esc and the scrim close', async () => {
@@ -145,16 +148,16 @@ describe('focus mode', () => {
 });
 
 describe('F6', () => {
-  it('moves between the sidebar, bar, row, content, panel and status bar, and back with ⇧F6', () => {
+  it('moves between the title row, sidebar, bar, row, content, panel and status bar, and back with ⇧F6', () => {
     act(() => useUi.getState().go({ space: 'yearly' }));
     render(<App />);
     const area = () => document.activeElement?.closest('[data-area]')?.getAttribute('data-area');
     const seen: (string | null | undefined)[] = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       fireEvent.keyDown(window, { key: 'F6' });
       seen.push(area());
     }
-    expect(seen).toEqual(['sidebar', 'bar', 'row', 'content', 'panel', 'status']);
+    expect(seen).toEqual(['title', 'sidebar', 'bar', 'row', 'content', 'panel', 'status']);
     fireEvent.keyDown(window, { key: 'F6', shiftKey: true });
     expect(area()).toBe('panel');
   });

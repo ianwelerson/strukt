@@ -24,7 +24,7 @@ import { WelcomeBack } from './shell/WelcomeBack';
 import { OutboxDialog } from './travel/Outbox';
 import { useTravel } from './travel/useTravel';
 import styles from './shell/Shell.module.css';
-import { Sidebar } from './shell/Sidebar';
+import { Sidebar, TitleBar } from './shell/Sidebar';
 import { StatusBar } from './shell/StatusBar';
 import { PacingWarning } from './shell/PacingWarning';
 import { Switcher } from './shell/Switcher';
@@ -167,7 +167,7 @@ function useGlobalKeys() {
   }, []);
 }
 
-/** The app frame (Window v3, ADR 0069): the sidebar, the current screen with its own bar, the status bar. */
+/** The app frame (Window v3, ADR 0069): the title row, the sidebar, the current screen with its own bar, the status bar. */
 export function App() {
   useGlobalKeys();
   useDesktopBridge();
@@ -189,6 +189,7 @@ export function App() {
           className={clsx(styles.app, focus && styles.focus)}
         >
           <EditorFrames />
+          <TitleBar />
           <div className={clsx(styles.body, mode === 'rail' && styles.railMode, focus && styles.navHidden)}>
             {focus ? (
               <>

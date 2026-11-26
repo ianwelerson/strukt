@@ -169,21 +169,32 @@ describe('the sidebar footer (Window v3)', () => {
     const settings = nav().getByRole('button', { name: 'Settings' });
     expect(settings.className).toBe(home.className);
     expect(settings.getAttribute('aria-current')).toBe('page');
-    expect(nav().getByRole('button', { name: 'Help' })).toBeTruthy();
+    expect(within(screen.getByTestId('titlebar')).getByRole('button', { name: 'Help' })).toBeTruthy();
     expect(nav().queryByRole('button', { name: 'Add a project' })).toBeNull();
   });
 
-  it('puts Activity, Skills and MCP left, and History, Help and Settings right', () => {
+  it('puts Activity left and History and Settings right, with Skills and MCP among the views and Help in the title row', () => {
     useUi.setState({ route: { view: 'help' }, sidebar: {} });
     render(<App />);
     const foot = nav()
       .getAllByRole('button')
-      .slice(-6)
+      .slice(-3)
       .map((b) => b.getAttribute('aria-label'));
-    expect(foot).toEqual(['Activity', 'Skills', 'MCP', 'History, archived spaces', 'Help', 'Settings']);
-    expect(nav().getByRole('button', { name: 'Help' }).getAttribute('aria-current')).toBe('page');
-    // No title bar: the fold toggle sits in the sidebar's top row, beside the window controls.
-    expect(nav().getByRole('button', { name: 'Fold the sidebar to the rail' })).toBeTruthy();
+    expect(foot).toEqual(['Activity', 'History, archived spaces', 'Settings']);
+    const views = [...document.querySelectorAll('[data-nav-view]')].map((b) =>
+      b.getAttribute('data-nav-view'),
+    );
+    expect(views.slice(0, 5)).toEqual(['home', 'work', 'reviews', 'skills', 'mcp']);
+    expect(nav().queryByRole('button', { name: 'Help' })).toBeNull();
+    expect(
+      within(screen.getByTestId('titlebar'))
+        .getByRole('button', { name: 'Help' })
+        .getAttribute('aria-current'),
+    ).toBe('page');
+    // The fold toggle sits in the title row, beside the window controls.
+    expect(
+      within(screen.getByTestId('titlebar')).getByRole('button', { name: 'Fold the sidebar to the rail' }),
+    ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Focus mode' })).toBeNull();
   });
 

@@ -63,6 +63,8 @@
 
   /* Window v3 (ADR 0069): one 48 px bar per screen, one 36 px row under it, a 28 px status bar. */
   --h-bar: 48px;
+  /* The window's title row: the window controls, the sidebar toggle and Search. */
+  --h-title: 40px;
   --h-row: 36px;
   --h-header: 48px;
   --h-panel: 36px;

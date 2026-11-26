@@ -196,7 +196,8 @@ function createWindow(): BrowserWindow {
     minHeight: 600,
     title: previewRun ? 'Strukt Preview' : 'Strukt',
     titleBarStyle: 'hiddenInset',
-    trafficLightPosition: { x: 20, y: 17 },
+    // Centered in the app's 40 px title row (--h-title): 12 px lights, 14 px from the top.
+    trafficLightPosition: { x: 16, y: 14 },
     backgroundColor: '#16191d',
     show: false,
     webPreferences: {
@@ -454,31 +455,29 @@ app.whenReady().then(() => {
         .catch(() => undefined);
     return shell.openExternal(PRIVACY_PANES[which]);
   });
+  /** Writes a script to a .command file of its own (named by a checked id) and opens it in Terminal. */
+  async function openInTerminal(name: string, script: string): Promise<void> {
+    const dir = path.join(app.getPath('temp'), 'strukt-terminal');
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const file = path.join(dir, `${name}.command`);
+    writeFileSync(file, `#!/bin/zsh -l\n${script}\n`, { mode: 0o700 });
+    chmodSync(file, 0o700);
+    const error = await shell.openPath(file);
+    if (error) throw new Error(`Couldn't open Terminal: ${error}`);
+  }
   // Opens Terminal on one fixed command you finish there yourself (signing in to the GitHub CLI).
   // Only these commands; nothing from the window reaches a shell.
   ipcMain.handle('strukt:open-terminal', async (event, what: unknown) => {
     if (!BrowserWindow.fromWebContents(event.sender)) throw new Error('Not an app window.');
     const script = terminalScript(what);
     if (!script) throw new Error('Strukt has no such command.');
-    const dir = path.join(app.getPath('temp'), 'strukt-terminal');
-    mkdirSync(dir, { recursive: true, mode: 0o700 });
-    const file = path.join(dir, `${String(what)}.command`);
-    writeFileSync(file, `#!/bin/zsh -l\n${script}\n`, { mode: 0o700 });
-    chmodSync(file, 0o700);
-    const error = await shell.openPath(file);
-    if (error) throw new Error(`Couldn't open Terminal: ${error}`);
+    await openInTerminal(String(what), script);
   });
   // A clone or starter you finish by hand: the command comes from the engine's record of it.
   ipcMain.handle('strukt:open-job-terminal', async (event, jobId: unknown) => {
     if (!BrowserWindow.fromWebContents(event.sender)) throw new Error('Not an app window.');
     const script = await jobTerminalScript(jobId);
-    const dir = path.join(app.getPath('temp'), 'strukt-terminal');
-    mkdirSync(dir, { recursive: true, mode: 0o700 });
-    const file = path.join(dir, `${String(jobId)}.command`);
-    writeFileSync(file, `#!/bin/zsh -l\n${script}\n`, { mode: 0o700 });
-    chmodSync(file, 0o700);
-    const error = await shell.openPath(file);
-    if (error) throw new Error(`Couldn't open Terminal: ${error}`);
+    await openInTerminal(String(jobId), script);
   });
   // The strukt command: its link at ~/.local/bin/strukt. Linking and removing follow a confirm
   // in the window (setup's step, Settings › Advanced).
@@ -549,28 +548,41 @@ app.whenReady().then(() => {
     for (const win of BrowserWindow.getAllWindows()) win.webContents.send('strukt:event', e);
   });
   // A space's terminals stream to the window that attached (ADR 0064), until it detaches or closes.
-  const terminalStreams = new Map<string, () => void>();
+  // Streams are per window: one window can never stop another's.
+  const terminalStreams = new Map<number, Map<string, () => void>>();
+  const streamsOf = (sender: Electron.WebContents) => {
+    let streams = terminalStreams.get(sender.id);
+    if (!streams) {
+      const mine = new Map<string, () => void>();
+      streams = mine;
+      terminalStreams.set(sender.id, mine);
+      // One listener per window, however many terminals it attaches.
+      sender.once('destroyed', () => {
+        for (const stop of mine.values()) stop();
+        terminalStreams.delete(sender.id);
+      });
+    }
+    return streams;
+  };
   ipcMain.on(
     'strukt:terminal-attach',
     (event, key: unknown, spaceId: unknown, id: unknown, from: unknown) => {
       if (!BrowserWindow.fromWebContents(event.sender) || typeof key !== 'string' || key.length > 64) return;
       if (typeof spaceId !== 'string' || typeof id !== 'string' || typeof from !== 'number') return;
       const sender = event.sender;
-      terminalStreams.get(key)?.();
+      const streams = streamsOf(sender);
+      streams.get(key)?.();
       const stop = attachTerminal(spaceId, id, from, (chunk) => {
         if (!sender.isDestroyed()) sender.send('strukt:terminal-data', key, chunk);
       });
-      terminalStreams.set(key, stop);
-      sender.once('destroyed', () => {
-        terminalStreams.get(key)?.();
-        terminalStreams.delete(key);
-      });
+      streams.set(key, stop);
     },
   );
   ipcMain.on('strukt:terminal-detach', (event, key: unknown) => {
-    if (typeof key !== 'string') return;
-    terminalStreams.get(key)?.();
-    terminalStreams.delete(key);
+    if (!BrowserWindow.fromWebContents(event.sender) || typeof key !== 'string') return;
+    const streams = terminalStreams.get(event.sender.id);
+    streams?.get(key)?.();
+    streams?.delete(key);
   });
   ipcMain.handle('strukt:editor-open', (event, spaceId: unknown) => {
     if (!BrowserWindow.fromWebContents(event.sender)) throw new Error('Not an app window.');

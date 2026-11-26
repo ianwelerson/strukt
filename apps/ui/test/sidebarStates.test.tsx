@@ -196,7 +196,9 @@ describe('features that are off', () => {
     render(<App />);
     for (const name of [/^Home/, 'Work', /^Code Review/, 'Skills'])
       expect(nav().queryByRole('button', { name })).toBeNull();
-    expect(nav().getByRole('button', { name: 'Search and switch' })).toBeTruthy();
+    expect(
+      within(screen.getByTestId('titlebar')).getByRole('button', { name: 'Search and switch' }),
+    ).toBeTruthy();
     expect(document.body.textContent).not.toContain('undefined');
   });
 });

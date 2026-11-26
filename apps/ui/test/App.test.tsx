@@ -59,7 +59,9 @@ describe('shell', () => {
         within(nav()).getByRole('button', { name: /^Yearly price shown as monthly, Working/ }).textContent,
       ).toBe('YP');
       // Your choice wins: ⌘B's button opens the full sidebar, and it stays.
-      await userEvent.click(within(nav()).getByRole('button', { name: 'Open the sidebar' }));
+      await userEvent.click(
+        within(screen.getByTestId('titlebar')).getByRole('button', { name: 'Open the sidebar' }),
+      );
       expect(within(nav()).getByText('Yearly price shown as monthly')).toBeTruthy();
       act(() => {
         window.innerWidth = 1440;
@@ -77,15 +79,20 @@ describe('shell', () => {
     render(<App />);
     await userEvent.click(within(nav()).getByRole('button', { name: /Yearly price/ }));
     expect(screen.getByRole('heading', { level: 1, name: 'Yearly price shown as monthly' })).toBeTruthy();
-    // No title bar: Search sits at the top of the sidebar, History, Help and Settings at its foot.
-    expect(within(nav()).getByRole('button', { name: 'Search and switch' })).toBeTruthy();
+    // Search and the fold toggle sit in the title row, History and Settings at the sidebar's foot.
+    expect(
+      within(screen.getByTestId('titlebar')).getByRole('button', { name: 'Search and switch' }),
+    ).toBeTruthy();
+    expect(within(nav()).queryByRole('button', { name: 'Search and switch' })).toBeNull();
     expect(
       within(nav())
         .getAllByRole('button')
-        .slice(-3)
+        .slice(-2)
         .map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['History, archived spaces', 'Help', 'Settings']);
-    await userEvent.click(within(nav()).getByRole('button', { name: 'Fold the sidebar to the rail' }));
+    ).toEqual(['History, archived spaces', 'Settings']);
+    await userEvent.click(
+      within(screen.getByTestId('titlebar')).getByRole('button', { name: 'Fold the sidebar to the rail' }),
+    );
     expect(useUi.getState().sidebar.space).toBe('rail');
     expect(useUi.getState().sidebar.home).toBeUndefined();
     // The rail: the views, then each open space by its initials and state, then the foot.
@@ -93,10 +100,12 @@ describe('shell', () => {
     expect(
       within(nav())
         .getAllByRole('button')
-        .slice(-3)
+        .slice(-2)
         .map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['History, archived spaces', 'Help', 'Settings']);
-    expect(within(nav()).getByRole('button', { name: 'Open the sidebar' })).toBeTruthy();
+    ).toEqual(['History, archived spaces', 'Settings']);
+    expect(
+      within(screen.getByTestId('titlebar')).getByRole('button', { name: 'Open the sidebar' }),
+    ).toBeTruthy();
   });
 
   it('hides a turned-off feature everywhere and leaves its view', async () => {
@@ -153,7 +162,9 @@ describe('sidebar', () => {
     // Still folded in the store, but open while it holds the space you're in.
     expect(useUi.getState().closedProjects).toContain('web');
     // A space opens with the sidebar folded to the rail: open it to see the projects.
-    await userEvent.click(within(nav()).getByRole('button', { name: 'Open the sidebar' }));
+    await userEvent.click(
+      within(screen.getByTestId('titlebar')).getByRole('button', { name: 'Open the sidebar' }),
+    );
     expect(
       within(nav()).getByRole('button', { name: "Hide web's spaces" }).getAttribute('aria-expanded'),
     ).toBe('true');
