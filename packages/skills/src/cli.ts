@@ -1,4 +1,6 @@
 import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { StruktError } from '@strukt/shared';
 
 /** The Skills CLI version Strukt runs (`npx skills@…`), pinned so its output stays the same. */
@@ -24,59 +26,140 @@ export const plain = (text: string) => text.replace(/\u001b\[[0-9;?]*[A-Za-z]/g,
 /** How long one Skills CLI run may take before Strukt stops it. */
 export const SKILLS_CLI_TIMEOUT_MS = 120_000;
 
+/** Credentials and settings the Skills CLI never needs, kept from it (it runs in your repos). */
+const SKILLS_DROP_ENV =
+  /(TOKEN|SECRET|PASSWORD|API_KEY|APIKEY|ACCESS_KEY|PRIVATE_KEY|CREDENTIAL)|^(SSH_AUTH_SOCK|NODE_OPTIONS|npm_config_.*)$/i;
+
+/**
+ * The Skills CLI, installed once into a folder of Strukt's own and run with Node in each repo.
+ * npx would read the repo's .npmrc and prefer a `skills` the repo has in node_modules, so a repo
+ * could choose what runs; Node itself reads neither. No credentials go with it.
+ */
+export function pinnedRunner(options: {
+  /** Strukt's folder for the CLI (in its data folder). */
+  dir: string;
+  npm?: string;
+  node?: string;
+  timeoutMs?: number;
+  env?: NodeJS.ProcessEnv;
+}): SkillsRunner {
+  const base = Object.fromEntries(
+    Object.entries(options.env ?? process.env).filter(([k]) => !SKILLS_DROP_ENV.test(k)),
+  );
+  let installing: Promise<string> | null = null;
+  const binOf = () => {
+    const pkg = join(options.dir, 'node_modules', 'skills', 'package.json');
+    if (!existsSync(pkg)) return null;
+    const meta = JSON.parse(readFileSync(pkg, 'utf8')) as {
+      version?: string;
+      bin?: Record<string, string> | string;
+    };
+    const bin = typeof meta.bin === 'string' ? meta.bin : meta.bin?.skills;
+    return meta.version === SKILLS_CLI_VERSION && bin ? join(dirname(pkg), bin) : null;
+  };
+  const install = () =>
+    (installing ??= (async () => {
+      const ready = binOf();
+      if (ready) return ready;
+      mkdirSync(options.dir, { recursive: true, mode: 0o700 });
+      const done = await runChild(
+        options.npm ?? 'npm',
+        [
+          'install',
+          '--no-save',
+          '--no-package-lock',
+          '--ignore-scripts',
+          '--no-audit',
+          '--no-fund',
+          '--prefix',
+          options.dir,
+          `skills@${SKILLS_CLI_VERSION}`,
+        ],
+        { cwd: options.dir, env: base, timeoutMs: options.timeoutMs },
+      );
+      const bin = binOf();
+      if (done.code !== 0 || !bin)
+        throw new StruktError(
+          'UNAVAILABLE',
+          `The Skills CLI didn’t install: ${(done.stderr || done.stdout).trim().split('\n').at(-1) ?? ''}`,
+        );
+      return bin;
+    })().finally(() => {
+      installing = null;
+    }));
+  return async (args, { cwd }) => {
+    const bin = binOf() ?? (await install());
+    return runChild(options.node ?? 'node', [bin, ...args], { cwd, env: base, timeoutMs: options.timeoutMs });
+  };
+}
+
 /**
  * `npx skills@<version> …` without a shell, with telemetry off and no prompts (every command
- * Strukt runs passes `-y`). The process is stopped after two minutes.
+ * Strukt runs passes `-y`). The process is stopped after two minutes. Only for folders Strukt
+ * owns: in a repo, npx reads its .npmrc and node_modules (use `pinnedRunner` there).
  */
 export function npxRunner(
   options: { npx?: string; timeoutMs?: number; env?: NodeJS.ProcessEnv } = {},
 ): SkillsRunner {
   return (args, { cwd }) =>
-    new Promise((resolve, reject) => {
-      const child = spawn(options.npx ?? 'npx', ['--yes', `skills@${SKILLS_CLI_VERSION}`, ...args], {
-        cwd,
-        env: {
-          ...(options.env ?? process.env),
-          DISABLE_TELEMETRY: '1',
-          DO_NOT_TRACK: '1',
-          NO_COLOR: '1',
-          FORCE_COLOR: '0',
-          CI: '1',
-        },
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
-      let stdout = '';
-      let stderr = '';
-      let timedOut = false;
-      const timer = setTimeout(() => {
-        timedOut = true;
-        child.kill('SIGTERM');
-      }, options.timeoutMs ?? SKILLS_CLI_TIMEOUT_MS);
-      child.stdout.setEncoding('utf8').on('data', (c: string) => (stdout += c));
-      child.stderr.setEncoding('utf8').on('data', (c: string) => (stderr += c));
-      child.once('error', (error) => {
-        clearTimeout(timer);
-        reject(
-          new StruktError(
-            'UNAVAILABLE',
-            (error as NodeJS.ErrnoException).code === 'ENOENT'
-              ? 'npx isn’t installed on this Mac. Install Node.js to use Skills.'
-              : `The Skills CLI didn’t start: ${error.message}`,
-            { cause: error },
-          ),
-        );
-      });
-      child.once('close', (code, signal) => {
-        clearTimeout(timer);
-        resolve({
-          stdout: plain(stdout),
-          stderr: plain(stderr),
-          code: code ?? 1,
-          timedOut,
-          signal: signal ?? null,
-        });
+    runChild(options.npx ?? 'npx', ['--yes', `skills@${SKILLS_CLI_VERSION}`, ...args], {
+      cwd,
+      env: options.env ?? process.env,
+      timeoutMs: options.timeoutMs,
+    });
+}
+
+function runChild(
+  command: string,
+  args: readonly string[],
+  options: { cwd: string; env: NodeJS.ProcessEnv; timeoutMs?: number | undefined },
+): Promise<RunResult> {
+  const { cwd } = options;
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, {
+      cwd,
+      env: {
+        ...options.env,
+        DISABLE_TELEMETRY: '1',
+        DO_NOT_TRACK: '1',
+        NO_COLOR: '1',
+        FORCE_COLOR: '0',
+        CI: '1',
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill('SIGTERM');
+    }, options.timeoutMs ?? SKILLS_CLI_TIMEOUT_MS);
+    child.stdout.setEncoding('utf8').on('data', (c: string) => (stdout += c));
+    child.stderr.setEncoding('utf8').on('data', (c: string) => (stderr += c));
+    child.once('error', (error) => {
+      clearTimeout(timer);
+      reject(
+        new StruktError(
+          'UNAVAILABLE',
+          (error as NodeJS.ErrnoException).code === 'ENOENT'
+            ? 'Node.js isn’t installed on this Mac. Install it to use Skills.'
+            : `The Skills CLI didn’t start: ${error.message}`,
+          { cause: error },
+        ),
+      );
+    });
+    child.once('close', (code, signal) => {
+      clearTimeout(timer);
+      resolve({
+        stdout: plain(stdout),
+        stderr: plain(stderr),
+        code: code ?? 1,
+        timedOut,
+        signal: signal ?? null,
       });
     });
+  });
 }
 
 /** A skill found by `skills find`. */
