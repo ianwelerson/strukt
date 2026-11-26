@@ -15,7 +15,8 @@ import type {
 import { RequestError } from '@agentclientprotocol/sdk/unstable';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { lstat, mkdir, open, realpath, type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
 import { commandText } from './permit';
 
@@ -73,6 +74,41 @@ async function check(ctx: ClientContext, call: ToolCall, file?: string): Promise
   if (!answer.allow) throw refuse(answer.message ?? 'You didn’t allow this. Find another way or ask.');
 }
 
+/**
+ * Opens the file the check approved, and only that file: never through a link at its own name, and
+ * refused when, once open, its real path is not one the same check allows. The agent runs in a
+ * sandbox and this runs outside it, so a link swapped in after the check must not lead elsewhere.
+ */
+async function openChecked(
+  ctx: ClientContext,
+  tool: 'Read' | 'Write',
+  file: string,
+  flags: number,
+): Promise<FileHandle> {
+  const handle = await open(file, flags | constants.O_NOFOLLOW, 0o644);
+  try {
+    const real = await realpath(file);
+    const [opened, there] = await Promise.all([handle.stat(), lstat(real)]);
+    if (opened.ino !== there.ino || opened.dev !== there.dev)
+      throw refuse('The file changed while Strukt opened it.');
+    if (real !== file) {
+      if (!ctx.permit) {
+        if (!inside(real, ctx.cwd)) throw refuse('Strukt only allows files in this session’s folder.');
+      } else {
+        const verdict = ctx.permit.check({ tool, input: { file_path: real }, id: `acp-${randomUUID()}` });
+        if (verdict.decision !== 'allow')
+          throw refuse(
+            verdict.decision === 'deny' ? verdict.reason : `${file} leads to ${real}. Use that path.`,
+          );
+      }
+    }
+    return handle;
+  } catch (e) {
+    await handle.close();
+    throw e;
+  }
+}
+
 const absolute = (p: string) => {
   if (!path.isAbsolute(p)) throw RequestError.invalidParams(undefined, 'Paths must be absolute.');
   return path.resolve(p);
@@ -85,11 +121,18 @@ export async function readTextFile(
 ): Promise<{ content: string }> {
   const file = absolute(req.path);
   await check(ctx, { tool: 'Read', input: { file_path: file }, id: `acp-${randomUUID()}` }, file);
+  let handle: FileHandle;
+  try {
+    handle = await openChecked(ctx, 'Read', file, constants.O_RDONLY);
+  } catch (e) {
+    if (e instanceof RequestError) throw e;
+    throw RequestError.invalidParams(undefined, `There is no file at ${file}.`);
+  }
   let text: string;
   try {
-    text = await readFile(file, 'utf8');
-  } catch {
-    throw RequestError.invalidParams(undefined, `There is no file at ${file}.`);
+    text = await handle.readFile('utf8');
+  } finally {
+    await handle.close();
   }
   if (req.line == null && req.limit == null) return { content: text };
   const all = text.split('\n');
@@ -111,7 +154,13 @@ export async function writeTextFile(
     file,
   );
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, req.content, 'utf8');
+  const handle = await openChecked(ctx, 'Write', file, constants.O_WRONLY | constants.O_CREAT);
+  try {
+    await handle.truncate(0);
+    await handle.writeFile(req.content, 'utf8');
+  } finally {
+    await handle.close();
+  }
   return {};
 }
 
