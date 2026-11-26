@@ -59,6 +59,7 @@ import {
   ROUTE_ENV,
   SCRUB_ENV,
 } from './pin';
+import { restoreClaudeConfig, snapshotClaudeConfig, type ClaudeConfigSnapshot } from './claudeConfigGuard';
 
 /**
  * How Claude is reached: an Anthropic API key, your cloud account on Bedrock or Vertex, or the
@@ -419,7 +420,8 @@ export function sessionSdkOptions(
     includePartialMessages: true,
     // Claude decides when to think, and the timeline shows a summary of it.
     thinking: { type: 'adaptive', display: 'summarized' },
-    settingSources: ['project'],
+    // A PR checkout's .claude/ is its author's: its hooks would run as soon as the session starts.
+    settingSources: opts.untrustedFolder ? [] : ['project'],
     systemPrompt: {
       type: 'preset',
       preset: 'claude_code',
@@ -605,6 +607,22 @@ class ClaudeSession implements AgentSession {
     this.#ready = this.#start(provider, opts);
   }
 
+  /** Set for a sandboxed session on your own Claude folder (claudeConfigGuard.ts). */
+  #claudeConfig: ClaudeConfigSnapshot | null = null;
+  #guardClaudeConfig() {
+    if (!this.#claudeConfig) return;
+    try {
+      if (restoreClaudeConfig(this.#claudeConfig))
+        this.events.push({
+          type: 'notice',
+          message:
+            "Something in this space changed ~/.claude.json's MCP servers, folder trust or allowed tools. Strukt put them back.",
+        });
+    } catch {
+      // A file Claude is writing right now: the next turn looks again.
+    }
+  }
+
   async #start(provider: ClaudeProviderOptions, opts: SessionOptions): Promise<Query | null> {
     let q: Query;
     try {
@@ -612,6 +630,10 @@ class ClaudeSession implements AgentSession {
       if (!provider.query && !existsSync(opts.cwd))
         throw new Error(`The folder Claude runs in is missing: ${opts.cwd}`);
       const env = await agentEnv(provider, { ...opts.env, ...opts.sandbox?.env });
+      // Your own ~/.claude.json is in the agent's reach (Claude Code writes it): note the keys
+      // that run programs or trust folders, to put back if a turn changes them.
+      if (opts.sandbox && !provider.account && !env.CLAUDE_CONFIG_DIR)
+        this.#claudeConfig = snapshotClaudeConfig();
       // Your CLI's own login can't be read in a space's sandbox (ADR 0020, point 7), so a space
       // without the Connect Claude token would only fail with the CLI's sign-in error.
       if (opts.sandbox && authNow(provider.auth).kind === 'claude_cli' && !env.CLAUDE_CODE_OAUTH_TOKEN)
@@ -623,7 +645,11 @@ class ClaudeSession implements AgentSession {
       this.#executable = executable;
       const options = sessionSdkOptions(opts, executable, this.#backend);
       options.env = env;
-      options.settings = { ...pinnedSettings(env), ...attributionSettings(opts.coAuthor === true) };
+      options.settings = {
+        ...pinnedSettings(env),
+        ...attributionSettings(opts.coAuthor === true),
+        ...(opts.untrustedFolder ? { disableAllHooks: true } : {}),
+      };
       // In a space's sandbox, a command that fails on a key, a token or a blocked write comes back
       // with what to do instead, so Claude doesn't try it again (shellHints.ts).
       if (opts.sandbox) withShellHints(options, homedir());
@@ -696,6 +722,7 @@ class ClaudeSession implements AgentSession {
           }
           if (event.type === 'result') {
             this.#problems.clear();
+            this.#guardClaudeConfig();
             const charged = chargeIncrease(this.#mark, { usage: event.usage, costUsd: event.costUsd ?? 0 });
             this.#mark = charged.mark;
             event.usage = charged.usage;

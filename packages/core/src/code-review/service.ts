@@ -890,6 +890,8 @@ export function createCodeReview(deps: CodeReviewDeps) {
     const readOnly = !(tests && extras.toolPermit);
     const session = provider.startSession({
       cwd: r.checkout.path,
+      // The PR's author wrote this folder: none of its agent settings or hooks load.
+      untrustedFolder: true,
       model,
       ...(effort ? { effort } : {}),
       readOnly,

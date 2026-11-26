@@ -40,9 +40,6 @@ export function reportInstructions(prompt?: string): string {
   return [REPORT_ROLE, promptOrDefault(prompt, DEFAULT_REVIEW_PROMPT), REPORT_FORMAT].join('\n\n');
 }
 
-/** The instructions with the built-in review prompt. */
-export const REPORT_INSTRUCTIONS = reportInstructions();
-
 export const PRE_REVIEW_SYSTEM = `You give a quick first read of a pull request diff. Plain words. Answer with JSON only:
 {"verdict": "approve" | "request_changes" | "comment", "headline": "one sentence", "issues": ["one line per likely problem"]}
 "approve" means it looks good; "request_changes" means there are likely problems; "comment" means it is worth a closer look.`;

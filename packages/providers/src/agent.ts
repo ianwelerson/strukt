@@ -223,6 +223,11 @@ export interface SessionOptions {
   coAuthor?: boolean;
   /** The agent may read but never change files or run commands. */
   readOnly?: boolean;
+  /**
+   * The folder holds someone else's content (a PR checkout): the agent loads none of its settings,
+   * hooks or commands, so nothing in it runs because a session started there.
+   */
+  untrustedFolder?: boolean;
   /** Extra environment for the agent process (space id, ports). Never secrets in logs. */
   env?: Readonly<Record<string, string>>;
   /** Added to the provider's own instructions. */
