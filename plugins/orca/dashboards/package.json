@@ -16,6 +16,7 @@
     "@strukt/brand": "workspace:*",
     "@strukt/core": "workspace:*",
     "@strukt/orca-shared": "workspace:*",
+    "@strukt/provider-claude": "workspace:*",
     "@strukt/provider-mcp": "workspace:*",
     "@strukt/providers": "workspace:*",
     "@strukt/shared": "workspace:*",

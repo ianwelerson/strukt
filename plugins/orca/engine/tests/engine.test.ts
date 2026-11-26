@@ -1,7 +1,7 @@
 // The engine without Orca: The queue starts a workspace, agents get Strukt's markers and tools,
 // the workflow moves Scope → Build on your approval, and the push gate is installed.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { assert, mockHost, mountWorker, test } from 'orca/testing';
@@ -168,8 +168,24 @@ test('The queue starts a workspace, tags its agent and follows its phases', asyn
       'the agent is told',
     );
 
-    // The space's worktree has Strukt's push gate.
+    // The space's worktree has Strukt's push gate, and the repo's own hooks still run.
     assert.match(git(wt, 'config', '--worktree', '--get', 'core.hooksPath'), /hooks$/);
+    const common = git(wt, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+    writeFileSync(join(common, 'hooks', 'pre-commit'), '#!/bin/sh\necho "repo hook says no" >&2\nexit 1\n');
+    chmodSync(join(common, 'hooks', 'pre-commit'), 0o755);
+    writeFileSync(join(wt, 'hooked.txt'), 'x');
+    git(wt, 'add', 'hooked.txt');
+    assert.throws(
+      () =>
+        execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@t', 'commit', '-qm', 'x'], {
+          cwd: wt,
+          stdio: 'pipe',
+        }),
+      /repo hook says no/,
+    );
+    rmSync(join(common, 'hooks', 'pre-commit'));
+    git(wt, 'reset', '-q', 'hooked.txt');
+    rmSync(join(wt, 'hooked.txt'));
 
     // Change workflow: from Ship as draft PR (in Build) to Free-form, which has no phases; then
     // back, where it starts again at Scope, and the agent is told.

@@ -24,7 +24,8 @@ const run: Run = (file, args) =>
         maxBuffer: 32 * 1024 * 1024,
         env: { PATH: '/usr/bin:/bin:/usr/sbin:/sbin', LC_ALL: 'C' },
       },
-      (e, out) => (e ? reject(e) : resolve(out)),
+      // A failed run keeps what it printed: lsof exits 1 when one pid has gone, with the rest read.
+      (e, out) => (e ? reject(Object.assign(e, { stdout: String(out ?? '') })) : resolve(out)),
     ),
   );
 
@@ -185,6 +186,16 @@ export class MacTools implements HostMachine {
     sig: 'SIGSTOP' | 'SIGCONT' | 'SIGKILL' | 'SIGINT',
     startMs: number,
   ): Promise<boolean> {
+    // Resume at once, before any await: the worker may be stopping, and a resumed process that
+    // reused the pid was never stopped, so the signal does nothing to it.
+    if (sig === 'SIGCONT') {
+      try {
+        process.kill(pid, 'SIGCONT');
+        return true;
+      } catch {
+        return false;
+      }
+    }
     const now = await this.exec('/bin/ps', ['-o', 'lstart=', '-p', String(pid)]).catch(() => '');
     if (!now.trim() || Math.abs(parseStart(now) - startMs) > 1000) return false;
     try {
@@ -213,19 +224,6 @@ export class MacTools implements HostMachine {
     if (on) this.awake();
     else this.release();
   }
-  get isAwake(): boolean {
-    return this.awakeChild !== null;
-  }
-
-  /** On battery and its charge, from pmset. */
-  async power(): Promise<{ onBattery: boolean; percent: number | null }> {
-    const out = await this.exec('/usr/bin/pmset', ['-g', 'batt']).catch(() => '');
-    return {
-      onBattery: /'Battery Power'/.test(out),
-      percent: Number(/(\d+)%/.exec(out)?.[1] ?? NaN) || null,
-    };
-  }
-
   stop(): void {
     this.release();
   }

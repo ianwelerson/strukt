@@ -17,7 +17,14 @@ import { createEngine } from './engine';
 import { Governor, type GovernorSettings } from './governor';
 import { need } from '@strukt/host';
 import { MacTools } from './macos';
-import { githubAssigned, LINEAR_KEY, linearAssigned, trackerInstructions } from './trackers';
+import {
+  ASSIGNED_PER_DAY,
+  assignedInstructions,
+  githubAssigned,
+  LINEAR_KEY,
+  linearAssigned,
+  trackerInstructions,
+} from './trackers';
 import { createTriggers, triggersTable } from './triggers';
 import { orcaHost } from './host';
 import { serveSocket } from '@strukt/orca-shared/socket';
@@ -39,6 +46,8 @@ const dataDir = () =>
     ? join(process.env.STRUKT_ORCA_DATA, 'engine')
     : join(homedir(), 'Library', 'Application Support', 'strukt-orca', 'engine');
 const TICK_MS = 3000;
+/** How long an agent's question waits for you (its MCP call waits a little longer). */
+const ASK_USER_WAIT_MS = 10 * 60_000 - 5_000;
 
 export default async function activate(orca: OrcaWorkerApi): Promise<void> {
   const log = (m: string) => orca.log(m);
@@ -164,6 +173,10 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     governor,
     log,
     onBaseMerged: (child, parent, to) => void askRetarget(child, parent, to),
+    // A stopped turn sends no subagent.end for its sub-agents: their slots go with the turn.
+    turnEnded: (id) => {
+      for (const [k, v] of subagents) if (v.spaceId === id) subagents.delete(k);
+    },
     changed,
     notify,
     settings: () => ({
@@ -394,12 +407,18 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
         }
         case 'tool.ask_user': {
           const args = req.args as { question: string; options?: string[]; recommended?: string };
-          const id = `ask_${Date.now()}`;
+          const id = `ask_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
           const body = [
             args.question,
             ...(args.options ?? []).map((o) => `• ${o}${o === args.recommended ? ' (recommended)' : ''}`),
           ].join('\n');
           return new Promise((resolve) => {
+            // The agent's tool call gives up after 10 minutes: the card goes with it.
+            const t = setTimeout(() => {
+              questions.delete(id);
+              changed();
+              resolve('No answer came in 10 minutes. Go on with what you can, or ask again later.');
+            }, ASK_USER_WAIT_MS);
             questions.set(id, {
               item: {
                 id,
@@ -409,7 +428,10 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
                 kind: 'question',
                 at: Date.now(),
               },
-              resolve,
+              resolve: (answer) => {
+                clearTimeout(t);
+                resolve(answer);
+              },
             });
             notify('An agent asks you something', args.question);
             changed();
@@ -608,7 +630,8 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
       if (features().memory) await governor.tick().catch((e: Error) => log(`memory: ${e.message}`));
       if (features().queue) {
         if (triggers.tick()) changed();
-        await checkAssigned(Date.now()).catch((e: Error) => log(`assigned items: ${e.message}`));
+        // Tracker reads can take seconds: they never hold up the tick.
+        void checkAssigned(Date.now()).catch((e: Error) => log(`assigned items: ${e.message}`));
       }
       await engine.tick();
       ensureAwake();
@@ -914,9 +937,11 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     const problems: string[] = [];
     const items: TrackerItem[] = [];
     let github: TrackersView['github'] = 'ok';
+    const answered: string[] = [];
     for (const p of await engine.projects()) {
       try {
         items.push(...(await githubAssigned(p)));
+        answered.push(`github:${p.id}`);
       } catch (e) {
         const err = e as NodeJS.ErrnoException & { stderr?: string };
         if (err.code === 'ENOENT') github = 'no_cli';
@@ -931,6 +956,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     if (key) {
       try {
         items.push(...(await linearAssigned(key)));
+        answered.push('linear');
         linear = 'connected';
       } catch (e) {
         linear = 'failed';
@@ -945,8 +971,11 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
         source_key: string;
       }[]
     ).map((r) => r.source_key);
+    lastAnswered = answered;
     return { items, queued, linear, github, problems };
   }
+  /** The trackers that answered the last read: `github:<project>` and `linear`. */
+  let lastAnswered: string[] = [];
   orca.panels.handle('tracker.list', () => readTrackers());
   const addTrackerItem = (item: TrackerItem, projectId: string, estimate?: number | null) =>
     engine.addBrief({
@@ -986,30 +1015,78 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     return { ok: true as const };
   });
   /**
-   * "When assigned" triggers: every 5 minutes, items newly assigned to you join the queue in the
-   * trigger's project. Items assigned before the trigger existed never do.
+   * "When assigned" triggers: every 5 minutes, items newly assigned to you are told to you, and wait
+   * in Assigned to you for Add. Anyone who can write an issue writes what the agent would read, so
+   * only a trigger you set to start on its own adds its brief to the queue, with the item as context. Items assigned before the trigger existed, or
+   * before their tracker first answered, never do. At most ASSIGNED_PER_DAY a trigger a day.
    */
   let lastAssignedCheck = 0;
+  let checkingAssigned = false;
   async function checkAssigned(now: number) {
     const watching = triggers.onAssigned();
-    if (!watching.length || now - lastAssignedCheck < 5 * 60_000) return;
+    if (checkingAssigned || !watching.length || now - lastAssignedCheck < 5 * 60_000) return;
     lastAssignedCheck = now;
-    const seen = new Set(kvGet<string[]>(db, 'trackers.seen', []));
-    const first = !kvGet(db, 'trackers.seenSet', false);
-    const { items, queued } = await readTrackers();
-    for (const item of items) {
-      const key = `${item.source}:${item.key}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      if (first || queued.includes(item.key)) continue;
-      const t = watching.find((w) => item.projectId === null || item.projectId === w.projectId);
-      if (!t) continue;
-      addTrackerItem(item, item.projectId ?? t.projectId);
-      triggers.markAdded(t.id, now);
-      log(`Added ${item.key} to the queue: it was assigned to you.`);
+    checkingAssigned = true;
+    try {
+      const seen = new Set(kvGet<string[]>(db, 'trackers.seen', []));
+      // Trackers read before: their new items are new. One answering for the first time only
+      // marks what it has as seen.
+      const known = new Set(kvGet<string[]>(db, 'trackers.answered', []));
+      const { items, queued } = await readTrackers();
+      const day = new Date(now).toDateString();
+      const added = kvGet<{ day: string; counts: Record<string, number> }>(db, 'trackers.addedToday', {
+        day,
+        counts: {},
+      });
+      const counts = added.day === day ? added.counts : {};
+      const fresh: string[] = [];
+      for (const item of items) {
+        const key = `${item.source}:${item.key}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const from = item.source === 'github' ? `github:${item.projectId}` : 'linear';
+        if (!known.has(from) || queued.includes(item.key)) continue;
+        const t = watching.find((w) => item.projectId === null || item.projectId === w.projectId);
+        if (!t) continue;
+        if (!(t.when.kind === 'assigned' && t.when.autoStart)) {
+          fresh.push(item.key);
+          continue;
+        }
+        if ((counts[t.id] ?? 0) >= ASSIGNED_PER_DAY) {
+          log(`${item.key} was assigned to you. "${t.title}" added ${ASSIGNED_PER_DAY} today, so it waits.`);
+          continue;
+        }
+        engine.addBrief({
+          title: `${t.title}: ${item.key}`.slice(0, 200),
+          projectId: item.projectId ?? t.projectId,
+          instructions: assignedInstructions(t.instructions, item),
+          agent: t.agent,
+          startOption: 'start',
+          runMode: 'normal',
+          workflowId: t.workflowId,
+          estimate: item.estimate,
+          dependsOn: [],
+          source: { kind: item.source, key: item.key, url: item.url },
+        });
+        counts[t.id] = (counts[t.id] ?? 0) + 1;
+        triggers.markAdded(t.id, now);
+        log(`Added "${t.title}" for ${item.key} to the queue: it was assigned to you.`);
+      }
+      if (fresh.length) {
+        notify(
+          fresh.length === 1
+            ? `${fresh[0]} was assigned to you`
+            : `${fresh.length} items were assigned to you`,
+          'They wait in Assigned to you. Add one to the queue to start it.',
+        );
+        log(`Assigned to you, waiting for Add: ${fresh.join(', ')}.`);
+      }
+      kvSet(db, 'trackers.seen', [...seen].slice(-2000));
+      kvSet(db, 'trackers.answered', [...new Set([...known, ...lastAnswered])]);
+      kvSet(db, 'trackers.addedToday', { day, counts });
+    } finally {
+      checkingAssigned = false;
     }
-    kvSet(db, 'trackers.seen', [...seen].slice(-2000));
-    kvSet(db, 'trackers.seenSet', true);
   }
   orca.panels.handle('tracker.setLinearKey', async ({ key }) => {
     if (key?.trim()) await orca.secrets.set(LINEAR_KEY, key.trim());

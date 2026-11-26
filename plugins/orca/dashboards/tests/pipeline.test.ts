@@ -16,7 +16,7 @@ const text = readFileSync(join(ROOT, '.strukt/dashboards/ops.json'), 'utf8');
 
 test('a dashboard runs only confirmed read-only calls and draws Strukt widgets from them', async () => {
   const host = mockHost({
-    capabilities: ['workspace:read', 'workspace:write', 'storage:own'],
+    capabilities: ['workspace:read', 'workspace:write', 'storage:own', 'secrets:own'],
     results: {
       'project.list': {
         projects: [{ id: 'acme', name: 'acme-shop', kind: 'git', hostId: 'local', path: ROOT }],
@@ -27,6 +27,10 @@ test('a dashboard runs only confirmed read-only calls and draws Strukt widgets f
   });
   process.env.STRUKT_ORCA_DATA = DATA;
   const worker = await mountWorker(await import('../dist/worker.mjs' as string), { host });
+  const refused = await worker.request('dash.view', { text });
+  assert.equal(refused.pending.length, 0, 'nothing connects before you allow the server');
+  // The repo's server is new to this Mac: it runs only after you read its command and allow it.
+  await worker.request('conn.check', { projectId: 'acme', id: 'acme-ops', allow: true });
 
   await worker.request('dash.refresh', { text });
   let view = await worker.request('dash.view', { text });

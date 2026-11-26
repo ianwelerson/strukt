@@ -3,7 +3,16 @@
 // extensions, language servers, debugger. Orca's own editor stays as it is.
 import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createConnection, createServer } from 'node:net';
@@ -53,6 +62,16 @@ function engineEditors(): Promise<{ asleep: boolean; keptWarm: number; level: st
   });
 }
 const VERSION_DEFAULT = '1.143.17232';
+/**
+ * SHA-256 of each VSCodium web server build this plugin installs, by version and Mac. From the
+ * release's asset digests when the pin was made. Bump with VERSION_DEFAULT.
+ */
+const REH_WEB_SHA256: Record<string, Partial<Record<NodeJS.Architecture, string>>> = {
+  '1.143.17232': {
+    arm64: '2a33e8d5c39cad9a1f6c81a56c908367a60738f08ff72304ff42b62652c41b01',
+    x64: '414a4d2ec2abd60d9a2704d0dd205c256e13ece2f162a3889b914e4a92fb2184',
+  },
+};
 const IDLE_CHECK_MS = 30_000;
 
 /** Orca's default dark and light neutrals (its main.css), on VS Code's workbench. */
@@ -367,7 +386,7 @@ const sha256 = (file: string) =>
 
 export default async function activate(orca: OrcaWorkerApi): Promise<void> {
   const log = (m: string) => orca.log(m);
-  mkdirSync(DATA, { recursive: true });
+  mkdirSync(DATA, { recursive: true, mode: 0o700 });
   let server: Server | null = null;
   const opened = new Map<string, OpenWorkspace>();
   let install: EditorState['build'] = { status: 'missing', version: VERSION_DEFAULT, dir: '' };
@@ -375,10 +394,13 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     orca.panels.post('editor.changed', { at: Date.now() });
     // Written down so a restarted worker takes the server back instead of orphaning it.
     const { child: _c, ...rest } = server ?? { child: null };
+    // It holds the server's token: yours only.
     writeFileSync(
       SERVERS_FILE,
       JSON.stringify({ server: server ? rest : null, opened: [...opened.values()] }),
+      { mode: 0o600 },
     );
+    chmodSync(SERVERS_FILE, 0o600);
   };
   /** The port and token, kept so the address stays the same between runs. */
   const ADDRESS_FILE = join(DATA, 'address.json');
@@ -419,23 +441,35 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     const base = `https://github.com/VSCodium/vscodium/releases/download/${v}/${name}`;
     install = { status: 'installing', version: v, dir };
     changed();
+    const tmp = join(DATA, `${name}.part`);
+    const partial = `${dir}.partial`;
     try {
-      const tmp = join(DATA, `${name}.part`);
+      // The build runs as you: it must be the one this plugin was made with, checked against a
+      // SHA-256 kept here, never only against a file from the same release.
+      const pinned = REH_WEB_SHA256[v]?.[process.arch];
+      if (!pinned)
+        throw new Error(
+          `This plugin has no checksum for VSCodium ${v}. Use ${VERSION_DEFAULT}, or a build you made (Local build).`,
+        );
       const res = await fetch(base);
       if (!res.ok || !res.body) throw new Error(`Download failed: HTTP ${res.status}`);
       writeFileSync(tmp, Buffer.from(await res.arrayBuffer()));
-      const expected = (await (await fetch(`${base}.sha256`)).text()).trim().split(/\s+/)[0];
       const got = await sha256(tmp);
-      if (!expected || got !== expected)
-        throw new Error('The download did not match its SHA-256. Nothing was installed.');
-      mkdirSync(dir, { recursive: true });
-      await run('tar', ['-xzf', tmp, '-C', dir]);
-      rmSync(tmp);
+      if (got !== pinned) throw new Error('The download did not match its SHA-256. Nothing was installed.');
+      // Unpacked aside, then moved in: a failed unpack never looks installed.
+      rmSync(partial, { recursive: true, force: true });
+      mkdirSync(partial, { recursive: true });
+      await run('/usr/bin/tar', ['--no-same-owner', '-xzf', tmp, '-C', partial]);
+      rmSync(dir, { recursive: true, force: true });
+      renameSync(partial, dir);
       install = { status: 'ready', version: v, dir };
       log(`installed VSCodium web server ${v}`);
     } catch (e) {
       install = { status: 'failed', version: v, dir, message: (e as Error).message };
       log(`install failed: ${(e as Error).message}`);
+    } finally {
+      rmSync(tmp, { force: true });
+      rmSync(partial, { recursive: true, force: true });
     }
     changed();
   }
@@ -604,7 +638,8 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
       for (let i = 0; kept && i < 50 && !(keptFree = await portFree(kept.port)); i++)
         await new Promise((r) => setTimeout(r, 100));
       const port = kept && keptFree ? kept.port : await freePort();
-      const token = kept?.token ?? randomBytes(16).toString('hex');
+      // A new port is a new address anyway: it gets a new token, so an old one never opens it.
+      const token = kept && port === kept.port ? kept.token : randomBytes(16).toString('hex');
       writeFileSync(ADDRESS_FILE, JSON.stringify({ port, token }), { mode: 0o600 });
       const tokenFile = join(DATA, 'token');
       writeFileSync(tokenFile, token, { mode: 0o600 });
@@ -741,17 +776,26 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
       }
     }
   };
+  /**
+   * Whether a saved pid is still this plugin's VS Code server: after a restart the number may
+   * belong to anything else of yours, which must never be signalled.
+   */
+  async function isOurServer(pid: number, mark = `--server-data-dir ${join(DATA, 'server-data')}`) {
+    const args = await run('/bin/ps', ['-ww', '-o', 'args=', '-p', String(pid)])
+      .then((r) => r.stdout)
+      .catch(() => '');
+    return args.includes(mark);
+  }
   function stop() {
     const s = server;
     if (!s) return;
     signalGroup(s.pid, 'SIGTERM');
     // It waits for open windows to close before it exits: after 2 s it's made to.
     setTimeout(() => signalGroup(s.pid, 'SIGKILL'), 2000);
-    if (!s.child) {
-      server = null;
-      for (const o of opened.values()) delete o.pageId;
-      changed();
-    }
+    // Let go of it now: an open in the next 2 s starts a new server instead of getting this one.
+    server = null;
+    for (const o of opened.values()) delete o.pageId;
+    changed();
   }
 
   /**
@@ -955,12 +999,13 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     const saved = JSON.parse(readFileSync(SERVERS_FILE, 'utf8')) as
       { server?: Omit<Server, 'child'> | null; opened?: OpenWorkspace[] } | unknown[];
     if (!Array.isArray(saved)) {
-      if (saved.server?.pid && alive(saved.server.pid)) server = { ...saved.server, child: null };
+      if (saved.server?.pid && alive(saved.server.pid) && (await isOurServer(saved.server.pid)))
+        server = { ...saved.server, child: null };
       for (const o of saved.opened ?? []) opened.set(o.workspaceId, o);
     } else {
       // The earlier version ran a server per workspace: those stop, the shared one replaces them.
       for (const old of saved as { pid?: number; name?: string }[])
-        if (old.pid && alive(old.pid)) {
+        if (old.pid && alive(old.pid) && (await isOurServer(old.pid, 'codium-server'))) {
           log(`stopping an earlier per-workspace VS Code server (${old.name ?? old.pid})`);
           process.kill(old.pid, 'SIGTERM');
         }

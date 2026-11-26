@@ -97,6 +97,7 @@ test('a plan waiting on its card survives a restart, and Build it saves it', asy
   process.env.STRUKT_ORCA_DATA = DATA;
   const mod = await import('../dist/worker.mjs' as string);
   const first = await mountWorker(mod, { host, hooks: ['agent.launch.before'] });
+  await first.request('conn.check', { projectId: 'acme', id: 'acme-ops', allow: true });
   const { sessionId } = await first.request('ai.start', {
     projectId: 'acme',
     goal: 'Recent deploys',

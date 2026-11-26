@@ -3,6 +3,7 @@
 // (Streamable HTTP or SSE), and an API source (ADR 0028), which Strukt serves as an internal
 // server with one `fetch` tool. Connecting is Strukt's code (provider-mcp), unchanged. Secrets are
 // only named in the file; their values live in the plugin's encrypted secrets.
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ProjectMcpFile, type ProjectMcpServer } from '@strukt/shared';
@@ -27,6 +28,24 @@ type Secrets = {
 
 const fileOf = (root: string) => join(root, '.strukt', 'mcp.json');
 const secretKey = (projectId: string, name: string) => `${projectId}|${name}`;
+/** Where the entry you allowed is kept: its hash, per project and server. */
+const confirmedKey = (projectId: string, id: string) => secretKey(projectId, `confirmed.${id}`);
+
+/** The same JSON, keys sorted: an entry's identity, whatever order the file wrote it in. */
+const stable = (v: unknown): unknown =>
+  Array.isArray(v)
+    ? v.map(stable)
+    : v && typeof v === 'object'
+      ? Object.fromEntries(
+          Object.keys(v as Record<string, unknown>)
+            .sort()
+            .map((k) => [k, stable((v as Record<string, unknown>)[k])]),
+        )
+      : v;
+export const entryHash = (entry: ProjectMcpServer) =>
+  createHash('sha256')
+    .update(JSON.stringify(stable(entry)))
+    .digest('hex');
 /** Tests answer API calls without a network, through the same seam Strukt's own tests use. */
 const apiDeps = (): ApiDeps => (globalThis as { __struktApiDeps?: ApiDeps }).__struktApiDeps ?? {};
 
@@ -153,10 +172,24 @@ export function createConnections(
   /** One connection per server, shared while it opens, so sources refreshing together don't each start one. */
   const opening = new Map<string, Promise<Live>>();
 
+  /**
+   * Whether you allowed this exact entry. The file comes with the repo (a clone, a pull, a
+   * branch): a command it names runs on your Mac, and your secrets go to the address it names, so
+   * nothing connects until you allowed what it says now (as Strukt asks for repo MCP servers).
+   */
+  const allowed = async (projectId: string, id: string, entry: ProjectMcpServer) =>
+    (await secrets.get(confirmedKey(projectId, id))) === entryHash(entry);
+  const allow = (projectId: string, id: string, entry: ProjectMcpServer) =>
+    secrets.set(confirmedKey(projectId, id), entryHash(entry));
+
   async function open(projectId: string, root: string, id: string, key: string): Promise<Live> {
     const entry = read(root)[id];
     if (!entry) throw new Error(`${id} isn't in this project's .strukt/mcp.json.`);
     if (closed) throw new Error('Strukt Dashboards is stopping.');
+    if (!(await allowed(projectId, id, entry)))
+      throw new Error(
+        `${entry.title ?? id} is new or changed in .strukt/mcp.json. Check what it runs in Connections and allow it: ${detailOf(entry)}`,
+      );
     const target = await targetOf(projectId, id, entry);
     const conn =
       target.transport === 'api'
@@ -208,6 +241,8 @@ export function createConnections(
       const config = configFromRepo(entry);
       if (!isOauth(config) || config.transport === 'stdio' || config.transport === 'api')
         throw new Error(`${entry.title ?? id} doesn't sign in with OAuth.`);
+      // Signing in from Connections, where its address shows, allows this entry.
+      await allow(projectId, id, entry);
       await signInToServer({
         serverId: id,
         name: entry.title ?? id,
@@ -236,13 +271,15 @@ export function createConnections(
           kind: kindOf(entry),
           detail: detailOf(entry),
           secrets: sec,
-          status: sec.some((s) => !s.set)
-            ? 'needs_secrets'
-            : isOauth(config) && !(await signedIn(projectId, id))
-              ? 'needs_sign_in'
-              : c
-                ? 'connected'
-                : 'not_connected',
+          status: !(await allowed(projectId, id, entry))
+            ? 'needs_review'
+            : sec.some((s) => !s.set)
+              ? 'needs_secrets'
+              : isOauth(config) && !(await signedIn(projectId, id))
+                ? 'needs_sign_in'
+                : c
+                  ? 'connected'
+                  : 'not_connected',
           tools: c ? c.tools.length : null,
           oauth: entry.auth === 'oauth',
         });
@@ -256,9 +293,12 @@ export function createConnections(
       id: string,
       entry: ProjectMcpServer,
       values: Record<string, string>,
+      /** You wrote or edited this entry in Connections: it counts as allowed. */
+      byYou = true,
     ) {
       const servers = { ...read(root), [id]: entry };
       write(root, servers);
+      if (byYou) await allow(projectId, id, entry);
       const config = configFromRepo(entry);
       for (const s of secretsOf(id, config)) {
         const v = values[s.name]?.trim();
@@ -282,8 +322,13 @@ export function createConnections(
         await secrets.delete(secretKey(projectId, s.secret));
       await drop(projectId, id);
     },
-    /** Connects and lists tools: what "Test" shows on a connection. */
-    async check(projectId: string, root: string, id: string) {
+    /**
+     * Connects and lists tools: what "Test" shows on a connection. Pressed on one that is new or
+     * changed in the file, after its command or address was on screen, it allows that entry.
+     */
+    async check(projectId: string, root: string, id: string, allowIt = false) {
+      const entry = read(root)[id];
+      if (allowIt && entry) await allow(projectId, id, entry);
       await drop(projectId, id);
       const c = await connect(projectId, root, id);
       return { tools: c.tools.length, names: c.tools.slice(0, 12).map((t) => t.name) };

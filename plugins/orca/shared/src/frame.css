@@ -168,6 +168,19 @@ body {
   font-size: 11.5px;
   color: var(--fg-lo);
 }
+/* A toggle with its label and a note under it, in a form. */
+.sk-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--fg);
+}
+.sk-toggle-row > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 @media (prefers-reduced-motion: reduce) {
   .sk-row-actions {
     transition: none;

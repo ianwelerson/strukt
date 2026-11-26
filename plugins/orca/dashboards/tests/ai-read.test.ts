@@ -66,6 +66,8 @@ test('a source read with AI gets its rows from the model reader, with the fields
   });
   process.env.STRUKT_ORCA_DATA = DATA;
   const worker = await mountWorker(await import('../dist/worker.mjs' as string), { host });
+  // The repo's server is new to this Mac: it runs only after you read its command and allow it.
+  await worker.request('conn.check', { projectId: 'acme', id: 'acme-ops', allow: true });
   try {
     // The dashboard lives in the project's files, as Strukt keeps it.
     const text = JSON.stringify(SPEC, null, 2);

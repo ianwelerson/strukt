@@ -85,7 +85,7 @@ export interface ConnectionView {
   /** The command line, URL, or method and URL. */
   detail: string;
   secrets: { name: string; set: boolean }[];
-  status: 'connected' | 'not_connected' | 'needs_secrets' | 'needs_sign_in';
+  status: 'connected' | 'not_connected' | 'needs_secrets' | 'needs_sign_in' | 'needs_review';
   tools: number | null;
   oauth: boolean;
 }
@@ -203,7 +203,8 @@ declare module 'orca' {
     };
     'conn.remove': { input: { projectId: string; id: string }; output: { ok: true } };
     'conn.check': {
-      input: { projectId: string; id: string };
+      /** `allow`: you read the entry's command or address and allow it (it came with the repo). */
+      input: { projectId: string; id: string; allow?: boolean };
       output: { ok: boolean; message: string; tools: string[] };
     };
     'conn.secret': {

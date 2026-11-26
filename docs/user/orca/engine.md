@@ -46,6 +46,10 @@ The board's Queued tab lists the work assigned to you that isn't queued yet:
 
 A brief can join the queue on its own: every hour, day or week, every so many minutes, on a cron line in this Mac's time, or when a tracker item is newly assigned to you. A schedule that came due several times while the Mac slept adds one brief. The queue starts it like one you added.
 
+By default, a newly assigned item doesn't start. Strukt tells you, and the item waits in Assigned to you until you add it. Anyone who can write an issue writes what the agent would read, so start them on their own only when you trust everyone who files issues.
+
+With Start them on their own on, the brief is yours: your instructions and workflow, with the item's key, title and link under them, and its description marked as the author's text. Each of these adds at most 10 briefs a day.
+
 ## Workflows
 
 New workspaces follow the project's default workflow, and briefs follow the one you pick. A workflow is a list of phases (Scope, Build, Inspect, Open PR, Confirm, Wrap up, or your own), each with optional instructions and the requirements that must pass before the workspace moves on.
@@ -54,7 +58,7 @@ New workspaces follow the project's default workflow, and briefs follow the one 
 
 Workflows are the same YAML files Strukt for Mac reads, in the repo's `.strukt/workflows/`. Editing one applies to the workspaces that follow it, and they keep their place by phase number.
 
-Before an agent pushes, the engine runs the project's checks command on the exact commit (a pre-push hook in each followed worktree).
+Before an agent pushes, the engine wants the project's checks to have passed on the exact commit (a pre-push hook in each followed worktree). The checks run without your credentials. The repo's own git hooks keep running too. The hook keeps agents to the plan, it isn't a lock: an agent running as you can still go around it.
 
 ## Memory
 

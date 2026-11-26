@@ -7,6 +7,7 @@ import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { modelReadPrompt, rowsFromModel, type DashboardModelReader } from '@strukt/core/dashboards/model';
+import { SMALL_MODEL } from '@strukt/provider-claude/models';
 
 const run = promisify(execFile);
 const PATH = [
@@ -42,7 +43,8 @@ export function cliModelReader(log: (m: string) => void): DashboardModelReader {
             '-p',
             ask.prompt,
             '--model',
-            'haiku',
+            // Strukt's small model, the same one its own small calls use.
+            SMALL_MODEL,
             '--output-format',
             'json',
             '--json-schema',

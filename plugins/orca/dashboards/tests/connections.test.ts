@@ -57,6 +57,7 @@ test('an API source keeps its token out of the file and feeds the builder', asyn
   });
   process.env.STRUKT_ORCA_DATA = DATA;
   const worker = await mountWorker(await import('../dist/worker.mjs' as string), { host });
+  await worker.request('conn.check', { projectId: 'acme', id: 'acme-ops', allow: true });
 
   const saved = await worker.request('conn.save', {
     projectId: 'acme',

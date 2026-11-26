@@ -110,5 +110,3 @@ export function kvSet(db: DatabaseSync, key: string, value: unknown): void {
     'INSERT INTO kv (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
   ).run(key, JSON.stringify(value));
 }
-
-export const dirOf = dirname;

@@ -3,3 +3,4 @@
 export * from '@strukt/shared/workflowSchema';
 export { StruktError, isStruktError, ERROR_CODES, type ErrorCode } from '@strukt/shared/errors';
 export { isCallStopped, isInterrupted } from '@strukt/shared/interrupt';
+export { isPlainObject } from '@strukt/shared/plain';

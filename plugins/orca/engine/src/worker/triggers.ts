@@ -7,7 +7,8 @@ import type { DatabaseSync } from 'node:sqlite';
 import { nextRun, parseCron, MIN_EVERY_MINUTES, type BriefSchedule } from '@strukt/core/queue/schedule';
 import type { TriggerInput, TriggerView } from '../protocol';
 
-export type TriggerWhen = BriefSchedule | { kind: 'assigned' };
+/** `autoStart`: a newly assigned item joins the queue on its own. Off, it waits in Assigned to you. */
+export type TriggerWhen = BriefSchedule | { kind: 'assigned'; autoStart?: boolean };
 
 interface TriggerRow {
   id: string;
@@ -44,11 +45,16 @@ export function checkWhen(when: TriggerWhen): string | null {
       return (e as Error).message;
     }
   }
+  if (when.kind === 'assigned' && when.autoStart !== undefined && typeof when.autoStart !== 'boolean')
+    return 'Say whether assigned items start on their own.';
   return null;
 }
 
 export function whenText(when: TriggerWhen): string {
-  if (when.kind === 'assigned') return 'When a tracker item is assigned to you';
+  if (when.kind === 'assigned')
+    return when.autoStart
+      ? 'When a tracker item is assigned to you'
+      : 'Tells you when a tracker item is assigned to you';
   if (when.kind === 'cron') return `On ${when.cron}`;
   const m = when.minutes;
   if (m % 1440 === 0) return m === 1440 ? 'Every day' : `Every ${m / 1440} days`;
@@ -145,7 +151,7 @@ export function createTriggers(
     onAssigned: () =>
       rows()
         .filter((r) => r.on_ && when(r).kind === 'assigned')
-        .map(view),
+        .map((r) => ({ ...view(r), agent: r.agent })),
     markAdded(id: string, now = Date.now()) {
       db.prepare('UPDATE triggers SET last_added_at = ? WHERE id = ?').run(now, id);
     },

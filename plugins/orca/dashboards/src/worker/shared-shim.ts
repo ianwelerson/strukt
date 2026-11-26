@@ -10,3 +10,4 @@ export { resolveCommand, type ResolvedCommand } from '@strukt/shared/shellPath';
 export { abortError } from '@strukt/shared/interrupt';
 export { looksSecret } from '@strukt/shared/projectFiles';
 export { isCallStopped, isInterrupted } from '@strukt/shared/interrupt';
+export { isPlainObject } from '@strukt/shared/plain';

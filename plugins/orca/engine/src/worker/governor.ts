@@ -197,6 +197,7 @@ export class Governor {
   private entries: ProcessEntry[] = [];
   private details = new Map<string, { args: string[]; env: Record<string, string> } | null>();
   private cwds = new Map<string, string | null>();
+  private cwdTries = new Map<string, number>();
   private tags = new Map<number, ProcessTag>();
   private memoryNow = { free: 1, swap: 0, pressure: 1, total: 0 };
   private runtime: ReturnType<typeof createGovernor>;
@@ -221,6 +222,11 @@ export class Governor {
       selfPid: process.pid,
       tagged: () => this.tags,
       signal: (pid, sig) => {
+        // Resuming is always safe: it happens even when acting is off or the process left the list.
+        if (sig === 'SIGCONT') {
+          void this.h.mac.signal(pid, 'SIGCONT', 0).catch(() => undefined);
+          return;
+        }
         const p = this.entries.find((x) => x.pid === pid);
         if (!p || !this.h.settings().actOnPressure) return;
         void this.h.mac
@@ -307,12 +313,21 @@ export class Governor {
     const live = new Set(list.map(key));
     for (const k of [...this.details.keys()]) if (!live.has(k)) this.details.delete(k);
     for (const k of [...this.cwds.keys()]) if (!live.has(k)) this.cwds.delete(k);
+    for (const k of [...this.cwdTries.keys()]) if (!live.has(k)) this.cwdTries.delete(k);
     const unknown = list.filter((p) => p.pid > 1 && p.pid !== process.pid && !this.cwds.has(key(p)));
     const infos = await this.h.mac
       .info(unknown.map((p) => p.pid))
       .catch(() => new Map<number, { args: string[]; cwd: string | null }>());
     for (const p of unknown) {
       const d = infos.get(p.pid);
+      // No folder read this time (the tool failed or skipped it): ask again, a few ticks at most
+      // (another user's processes never answer).
+      const tries = (this.cwdTries.get(key(p)) ?? 0) + 1;
+      if (!d?.cwd && tries < 3) {
+        this.cwdTries.set(key(p), tries);
+        continue;
+      }
+      this.cwdTries.delete(key(p));
       this.cwds.set(key(p), d?.cwd ?? null);
       this.details.set(key(p), d ? { args: d.args, env: {} } : null);
     }
@@ -433,10 +448,6 @@ export class Governor {
       pacing: s.pacing,
       level: this.level,
     });
-  }
-
-  frozenCount(workspaceId: string): number {
-    return this.runtime.frozenIds().filter((id) => id.startsWith(`${workspaceId}:`)).length;
   }
 
   /** Orca stops the worker: everything paused is resumed (Strukt's close). */

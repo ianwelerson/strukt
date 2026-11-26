@@ -57,6 +57,8 @@ test('a committed dashboard changes in a new workspace', async () => {
   });
   process.env.STRUKT_ORCA_DATA = DATA;
   const worker = await mountWorker(await import('../dist/worker.mjs' as string), { host });
+  // The repo's server is new to this Mac: it runs only after you read its command and allow it.
+  await worker.request('conn.check', { projectId: 'acme', id: 'acme-ops', allow: true });
   try {
     const file = '.strukt/dashboards/ops.json';
     assert.deepEqual(

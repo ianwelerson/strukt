@@ -141,7 +141,10 @@ export interface TrackerItem {
 }
 
 export type TriggerWhen =
-  { kind: 'every'; minutes: number } | { kind: 'cron'; cron: string } | { kind: 'assigned' };
+  | { kind: 'every'; minutes: number }
+  | { kind: 'cron'; cron: string }
+  /** `autoStart`: a newly assigned item joins the queue on its own. Off, it waits for Add. */
+  | { kind: 'assigned'; autoStart?: boolean };
 
 /** A brief that adds itself to the queue. */
 export interface TriggerView {

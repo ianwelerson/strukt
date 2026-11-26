@@ -17,6 +17,8 @@ const KIND_LABEL: Record<Kind, string> = {
 const KIND_SHORT: Record<Kind, string> = { command: 'Command', url: 'URL', api: 'API' };
 
 function Status({ c }: { c: ConnectionView }) {
+  if (c.status === 'needs_review')
+    return <span className="chip warn">New or changed. Check what it runs</span>;
   if (c.status === 'needs_sign_in') return <span className="chip warn">Needs you to sign in</span>;
   if (c.status === 'needs_secrets')
     return (
@@ -323,7 +325,11 @@ function Row({ c, projectId, onChanged }: { c: ConnectionView; projectId: string
   const test = async () => {
     setBusy(true);
     const r = await orca()
-      .plugin.request('conn.check', { projectId, id: c.id }, { timeoutMs: 45_000 })
+      .plugin.request(
+        'conn.check',
+        { projectId, id: c.id, allow: c.status === 'needs_review' },
+        { timeoutMs: 45_000 },
+      )
       .catch((e: Error) => ({ ok: false, message: e.message, tools: [] }));
     setNote({ ok: r.ok, text: r.ok && r.tools.length ? `${r.message} ${r.tools.join(', ')}` : r.message });
     setBusy(false);
@@ -427,8 +433,12 @@ function Row({ c, projectId, onChanged }: { c: ConnectionView; projectId: string
                 {busy ? 'Waiting for the browser…' : 'Sign in'}
               </button>
             ) : (
-              <button className="dash-btn" disabled={busy || missing.length > 0} onClick={() => void test()}>
-                {busy ? 'Connecting…' : 'Test'}
+              <button
+                className={c.status === 'needs_review' ? 'dash-btn primary' : 'dash-btn'}
+                disabled={busy || missing.length > 0}
+                onClick={() => void test()}
+              >
+                {busy ? 'Connecting…' : c.status === 'needs_review' ? 'Allow and test' : 'Test'}
               </button>
             )}
           </>

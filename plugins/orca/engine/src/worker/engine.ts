@@ -2,7 +2,7 @@
 // Queue order, dependencies and cycles are Strukt's code (core/queue/queue.ts) unchanged, and so
 // are the workflows (core/workflows/definition.ts): built-ins, phase kinds, instructions and
 // gate ids. The phase stepper and gate checks are a slim port of core/workflows/engine.ts.
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import {
   chmodSync,
@@ -27,7 +27,6 @@ import {
 } from '@strukt/core/queue/queue';
 import {
   BUILT_IN_WORKFLOWS,
-  FREE_FORM_ID,
   REQUIREMENT_LABEL,
   parseWorkflow,
   phaseInstructions,
@@ -58,6 +57,75 @@ import type {
 } from '../protocol';
 
 const run = promisify(execFile);
+
+/** git's hook names: the gate's folder holds one of each, each running the repo's own. */
+const GIT_HOOKS = [
+  'applypatch-msg',
+  'pre-applypatch',
+  'post-applypatch',
+  'pre-commit',
+  'pre-merge-commit',
+  'prepare-commit-msg',
+  'commit-msg',
+  'post-commit',
+  'pre-rebase',
+  'post-checkout',
+  'post-merge',
+  'pre-push',
+  'pre-receive',
+  'update',
+  'post-receive',
+  'post-update',
+  'reference-transaction',
+  'push-to-checkout',
+  'pre-auto-gc',
+  'post-rewrite',
+  'sendemail-validate',
+  'post-index-change',
+] as const;
+
+/** Credentials the checks never need: the repo's command runs without them. */
+const CHECKS_DROP =
+  /(TOKEN|SECRET|PASSWORD|API_KEY|APIKEY|ACCESS_KEY|PRIVATE_KEY|CREDENTIAL)|^(SSH_AUTH_SOCK|GH_|GITHUB_|ANTHROPIC_|OPENAI_|AWS_|LINEAR_)/i;
+
+/**
+ * Runs the checks command in its own process group, so a timeout stops everything it started.
+ * Resolves with what it printed, rejects with the tail of it when it fails.
+ */
+function runChecksCommand(cmd: string, cwd: string, timeoutMs: number): Promise<string> {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !CHECKS_DROP.test(k)));
+  return new Promise((resolve, reject) => {
+    const child = spawn('/bin/sh', ['-c', cmd], {
+      cwd,
+      env,
+      detached: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let out = '';
+    const keep = (b: Buffer) => {
+      out = (out + b.toString()).slice(-64_000);
+    };
+    child.stdout.on('data', keep);
+    child.stderr.on('data', keep);
+    const timer = setTimeout(() => {
+      out += `\nThe checks took longer than ${Math.round(timeoutMs / 60_000)} minutes and were stopped.`;
+      try {
+        process.kill(-child.pid!, 'SIGKILL');
+      } catch {
+        // Already gone.
+      }
+    }, timeoutMs);
+    child.on('error', (e) => {
+      clearTimeout(timer);
+      reject(Object.assign(e, { stderr: out }));
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (code === 0) resolve(out);
+      else reject(Object.assign(new Error(`The checks exited with ${code ?? 'a signal'}.`), { stderr: out }));
+    });
+  });
+}
 const git = async (cwd: string, ...args: string[]) =>
   (await run('git', args, { cwd, timeout: 20_000, maxBuffer: 4 << 20 })).stdout.trim();
 
@@ -87,6 +155,8 @@ export interface EngineDeps {
   log: (m: string) => void;
   changed: () => void;
   notify: (title: string, body: string) => void;
+  /** A workspace's agent stopped working (its turn ended, was stopped, or the agent exited). */
+  turnEnded?: (workspaceId: string) => void;
   settings: () => { checksCommand: string; defaultAgent: string };
   /** Each part can be off (Strukt ADR 0002): off means hidden and idle. */
   features: () => { queue: boolean; phases: boolean; memory: boolean };
@@ -115,6 +185,8 @@ export function createEngine(deps: EngineDeps) {
   const names = new Map<string, string>();
   const canon = (id: string | null | undefined) => (id ? (alias.get(id) ?? id) : null);
   let starting = false;
+  /** Items Start now has claimed, before its first await, so the queue never starts them too. */
+  const claimed = new Set<string>();
 
   /** Project id → its checkout, from project.list (refreshed with every read of Orca's projects). */
   const projectPaths = new Map<string, string>();
@@ -304,6 +376,7 @@ export function createEngine(deps: EngineDeps) {
     if (Date.now() - last < 60_000) return false;
     mergeChecked.set(s.workspace_id, Date.now());
     const d = dataOf(s);
+    let had = Boolean(d.hadCommits);
     try {
       const base = s.base ?? (await defaultBranch(s.path));
       const bases = [base, `origin/${base}`];
@@ -313,9 +386,15 @@ export function createEngine(deps: EngineDeps) {
           () => false,
         );
         if (!ok) continue;
-        const ahead = Number(await git(s.path, 'rev-list', '--count', `${b}..${s.branch}`).catch(() => '0'));
-        if (ahead > 0 && !d.hadCommits) saveData(s.workspace_id, { ...d, hadCommits: true });
-        if (ahead === 0 && (d.hadCommits || ahead > 0)) return markMerged(s, 'git');
+        // A count git couldn't give is unknown, never 0: a failed read must not mark it merged.
+        const counted = await git(s.path, 'rev-list', '--count', `${b}..${s.branch}`).catch(() => null);
+        if (counted === null || !/^\d+$/.test(counted.trim())) continue;
+        const ahead = Number(counted.trim());
+        if (ahead > 0 && !had) {
+          had = true;
+          saveData(s.workspace_id, { ...d, hadCommits: true });
+        }
+        if (ahead === 0 && had) return markMerged(s, 'git');
       }
       const pr = await run(
         'gh',
@@ -395,12 +474,11 @@ export function createEngine(deps: EngineDeps) {
       heldBy = 'The queue is paused';
       return;
     }
-    const rows = queueRows(['queued']).filter((r) => !r.held);
+    const rows = queueRows(['queued']).filter((r) => !r.held && !claimed.has(r.id));
     if (!rows.length) {
       heldBy = null;
       return;
     }
-    const settingUp = false;
     // A project at its own limit waits without holding up the others (Strukt's pickNext stops at
     // the first item it can't start, which would let one busy project block every project).
     const work = running();
@@ -418,7 +496,7 @@ export function createEngine(deps: EngineDeps) {
       const a = governor.admit(
         work,
         { projectId: item.projectId, ...(item.estimate ? { estimate: item.estimate } : {}) },
-        settingUp,
+        false, // nothing is mid-setup: Orca sets workspaces up itself
       );
       return a.admit ? { admit: true } : { admit: false, reason: a.reason };
     });
@@ -529,11 +607,13 @@ export function createEngine(deps: EngineDeps) {
   /** A pre-push hook in the space's own worktree: an agent's push waits for the local checks. */
   async function installPushGate(path: string): Promise<void> {
     mkdirSync(deps.hooksDir, { recursive: true });
-    const hook = join(deps.hooksDir, 'pre-push');
-    writeFileSync(
-      hook,
-      `#!/bin/sh
-# Strukt push gate: an agent (STRUKT_SPACE_ID set) may push only a commit whose local checks passed.
+    // The repo's own hook of the same name, where it was before the gate took core.hooksPath.
+    const chain = (name: string) => `orig=$(git config --get strukt.originalHooksPath)
+[ -z "$orig" ] && orig="$(git rev-parse --git-common-dir)/hooks"
+[ -x "$orig/${name}" ] && exec "$orig/${name}" "$@"
+exit 0
+`;
+    const gate = `# Strukt push gate: an agent (STRUKT_SPACE_ID set) may push only a commit whose local checks passed.
 if [ -n "$STRUKT_SPACE_ID" ]; then
   head=$(git rev-parse HEAD)
   ok_file="${deps.hooksDir}/passed/$head"
@@ -542,14 +622,14 @@ if [ -n "$STRUKT_SPACE_ID" ]; then
     exit 1
   fi
 fi
-# Then the repo's own pre-push hook, if it has one.
-orig=$(git config --get strukt.originalHooksPath)
-[ -z "$orig" ] && orig="$(git rev-parse --git-common-dir)/hooks"
-[ -x "$orig/pre-push" ] && exec "$orig/pre-push" "$@"
-exit 0
-`,
-    );
-    chmodSync(hook, 0o755);
+`;
+    // Every hook the repo may have keeps running (a pre-commit secret scanner, commit-msg): only
+    // pre-push adds the gate in front.
+    for (const name of GIT_HOOKS) {
+      const hook = join(deps.hooksDir, name);
+      writeFileSync(hook, `#!/bin/sh\n${name === 'pre-push' ? gate : ''}${chain(name)}`);
+      chmodSync(hook, 0o755);
+    }
     mkdirSync(join(deps.hooksDir, 'passed'), { recursive: true });
     await git(path, 'config', 'extensions.worktreeConfig', 'true');
     const prev = await git(path, 'config', '--get', 'core.hooksPath').catch(() => '');
@@ -635,9 +715,22 @@ exit 0
   }
 
   /** One step of a space's workflow, like core/workflows/engine.ts step(). */
-  async function step(
-    row: SpaceRow,
-  ): Promise<{ next: string; actions: SpaceAction[]; requirements: RequirementView[]; done: boolean }> {
+  type Step = { next: string; actions: SpaceAction[]; requirements: RequirementView[]; done: boolean };
+  /**
+   * A workspace's step reads git and files: the tick, the panel and Needs you each ask for it, so
+   * one answer serves them for a moment while the row (its phase and data) is unchanged.
+   */
+  const stepCache = new Map<string, { key: string; at: number; step: Promise<Step> }>();
+  function step(row: SpaceRow): Promise<Step> {
+    const key = JSON.stringify(row);
+    const hit = stepCache.get(row.workspace_id);
+    if (hit && hit.key === key && Date.now() - hit.at < 2_500) return hit.step;
+    const fresh = computeStep(row);
+    stepCache.set(row.workspace_id, { key, at: Date.now(), step: fresh });
+    fresh.catch(() => stepCache.delete(row.workspace_id));
+    return fresh;
+  }
+  async function computeStep(row: SpaceRow): Promise<Step> {
     const wf = workflowOf(row.workflow_id, row.project_id);
     const d = dataOf(row);
     const phase = wf.phases[d.phase];
@@ -745,12 +838,17 @@ exit 0
   /** Types a message to the space's agent, only while it is idle so it never lands mid-turn. */
   async function sendToAgent(workspaceId: string, text: string): Promise<boolean> {
     const a = agentState.get(workspaceId);
-    if (!a?.terminalId || a.state === 'working') {
+    // Only to an agent waiting for its next prompt: never while it works, and never into a
+    // permission prompt it's showing (Enter would answer it).
+    if (!a?.terminalId || a.state === 'working' || a.state === 'blocked') {
       log(`not sent to ${workspaceId}: agent ${a ? a.state : 'unknown'}`);
       return false;
     }
+    // One line: text from the repo's workflows or a checks run must never reach a shell as
+    // several commands if the agent has gone and the terminal is a shell again.
+    const line = text.replace(/\s*\n\s*/g, ' ').trim();
     const r = await host
-      .call('terminal.sendText', { terminalId: a.terminalId, text, enter: true })
+      .call('terminal.sendText', { terminalId: a.terminalId, text: line, enter: true })
       .catch(() => ({ accepted: false }));
     return r.accepted;
   }
@@ -774,17 +872,20 @@ exit 0
     deps.changed();
     let ok = false;
     let output: string;
+    // The exact commit: a clean checkout of HEAD in a scratch worktree, never the agent's files.
+    const scratch = join(deps.hooksDir, 'checks', head);
     try {
-      // The exact commit: a clean checkout of HEAD in a scratch worktree, never the agent's files.
-      const scratch = join(deps.hooksDir, 'checks', head);
-      if (!existsSync(scratch)) await git(row.path, 'worktree', 'add', '--detach', scratch, head);
-      const r = await run('/bin/sh', ['-c', cmd], { cwd: scratch, timeout: 30 * 60_000, maxBuffer: 8 << 20 });
-      ok = true;
-      output = r.stdout.slice(-4000);
-      writeFileSync(join(deps.hooksDir, 'passed', head), new Date().toISOString());
+      // A fresh one each run: a failed run's leftovers never reach the next.
       await git(row.path, 'worktree', 'remove', '--force', scratch).catch(() => undefined);
+      await git(row.path, 'worktree', 'add', '--detach', scratch, head);
+      const printed = await runChecksCommand(cmd, scratch, 30 * 60_000);
+      ok = true;
+      output = printed.slice(-4000);
+      writeFileSync(join(deps.hooksDir, 'passed', head), new Date().toISOString());
     } catch (e) {
-      output = String((e as { stderr?: string }).stderr ?? (e as Error).message).slice(-4000);
+      output = String((e as { stderr?: string }).stderr || (e as Error).message).slice(-4000);
+    } finally {
+      await git(row.path, 'worktree', 'remove', '--force', scratch).catch(() => undefined);
     }
     const after = dataOf(spaceRow(row.workspace_id)!);
     after.checksRunning = false;
@@ -1056,6 +1157,9 @@ exit 0
         key = base;
         for (let n = 2; taken.has(key) || existsSync(join(dir, `${key}.yaml`)); n++) key = `${base}-${n}`;
       }
+      // A workflow is one file in .strukt/workflows: its id is a plain name, never a path.
+      if (!/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(key))
+        throw new Error('A workflow id is letters, digits, - and _ only.');
       if (BUILT_IN_WORKFLOWS.some((w) => w.id === key))
         throw new Error('Built-in workflows can’t be changed. Customize a copy.');
       writeFileSync(join(dir, `${key}.yaml`), yaml.endsWith('\n') ? yaml : `${yaml}\n`);
@@ -1232,8 +1336,14 @@ exit 0
     async startNow(id: string) {
       const row = queueRows(['queued', 'todo']).find((r) => r.id === id);
       if (!row) throw new Error('That item has already started or is gone.');
-      const r = readiness(toLogic(row), await refs());
-      return start(row, r.ready ? stackFor(row, r.stackOn, r.stackOnSpace) : undefined, true);
+      if (claimed.has(id) || starting) throw new Error(`${row.title} is starting already.`);
+      claimed.add(id);
+      try {
+        const r = readiness(toLogic(row), await refs());
+        return await start(row, r.ready ? stackFor(row, r.stackOn, r.stackOnSpace) : undefined, true);
+      } finally {
+        claimed.delete(id);
+      }
     },
     setPaused(paused: boolean) {
       kvSet(db, 'queuePaused', paused);
@@ -1339,6 +1449,7 @@ exit 0
             : {}),
         at: Date.now(),
       });
+      if (prev?.state === 'working' && p.state !== 'working') deps.turnEnded?.(id);
       const row = spaceRow(id);
       if (row && prev?.state === 'working' && p.state !== 'working') {
         const d = dataOf(row);
@@ -1352,8 +1463,6 @@ exit 0
     },
     forget,
     nameOf: (id: string) => names.get(canon(id) ?? id) ?? null,
-    FREE_FORM_ID,
-    readFile: (p: string) => readFileSync(p, 'utf8'),
   };
 }
 

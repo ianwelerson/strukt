@@ -769,10 +769,10 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     return { ok: true as const };
   });
 
-  orca.panels.handle('conn.check', async ({ projectId, id }) => {
+  orca.panels.handle('conn.check', async ({ projectId, id, allow }) => {
     try {
       const p = await projectById(projectId);
-      const r = await connections.check(projectId, p.path, id);
+      const r = await connections.check(projectId, p.path, id, allow === true);
       changed();
       return { ok: true, message: `Connected. ${r.tools} tool${r.tools === 1 ? '' : 's'}.`, tools: r.names };
     } catch (e) {
@@ -784,7 +784,8 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     const p = await projectById(projectId);
     const entry = connections.read(p.path)[id];
     if (!entry) throw new Error('No such connection.');
-    await connections.save(projectId, p.path, id, entry, { [name]: value });
+    // A secret for an entry the repo wrote doesn't allow it: that's Test, after you read it.
+    await connections.save(projectId, p.path, id, entry, { [name]: value }, false);
     changed();
     return { ok: true as const };
   });

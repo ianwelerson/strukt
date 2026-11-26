@@ -21,6 +21,7 @@ A dashboard git already tracks is shared with everyone on the repo. **Change in 
 Data comes from the project's connections in `.strukt/mcp.json`: MCP servers (by command or URL) and HTTP APIs (bearer, header or query key, basic auth, next-page links).
 
 - The file only names a secret. Its value goes to Orca's encrypted plugin storage, kept per project on each Mac.
+- A connection that came with the repo (a clone, a pull, another branch) runs nothing and gets none of your secrets until you allow it. **Connections** shows what it runs or where it connects, and **Allow and test** allows that exact entry. When the file changes it, it waits for you again.
 - **Connections** in a dashboard's tab adds, tests and removes them, and fills a secret this Mac doesn't have yet.
 - A server that signs in with OAuth gets **Sign in**: the consent page opens in your browser, and its tokens are kept in Orca's encrypted plugin storage for that project, refreshed on their own. **Sign out** forgets them.
 

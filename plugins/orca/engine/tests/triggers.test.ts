@@ -68,3 +68,16 @@ test('a schedule adds one brief when due, and a bad cron line is refused', () =>
   assert.equal(t.tick(now + 48 * 60 * 60_000), 0, 'off: nothing is added');
   assert.equal(t.list()[0]!.whenText, 'Every hour');
 });
+
+test('an assigned trigger waits for Add unless you set it to start on its own', async () => {
+  const { checkWhen, whenText } = (await import(
+    '../dist/test/triggers.mjs' as string
+  )) as typeof TriggersModule;
+  assert.equal(whenText({ kind: 'assigned' }), 'Tells you when a tracker item is assigned to you');
+  assert.equal(whenText({ kind: 'assigned', autoStart: true }), 'When a tracker item is assigned to you');
+  assert.equal(
+    checkWhen({ kind: 'assigned', autoStart: 'yes' as unknown as boolean }),
+    'Say whether assigned items start on their own.',
+  );
+  assert.equal(checkWhen({ kind: 'assigned', autoStart: false }), null);
+});

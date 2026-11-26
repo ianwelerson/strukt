@@ -26,13 +26,13 @@ const PICKS: { value: Pick; label: string }[] = [
   { value: 'assigned', label: 'When a tracker item is assigned to you' },
 ];
 
-function whenOf(pick: Pick, minutes: string, cron: string): TriggerWhen {
+function whenOf(pick: Pick, minutes: string, cron: string, autoStart: boolean): TriggerWhen {
   if (pick === 'hour') return { kind: 'every', minutes: 60 };
   if (pick === 'day') return { kind: 'every', minutes: 1440 };
   if (pick === 'week') return { kind: 'every', minutes: 10080 };
   if (pick === 'minutes') return { kind: 'every', minutes: Math.round(Number(minutes)) };
   if (pick === 'cron') return { kind: 'cron', cron: cron.trim() };
-  return { kind: 'assigned' };
+  return { kind: 'assigned', autoStart };
 }
 
 const at = (t: number | null) =>
@@ -50,6 +50,7 @@ export function TriggersPanel({ onChanged }: { onChanged: () => Promise<void> })
     pick: 'day' as Pick,
     minutes: '30',
     cron: '0 9 * * 1-5',
+    autoStart: false,
   });
 
   const load = useCallback(async () => {
@@ -160,6 +161,23 @@ export function TriggersPanel({ onChanged }: { onChanged: () => Promise<void> })
               ))}
             </select>
           </label>
+          {d.pick === 'assigned' ? (
+            <label className="sk-toggle-row">
+              <Toggle
+                aria-label="Start assigned items on their own"
+                checked={d.autoStart}
+                onChange={(autoStart: boolean) => setD({ ...d, autoStart })}
+              />
+              <span>
+                Start them on their own
+                <span className="sk-note">
+                  {d.autoStart
+                    ? 'Anyone who can write an issue in this tracker writes what the agent reads. Turn this on only when you trust them.'
+                    : 'Off: Strukt tells you, and the item waits in Assigned to you until you add it.'}
+                </span>
+              </span>
+            </label>
+          ) : null}
           {d.pick === 'assigned' ? null : (
             <label className="sk-label">
               Instructions
@@ -173,7 +191,7 @@ export function TriggersPanel({ onChanged }: { onChanged: () => Promise<void> })
               variant="primary"
               disabled={!d.projectId || (d.pick !== 'assigned' && !d.title.trim())}
               onClick={async () => {
-                const when = whenOf(d.pick, d.minutes, d.cron);
+                const when = whenOf(d.pick, d.minutes, d.cron, d.autoStart);
                 const ok = await save({
                   when,
                   title: d.pick === 'assigned' ? 'Items assigned to you' : d.title,

@@ -101,6 +101,8 @@ test('building a dashboard with AI shows a checked plan and saves only what you 
     host,
     hooks: ['agent.launch.before'],
   });
+  // The repo's server is new to this Mac: it runs only after you read its command and allow it.
+  await worker.request('conn.check', { projectId: 'acme', id: 'acme-ops', allow: true });
   try {
     // Start: the agent opens in the project's workspace with what you asked for and the connections.
     await assert.rejects(
