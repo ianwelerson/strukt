@@ -98,7 +98,7 @@ function engine(req, timeoutMs) {
     });
     c.on('error', (e) => {
       clearTimeout(t);
-      reject(new Error(`Strukt Engine isn't running in Orca (${e.message}).`));
+      reject(new Error(`The Strukt plugin isn't running in Orca (${e.message}).`));
     });
   });
 }

@@ -123,8 +123,8 @@
     "dir": "plugins/orca/shared",
     "layer": 7
   },
-  "orca-engine": {
-    "dir": "plugins/orca/engine",
+  "orca-strukt": {
+    "dir": "plugins/orca/strukt",
     "layer": 8
   },
   "orca-dashboards": {

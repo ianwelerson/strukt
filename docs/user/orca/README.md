@@ -4,7 +4,7 @@ Strukt for Orca is three plugins that bring Strukt into Orca workspaces. Each on
 
 | Plugin            | What it adds                                                                                                                       |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Strukt Engine     | The queue with dependencies and sizes, work slots, the memory governor, and workflows with phases and requirements                 |
+| Strukt            | The queue with dependencies and sizes, work slots, the memory governor, and workflows with phases and requirements                 |
 | Strukt Dashboards | Repo dashboards from MCP servers and HTTP APIs, Strukt's builder, Build and Change with AI, and connections with encrypted secrets |
 | Strukt Editor     | VS Code for the workspace in focus, in an Orca tab, with extensions from Open VSX                                                  |
 
@@ -15,7 +15,7 @@ Strukt for Orca is coming soon. Until the plugins are listed in Orca's directory
 ## Guides
 
 - [Install](install.md): load the plugins, approve their access and update them.
-- [Strukt Engine](engine.md): the Strukt panel, the board, the queue, workflows and memory.
+- [Strukt](strukt.md): the Strukt panel, the board, the queue, workflows and memory.
 - [Strukt Dashboards](dashboards.md): dashboards in your repo, connections and Build with AI.
 - [Strukt Editor](editor.md): VS Code in an Orca tab.
 - [Shared with Strukt for Mac](shared-files.md): the `.strukt/` files both read, and what stays on each Mac.

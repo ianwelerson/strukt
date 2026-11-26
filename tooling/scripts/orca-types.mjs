@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('../..', import.meta.url));
 const ORCA = process.env.ORCA ?? '/Applications/Orca.app/Contents/Resources/bin/orca';
 const out = join(root, 'plugins/orca/shared/orca-types');
 const tmp = mkdtempSync(join(tmpdir(), 'orca-types-'));
-cpSync(join(root, 'plugins/orca/engine/orca-plugin.json'), join(tmp, 'orca-plugin.json'));
+cpSync(join(root, 'plugins/orca/strukt/orca-plugin.json'), join(tmp, 'orca-plugin.json'));
 const r = spawnSync(ORCA, ['plugin', 'types', tmp], { encoding: 'utf8' });
 if (r.status !== 0 || !existsSync(join(tmp, '.orca/types'))) {
   console.error(r.stderr || r.stdout || 'orca plugin types wrote nothing');

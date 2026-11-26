@@ -329,7 +329,7 @@ export function Workflows() {
               </div>
               <div>
                 <span>On or off</span>
-                <b>Settings, Plugins, Strukt Engine</b>
+                <b>Settings, Plugins, Strukt</b>
               </div>
             </div>
           </Panel>

@@ -135,7 +135,7 @@ function StruktPanel() {
       <div className="sk">
         <Head title="Strukt" right={right} />
         <p className="sk-note">
-          {error ? `Couldn’t reach Strukt Engine (${error}). Trying again.` : 'Loading'}
+          {error ? `Couldn’t reach the Strukt plugin (${error}). Trying again.` : 'Loading'}
         </p>
       </div>
     );
@@ -324,7 +324,7 @@ function StruktPanel() {
         view.features.queue ? (
           <QueueTab view={view} reload={load} />
         ) : (
-          <p className="sk-note">The queue is off. Turn it on in Settings, Plugins, Strukt Engine.</p>
+          <p className="sk-note">The queue is off. Turn it on in Settings, Plugins, Strukt.</p>
         )
       ) : null}
 
@@ -332,9 +332,7 @@ function StruktPanel() {
         view.features.memory ? (
           <MemoryDetail m={m} history={view.history} compact />
         ) : (
-          <p className="sk-note">
-            The memory governor is off. Turn it on in Settings, Plugins, Strukt Engine.
-          </p>
+          <p className="sk-note">The memory governor is off. Turn it on in Settings, Plugins, Strukt.</p>
         )
       ) : null}
     </div>

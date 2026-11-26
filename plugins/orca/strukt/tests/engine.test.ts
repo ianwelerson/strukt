@@ -315,7 +315,7 @@ test('The queue starts a workspace, tags its agent and follows its phases', asyn
     // Sub-agents: Claude's PreToolUse hook asks the engine. Three at once by default, the fourth
     // waits; one ending frees its place. The hook is in the settings Claude gets at launch.
     const { createConnection } = await import('node:net');
-    const sock = join(base, 'data', 'engine', 'engine.sock');
+    const sock = join(base, 'data', 'strukt', 'engine.sock');
     const ask = (req: Record<string, unknown>) =>
       new Promise<{ ok: boolean; result: { allow?: boolean; reason?: string } }>((resolve, reject) => {
         const c = createConnection(sock);

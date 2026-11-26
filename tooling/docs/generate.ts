@@ -497,7 +497,7 @@ export async function orcaReference(): Promise<string> {
   ];
   const cell = (v: string) => v.replace(/\|/g, '\\|').replace(/\n/g, ' ');
   const value = (v: unknown) => (v === undefined || v === '' ? 'none' : `\`${String(v)}\``);
-  for (const dir of ['engine', 'dashboards', 'editor']) {
+  for (const dir of ['strukt', 'dashboards', 'editor']) {
     const m = JSON.parse(
       readFileSync(join(ROOT, 'plugins/orca', dir, 'orca-plugin.json'), 'utf8'),
     ) as OrcaManifest;

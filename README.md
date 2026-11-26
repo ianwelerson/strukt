@@ -41,7 +41,7 @@ Strukt is one open-source core with more than one place to run it. Every product
 
 ### Strukt for Orca
 
-- **Strukt Engine:** the queue with dependencies and sizes, work slots, the memory governor, workflows with phases and requirements, and every Orca workspace by project.
+- **Strukt:** the queue with dependencies and sizes, work slots, the memory governor, workflows with phases and requirements, and every Orca workspace by project.
 - **Strukt Dashboards:** repo dashboards from MCP servers and HTTP APIs, Strukt's builder, Build and Change with AI, and connections with encrypted secrets.
 - **Strukt Editor:** VS Code for the workspace in focus, in an Orca tab, with extensions from Open VSX.
 
@@ -114,7 +114,7 @@ pnpm lint && pnpm typecheck && pnpm test
 pnpm --filter @strukt/site dev    # strukt.app at http://localhost:4200
 ```
 
-Load a plugin into Orca as a development folder with `orca plugin dev load plugins/orca/engine` ([Install](docs/user/orca/install.md)).
+Load a plugin into Orca as a development folder with `orca plugin dev load plugins/orca/strukt` ([Install](docs/user/orca/install.md)).
 
 ## Contributing
 

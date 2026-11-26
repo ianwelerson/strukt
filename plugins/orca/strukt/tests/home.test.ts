@@ -56,7 +56,7 @@ test('a bot reads Strukt, and what it asks Strukt to do waits for your yes', asy
   });
   process.env.STRUKT_ORCA_DATA = DATA;
   const worker = await mountWorker(await import('../dist/worker.mjs' as string), { host });
-  const b = bot(join(DATA, 'engine', 'engine.sock'));
+  const b = bot(join(DATA, 'strukt', 'engine.sock'));
   try {
     const tools = (await b.rpc('tools/list', {})) as { tools: { name: string }[] };
     assert.deepEqual(

@@ -1316,7 +1316,7 @@ importers:
         specifier: 0.28.2
         version: 0.28.2
 
-  plugins/orca/engine:
+  plugins/orca/strukt:
     dependencies:
       '@strukt/brand':
         specifier: workspace:*

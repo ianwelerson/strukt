@@ -9,4 +9,4 @@ The first release.
 - **VS Code in an Orca tab** for the workspace in focus, from VSCodium's web server, checked against its SHA-256.
 - **Extensions from Open VSX.**
 - **Follows Orca's theme** and editor font.
-- **Stops when idle**, and Strukt Engine counts it for memory.
+- **Stops when idle**, and the Strukt plugin counts it for memory.

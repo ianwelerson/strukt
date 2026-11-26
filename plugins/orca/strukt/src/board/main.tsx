@@ -116,7 +116,7 @@ function Board() {
       <div className="sk-board">
         <Head
           title="Strukt"
-          sub={error ? `Couldn’t reach Strukt Engine (${error}). Trying again.` : 'Loading'}
+          sub={error ? `Couldn’t reach the Strukt plugin (${error}). Trying again.` : 'Loading'}
         />
       </div>
     );
@@ -394,7 +394,7 @@ function Board() {
         view.features.queue ? (
           <QueueTab view={view} reload={load} wide />
         ) : (
-          <p className="sk-note">The queue is off. Turn it on in Settings, Plugins, Strukt Engine.</p>
+          <p className="sk-note">The queue is off. Turn it on in Settings, Plugins, Strukt.</p>
         )
       ) : null}
 
@@ -406,9 +406,7 @@ function Board() {
             <MemoryDetail m={m} history={view.history} />
           </Panel>
         ) : (
-          <p className="sk-note">
-            The memory governor is off. Turn it on in Settings, Plugins, Strukt Engine.
-          </p>
+          <p className="sk-note">The memory governor is off. Turn it on in Settings, Plugins, Strukt.</p>
         )
       ) : null}
     </div>

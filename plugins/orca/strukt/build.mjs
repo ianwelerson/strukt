@@ -1,4 +1,4 @@
-// Builds Strukt Engine into dist/: the worker (Strukt's governor runtime, queue and workflows,
+// Builds the Strukt plugin into dist/: the worker (Strukt's governor runtime, queue and workflows,
 // bundled from the workspace) and two frames, the Strukt panel and the board.
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,5 +25,5 @@ if (process.env.STRUKT_RELEASE !== '1')
 // The frames use the kit's workflow editor, with the kit's own prompt field.
 await buildFrame(here, 'src/frames/board.html', 'src/board/main.tsx', 'dist/board', 'board');
 await buildFrame(here, 'src/frames/strukt.html', 'src/panels/strukt.tsx', 'dist/strukt', 'strukt');
-if (process.env.STRUKT_RELEASE === '1') writeNotices(here, 'Strukt Engine');
-console.log('Strukt Engine built in dist/');
+if (process.env.STRUKT_RELEASE === '1') writeNotices(here, 'Strukt');
+console.log('Strukt built in dist/');

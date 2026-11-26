@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const ORCA = process.env.ORCA ?? '/Applications/Orca.app/Contents/Resources/bin/orca';
-const ALL = ['engine', 'dashboards', 'editor'];
+const ALL = ['strukt', 'dashboards', 'editor'];
 const plugins = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 
 if (!existsSync(ORCA)) {

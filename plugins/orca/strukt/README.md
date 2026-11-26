@@ -1,4 +1,4 @@
-# Strukt Engine
+# Strukt
 
 Strukt's queue, work slots, memory governor and workflows with phases and requirements, on your Orca workspaces. Part of [Strukt for Orca](../../../docs/user/orca/README.md).
 
@@ -7,14 +7,14 @@ Strukt's queue, work slots, memory governor and workflows with phases and requir
 - **Workflows:** the repo's `.strukt/workflows/`, the same files Strukt for Mac reads.
 - **Memory:** Strukt's governor, read with tools that come with macOS. Act on pressure is off until you turn it on.
 
-Guide: [Strukt Engine](../../../docs/user/orca/engine.md). Access it asks for: [reference](../../../docs/user/orca/reference.md#strukt-engine).
+Guide: [Strukt](../../../docs/user/orca/strukt.md). Access it asks for: [reference](../../../docs/user/orca/reference.md#strukt).
 
 ## Develop
 
 ```bash
-pnpm --filter @strukt/orca-engine build      # dist/: the worker, the Strukt panel and the board
+pnpm --filter @strukt/orca-strukt build      # dist/: the worker, the Strukt panel and the board
 pnpm orca:test engine                        # types, build, tests, manifest, typecheck
-orca plugin dev load plugins/orca/engine     # load it into Orca as a development folder
+orca plugin dev load plugins/orca/strukt     # load it into Orca as a development folder
 ```
 
 | Where                               | What                                                                                        |
@@ -26,4 +26,4 @@ orca plugin dev load plugins/orca/engine     # load it into Orca as a developmen
 | `src/panels`, `src/board`, `src/ui` | The Strukt panel, the board and what they share                                             |
 | `mcp/`                              | The workspace's MCP tools, the turn gate and the sub-agent gate its agents run              |
 
-Data lives in `~/Library/Application Support/strukt-orca/engine`.
+Data lives in `~/Library/Application Support/strukt-orca/strukt`.

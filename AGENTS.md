@@ -8,7 +8,7 @@ Claude Code also reads `CLAUDE.md`, which imports this file.
 Open-source tooling for developers who code with AI agents. One core (`packages/`) with more than one product, each reading the same `.strukt/` folder in the repo:
 
 - **Strukt for Mac** (`apps/`): the macOS app, in development. Details below.
-- **Strukt for Orca** (`plugins/orca/`): three plugins for Orca (Engine, Dashboards, Editor), coming soon. They run the core's queue, governor, workflows and dashboards on Orca's workspaces. See `plugins/orca/shared/README.md`.
+- **Strukt for Orca** (`plugins/orca/`): three plugins for Orca (Strukt, Dashboards, Editor), coming soon. They run the core's queue, governor, workflows and dashboards on Orca's workspaces. See `plugins/orca/shared/README.md`.
 
 The core never imports a product. A product reaches the core through workspace imports and, for anything that depends on where it runs, through a host seam.
 
@@ -94,9 +94,9 @@ docs/             the plan, ADRs, user guide, testing and security notes
 
 ## Working on the Orca plugins
 
-- Each plugin is a workspace package (`@strukt/orca-engine`, `-dashboards`, `-editor`) that imports the core from source: `@strukt/<package>/<file>` resolves to `packages/<package>/src/<file>` (`plugins/orca/shared/build.mjs`). Don't copy core code into a plugin; move what both need into `packages/`.
+- Each plugin is a workspace package (`@strukt/orca-strukt`, `-dashboards`, `-editor`) that imports the core from source: `@strukt/<package>/<file>` resolves to `packages/<package>/src/<file>` (`plugins/orca/shared/build.mjs`). Don't copy core code into a plugin; move what both need into `packages/`.
 - Orca runs a plugin's worker in Node and its panels and editors in frames with no network. Everything a frame needs goes through its worker (`orca.plugin.request`).
-- No native addons and no bundled binaries: memory and processes come from macOS tools (`plugins/orca/engine/src/worker/macos.ts`).
+- No native addons and no bundled binaries: memory and processes come from macOS tools (`plugins/orca/strukt/src/worker/macos.ts`).
 - Orca hooks have 2 s and pass on failure. Waits go in the agent's own hooks (the turn gate), never in an Orca hook.
 - Panel answers can't hold `undefined`: leave the field out.
 - Copy follows the app's words (Queued, workspace, Scope, Build, Inspect, Open PR, Confirm, Wrap up, requirements). Orca's word for a space is workspace.
@@ -159,5 +159,5 @@ pnpm docs:generate    # regenerate docs/user/reference/ (settings, CLI, TUI keys
 pnpm release:local 0.1.1-alpha.1 --dry-run   # release the Mac app from this Mac: checks, the arm64 build, tag mac-v…, GitHub release, R2 (docs/releasing.md, ADR 0037)
 pnpm orca:build       # build the Orca plugins into plugins/orca/<plugin>/dist
 pnpm orca:test        # build, test (orca plugin test), validate and typecheck each plugin; needs Orca installed
-pnpm release:orca engine 0.1.1 --dry-run     # release one plugin: checks, built files on release/orca, tag (docs/releasing.md, ADR 0072)
+pnpm release:orca strukt 0.1.1 --dry-run     # release one plugin: checks, built files on release/orca, tag (docs/releasing.md, ADR 0072)
 ```

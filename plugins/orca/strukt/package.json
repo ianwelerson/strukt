@@ -1,8 +1,8 @@
 {
-  "name": "@strukt/orca-engine",
+  "name": "@strukt/orca-strukt",
   "private": true,
   "version": "0.1.0",
-  "description": "Strukt Engine for Orca: a memory-aware queue, work slots, the memory governor and workflows with phases and requirements.",
+  "description": "The Strukt plugin for Orca: a memory-aware queue, work slots, the memory governor and workflows with phases and requirements.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://strukt.app/orca",

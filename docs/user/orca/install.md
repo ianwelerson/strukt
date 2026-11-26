@@ -15,12 +15,12 @@ cd strukt
 pnpm install
 pnpm orca:build                 # builds all three into plugins/orca/<plugin>/dist
 ORCA=/Applications/Orca.app/Contents/Resources/bin/orca
-$ORCA plugin dev load plugins/orca/engine
+$ORCA plugin dev load plugins/orca/strukt
 $ORCA plugin dev load plugins/orca/dashboards
 $ORCA plugin dev load plugins/orca/editor
 ```
 
-Orca lists the access each plugin asks for and prints a fingerprint. Read the list, then approve it in Orca, or with `$ORCA plugin dev reload plugins/orca/engine --approve <fingerprint>`. The [reference](reference.md#strukt-engine) lists every plugin's access.
+Orca lists the access each plugin asks for and prints a fingerprint. Read the list, then approve it in Orca, or with `$ORCA plugin dev reload plugins/orca/strukt --approve <fingerprint>`. The [reference](reference.md#strukt) lists every plugin's access.
 
 ## Update them
 
@@ -35,4 +35,4 @@ A development folder goes back to waiting for approval after its files change. C
 
 ## Remove them
 
-`$ORCA plugin dev unload plugins/orca/engine` removes one. Its data folder stays (see [Troubleshooting](troubleshooting.md#data-folders)) until you delete it.
+`$ORCA plugin dev unload plugins/orca/strukt` removes one. Its data folder stays (see [Troubleshooting](troubleshooting.md#data-folders)) until you delete it.

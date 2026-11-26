@@ -25,10 +25,10 @@ const DATA = join(
   process.env.STRUKT_ORCA_DATA ?? join(homedir(), 'Library', 'Application Support', 'strukt-orca'),
   'editor',
 );
-/** Strukt Engine's socket, when it runs: it says when idle editors should sleep (Strukt's governor). */
+/** The Strukt plugin's socket, when it runs: it says when idle editors should sleep (Strukt's governor). */
 const ENGINE_SOCKET = join(
   process.env.STRUKT_ORCA_DATA ?? join(homedir(), 'Library', 'Application Support', 'strukt-orca'),
-  'engine',
+  'strukt',
   'engine.sock',
 );
 
@@ -662,7 +662,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
           '--telemetry-level',
           'off',
         ],
-        // STRUKT_PROCESS=editor: Strukt Engine counts it for memory and never pauses it.
+        // STRUKT_PROCESS=editor: the Strukt plugin counts it for memory and never pauses it.
         // Its own process group: codium-server is a script that starts node as its child, and
         // stopping only the script left node running (and holding the port).
         {
@@ -800,7 +800,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
 
   /**
    * The server's memory (with every window's extension host) and its open windows. With none open
-   * for the setting's minutes it stops; under memory pressure (Strukt Engine says idle editors
+   * for the setting's minutes it stops; under memory pressure (the Strukt plugin says idle editors
    * sleep, as in Strukt) it stops as soon as no window is open. It starts again on the next open.
    */
   async function sweep() {

@@ -1,4 +1,4 @@
-// Claude Code's PreToolUse and PostToolUse hook on Task and Agent: asks Strukt Engine whether one
+// Claude Code's PreToolUse and PostToolUse hook on Task and Agent: asks the Strukt plugin whether one
 // more sub-agent may start in this workspace (Strukt's ai.subAgents cap, and memory: one at a time
 // when tight, none at critical), and tells it when one ends. If the engine can't be reached the
 // call goes ahead: a missing engine never blocks your work.

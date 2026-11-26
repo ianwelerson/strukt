@@ -5,8 +5,8 @@
  * commits the built plugin to the `release/orca` branch and tags that commit. `main` never holds
  * built files.
  *
- *   pnpm release:orca engine 0.1.1 --dry-run     every check, then the plan; nothing is changed
- *   pnpm release:orca engine 0.1.1               checks, builds, commits to release/orca, tags, asks before pushing
+ *   pnpm release:orca strukt 0.1.1 --dry-run     every check, then the plan; nothing is changed
+ *   pnpm release:orca strukt 0.1.1               checks, builds, commits to release/orca, tags, asks before pushing
  *   pnpm release:orca --check-only               builds every plugin as a release and runs the release check
  *
  * The release check: no source maps, nothing minified, a LICENSE, third-party notices, a changelog
@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const ORCA = process.env.ORCA ?? '/Applications/Orca.app/Contents/Resources/bin/orca';
-const PLUGINS = ['engine', 'dashboards', 'editor'];
+const PLUGINS = ['strukt', 'dashboards', 'editor'];
 const BRANCH = 'release/orca';
 /** Orca's install limits: files and bytes per plugin, bytes per panel or editor entry. */
 export const LIMITS = { files: 2000, bytes: 50 * 1024 * 1024, entryBytes: 10 * 1024 * 1024 };

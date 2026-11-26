@@ -1,6 +1,6 @@
-# Strukt Engine
+# Strukt
 
-Strukt Engine runs Strukt's own queue, workflows and memory governor on Orca's workspaces. Orca's word is workspace, so the plugin says workspace everywhere.
+The Strukt plugin runs Strukt's own queue, workflows and memory governor on Orca's workspaces. Orca's word is workspace, so the plugin says workspace everywhere.
 
 ## Where you see it
 
@@ -82,4 +82,4 @@ Each ask waits in **Needs you** as a card with **Do it** and **Not now**. Nothin
 
 ## Settings
 
-Every setting is in Orca's Settings, Plugins, Strukt Engine, and the board changes the same ones. The [reference](reference.md#strukt-engine) lists them all.
+Every setting is in Orca's Settings, Plugins, Strukt, and the board changes the same ones. The [reference](reference.md#strukt) lists them all.

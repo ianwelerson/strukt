@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each version of Strukt Engine for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
+What changed in each version of the Strukt plugin for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
 ## 0.1.0
 

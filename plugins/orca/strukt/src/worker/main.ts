@@ -1,4 +1,4 @@
-// Strukt Engine for Orca: the worker. It stays up while the plugin is enabled (it has hooks and
+// The Strukt plugin for Orca: the worker. It stays up while the plugin is enabled (it has hooks and
 // a status bar item), samples memory every 3 s, starts queued work when the governor admits it,
 // and moves each followed space through its workflow.
 import { addMcpServer } from '@strukt/orca-shared/agent-launch';
@@ -43,8 +43,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** Where the worker keeps its data, read when it starts (tests point it elsewhere). */
 const dataDir = () =>
   process.env.STRUKT_ORCA_DATA
-    ? join(process.env.STRUKT_ORCA_DATA, 'engine')
-    : join(homedir(), 'Library', 'Application Support', 'strukt-orca', 'engine');
+    ? join(process.env.STRUKT_ORCA_DATA, 'strukt')
+    : join(homedir(), 'Library', 'Application Support', 'strukt-orca', 'strukt');
 const TICK_MS = 3000;
 /** How long an agent's question waits for you (its MCP call waits a little longer). */
 const ASK_USER_WAIT_MS = 10 * 60_000 - 5_000;
@@ -1189,7 +1189,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
 
   // Reconcile after a restart: Orca's workspaces and agents are the truth, our tables follow.
   await engine.workspaces().catch(() => undefined);
-  log(`Strukt Engine started. Data in ${DATA}.`);
+  log(`Strukt started. Data in ${DATA}.`);
   await tick();
   const timer = setInterval(() => void tick(), TICK_MS);
   stoppers.add(async () => {

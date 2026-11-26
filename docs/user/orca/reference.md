@@ -4,7 +4,7 @@
 
 Every setting, command, shortcut and access of the three plugins, as each manifest declares it.
 
-## Strukt Engine
+## Strukt
 
 Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces. Version 0.1.0.
 

@@ -542,7 +542,7 @@ export function Slots({ used, capacity }: { used: number; capacity: number }) {
 
 /**
  * How much work runs at once: the work slots. Auto lets memory decide, up to a ceiling; Fixed is a
- * set number. Saved to the plugin's settings (the same as Settings › Plugins › Strukt Engine).
+ * set number. Saved to the plugin's settings (the same as Settings › Plugins › Strukt).
  */
 /**
  * A number with − and + around it, typed or stepped, in one box the height of a dropdown.
