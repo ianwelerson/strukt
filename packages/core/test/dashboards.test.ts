@@ -635,6 +635,19 @@ describe('dashboard engine', () => {
     expect((await d.get({ projectId: 'p1', dashboardId: 'deploys' })).sources[0]!.state).toBe('changed');
   });
 
+  it('asks again when a commit changes only the values a call fills in from the defaults', async () => {
+    const d = engine();
+    await d.approve({ projectId: 'p1', dashboardId: 'deploys' });
+    await d.tick();
+    expect(mcp.log).toHaveLength(1);
+    // Same template ({{var.p}}), another default: another call.
+    specs.set('p1', { ...spec(), vars: { p: 'payroll' } });
+    clock += 10 * 60_000;
+    await d.tick();
+    expect(mcp.log).toHaveLength(1);
+    expect((await d.get({ projectId: 'p1', dashboardId: 'deploys' })).sources[0]!.state).toBe('changed');
+  });
+
   it('refuses model readings when there is no model to read with', async () => {
     specs.set(
       'p1',

@@ -527,8 +527,17 @@ export function createDashboards(deps: DashboardsDeps) {
       tool: p.source.tool ?? null,
       resource: p.source.resource ?? null,
       args: p.source.args,
-      // Reading with AI spends tokens: you confirm the fields it reads, too.
-      ...(p.source.read.from === 'model' ? { model: p.source.read.fields } : {}),
+      // The values the templates fill in from the dashboard's own defaults and the project's env:
+      // a commit that changes only those changes the call, so it asks again. Your own choices in
+      // the filter bar and time ranges stay out (time templates are kept as written).
+      values: expandArgs(p.source.args, {
+        ...templateContext(p, 0, true),
+        vars: effectiveVars(p.entry.spec, {}),
+      }),
+      // Reading with AI spends tokens: you confirm the fields it reads, and how often, too.
+      ...(p.source.read.from === 'model'
+        ? { model: p.source.read.fields, refresh: p.source.refresh ?? p.entry.spec.refresh ?? null }
+        : {}),
       definition: tool
         ? {
             input: tool.inputSchema ?? null,
