@@ -1,6 +1,6 @@
 import { Button } from '@strukt/ui-kit';
 import { Card } from './SpaceOverview';
-import { ArchiveRestore, GitMerge, RotateCcw, RotateCw } from 'lucide-react';
+import { ArchiveRestore, FileDiff, GitMerge, RotateCcw, RotateCw, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import type { Space } from '../data/sample';
 import { useWorkspace } from '../data/workspace';
@@ -51,6 +51,8 @@ export function SpaceStateCard({ space }: { space: Space }) {
       .finally(() => setBusy(false));
   };
   if (!board) return null;
+  const review = space.engine?.sealedReview;
+  if (board === 'failed' && review) return <SealedReviewCard space={space} review={review} live={live} />;
   if (board === 'setup') {
     const step = space.engine?.setupStep ?? 'base';
     const at = Math.max(0, SETUP_STEPS.indexOf(step));
@@ -131,6 +133,86 @@ export function SpaceStateCard({ space }: { space: Space }) {
           New PR
         </Button>
       </div>
+    </Card>
+  );
+}
+
+/**
+ * A branch that changes files only you may change (editor tasks and settings, agent settings and
+ * hooks, MCP servers, rules). They act outside the sandbox once the space opens, so it waits for
+ * you: check what changed, then open it at exactly that commit.
+ */
+function SealedReviewCard({
+  space,
+  review,
+  live,
+}: {
+  space: Space;
+  review: { sha: string; files: string[] };
+  live: boolean;
+}) {
+  const [diff, setDiff] = useState<string | null>(null);
+  const [busy, setBusy] = useState<'diff' | 'open' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const showChanges = () => {
+    const bridge = typeof window !== 'undefined' ? window.strukt : undefined;
+    if (!bridge) return setError('Open the Strukt app to see the changes.');
+    setBusy('diff');
+    setError(null);
+    void bridge
+      .query<{ diff: string }>('spaces.sealedChanges', { spaceId: space.id })
+      .then((r) => setDiff(r.diff || 'No changes left in these files.'))
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+      .finally(() => setBusy(null));
+  };
+  const open = () => {
+    setBusy('open');
+    setError(null);
+    void useWorkspace
+      .getState()
+      .openReviewedSpace(space.id, review.sha)
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+      .finally(() => setBusy(null));
+  };
+  return (
+    <Card title="Check before opening" right={<ShieldAlert size={14} aria-hidden="true" />}>
+      <p className={styles.mut}>
+        This branch changes files only you may change. Once the space opens, they run outside the agent&apos;s
+        sandbox.
+      </p>
+      <ul className={styles.sealedFiles}>
+        {review.files.map((f) => (
+          <li key={f}>
+            <code>{f}</code>
+          </li>
+        ))}
+      </ul>
+      {diff !== null ? <pre className={shell.setupError}>{diff}</pre> : null}
+      {error ? <p className={styles.heavyErr}>{error}</p> : null}
+      <div className={styles.sealedActions}>
+        <Button
+          size="sm"
+          icon={<FileDiff size={14} />}
+          loading={busy === 'diff'}
+          disabled={!live || busy !== null}
+          onClick={showChanges}
+        >
+          {diff === null ? 'Show changes' : 'Read again'}
+        </Button>
+        <Button
+          variant="primary"
+          size="sm"
+          loading={busy === 'open'}
+          disabled={!live || diff === null || busy !== null}
+          title={diff === null ? 'Check the changes first' : undefined}
+          onClick={open}
+        >
+          Open anyway
+        </Button>
+      </div>
+      <p className={styles.mut}>
+        Opens commit <code>{review.sha.slice(0, 7)}</code> only. If the branch moves, Strukt asks again.
+      </p>
     </Card>
   );
 }

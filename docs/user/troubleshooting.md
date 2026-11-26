@@ -69,6 +69,8 @@ From a source checkout, run these as `pnpm strukt …`.
 
 **A space says Setup failed.** Only that space is blocked. Its header shows the error. Fix the cause (often the project's setup command) and click **Retry setup**.
 
+**A space says Check before opening.** Its branch has commits that change files only you may change: editor tasks and settings, agent settings and hooks, MCP servers or Strukt's rules. Those act outside the agent's sandbox once the space opens. Click **Show changes**, read them, then **Open anyway**. That opens the commit you checked. If the branch moves, Strukt asks again.
+
 **The editor says it couldn't download the editor server.** Release builds ship it, so this happens only in a build without it. The message names the file to download and the folder to put it in (`editor/archives` in Strukt's data folder). Download it on any connection, put it there and open the editor again. Strukt checks the file's checksum before it installs it.
 
 **A space's ports changed.** Spaces made by older versions had ports from 56000 up, where macOS hands out ports for its own connections. When the engine starts, each of those spaces that isn't running anything moves to a free block below 49152, and the port values in its env files move with it. A space with a dev server running keeps its ports until it is restored from the archive.

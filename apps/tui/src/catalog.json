@@ -2256,6 +2256,43 @@
     ]
   },
   {
+    "path": "spaces.sealedChanges",
+    "kind": "query",
+    "tier": "read",
+    "title": "Check sealed changes",
+    "description": "Shows what the branch changes in files only you may change, before you open it.",
+    "ui": "spaces/header",
+    "cli": "spaces sealed-changes",
+    "fields": [
+      {
+        "key": "spaceId",
+        "kind": "text",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "spaces.openReviewed",
+    "kind": "mutation",
+    "tier": "never",
+    "title": "Open anyway",
+    "description": "Opens a branch whose sealed files you checked, at the commit you checked.",
+    "ui": "spaces/header",
+    "cli": "spaces open-reviewed",
+    "fields": [
+      {
+        "key": "spaceId",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "sha",
+        "kind": "text",
+        "required": true
+      }
+    ]
+  },
+  {
     "path": "spaces.timeline",
     "kind": "query",
     "tier": "read",
@@ -2521,6 +2558,11 @@
       {
         "key": "force",
         "kind": "boolean",
+        "required": false
+      },
+      {
+        "key": "expectedSha",
+        "kind": "text",
         "required": false
       }
     ]
@@ -4669,7 +4711,7 @@
     "kind": "mutation",
     "tier": "confirm",
     "title": "Reorder the queue",
-    "description": "Moves an item to a new place in the queue; 0 starts next.",
+    "description": "Moves an item to a new place in the queue. Place 0 starts next.",
     "ui": "work",
     "cli": "queue move",
     "fields": [

@@ -150,6 +150,7 @@ export const VIEWS: ViewDef[] = [
       b('a', 'spaces.archive'),
       b('u', 'spaces.restore'),
       b('t', 'spaces.retry'),
+      b('O', 'spaces.openReviewed'),
       b('m', 'spaces.setMode'),
       b('f', 'spaces.setPriority'),
       b('P', 'spaces.push'),

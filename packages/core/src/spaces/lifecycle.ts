@@ -22,6 +22,7 @@ import {
   listWorktrees,
   remoteBranchExists,
   removeWorktree,
+  git,
 } from '@strukt/git';
 import { AUTONOMY_LEVELS, newId, StruktError } from '@strukt/shared';
 import { z } from 'zod';
@@ -31,7 +32,7 @@ import type { ProjectsService, ProjectSummary } from '../projects';
 import { workspaceMembers } from '../projects/detect';
 import type { SettingsService } from '../settings';
 import type { SpacesService } from '../spaces';
-import { setUpSpace, type SpaceSetupDeps, type SpaceStep } from './create';
+import { SealedFilesError, setUpSpace, type SpaceSetupDeps, type SpaceStep } from './create';
 import { moveSpaceNotesToLocal } from './localNotes';
 import { assertNoSymlinks, writeFileSafely } from './files';
 import { portBlockFree, type PortBlockCheck } from './portCheck';
@@ -83,6 +84,11 @@ export const StartSpaceInput = z
 export type StartSpaceInput = z.input<typeof StartSpaceInput>;
 
 export const SpaceIdInput = z.object({ spaceId: z.string().min(1) });
+export const OpenReviewedInput = z.object({
+  spaceId: z.string().min(1),
+  /** The commit you reviewed: a branch that moved since needs a new review. */
+  sha: z.string().regex(/^[0-9a-f]{40}([0-9a-f]{24})?$/),
+});
 
 /** Only the title changes. A space's branch keeps its name: renaming branches is refused by policy. */
 export const RenameSpaceInput = z
@@ -133,6 +139,13 @@ export function createSpaceLifecycle(deps: {
   const portFree = deps.portFree ?? portBlockFree;
   /** One port pick at a time, so two spaces setting up together never take the same block. */
   let portPick: Promise<unknown> = Promise.resolve();
+  /** One branch pick and space row at a time, so two spaces started together never share a branch. */
+  let branchPick: Promise<unknown> = Promise.resolve();
+  function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
+    const turn = branchPick.then(work);
+    branchPick = turn.catch(() => {});
+    return turn;
+  }
 
   /**
    * The space's block when it is outside the ephemeral range and free on the Mac; otherwise a
@@ -220,16 +233,27 @@ export function createSpaceLifecycle(deps: {
    * Removes the half-made folders of a space's setup: worktrees of its branch in the spaces
    * folder. git names them by their real path (/private/var/…), the root may go through a link.
    */
-  async function removeLeftWorktrees(repoPath: string, branch: string, root: string): Promise<void> {
+  async function removeLeftWorktrees(
+    repoPath: string,
+    branch: string,
+    root: string,
+    spaceId: string,
+  ): Promise<void> {
     const left = await listWorktrees(repoPath).catch(() => []);
     const roots = [root, await realpath(root).catch(() => root)];
     const inRoot = (p: string) => roots.some((r) => p.startsWith(`${r}${path.sep}`));
-    for (const w of left.filter((w) => w.branch === branch && inRoot(w.path)))
+    // Another space's folder is never this space's leftover, whatever branch it shows.
+    const others = service
+      .list({ includeArchived: true })
+      .filter((s) => s.id !== spaceId && s.worktreePath)
+      .map((s) => s.worktreePath!);
+    const owned = new Set([...others, ...(await Promise.all(others.map((p) => realpath(p).catch(() => p))))]);
+    for (const w of left.filter((w) => w.branch === branch && inRoot(w.path) && !owned.has(w.path)))
       await removeWorktree(repoPath, w.path, { force: true }).catch(() => {});
   }
 
   /** Runs the setup steps for a recorded space and settles it as ready or blocked. */
-  function runSetup(space: Space): Promise<Space> {
+  function runSetup(space: Space, allowSealedAt?: string): Promise<Space> {
     const options = setupOptions();
     // A space with a checkpoint is coming back from the archive.
     const restoring = space.checkpoint;
@@ -241,7 +265,7 @@ export function createSpaceLifecycle(deps: {
       const onlyFiles = Boolean(request.copy?.length || request.write?.length);
       try {
         // A setup the engine stopped in the middle of left its folder: start that again too.
-        await removeLeftWorktrees(project.repoPath, space.branch, options.root);
+        await removeLeftWorktrees(project.repoPath, space.branch, options.root, space.id);
         const created = await setUpSpace(
           {
             repoRoot: project.repoPath,
@@ -255,6 +279,9 @@ export function createSpaceLifecycle(deps: {
             setupCommand: onlyFiles ? undefined : await setupCommandFor(project),
             ...(request.brief && !restoring ? { brief: request.brief } : {}),
             portStart: await freePorts(space),
+            ...(space.stackedOn ? { untrustedBase: true } : {}),
+            ...(space.kind === 'config' ? { configSpace: true } : {}),
+            ...(allowSealedAt ? { allowSealedAt } : {}),
           },
           {
             clone: options.clone,
@@ -313,6 +340,7 @@ export function createSpaceLifecycle(deps: {
             portStart: created.portStart,
             setupStep: null,
             setupError: null,
+            sealedReview: null,
             checkpoint: null,
           });
           if (restoring)
@@ -342,9 +370,14 @@ export function createSpaceLifecycle(deps: {
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         // Leave no half-made folder behind; the branch stays so Retry picks up where it was.
-        await removeLeftWorktrees(project.repoPath, space.branch, options.root);
+        await removeLeftWorktrees(project.repoPath, space.branch, options.root, space.id);
         return database.transaction(() => {
-          update(space.id, { setupError: message, setupStep: null, worktreePath: null });
+          update(space.id, {
+            setupError: message,
+            setupStep: null,
+            worktreePath: null,
+            sealedReview: error instanceof SealedFilesError ? error.review : null,
+          });
           return service.setStatus(space.id, 'blocked', 'setup_failed');
         });
       }
@@ -457,85 +490,88 @@ export function createSpaceLifecycle(deps: {
         stackedOn = under.id;
       }
 
-      let branch: string;
-      if (data.fromBranch) {
-        if (data.stackedOn || data.branch)
-          throw new StruktError('INVALID_INPUT', 'Opening an existing branch uses that branch as it is.');
-        const name = data.fromBranch.replace(/^origin\//, '');
-        if (!(await isValidBranchName(project.repoPath, name)))
-          throw new StruktError('INVALID_INPUT', `${name} is not a valid branch name.`);
-        const known =
-          (await branchExists(project.repoPath, name)) || (await remoteBranchExists(project.repoPath, name));
-        if (!known && !project.remoteUrl)
-          throw new StruktError('NOT_FOUND', `There is no branch called ${name} in this repo.`);
-        if (branchesInUse(project).has(name))
-          throw new StruktError('CONFLICT', `Another space already has ${name} open.`);
-        branch = name;
-        // It goes into the environment's base, like a new branch would. Strukt's own branches (a
-        // config commit) say what they go into.
-        base = origin.base ?? base;
-      } else {
-        const wanted = data.branch ?? branchNameFor(data.title, data.ticket);
-        if (!(await isValidBranchName(project.repoPath, wanted)))
-          throw new StruktError('INVALID_INPUT', `${wanted} is not a valid branch name.`);
-        branch = data.branch
-          ? await (async () => {
-              if (branchesInUse(project).has(wanted) || (await branchExists(project.repoPath, wanted)))
-                throw new StruktError(
-                  'CONFLICT',
-                  `A branch called ${wanted} already exists. Pick another name.`,
-                );
-              return wanted;
-            })()
-          : await freeBranch(project, wanted);
-      }
+      const space = await oneAtATime(async () => {
+        let branch: string;
+        if (data.fromBranch) {
+          if (data.stackedOn || data.branch)
+            throw new StruktError('INVALID_INPUT', 'Opening an existing branch uses that branch as it is.');
+          const name = data.fromBranch.replace(/^origin\//, '');
+          if (!(await isValidBranchName(project.repoPath, name)))
+            throw new StruktError('INVALID_INPUT', `${name} is not a valid branch name.`);
+          const known =
+            (await branchExists(project.repoPath, name)) ||
+            (await remoteBranchExists(project.repoPath, name));
+          if (!known && !project.remoteUrl)
+            throw new StruktError('NOT_FOUND', `There is no branch called ${name} in this repo.`);
+          if (branchesInUse(project).has(name))
+            throw new StruktError('CONFLICT', `Another space already has ${name} open.`);
+          branch = name;
+          // It goes into the environment's base, like a new branch would. Strukt's own branches (a
+          // config commit) say what they go into.
+          base = origin.base ?? base;
+        } else {
+          const wanted = data.branch ?? branchNameFor(data.title, data.ticket);
+          if (!(await isValidBranchName(project.repoPath, wanted)))
+            throw new StruktError('INVALID_INPUT', `${wanted} is not a valid branch name.`);
+          branch = data.branch
+            ? await (async () => {
+                if (branchesInUse(project).has(wanted) || (await branchExists(project.repoPath, wanted)))
+                  throw new StruktError(
+                    'CONFLICT',
+                    `A branch called ${wanted} already exists. Pick another name.`,
+                  );
+                return wanted;
+              })()
+            : await freeBranch(project, wanted);
+        }
 
-      const space = database.transaction(() => {
-        const row = db
-          .insert(spaces)
-          .values({
-            id: newId('spc'),
-            projectId: project.id,
-            environmentId: env?.id ?? null,
-            title: data.title,
-            ticket: data.ticket ? { provider: 'manual', id: data.ticket, key: data.ticket } : null,
-            branch,
-            base,
-            stackedOn,
-            status: 'setting_up',
-            portStart: allocatePortBlock(portsInUse()),
-            mode: data.mode ?? settings.get({ projectId: project.id })['spaces.defaultMode'],
-            autonomy: data.autonomy ?? settings.get({ projectId: project.id })['spaces.autonomy'],
-            kind: origin.kind ?? 'default',
-            setup: {
+        return database.transaction(() => {
+          const row = db
+            .insert(spaces)
+            .values({
+              id: newId('spc'),
+              projectId: project.id,
+              environmentId: env?.id ?? null,
+              title: data.title,
+              ticket: data.ticket ? { provider: 'manual', id: data.ticket, key: data.ticket } : null,
+              branch,
+              base,
+              stackedOn,
+              status: 'setting_up',
+              portStart: allocatePortBlock(portsInUse()),
+              mode: data.mode ?? settings.get({ projectId: project.id })['spaces.defaultMode'],
+              autonomy: data.autonomy ?? settings.get({ projectId: project.id })['spaces.autonomy'],
+              kind: origin.kind ?? 'default',
+              setup: {
+                start: data.start,
+                ...(data.brief?.trim() ? { brief: data.brief } : {}),
+                ...(data.fromBranch ? { fromBranch: branch } : {}),
+                ...(origin.attachments?.length ? { attachments: origin.attachments } : {}),
+                ...(origin.copy?.length ? { copy: origin.copy } : {}),
+                ...(origin.write?.length ? { write: origin.write } : {}),
+              },
+              setupStep: 'base',
+            })
+            .returning()
+            .get();
+          database.events.append({
+            type: 'space.created',
+            subjectType: 'space',
+            subjectId: row.id,
+            data: {
+              title: row.title,
+              projectId: row.projectId,
+              branch,
+              base,
               start: data.start,
-              ...(data.brief?.trim() ? { brief: data.brief } : {}),
-              ...(data.fromBranch ? { fromBranch: branch } : {}),
-              ...(origin.attachments?.length ? { attachments: origin.attachments } : {}),
-              ...(origin.copy?.length ? { copy: origin.copy } : {}),
-              ...(origin.write?.length ? { write: origin.write } : {}),
+              autonomy: row.autonomy,
+              manual: !origin.queueItemId,
+              ...(origin.queueItemId ? { queueItemId: origin.queueItemId } : {}),
+              ...(stackedOn ? { stackedOn } : {}),
             },
-            setupStep: 'base',
-          })
-          .returning()
-          .get();
-        database.events.append({
-          type: 'space.created',
-          subjectType: 'space',
-          subjectId: row.id,
-          data: {
-            title: row.title,
-            projectId: row.projectId,
-            branch,
-            base,
-            start: data.start,
-            autonomy: row.autonomy,
-            manual: !origin.queueItemId,
-            ...(origin.queueItemId ? { queueItemId: origin.queueItemId } : {}),
-            ...(stackedOn ? { stackedOn } : {}),
-          },
+          });
+          return row;
         });
-        return row;
       });
       void runSetup(space);
       return space;
@@ -553,6 +589,58 @@ export function createSpaceLifecycle(deps: {
         return service.setStatus(spaceId, 'setting_up', 'retry');
       });
       void runSetup(again);
+      return again;
+    },
+
+    /**
+     * What the branch changes in the files only you may change, for the review before opening it.
+     * Read from the repo: the space has no folder while it waits.
+     */
+    async sealedChanges(
+      input: z.input<typeof SpaceIdInput>,
+    ): Promise<{ sha: string; files: string[]; diff: string }> {
+      const { spaceId } = SpaceIdInput.parse(input);
+      const space = service.get(spaceId);
+      const review = space.sealedReview;
+      if (!review) throw new StruktError('CONFLICT', 'This space has no changes waiting for your review.');
+      const repo = projects.summary(space.projectId).repoPath;
+      const diff = await git(
+        [
+          'diff',
+          '--no-ext-diff',
+          '--no-textconv',
+          '--no-color',
+          `${review.base}...${review.sha}`,
+          '--',
+          ...review.files,
+        ],
+        { cwd: repo },
+      ).catch((e: unknown) => `Couldn't read the changes: ${e instanceof Error ? e.message : String(e)}`);
+      const LIMIT = 200_000;
+      return {
+        sha: review.sha,
+        files: review.files,
+        diff:
+          diff.length > LIMIT
+            ? `${diff.slice(0, LIMIT)}\n… cut at 200 KB. See the rest with git diff in a terminal.`
+            : diff,
+      };
+    },
+
+    /** Opens a branch whose sealed files you reviewed, at exactly the commit you reviewed. */
+    openReviewed(input: z.input<typeof OpenReviewedInput>): Space {
+      const { spaceId, sha } = OpenReviewedInput.parse(input);
+      setupOptions();
+      const space = service.get(spaceId);
+      if (space.status !== 'blocked' || !space.sealedReview)
+        throw new StruktError('CONFLICT', 'This space has no changes waiting for your review.');
+      if (space.sealedReview.sha !== sha)
+        throw new StruktError('CONFLICT', 'The branch moved since you reviewed it. Check the changes again.');
+      const again = database.transaction(() => {
+        update(spaceId, { setupError: null, setupStep: 'base', sealedReview: null });
+        return service.setStatus(spaceId, 'setting_up', 'retry');
+      });
+      void runSetup(again, sha);
       return again;
     },
 

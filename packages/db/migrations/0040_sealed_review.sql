@@ -1,0 +1,1 @@
+ALTER TABLE `spaces` ADD `sealed_review` text;

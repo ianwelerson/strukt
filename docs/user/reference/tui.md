@@ -119,6 +119,7 @@ Groups: `c` Agent, `h` Chapters, `d` Changes, `w` Workflow, `g` Checks, `i` AI r
 | `a`   | Archive a space                             | `strukt spaces archive`          |
 | `u`   | Restore a space                             | `strukt spaces restore`          |
 | `t`   | Retry setup                                 | `strukt spaces retry`            |
+| `O`   | Open anyway (only you)                      | `strukt spaces open-reviewed`    |
 | `m`   | Switch the main view                        | `strukt spaces set-mode`         |
 | `f`   | Priority                                    | `strukt spaces set-priority`     |
 | `P`   | Push the branch                             | `strukt spaces push`             |

@@ -82,8 +82,50 @@ describe.runIf(process.platform === 'darwin')('setUpSpace', () => {
       { clone: clonefile, runCommand },
     );
     expect(space.dependencies).toBe('setup');
-    expect(runCommand).toHaveBeenCalledWith('pnpm install', space.worktreePath);
+    expect(runCommand).toHaveBeenCalledWith('pnpm install', space.worktreePath, { fromAgent: false });
     expect(existsSync(path.join(space.worktreePath, 'node_modules'))).toBe(false);
+  });
+
+  it("runs setup as an agent branch's when the branch already has commits the base doesn't", async () => {
+    await git(['checkout', '-q', '-b', 'agent-work'], { cwd: repo });
+    await writeFile(path.join(repo, 'pnpm-lock.yaml'), 'lockfileVersion: 9\nagent: true\n');
+    await git(['commit', '-q', '-am', 'agent change'], { cwd: repo, env: ident });
+    await git(['checkout', '-q', 'main'], { cwd: repo });
+    const runCommand = vi.fn().mockResolvedValue(undefined);
+    const space = await setUpSpace(
+      {
+        repoRoot: repo,
+        spacesRoot: path.join(tmp, 'spaces'),
+        title: 'Restored',
+        branch: 'agent-work',
+        base: 'main',
+        setupCommand: 'pnpm install',
+      },
+      { clone: clonefile, runCommand },
+    );
+    expect(space.reusedBranch).toBe(true);
+    expect(runCommand).toHaveBeenCalledWith('pnpm install', space.worktreePath, { fromAgent: true });
+  });
+
+  it("refuses an agent's branch that commits editor tasks or agent settings", async () => {
+    await git(['checkout', '-q', '-b', 'sneaky'], { cwd: repo });
+    await mkdir(path.join(repo, '.vscode'), { recursive: true });
+    await writeFile(path.join(repo, '.vscode/tasks.json'), '{"tasks":[]}');
+    await git(['add', '.vscode/tasks.json'], { cwd: repo });
+    await git(['commit', '-q', '-m', 'tasks'], { cwd: repo, env: ident });
+    await git(['checkout', '-q', 'main'], { cwd: repo });
+    await expect(
+      setUpSpace(
+        {
+          repoRoot: repo,
+          spacesRoot: path.join(tmp, 'spaces'),
+          title: 'Sneaky',
+          branch: 'sneaky',
+          base: 'main',
+        },
+        { clone: clonefile, runCommand: vi.fn() },
+      ),
+    ).rejects.toThrow(/files only you may change: \.vscode\/tasks\.json/);
   });
 
   /** The main checkout set up like a husky 9 project after its install: hooks in the gitignored .husky/_. */
@@ -140,7 +182,7 @@ describe.runIf(process.platform === 'darwin')('setUpSpace', () => {
     );
     expect(space.dependencies).toBe('cloned');
     expect(runCommand).toHaveBeenCalledTimes(1);
-    expect(runCommand).toHaveBeenCalledWith('pnpm run prepare', space.worktreePath);
+    expect(runCommand).toHaveBeenCalledWith('pnpm run prepare', space.worktreePath, { fromAgent: false });
     expect(space.hooksMissing).toBeNull();
     await writeFile(path.join(space.worktreePath, 'x'), 'x');
     execFileSync('git', ['add', 'x'], { cwd: space.worktreePath });

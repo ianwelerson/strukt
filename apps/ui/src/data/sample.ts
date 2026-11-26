@@ -67,6 +67,8 @@ export interface Space {
     portStart: number | null;
     setupStep: string | null;
     setupError: string | null;
+    /** Files only you may change that the branch changes, waiting for your check. */
+    sealedReview?: { sha: string; base: string; files: string[] } | null;
     createdAt: number;
     /** The PR Strukt opened for it ("#12"). */
     pr?: { key?: string; url?: string } | null;

@@ -143,6 +143,26 @@ describe("the agent's checks and push tools", () => {
     expect(runs).toBe(1);
   });
 
+  it('push_branch pushes only the commit you were asked about', async () => {
+    const shown = await head(worktree);
+    const moved = pushTools(spaceId, {
+      spaces: core.spaces,
+      checks: core.checks,
+      pushes: core.pushes,
+      hasChecks: () => true,
+      approve: async () => {
+        // While the card waits, the branch moves and the new commit gets a passing run.
+        await run(worktree, 'commit', '--allow-empty', '-qm', 'later');
+        await core.checks.run({ spaceId });
+        return { allow: true };
+      },
+    });
+    const r = await moved.find((t) => t.name === 'push_branch')!.run({});
+    expect(r.text).toMatch(/moved to .* after the push of .* was approved. Nothing was pushed/);
+    expect(await remoteSha('feat-x')).toBe('');
+    expect(shown).not.toBe(await head(worktree));
+  });
+
   it('push_branch pushes nothing when the checks fail or you decline', async () => {
     outcome = 'failed';
     const failed = await call('push_branch');

@@ -60,6 +60,7 @@ export const BRIDGE_QUERIES = [
   'terminals.list',
   'spaces.hooks',
   'spaces.timeline',
+  'spaces.sealedChanges',
   'spaces.hooksProblems',
   // The ports and local URLs a space listens on (D34.1).
   'spaces.listening',
@@ -249,6 +250,7 @@ export const BRIDGE_WRITES = [
   'environments.keep',
   'spaces.create',
   'spaces.retry',
+  'spaces.openReviewed',
   'spaces.fixHooks',
   // Your push, after a confirm (the Push dialog of a project with no checks).
   'spaces.push',

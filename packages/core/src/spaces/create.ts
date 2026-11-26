@@ -9,6 +9,7 @@ import {
   copyHooksFolder,
   excludeStruktLocal,
   fetchBranch,
+  git,
   hooksProblem,
   remoteBranchExists,
 } from '@strukt/git';
@@ -41,13 +42,22 @@ export interface SpaceSetupInput {
   portBlocksInUse?: Iterable<number>;
   /** A port block already reserved for this space; otherwise the first free one is taken. */
   portStart?: number;
+  /** The base is another space's branch (stacked): its scripts may be an agent's. */
+  untrustedBase?: boolean;
+  /** The repo's config space: its branch carries your .strukt/ changes, rules included. */
+  configSpace?: boolean;
+  /** You reviewed the sealed files at this commit and chose to open the branch anyway. */
+  allowSealedAt?: string;
 }
 
 export interface SpaceSetupDeps {
   /** APFS clone (from @strukt/native-darwin in the daemon). */
   clone: (src: string, dst: string) => void;
-  /** Runs a user-configured shell command inside the space. */
-  runCommand: (command: string, cwd: string) => Promise<void>;
+  /**
+   * Runs a user-configured shell command inside the space. `fromAgent`: the branch holds commits
+   * an agent may have made, so its scripts run in the agent's sandbox, without credentials.
+   */
+  runCommand: (command: string, cwd: string, options?: { fromAgent?: boolean }) => Promise<void>;
   onStep?: (step: SpaceStep, detail?: string) => void;
 }
 
@@ -101,6 +111,36 @@ async function hasPrepareScript(dir: string): Promise<boolean> {
   }
 }
 
+/** The branch changes files only you may change: setup waits until you review them. */
+export class SealedFilesError extends Error {
+  constructor(readonly review: { sha: string; base: string; files: string[] }) {
+    super(
+      `This branch changes files only you may change: ${review.files.slice(0, 5).join(', ')}${review.files.length > 5 ? ` and ${review.files.length - 5} more` : ''}. Check the changes before you open it.`,
+    );
+  }
+}
+
+/** Paths the agent's sandbox seals, as git lists them (relative, at any depth). */
+const SEALED_PATH =
+  /(^|\/)(\.vscode\/|[^/]*\.code-workspace$|\.claude\/(settings[^/]*\.json|hooks\/)|\.mcp\.json$|\.strukt\/rules)/i;
+
+/** Sealed files the branch adds or changes compared with `base`. */
+async function sealedChanges(cwd: string, base: string): Promise<string[]> {
+  const out = await git(['diff', '--name-only', '--no-renames', `${base}...HEAD`, '--'], { cwd }).catch(
+    () => '',
+  );
+  return out
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && SEALED_PATH.test(l) && !/(^|\/)node_modules\//.test(l));
+}
+
+/** Commits on the space's branch that `base` doesn't have; unknown counts as some. */
+async function commitsAhead(cwd: string, base: string): Promise<number> {
+  const out = await git(['rev-list', '--count', `${base}..HEAD`], { cwd }).catch(() => '1');
+  return Number(out.trim()) || 0;
+}
+
 /**
  * Makes the space's git hooks run like the main checkout's. Cloned dependencies skip the
  * install, and so its `prepare` script, which is where hook managers like husky write their
@@ -110,13 +150,20 @@ async function hasPrepareScript(dir: string): Promise<boolean> {
 export async function setUpSpaceHooks(
   repoRoot: string,
   worktreePath: string,
-  options: { cloned: boolean; runCommand?: SpaceSetupDeps['runCommand']; onStep?: SpaceSetupDeps['onStep'] },
+  options: {
+    cloned: boolean;
+    runCommand?: SpaceSetupDeps['runCommand'];
+    onStep?: SpaceSetupDeps['onStep'];
+    fromAgent?: boolean;
+  },
 ): Promise<string | null> {
   if (options.cloned && options.runCommand && (await hasPrepareScript(worktreePath))) {
     const command = runScriptCommand(worktreePath, 'prepare');
     options.onStep?.('setup', command);
     // A failing prepare script doesn't stop the space: the check below says what's missing.
-    await options.runCommand(command, worktreePath).catch(() => {});
+    await options
+      .runCommand(command, worktreePath, { fromAgent: options.fromAgent === true })
+      .catch(() => {});
   }
   const problem = await hooksProblem(worktreePath, repoRoot);
   if (!problem) return null;
@@ -156,6 +203,21 @@ export async function setUpSpace(input: SpaceSetupInput, deps: SpaceSetupDeps): 
   step('worktree', branch);
   const worktreePath = path.join(input.spacesRoot, spaceFolderName(branch));
   const { reused } = await addWorktree(input.repoRoot, { path: worktreePath, branch, base });
+  // Commits the base doesn't have (a restored, reopened or stacked branch) may be an agent's: its
+  // package.json scripts then run in the agent's sandbox, never with your credentials.
+  const fromAgent = Boolean(input.untrustedBase) || (reused && (await commitsAhead(worktreePath, base)) > 0);
+  // Files the sandbox seals (editor tasks and settings, agent settings and hooks, Strukt's rules)
+  // can still reach a commit through git's index. On such a branch they'd be written out here, and
+  // the editor reads them outside the sandbox: Strukt refuses the branch instead.
+  if (fromAgent) {
+    const sealed = (await sealedChanges(worktreePath, base)).filter(
+      (p) => !(input.configSpace && /(^|\/)\.strukt\//.test(p)),
+    );
+    if (sealed.length) {
+      const sha = (await git(['rev-parse', '--verify', 'HEAD^{commit}'], { cwd: worktreePath })).trim();
+      if (input.allowSealedAt !== sha) throw new SealedFilesError({ sha, base, files: sealed });
+    }
+  }
 
   step('dependencies');
   let dependencies: CreatedSpace['dependencies'] = 'none';
@@ -186,6 +248,9 @@ export async function setUpSpace(input: SpaceSetupInput, deps: SpaceSetupDeps): 
   await assertNoSymlinks(worktreePath, '.strukt');
   await assertNoSymlinks(worktreePath, '.strukt/local');
   await mkdir(path.join(worktreePath, '.strukt', 'local'), { recursive: true });
+  // The agent's sandbox never lets it create, move or remove these folders itself, so they exist
+  // from the start (an empty folder is nothing to git).
+  await mkdir(path.join(worktreePath, '.claude'), { recursive: true });
   await excludeStruktLocal(worktreePath);
   // A branch made before ADR 0015 may carry notes straight in .strukt/.
   await moveSpaceNotesToLocal(worktreePath).catch(() => []);
@@ -193,7 +258,7 @@ export async function setUpSpace(input: SpaceSetupInput, deps: SpaceSetupDeps): 
 
   if (dependencies !== 'cloned' && input.setupCommand) {
     step('setup', input.setupCommand);
-    await deps.runCommand(input.setupCommand, worktreePath);
+    await deps.runCommand(input.setupCommand, worktreePath, { fromAgent });
     dependencies = 'setup';
   }
 
@@ -201,6 +266,7 @@ export async function setUpSpace(input: SpaceSetupInput, deps: SpaceSetupDeps): 
     cloned: dependencies === 'cloned',
     runCommand: deps.runCommand,
     onStep: step,
+    fromAgent,
   });
 
   step('ready');

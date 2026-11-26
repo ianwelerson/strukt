@@ -144,7 +144,8 @@ export function pushTools(spaceId: string, d: PushToolsDeps): HostTool[] {
             return {
               text: `Not pushed. The user declined.${answer.message ? ` They said: ${answer.message}` : ''}`,
             };
-          const result = await d.pushes.push({ spaceId, force }, 'strukt');
+          // Exactly the commit on the card, or nothing.
+          const result = await d.pushes.push({ spaceId, force, expectedSha: sha }, 'strukt');
           const note = await uncommittedNote(space.worktreePath!);
           return { text: `Pushed ${result.branch} at ${short(result.sha)}.${note}` };
         } catch (e) {

@@ -112,6 +112,7 @@ import {
 import {
   CLAUDE_SKILLS_AGENT,
   createSkills,
+  pinnedRunner,
   hiddenSuggestionsByProject,
   type SkillsRunner,
   type SkillsService,
@@ -532,7 +533,8 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
     let hiddenMoved = false;
     // Repos you added, for skill scopes. Read when asked, so new projects count at once.
     const skills = createSkills({
-      ...(options.skillsRunner ? { run: options.skillsRunner } : {}),
+      // The pinned CLI from Strukt's own folder, never one a repo's node_modules or .npmrc picks.
+      run: options.skillsRunner ?? pinnedRunner({ dir: join(paths.home, 'tools', 'skills') }),
       // A demo's global skills are its own (none), not yours.
       ...(options.userHome || demo ? { home: options.userHome ?? paths.home } : {}),
       repos: () =>
@@ -728,7 +730,16 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
             needsMapping: s.needsMapping,
             signedOut: s.status === 'needs_auth',
           })),
-      spaces: spaceSetup(paths.home, log.child({ part: 'spaces' })),
+      // Setup on a branch an agent may have committed to runs like the checks (D19.4).
+      spaces: spaceSetup(paths.home, log.child({ part: 'spaces' }), {
+        ...(checksWrap
+          ? {
+              wrap: (cwd: string, argv: readonly string[]) =>
+                checksWrap({ cwd, sha: '', commands: [] }, argv),
+            }
+          : {}),
+        dropEnv: [...new Set([...AUTH_VARS, ...Object.values(SECRET_ENV)])],
+      }),
       // The checks run the agent's code: under its sandbox, without credentials (D19.4).
       checksRunner: createLocalCi({
         dropEnv: [...new Set([...AUTH_VARS, ...Object.values(SECRET_ENV)])],

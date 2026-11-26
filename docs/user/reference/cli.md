@@ -874,6 +874,23 @@ Home asks you first.
 
 - `--space-id <text>`: required
 
+### strukt spaces sealed-changes
+
+Shows what the branch changes in files only you may change, before you open it.
+
+Home can run it.
+
+- `--space-id <text>`: required
+
+### strukt spaces open-reviewed
+
+Opens a branch whose sealed files you checked, at the commit you checked.
+
+Only you: Home never runs it.
+
+- `--space-id <text>`: required
+- `--sha <text>`: required
+
 ### strukt spaces timeline
 
 What happened to a space, newest first: checks, PRs, chapters and engine pauses.
@@ -1001,6 +1018,7 @@ Home asks you first.
 - `--space-id <text>`: required
 - `--force`
 - `--no-force`: sets force to false
+- `--expected-sha <text>`
 
 ## strukt workflows
 
@@ -1951,7 +1969,7 @@ Home asks you first.
 
 ### strukt queue move
 
-Moves an item to a new place in the queue; 0 starts next.
+Moves an item to a new place in the queue. Place 0 starts next.
 
 Home asks you first.
 

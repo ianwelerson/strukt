@@ -23,6 +23,11 @@ export const PushSpaceInput = z.object({
   spaceId: z.string().min(1),
   /** Replace the remote branch when it moved (after a rebase). Only ever the space's own. */
   force: z.boolean().default(false),
+  /** The commit you were asked about: when the branch moved since, nothing is pushed. */
+  expectedSha: z
+    .string()
+    .regex(/^[0-9a-f]{40}([0-9a-f]{24})?$/)
+    .optional(),
 });
 
 export interface ChecksRecord {
@@ -133,7 +138,7 @@ export function createPushes(database: Database, spaces: SpacesService, options:
      * a project with no checks pushes only when you did.
      */
     async push(input: z.input<typeof PushSpaceInput>, by: ActionBy = 'strukt'): Promise<PushResult> {
-      const { spaceId, force } = PushSpaceInput.parse(input);
+      const { spaceId, force, expectedSha } = PushSpaceInput.parse(input);
       const space = spaces.get(spaceId);
       const checked = options.hasChecks?.(space.projectId) ?? true;
       if (!checked && by !== 'you') throw noChecksError();
@@ -158,6 +163,11 @@ export function createPushes(database: Database, spaces: SpacesService, options:
               : `The space isn't on a branch. Switch back to ${branch} before pushing.`,
           );
         const sha = (await run(['rev-parse', '--verify', 'HEAD^{commit}'])).trim();
+        if (expectedSha && sha !== expectedSha)
+          throw new StruktError(
+            'CONFLICT',
+            `The branch moved to ${short(sha)} after the push of ${short(expectedSha)} was approved. Nothing was pushed. Ask again.`,
+          );
         const checks = checked ? lastChecks(spaceId) : undefined;
         if (checked && (!checks || checks.sha !== sha))
           throw new StruktError(

@@ -14,6 +14,15 @@ const timestamps = {
 
 // Value sets ---------------------------------------------------------------------------------
 
+/** A branch that changes sealed files, held at the commit you were shown. */
+export interface SealedReview {
+  /** The branch commit the files were read at: opening it anyway applies to this commit only. */
+  sha: string;
+  /** What the branch was compared with. */
+  base: string;
+  files: string[];
+}
+
 export const REPO_KINDS = ['single', 'monorepo'] as const;
 export const SPACE_STATUSES = [
   'new',
@@ -368,6 +377,8 @@ export const spaces = sqliteTable(
     setupStep: text('setup_step'),
     /** Why setup failed, in plain words. */
     setupError: text('setup_error'),
+    /** Files only you may change that the branch changes, waiting for your review before setup goes on. */
+    sealedReview: text('sealed_review', { mode: 'json' }).$type<SealedReview>(),
     /** While archived: the checkpoint holding its uncommitted work (refs/strukt/checkpoints/…). */
     checkpoint: text('checkpoint'),
     /** Priority (ADR 0038): takes a free work slot before other spaces and the queue. */

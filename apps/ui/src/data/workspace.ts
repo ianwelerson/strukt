@@ -59,6 +59,8 @@ interface EngineSpace {
   portStart?: number | null;
   setupStep?: string | null;
   setupError?: string | null;
+  /** Files only you may change that the branch changes, waiting for your check. */
+  sealedReview?: { sha: string; base: string; files: string[] } | null;
   createdAt?: number;
   pr?: { key?: string; url?: string } | null;
   ci?: 'pending' | 'passing' | 'failing' | 'none' | null;
@@ -236,6 +238,7 @@ export const toSpace = (s: EngineSpace): Space => ({
           portStart: s.portStart ?? null,
           setupStep: s.setupStep ?? null,
           setupError: s.setupError ?? null,
+          sealedReview: s.sealedReview ?? null,
           createdAt: s.createdAt ?? 0,
           pr: s.pr ?? null,
           ci: s.ci ?? null,
@@ -292,6 +295,7 @@ interface WorkspaceState {
     input: NewSpaceInput,
   ) => Promise<Space & { memoryNote?: string; offerQueueInstead?: boolean }>;
   retrySpace: (spaceId: string) => Promise<void>;
+  openReviewedSpace: (spaceId: string, sha: string) => Promise<void>;
   renameSpace: (spaceId: string, title: string) => Promise<void>;
   linkTicket: (spaceId: string, ticket: string | null) => Promise<void>;
   archiveSpace: (spaceId: string) => Promise<void>;
@@ -544,6 +548,10 @@ export const useWorkspace = create<WorkspaceState>()((set, get) => {
     },
     retrySpace: async (spaceId) => {
       await write('spaces.retry', { spaceId });
+      await get().refresh();
+    },
+    openReviewedSpace: async (spaceId, sha) => {
+      await write('spaces.openReviewed', { spaceId, sha });
       await get().refresh();
     },
     renameSpace: async (spaceId, title) => {

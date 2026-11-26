@@ -41,7 +41,7 @@ export async function startApiServer(options: ApiServerOptions): Promise<ApiServ
   const { socketPath, token } = options;
   if (socketPath.length > MAX_SOCKET_PATH) {
     throw new Error(
-      `Socket path is ${socketPath.length} characters; macOS allows ${MAX_SOCKET_PATH}: ${socketPath}`,
+      `Socket path is ${socketPath.length} characters. macOS allows ${MAX_SOCKET_PATH}: ${socketPath}`,
     );
   }
   const wss = new WebSocketServer({ noServer: true });

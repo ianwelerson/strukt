@@ -125,12 +125,16 @@ describe.runIf(process.platform === 'darwin')('starting a space', () => {
   });
 
   it('gives two spaces different ports and branches', async () => {
-    const a = await core.spaces.start({ projectId, title: 'Same idea', start: 'blank' });
-    const b = await core.spaces.start({ projectId, title: 'Same idea', start: 'blank' });
+    // Started together, as a double click or a queued start racing a manual one would.
+    const [a, b] = await Promise.all([
+      core.spaces.start({ projectId, title: 'Same idea', start: 'blank' }),
+      core.spaces.start({ projectId, title: 'Same idea', start: 'blank' }),
+    ]);
     const [ra, rb] = await Promise.all([core.spaces.settled(a.id), core.spaces.settled(b.id)]);
     expect([ra.status, rb.status]).toEqual(['ready', 'ready']);
     expect(ra.branch).toBe('same-idea');
     expect(rb.branch).toBe('same-idea-2');
+    expect(existsSync(ra.worktreePath!) && existsSync(rb.worktreePath!)).toBe(true);
     expect(ra.portStart).not.toBe(rb.portStart);
     expect(await readFile(path.join(rb.worktreePath!, '.env'), 'utf8')).toBe(`PORT=${rb.portStart}\n`);
   });
@@ -277,6 +281,32 @@ describe.runIf(process.platform === 'darwin')('starting a space', () => {
     await expect(core.spaces.start({ projectId, title: 'Nope', fromBranch: 'missing' })).rejects.toThrow(
       /no branch called missing/,
     );
+  });
+
+  it('waits for your check before opening a branch that changes sealed files, at that commit only', async () => {
+    await run('checkout', '-q', '-b', 'agent-tasks');
+    await mkdir(path.join(repo, '.vscode'), { recursive: true });
+    await writeFile(path.join(repo, '.vscode/tasks.json'), '{"tasks":[]}');
+    await run('add', '.vscode/tasks.json');
+    await run('commit', '-q', '-m', 'tasks');
+    await run('checkout', '-q', 'main');
+    const space = await core.spaces.start({
+      projectId,
+      title: 'Agent work',
+      fromBranch: 'agent-tasks',
+      start: 'blank',
+    });
+    const held = await core.spaces.settled(space.id);
+    expect(held.status).toBe('blocked');
+    expect(held.sealedReview).toMatchObject({ files: ['.vscode/tasks.json'] });
+    const sha = held.sealedReview!.sha;
+    expect((await core.spaces.sealedChanges({ spaceId: space.id })).diff).toMatch(/\+\{"tasks":\[\]\}/);
+    // Retry asks again; only Open anyway at the commit you checked goes on.
+    core.spaces.retry({ spaceId: space.id });
+    expect((await core.spaces.settled(space.id)).status).toBe('blocked');
+    expect(() => core.spaces.openReviewed({ spaceId: space.id, sha: '0'.repeat(40) })).toThrow(/moved since/);
+    core.spaces.openReviewed({ spaceId: space.id, sha });
+    expect(await core.spaces.settled(space.id)).toMatchObject({ status: 'ready', sealedReview: null });
   });
 
   it('refuses a branch name you typed that exists, and bad names', async () => {

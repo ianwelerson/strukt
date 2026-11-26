@@ -281,6 +281,13 @@
       "when": 1795600000000,
       "tag": "0039_own_names",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1795658030682,
+      "tag": "0040_sealed_review",
+      "breakpoints": true
     }
   ]
 }

@@ -34,6 +34,25 @@ describe('setup commands', () => {
     );
     await expect(runSetupCommand('sleep 5', dir, { timeoutMs: 100 })).rejects.toThrow(/stopped after/);
   });
+
+  it("on an agent's branch: runs through the sandbox wrap, without credentials", async () => {
+    const dir = temp();
+    process.env.GITHUB_TOKEN_TEST_ONLY = 'dummy';
+    const wrapped: string[][] = [];
+    try {
+      await runSetupCommand('echo "token=${GITHUB_TOKEN_TEST_ONLY:-none}" > env.txt', dir, {
+        wrap: (cwd, argv) => {
+          wrapped.push([cwd, ...argv]);
+          return { command: argv[0]!, args: argv.slice(1) };
+        },
+        dropEnv: ['GITHUB_TOKEN_TEST_ONLY'],
+      });
+    } finally {
+      delete process.env.GITHUB_TOKEN_TEST_ONLY;
+    }
+    expect(wrapped[0]?.slice(0, 3)).toEqual([dir, '/bin/sh', '-c']);
+    expect(readFileSync(join(dir, 'env.txt'), 'utf8')).toBe('token=none\n');
+  });
 });
 
 describe.runIf(process.platform === 'darwin')('spaces in the daemon', () => {

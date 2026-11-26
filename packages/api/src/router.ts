@@ -45,6 +45,7 @@ import {
   RepoConfigInput,
   StartSpaceInput,
   SpaceIdInput,
+  OpenReviewedInput,
   RenameSpaceInput,
   LinkTicketInput,
   AnswerWelcomeBackInput,
@@ -1348,6 +1349,26 @@ export const appRouter = router({
       })
       .input(SpaceIdInput)
       .mutation(({ ctx, input }) => ctx.core.spaces.retry(input)),
+    sealedChanges: procedure
+      .meta({
+        tier: 'read',
+        title: 'Check sealed changes',
+        description: 'Shows what the branch changes in files only you may change, before you open it.',
+        ui: 'spaces/header',
+        cli: 'spaces sealed-changes',
+      })
+      .input(SpaceIdInput)
+      .query(({ ctx, input }) => ctx.core.spaces.sealedChanges(input)),
+    openReviewed: procedure
+      .meta({
+        tier: 'never',
+        title: 'Open anyway',
+        description: 'Opens a branch whose sealed files you checked, at the commit you checked.',
+        ui: 'spaces/header',
+        cli: 'spaces open-reviewed',
+      })
+      .input(OpenReviewedInput)
+      .mutation(({ ctx, input }) => ctx.core.spaces.openReviewed(input)),
     timeline: procedure
       .meta({
         tier: 'read',
@@ -2559,7 +2580,7 @@ export const appRouter = router({
       .meta({
         tier: 'confirm',
         title: 'Reorder the queue',
-        description: 'Moves an item to a new place in the queue; 0 starts next.',
+        description: 'Moves an item to a new place in the queue. Place 0 starts next.',
         ui: 'work',
         cli: 'queue move',
       })

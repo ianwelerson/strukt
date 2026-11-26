@@ -221,15 +221,23 @@ export async function engineHealth(): Promise<{
 export const isBridgeQuery = (path: unknown): path is BridgeQuery =>
   typeof path === 'string' && (BRIDGE_QUERIES as readonly string[]).includes(path);
 
+/** The engine client's procedure at a dotted path (one the caller has already checked). */
+function procedure(path: string): {
+  query: (input: unknown) => Promise<unknown>;
+  mutate: (input: unknown) => Promise<unknown>;
+} {
+  return path.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], client!.api) as {
+    query: (input: unknown) => Promise<unknown>;
+    mutate: (input: unknown) => Promise<unknown>;
+  };
+}
+
 /** Runs an allowed read-only procedure for the renderer. */
 export async function engineQuery(path: unknown, input: unknown): Promise<unknown> {
   if (!isBridgeQuery(path)) throw new Error('That procedure is not available to the app window.');
   input = checkQueryInput(path, input);
   if (!client || status !== 'connected') throw new Error('Not connected to the engine.');
-  const node = path.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], client.api) as {
-    query: (input: unknown) => Promise<unknown>;
-  };
-  const out = await watched(node.query(input));
+  const out = await watched(procedure(path).query(input));
   if (path === 'projects.job') rememberMadeRepo(out);
   if (path === 'setup.state') rememberProjectFolders(out);
   return out;
@@ -305,6 +313,7 @@ const isTextOrEmpty =
     typeof v === 'string' && v.length <= max;
 const isBool = (v: unknown) => typeof v === 'boolean';
 /** A branch name, as the PR's base: no spaces, no leading dash. */
+const isSha = (v: unknown) => typeof v === 'string' && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(v);
 const isBranch = (v: unknown) => typeof v === 'string' && /^(?!-)[A-Za-z0-9._/-]{1,255}$/.test(v);
 const isAcpAgentId = (v: unknown) => typeof v === 'string' && /^acp-[a-z0-9][a-z0-9-]{0,58}$/.test(v);
 const isGeneratorId = (v: unknown) => typeof v === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(v);
@@ -968,10 +977,11 @@ const WRITE_SHAPES: Record<BridgeWrite, Shape> = {
     autonomy: opt(oneOf('light', 'medium', 'full')),
   },
   'spaces.retry': { spaceId: req(isId) },
+  'spaces.openReviewed': { spaceId: req(isId), sha: req(isSha) },
   // Copies the space's missing git hooks folder from the main checkout. Runs nothing.
   'spaces.fixHooks': { spaceId: req(isId) },
   // Your push: the window confirms it first (the Push dialog).
-  'spaces.push': { spaceId: req(isId), force: opt(isBool) },
+  'spaces.push': { spaceId: req(isId), force: opt(isBool), expectedSha: opt(isSha) },
   'spaces.rename': { spaceId: req(isId), title: req(isText(200)) },
   'spaces.linkTicket': { spaceId: req(isId), ticket: req((v) => v === null || isText(40)(v)) },
   'spaces.archive': { spaceId: req(isId) },
@@ -1544,6 +1554,7 @@ const QUERY_SHAPES: Partial<Record<BridgeQuery, Shape | null>> = {
   'editor.searchThemes': { query: opt(isTextOrEmpty(100)) },
   'repoConfig.status': { projectId: req(isId) },
   'spaces.listening': { spaceId: req(isId) },
+  'spaces.sealedChanges': { spaceId: req(isId) },
   'triggers.list': { projectId: opt(isId) },
   'configSpace.status': { projectId: req(isId) },
   'dashboards.files.list': { projectId: req(isScopeId) },
@@ -1881,10 +1892,7 @@ export async function engineWrite(path: unknown, input: unknown): Promise<unknow
     return reportPresence();
   }
   if (!client || status !== 'connected') throw new Error('Not connected to the engine.');
-  const node = path.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], client.api) as {
-    mutate: (input: unknown) => Promise<unknown>;
-  };
-  const out = await watched(node.mutate(checked));
+  const out = await watched(procedure(path).mutate(checked));
   if (path === 'projects.clone' || path === 'projects.adoptFolder') rememberMadeRepo(out);
   return out;
 }
@@ -1986,8 +1994,5 @@ export async function engineMutation(path: MainMutation, input: unknown): Promis
   if (!(MAIN_MUTATIONS as readonly string[]).includes(path))
     throw new Error('That procedure is not allowed.');
   if (!client || status !== 'connected') throw new Error('Not connected to the engine.');
-  const node = path.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], client.api) as {
-    mutate: (input: unknown) => Promise<unknown>;
-  };
-  return watched(node.mutate(input));
+  return watched(procedure(path).mutate(input));
 }
