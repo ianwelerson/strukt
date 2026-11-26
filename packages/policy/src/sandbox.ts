@@ -130,6 +130,9 @@ export const DEPENDENCY_DIRS: readonly string[] = [
   'Pods',
 ];
 
+/** Entries at the space's root that only Strukt (or you) create, move or remove. */
+const SPACE_ROOT_ENTRIES = '/(\\.[gG][iI][tT]|\\.[cC][lL][aA][uU][dD][eE]|\\.[sS][tT][rR][uU][kK][tT])$';
+
 /** The space's own sealed folders, anchored at a root: a dependency folder in them stays sealed. */
 const ROOT_SEALED = '/(\\.claude/hooks|\\.strukt/rules|\\.[vV][sS][cC][oO][dD][eE])(/|$)';
 
@@ -153,6 +156,8 @@ export const CLAUDE_STATE_PROTECTED: readonly string[] = [
   'plugins',
   'CLAUDE.md',
   'output-styles',
+  // Your own rules, read by every Claude Code session on this Mac.
+  'rules',
 ];
 
 function quote(p: string): string {
@@ -296,6 +301,12 @@ export function sandboxProfile(o: SandboxOptions): string {
     ';; Agent settings and hooks stay as Strukt set them, wherever they are, except in packages.',
     protectedRule,
     ...dependencyRules([...writable, ...(o.toolCaches ? [o.toolCaches.root] : [])]),
+    // The folders that hold them, and the worktree's .git pointer, can't be moved, replaced or
+    // removed either: renaming a parent folder would swap every sealed file in it, and a .git file
+    // pointing elsewhere would choose the git config Strukt's own git reads outside this sandbox.
+    `(deny file-write* ${both(o.spaceRoot)
+      .map((r) => `(regex ${regexFor(r, SPACE_ROOT_ENTRIES)})`)
+      .join(' ')})`,
   );
   const stateProtected = stateDirs.flatMap((d) =>
     (o.agentState?.protected ?? []).map((p) => path.join(d, p)),

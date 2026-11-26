@@ -98,7 +98,7 @@ const DEVICES = /^\/dev\/(null|stdout|stderr|tty|fd\/\d+)$/;
 const PROTECTED_DIRS = ['.claude', '.claude/hooks', '.strukt', '.strukt/rules', '.vscode'];
 /** Of those, the folders nothing may be written inside (the others hold the agent's own files). */
 const SEALED_DIRS = new Set(['.claude/hooks', '.strukt/rules', '.vscode']);
-const PROTECTED_FILES = ['.claude/settings*.json', '.mcp.json', '.strukt/rules*', '*.code-workspace'];
+const PROTECTED_FILES = ['.claude/settings*.json', '.mcp.json', '.strukt/rules*', '*.code-workspace', '.git'];
 
 /** Secrets: paths under home, plus absolute ones. */
 const HOME_SECRETS = [

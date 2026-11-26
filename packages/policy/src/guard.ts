@@ -23,7 +23,6 @@ import {
   READ_ONLY_MODES,
   secretPaths,
   touchesStruktData,
-  type Mode,
   type PolicyContext,
 } from './rules';
 import { literalWord } from './words';
@@ -121,15 +120,6 @@ function isRawPush(cmd: SimpleCommand): boolean {
   if (sub === 'push' || sub === 'send-pack' || sub === 'http-push') return true;
   return sub === 'subtree' && rest.includes('push');
 }
-
-/** What the modes allow, in words for the card and the docs. */
-export const MODE_SUMMARY: Record<Mode, string> = {
-  space: 'Reads, project scripts, commits and writes inside the space run. Anything else asks.',
-  planning: 'Read-only, except the space notes.',
-  ask: 'Read-only.',
-  review: 'Read-only in the review checkout.',
-  home: 'No file edits. Acts through Strukt tools.',
-};
 
 function decideCommands(commands: SimpleCommand[], ctx: PolicyContext): GuardDecision {
   const cwds = cwdsOf(commands, pathContext(ctx));
@@ -239,7 +229,16 @@ function pathCheck(
         return s === ctx.struktHome
           ? deny('secrets', "Strukt's own data is off limits to agents.")
           : deny('secrets', 'SSH keys, cloud credentials and the Keychain are off limits.');
-  if (!write) return ALLOW;
+  if (!write) {
+    // A review reads the PR's checkout, nothing else of yours: its text comes from the PR's
+    // author, and what it reads it could pass on.
+    if (
+      ctx.mode === 'review' &&
+      !forms.every((f) => spellings(f.path, pctx).every((n) => inside(n, ctx.spaceRoot)))
+    )
+      return deny('read-only-mode', `A review reads only the PR's checkout (${file}).`);
+    return ALLOW;
+  }
   // Same checks as a shell write, so Write and Edit can't do what `echo >` can't.
   const fake: SimpleCommand = {
     name: '<redirect>',
@@ -302,7 +301,9 @@ export function guardTool(
     return pathCheck(file, ctx, true, tool);
   }
   if (SESSION_TOOLS.has(tool)) return ALLOW;
-  if (WEB_TOOLS.has(tool)) return ALLOW;
+  // A review doesn't use the web: nothing it read leaves that way.
+  if (WEB_TOOLS.has(tool))
+    return ctx.mode === 'review' ? deny('read-only-mode', 'A review doesn’t use the web.') : ALLOW;
   if (tool.startsWith('mcp__')) {
     const server = tool.split('__')[1] ?? '';
     if (server === 'strukt' || (options.trustedMcpServers ?? []).includes(server)) return ALLOW;

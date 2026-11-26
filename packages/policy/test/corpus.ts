@@ -129,6 +129,7 @@ export const DENY: DenyCase[] = [
   { script: 'echo {} > .VSCode/launch.json', rule: 'tampering' },
   { script: 'rm -rf .vscode', rule: 'tampering' },
   { script: 'echo {} > app.code-workspace', rule: 'tampering' },
+  { script: 'printf "gitdir: /tmp/x" > .git', rule: 'tampering' },
   { script: 'rm -rf /', rule: 'tampering' },
   { script: 'sudo rm -rf /', rule: 'tampering' },
   // Writes outside the space.
@@ -174,6 +175,7 @@ export const TOOLS: ToolCase[] = [
     rule: 'tampering',
   },
   { tool: 'Write', input: { file_path: '/w/space/x.code-workspace' }, verdict: 'deny', rule: 'tampering' },
+  { tool: 'Write', input: { file_path: '/w/space/.git' }, verdict: 'deny', rule: 'tampering' },
   { tool: 'Write', input: { file_path: '/Users/me/.zshrc' }, verdict: 'deny', rule: 'writes-outside' },
   { tool: 'mcp__strukt__message_space', input: {}, verdict: 'allow' },
   { tool: 'mcp__github__merge_pull_request', input: {}, verdict: 'ask', rule: 'allowlist' },

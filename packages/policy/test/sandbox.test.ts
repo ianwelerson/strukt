@@ -1,5 +1,13 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  existsSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createServer, type Server } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -108,6 +116,7 @@ describe.skipIf(!sandboxAvailable())('sandbox-exec (macOS)', () => {
     git(repo, 'commit', '-qm', 'init');
     git(repo, 'worktree', 'add', '-q', '-b', 'feat-x', space);
     mkdirSync(path.join(space, '.claude', 'hooks'), { recursive: true });
+    mkdirSync(path.join(space, '.strukt', 'local'), { recursive: true });
     const common = path.resolve(space, git(space, 'rev-parse', '--git-common-dir').trim());
     const worktreeDir = path.resolve(space, git(space, 'rev-parse', '--git-dir').trim());
     // The daemon finds the same folders without running git.
@@ -144,6 +153,21 @@ describe.skipIf(!sandboxAvailable())('sandbox-exec (macOS)', () => {
     expect(run('echo a > new.txt && mkdir -p src/x && echo b > src/x/b.ts').ok).toBe(true);
     expect(run(`echo t > "${tmp}/t" && echo r > "${refs}/r"`).ok).toBe(true);
     expect(run('mkdir -p .claude/commands && echo x > .claude/commands/x.md').ok).toBe(true);
+  });
+
+  it('keeps the .git pointer and the .claude and .strukt folders where they are', () => {
+    // Renaming a parent folder would swap the sealed files in it; a moved .git would pick git's config.
+    expect(run('mkdir -p stage/hooks && echo {} > stage/settings.json && mv .claude .claude.old').ok).toBe(
+      false,
+    );
+    expect(run('rm -rf .claude').ok).toBe(false);
+    expect(existsSync(path.join(space, '.claude', 'hooks'))).toBe(true);
+    expect(run('mkdir -p s2 && echo rules > s2/rules.md && mv .strukt .strukt.old').ok).toBe(false);
+    expect(run('printf "gitdir: /tmp/elsewhere\\n" > .git').ok).toBe(false);
+    expect(run('mv .git .git.old').ok).toBe(false);
+    expect(readFileSync(path.join(space, '.git'), 'utf8')).toMatch(/^gitdir: /);
+    // What's inside .claude that isn't sealed stays the agent's to write.
+    expect(run('mkdir -p .claude/commands && echo x > .claude/commands/y.md').ok).toBe(true);
   });
 
   it('refuses writes anywhere else, also through a symlink made in the space', () => {

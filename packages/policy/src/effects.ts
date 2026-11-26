@@ -287,6 +287,3 @@ export function effectsOf(cmd: SimpleCommand, name: string | undefined): Effects
   if (!extractor) return none();
   return extractor(cmd.words, cmd);
 }
-
-/** True when the program is one the effects model knows. */
-export const isModelledWriter = (name: string) => name in EXTRACTORS;
