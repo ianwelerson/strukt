@@ -223,6 +223,18 @@ describe('Claude provider', () => {
     expect(await createClaudeProvider({ secrets: memorySecrets({}), listModels }).models()).toEqual(UNLISTED);
   });
 
+  it('loads no settings, hooks or commands from a folder someone else wrote (a PR checkout)', () => {
+    const space = sessionSdkOptions({ cwd: '/tmp/space', model: 'claude-opus-5-5' });
+    expect(space.settingSources).toEqual(['project']);
+    const pr = sessionSdkOptions({
+      cwd: '/tmp/pr',
+      model: 'claude-opus-5-5',
+      readOnly: true,
+      untrustedFolder: true,
+    });
+    expect(pr.settingSources).toEqual([]);
+  });
+
   it('hands sub-agents that only search and read a smaller model, and turns sub-agents off at 0', () => {
     const on = sessionSdkOptions({
       cwd: '/tmp/space',

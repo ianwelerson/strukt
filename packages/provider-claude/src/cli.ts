@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { accessSync, constants, realpathSync, statSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
-import { StruktError } from '@strukt/shared';
+import { StruktError, compareVersions } from '@strukt/shared';
 
 /**
  * The Claude CLI you are signed in to. Strukt only runs it: `claude --version` to check it speaks
@@ -92,17 +92,6 @@ export function lastJsonObject(out: string): Record<string, unknown> | null {
 /** `2.1.318` from `2.1.318 (Claude Code)`, or null. */
 export function parseCliVersion(text: string): string | null {
   return /(\d+)\.(\d+)\.(\d+)/.exec(text)?.[0] ?? null;
-}
-
-/** Compares two `x.y.z` versions: negative when `a` is older. */
-export function compareVersions(a: string, b: string): number {
-  const pa = a.split('.').map(Number);
-  const pb = b.split('.').map(Number);
-  for (let i = 0; i < 3; i++) {
-    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
-    if (d) return d;
-  }
-  return 0;
 }
 
 const versions = new Map<string, { stamp: string; version: string | null }>();

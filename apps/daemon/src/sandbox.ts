@@ -175,7 +175,8 @@ export function agentSessionSetup(setup: AgentSandboxSetup): AgentRuntimeOptions
     // Written again for each session, so the npmrc copy follows your ~/.npmrc.
     const caches = setup.toolCaches ? prepareToolCaches(setup.toolCaches, home) : null;
     // Your terminal's variables and SSH agent, then Strukt's own on top (ADR 0056).
-    const terminal = terminalVars(setup.shellEnv, env, true);
+    // A review is someone else's code: it gets no SSH agent to sign in with as you.
+    const terminal = terminalVars(setup.shellEnv, env, !review);
     return {
       ...guarded,
       sandbox: {
@@ -185,8 +186,9 @@ export function agentSessionSetup(setup: AgentSandboxSetup): AgentRuntimeOptions
           struktHome: setup.struktHome,
           home,
           readableSecrets,
-          // Your Claude CLI keeps its sign-in in the Keychain and needs to reach it.
-          ...(auth.kind === 'claude_cli' ? { keychain: true } : {}),
+          // No session reaches the Keychain service: a space signs in with the Connect Claude token
+          // in its environment (ADR 0020), so code it runs can't ask for Strukt's items.
+          ...(review ? { sshAgent: false } : {}),
           // The agent's own state folder: another Claude account's own (D22.3), else the
           // manifest's (D23.4), else Claude's.
           agentState:

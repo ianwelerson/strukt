@@ -5,6 +5,7 @@
  */
 import type { ElicitationRequest, ElicitationResult, OnElicitation } from '@anthropic-ai/claude-agent-sdk';
 import type { QuestionPrompt, ToolPermit } from '@strukt/providers';
+import { isPlainObject } from '@strukt/shared';
 
 /** Most fields one request may ask, so a server can't flood the Inbox. */
 export const MAX_ELICIT_FIELDS = 8;
@@ -23,7 +24,6 @@ const YES = 'Yes';
 const NO = 'No';
 
 type Schema = Record<string, unknown>;
-const isObject = (v: unknown): v is Schema => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const text = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
 /** The choices a schema allows, with the label shown for each. */
@@ -33,7 +33,7 @@ function choicesOf(schema: Schema): { value: string; label: string }[] | null {
     return schema.enum.map((v, i) => ({ value: String(v), label: text(names[i]) ?? String(v) }));
   }
   const alts = Array.isArray(schema.oneOf) ? schema.oneOf : Array.isArray(schema.anyOf) ? schema.anyOf : null;
-  if (alts?.every((a) => isObject(a) && 'const' in a))
+  if (alts?.every((a) => isPlainObject(a) && 'const' in a))
     return (alts as Schema[]).map((a) => ({
       value: String(a.const),
       label: text(a.title) ?? String(a.const),
@@ -54,7 +54,7 @@ function fieldOf(key: string, schema: Schema, required: boolean, detail: string)
       read: (a) => (a === YES ? true : a === NO ? false : undefined),
     };
   if (schema.type === 'array') {
-    const items = isObject(schema.items) ? choicesOf(schema.items) : null;
+    const items = isPlainObject(schema.items) ? choicesOf(schema.items) : null;
     if (!items) return null;
     return {
       key,
@@ -110,15 +110,15 @@ export function elicitationQuestions(request: ElicitationRequest): Field[] | nul
       },
     ];
   }
-  const schema = isObject(request.requestedSchema) ? request.requestedSchema : {};
-  const properties = isObject(schema.properties) ? schema.properties : {};
+  const schema = isPlainObject(request.requestedSchema) ? request.requestedSchema : {};
+  const properties = isPlainObject(schema.properties) ? schema.properties : {};
   const required = new Set(Array.isArray(schema.required) ? schema.required.map(String) : []);
   const entries = Object.entries(properties);
   if (entries.length > MAX_ELICIT_FIELDS) return null;
   const fields: Field[] = [];
   const seen = new Set<string>();
   for (const [key, value] of entries) {
-    if (!isObject(value)) return null;
+    if (!isPlainObject(value)) return null;
     const field = fieldOf(key, value, required.has(key), `${server}: ${detail}`.trim());
     if (!field) return null;
     // Answers come back keyed by question, so each one must be its own.

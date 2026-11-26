@@ -173,6 +173,28 @@ describe('agent sandbox setup', () => {
     expect(main).not.toContain('/h/strukt/agents/claude');
   });
 
+  it('keeps the Keychain service shut in every session, and gives reviews no SSH agent', () => {
+    const bin = mkdtempSync(path.join(tmpdir(), 'strukt-bin-'));
+    writeFileSync(path.join(bin, 'claude'), '#!/bin/sh\n', { mode: 0o755 });
+    try {
+      const setup = agentSessionSetup({
+        struktHome: '/h/strukt',
+        home: '/Users/me',
+        enabled: true,
+        env: { PATH: bin, SSH_AUTH_SOCK: '/private/var/run/agent.sock' },
+        claudeMode: () => 'claude_cli',
+      });
+      expect(setup!(space, 'work', { id: 'claude' }).sandbox!.profile).toContain('(deny mach-lookup');
+      expect(setup!(space, 'work', { id: 'acp:other' }).sandbox!.profile).toContain('(deny mach-lookup');
+      const review = { id: 'crv_1', worktreePath: '/w/reviews/crv_1', branch: 'pr-1' } as Space;
+      const r = setup!(review, 'review', { id: 'claude' }).sandbox!;
+      expect(r.env).not.toHaveProperty('SSH_AUTH_SOCK');
+      expect(r.profile).not.toContain('agent.sock');
+    } finally {
+      rmSync(bin, { recursive: true, force: true });
+    }
+  });
+
   it('lets Bedrock read the AWS sign-in it needs', () => {
     const setup = agentSessionSetup({
       struktHome: '/h/strukt',
