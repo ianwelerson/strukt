@@ -1,0 +1,5 @@
+---
+/** Strukt's mark, from @strukt/brand. */
+import mark from '@strukt/brand/mark.svg?raw';
+---
+<Fragment set:html={mark.replace('<svg ', '<svg aria-hidden="true" ')} />

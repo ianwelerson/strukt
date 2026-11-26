@@ -1,0 +1,181 @@
+---
+import EarlyServices from '../components/EarlyServices.astro';
+import Icon from '../components/Icon.astro';
+import Services from '../components/Services.astro';
+import Tour, { type Shot } from '../components/Tour.astro';
+import Site from '../layouts/Site.astro';
+import { LINKS } from '../links';
+import { BUILT_IN } from '../languages';
+import { MCP_LINE } from '../services';
+
+const BUILT_IN_LINE = `${BUILT_IN.slice(0, -1).join(', ')} and ${BUILT_IN.at(-1)} work with nothing to install.`;
+
+const tour: Shot[] = [
+  { tab: 'Home', src: '/shots/home.webp', alt: 'Home, a chat that knows every project. Asked what needs attention today, it lists a failing test on PR 50, requested changes on PR 51, seven PRs waiting for review and three briefs queued.', caption: 'Ask Home what needs you. It reads every project, space and PR before it answers.' },
+  { tab: 'Work', src: '/shots/work.webp', alt: 'The Work board with Todo, Queued, In progress, In review and Done columns.', caption: 'Briefs and tracker items share one queue, in the order they will run.' },
+  { tab: 'Spaces', src: '/shots/space.webp', alt: 'A space in AI mode: the agent explains its fix, with the Changes panel on the right.', caption: 'Each space has its own branch, worktree, terminals and AI session.' },
+  { tab: 'Editor', src: '/shots/editor.webp', alt: 'The same space in Editor mode with the AI panel beside the code.', caption: 'A full code editor in every space, with the AI beside your code.' },
+  { tab: 'Dashboards', src: '/shots/project-dash.webp', alt: "A project's Production dashboard: signups, error rate, latency, deploys and monitors.", caption: 'Live data from your own services, refreshed without spending AI tokens.' },
+  { tab: 'Code Review', src: '/shots/review.webp', alt: 'Code Review lists seven pull requests waiting for review.', caption: 'PRs waiting for you, reviewed with AI in their own checkout.' },
+  { tab: 'Activity', src: '/shots/activity.webp', alt: "Activity shows this Mac's memory, work slots and engine, and what each space calls.", caption: 'See what runs, what it calls and how much memory it takes.' },
+];
+
+// One afternoon on one Mac, drawn as lanes. Widths are percentages of the track.
+type Seg = { w: number; label?: string; kind: 'run' | 'pause' | 'wait' | 'gap' };
+const lanes: { name: string; segs: Seg[] }[] = [
+  { name: 'Pricing toggle', segs: [{ w: 62, kind: 'run', label: 'implement and test' }, { w: 38, kind: 'run', label: 'review' }] },
+  { name: 'Rate-limit API', segs: [{ w: 30, kind: 'run', label: 'implement' }, { w: 16, kind: 'pause', label: 'paused 22 s' }, { w: 38, kind: 'run', label: 'tests resume' }, { w: 16, kind: 'gap' }] },
+  { name: 'Board filters', segs: [{ w: 8, kind: 'gap' }, { w: 52, kind: 'run', label: 'implement' }, { w: 40, kind: 'gap' }] },
+  { name: 'Invite emails', segs: [{ w: 46, kind: 'wait', label: 'waiting for memory' }, { w: 54, kind: 'run', label: 'started at 2 GB free' }] },
+];
+---
+<Site
+  title="Strukt for Mac: run many AI coding tasks at once"
+  description="A code editor for Mac, built on VS Code's workbench. Each task gets its own git worktree, ports, terminals and AI session. In development, and you can build it from source today."
+  path="/app/"
+  active="app"
+>
+  <section class="s-hero">
+    <div class="s-wrap s-hero-in">
+      <div class="s-crumbs"><a href="/">Products</a><span aria-hidden="true">/</span><span>Strukt for Mac</span><span class="s-pill dev">In development</span></div>
+      <h1>Run many AI coding tasks <span class="s-route">at once.</span></h1>
+      <p class="s-lede">A code editor for Mac, built on VS Code's workbench. Each task gets its own git worktree, ports, terminals and AI session, and new work starts only when your Mac has memory to spare.</p>
+      <div class="s-btn-row">
+        <a class="s-btn amber" href="#build"><Icon name="code" />Build it from source</a>
+        <a class="s-btn" href={LINKS.repo} target="_blank" rel="noopener"><Icon name="github" />Follow on GitHub</a>
+      </div>
+      <div class="s-meta"><span>In development</span><span>For Macs with Apple silicon</span><span>Free, MIT licensed</span></div>
+    </div>
+    <Tour label="Screens" shots={tour} />
+  </section>
+
+  <section class="s-sec" id="build">
+    <div class="s-wrap">
+      <div class="s-dev">
+        <div class="s-dev-copy">
+          <span class="s-pill dev">In development</span>
+          <h2>Not released yet. You can still run it.</h2>
+          <p class="s-lede">The Mac app is being built in the open. There's no download yet, but if you're a developer you can clone the repo and run it today. Expect rough edges and changes between builds.</p>
+          <dl class="s-facts">
+            <div><dt>You need</dt><dd>A Mac with Apple silicon, Node 26, pnpm and git</dd></div>
+            <div><dt>For the AI</dt><dd>The Claude CLI you're signed in to, or an API key</dd></div>
+            <div><dt>To try it safely</dt><dd><code>STRUKT_DEMO=1</code> opens it on sample projects</dd></div>
+          </dl>
+          <div class="s-btn-row start">
+            <a class="s-btn primary" href={LINKS.repo} target="_blank" rel="noopener"><Icon name="github" />Open the repo</a>
+            <a class="s-btn" href={LINKS.issues} target="_blank" rel="noopener">Report an issue</a>
+          </div>
+        </div>
+        <div class="s-term">
+          <div class="s-term-bar" aria-hidden="true"><i></i><i></i><i></i><span>~/code</span></div>
+          <div class="s-code">
+            <div class="ln"><span class="p">$</span><span class="k"> git clone {LINKS.repo}</span></div>
+            <div class="ln"><span class="g">✓</span><span class="c"> Cloned into ./strukt</span></div>
+            <div class="ln"><span class="p">$</span><span class="k"> cd strukt &amp;&amp; pnpm install</span></div>
+            <div class="ln"><span class="g">✓</span><span class="c"> Workspace ready</span></div>
+            <div class="ln"><span class="p">$</span><span class="k"> pnpm dev</span></div>
+            <div class="ln"><span class="c">▲ Opens the Mac app with hot reload</span></div>
+            <div class="ln"><span class="p">$</span><span class="k"> STRUKT_DEMO=1 pnpm dev</span></div>
+            <div class="ln"><span class="c">▲ The same, on sample projects</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <div class="s-wrap">
+      <div class="s-feat">
+        <div class="s-feat-copy"><span class="s-eyebrow">Ask</span><h3>Start with a sentence</h3><p>Home is one long chat that knows all your projects and spaces. Ask what needs you today, or say what you want built. It finds the project, spots related work and shows you the brief it will start with, then waits for your yes.</p><p class="s-note">Anything that changes your work asks first.</p></div>
+        <div class="s-frame"><img src="/shots/home.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="Home answering What needs me today." /></div>
+      </div>
+      <div class="s-feat flip">
+        <div class="s-feat-copy"><span class="s-eyebrow">Queue</span><h3>Or queue it up</h3><p>Already know the task? Write a brief and add it to Queued, no ticket needed. It starts on its own once there is memory free and anything it depends on is done. Connect a tracker, and items assigned to you join the same queue.</p><p class="s-note">Each queued item shows what it waits on.</p></div>
+        <div class="s-frame"><img src="/shots/work.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="The Work board with Todo, Queued, In progress, In review and Done." /></div>
+      </div>
+      <div class="s-feat">
+        <div class="s-feat-copy"><span class="s-eyebrow">Space</span><h3>Every task gets its own space</h3><p>A space is a new branch in its own git worktree, with separate ports, environment variables, terminals, editor tabs and AI session. Jump between spaces with <kbd>⌘</kbd><kbd>K</kbd>. Spaces don't share files or ports, so several run side by side.</p><p class="s-note">The sidebar shows which spaces are working, waiting for you or in review.</p></div>
+        <div class="s-frame"><img src="/shots/space.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="A space in AI mode with the agent explaining a fix." /></div>
+      </div>
+      <div class="s-feat flip">
+        <div class="s-feat-copy"><span class="s-eyebrow">Code</span><h3>A real code editor, built in</h3><p>Every space opens in a full editor built on VS Code's workbench, with extensions from Open VSX, terminals and source control. Write the code yourself, hand a task to the agent, or switch between the two with one click.</p><p class="s-note">{BUILT_IN_LINE}</p></div>
+        <div class="s-frame"><img src="/shots/editor.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="A space in Editor mode with the AI panel beside the code." /></div>
+      </div>
+      <div class="s-feat">
+        <div class="s-feat-copy"><span class="s-eyebrow">Run</span><h3>Nothing freezes</h3><p>A background engine decides what runs by how much memory is free. It starts the next task when there is room, puts idle editors to sleep and pauses a heavy test run before swapping slows your Mac down. The paused run resumes once memory frees up.</p></div>
+        <figure class="s-lanes" aria-label="Four tasks over one afternoon. Three run side by side, one pauses its tests for 22 seconds then resumes, and the fourth waits until 2 GB of memory is free.">
+          {lanes.map((l) => (
+            <div class="s-lane" aria-hidden="true">
+              <span class="ln">{l.name}</span>
+              <div class="track">
+                {l.segs.map((s) => (
+                  <span class={`seg ${s.kind}`} style={`flex-basis: ${s.w}%`}>{s.label && <em>{s.label}</em>}<i></i></span>
+                ))}
+              </div>
+            </div>
+          ))}
+          <figcaption>One afternoon on one Mac. Solid is running, dashed is paused, dotted is waiting for memory.</figcaption>
+        </figure>
+      </div>
+      <div class="s-feat flip">
+        <div class="s-feat-copy"><span class="s-eyebrow">Watch</span><h3>Production, next to the code</h3><p>Dashboards show live data from your MCP servers, or straight from an API you connect: deploys, error rates, signups, uptime. Keep one per project or a few across all of them in Home. Build one by asking or by hand.</p><p class="s-note">They refresh without spending AI tokens, and only make the calls you approved.</p></div>
+        <div class="s-pair">
+          <figure><div class="s-frame"><img src="/shots/project-dash.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="A project Production dashboard." /></div><figcaption>In a project</figcaption></figure>
+          <figure><div class="s-frame"><img src="/shots/home-dash.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="Home dashboard across the business." /></div><figcaption>In Home</figcaption></figure>
+        </div>
+      </div>
+      <div class="s-feat">
+        <div class="s-feat-copy"><span class="s-eyebrow">Project</span><h3>Every project has a page</h3><p>See a project's spaces, AI usage and cost by model and by space, its environments and workflow, and whether the config it keeps in the repo is up to date. Each project also has its own chat for questions about its code.</p><p class="s-note">Usage and cost are estimated at list prices.</p></div>
+        <div class="s-frame"><img src="/shots/project.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="A project page with spaces, cost and workflow." /></div>
+      </div>
+      <div class="s-feat flip">
+        <div class="s-feat-copy"><span class="s-eyebrow">Review</span><h3>Review pull requests with Claude</h3><p>Code Review lists the PRs waiting for you. Claude checks out the branch in its own folder, runs the tests when you allow it and writes up what it finds. You choose whether to comment, request changes or approve.</p><p class="s-note">Nothing is posted until you click.</p></div>
+        <div class="s-frame"><img src="/shots/review.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="Code Review with pull requests waiting." /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <div class="s-wrap">
+      <div class="s-head">
+        <span class="s-eyebrow">Connect</span>
+        <h2>Works with your services</h2>
+        <p>{MCP_LINE}</p>
+      </div>
+      <Services />
+      <EarlyServices />
+      <p class="s-note s-svc-note">Connect through the Claude CLI you're signed in to, or with an API key.</p>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <div class="s-wrap">
+      <div class="s-head">
+        <span class="s-eyebrow">First run</span>
+        <h2>Three steps to your first space</h2>
+      </div>
+      <ol class="s-steps">
+        <li><b>Open the app</b><span>Setup checks git and the Claude CLI, and asks which features you want.</span></li>
+        <li><b>Add a project</b><span>Pick a repo folder. Strukt reads its apps, commands and default branch.</span></li>
+        <li><b>Start a space</b><span>Ask Home in a sentence, or write a brief. The agent works on its own branch.</span></li>
+      </ol>
+      <div class="s-grid3">
+        <div><h3>Turn off what you don’t use</h3><p>Home, Work, Code Review, Activity, Skills, Time sheet and Travel mode can each be switched off. Off means hidden and idle.</p></div>
+        <div><h3>Skills for your stack</h3><p>Strukt reads each project's files and suggests skills that fit. Install one for a project or for every project.</p></div>
+        <div><h3>From the terminal too</h3><p>The <code>strukt</code> command and a terminal dashboard run the same actions as the app.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-closing">
+    <div class="s-wrap s-closing-in">
+      <span class="s-pill dev">In development</span>
+      <h2>Strukt for Mac is on its way.</h2>
+      <p class="s-lede">Follow the repo for the first build, or run it from source today.</p>
+      <div class="s-btn-row">
+        <a class="s-btn primary" href={LINKS.repo} target="_blank" rel="noopener"><Icon name="github" />Follow on GitHub</a>
+        <a class="s-btn" href="/orca/"><Icon name="plug" />Try Strukt for Orca</a>
+      </div>
+    </div>
+  </section>
+</Site>

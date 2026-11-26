@@ -14,7 +14,8 @@ describe("the site's share card", () => {
   });
 
   it('is named in the page head for link previews, with its size and a description', () => {
-    const page = readFileSync(join(site, 'src/pages/index.astro'), 'utf8');
+    // Every page's head comes from the shared layout.
+    const page = readFileSync(join(site, 'src/layouts/Site.astro'), 'utf8');
     for (const tag of [
       '<meta property="og:image" content={ogImage} />',
       '<meta property="og:image:width" content="1200" />',

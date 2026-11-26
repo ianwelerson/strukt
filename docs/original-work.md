@@ -13,7 +13,7 @@ Strukt is built from scratch and published under the MIT license. These rules ke
 
 - Code, prompts, schemas, config formats, file layouts or test cases copied, translated or paraphrased from another product without a license that allows it.
 - Third-party names, URLs or personal data unrelated to Strukt.
-- Naming or comparing other products. The one exception is a host app Strukt runs inside, named only where Strukt runs in it: its folder `plugins/<app>/`, its user guide, the README's products table and section, its site page, and the ADRs and plan sections about it (ADR 0071). Never compared, never in `packages/`, never in the Mac app or its Help.
+- Naming or comparing other products. The one exception is a host app Strukt runs inside, named only where Strukt runs in it: its folder `plugins/<app>/`, its user guide, the README's products table and section, its site page and its card on the site's home page, and the ADRs and plan sections about it (ADR 0071). Never compared, never in `packages/`, never in the Mac app or its Help.
 - Behavior wired to one service. If something only fits one service, it belongs behind a provider.
 - Secrets, tokens, `.env` files or personal data.
 

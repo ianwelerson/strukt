@@ -1,0 +1,63 @@
+---
+/** Every marketing page: the head, the header, the page and the footer. Dark only. */
+import iconUrl from '@strukt/brand/app-icon.svg?url';
+import Analytics from '../components/Analytics.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The page's path, for the canonical and share URLs. */
+  path: string;
+  active?: 'home' | 'orca' | 'app';
+}
+const { title, description, path, active } = Astro.props;
+const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
+// The share card, drawn by scripts/og.mjs (`pnpm --filter @strukt/site og`).
+const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
+const ogAlt = 'Strukt: give your agents some structure. Open-source tooling for coding with AI agents.';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href={iconUrl} />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+    />
+    <style is:global>
+      html, body { margin: 0; background: #09090b; }
+    </style>
+  </head>
+  <body>
+    <div class="s-page">
+      <SiteHeader active={active} />
+      <main>
+        <slot />
+      </main>
+      <SiteFooter />
+    </div>
+    <Analytics />
+  </body>
+</html>

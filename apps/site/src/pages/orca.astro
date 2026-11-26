@@ -1,0 +1,165 @@
+---
+import Icon from '../components/Icon.astro';
+import Mark from '../components/Mark.astro';
+import Tour, { type Shot } from '../components/Tour.astro';
+import Site from '../layouts/Site.astro';
+import { LINKS } from '../links';
+
+const o = (name: string) => `/shots/orca/${name}.png`;
+const tour: Shot[] = [
+  { tab: 'Now', src: o('board-now'), width: 1320, height: 820, alt: 'The Strukt board in Orca on its Now tab.', caption: 'The board opens in Orca’s editor area with ⌘⌥B.' },
+  { tab: 'Workspaces', src: o('board-spaces'), width: 1320, height: 820, alt: 'Every Orca workspace by project.', caption: 'Every workspace by project, with Follow for the ones Strukt doesn’t track yet.' },
+  { tab: 'Queued', src: o('board-queue'), width: 1315, height: 924, alt: 'Queued as steps.', caption: 'Queued as steps, with dependencies and sizes.' },
+  { tab: 'Workflows', src: o('board-workflows'), width: 1320, height: 820, alt: 'Workflows and phases.', caption: 'Workflows and phases, read from the repo.' },
+  { tab: 'Memory', src: o('board-memory'), width: 1315, height: 924, alt: 'Memory and slots.', caption: 'How many run at once, and when memory says wait.' },
+  { tab: 'Dashboards', src: o('dashboard-editor'), width: 1320, height: 820, alt: 'A dashboard in its editor tab.', caption: 'A repo dashboard in its own tab, refreshing on its own.' },
+];
+
+const plugins = [
+  {
+    name: 'Strukt Engine', id: 'strukt-engine', shot: 'panel-strukt', alt: 'The Strukt sidebar panel on its Memory tab.',
+    p: 'Queued, work slots, the memory governor, workflows with phases and gates, and every Orca workspace by project.',
+    adds: 'A sidebar panel, the board, a status bar item and 3 commands',
+    asks: 'Workspaces, agents, terminals, notifications, its own storage and settings',
+  },
+  {
+    name: 'Strukt Dashboards', id: 'strukt-dashboards', shot: 'panel-dashboards', alt: 'The Dashboards sidebar panel listing dashboards by project.',
+    p: "Repo dashboards from MCP servers and HTTP APIs, Strukt's builder, Build and Change with AI, and connections with encrypted secrets.",
+    adds: 'A sidebar panel and the dashboard editor',
+    asks: 'Workspaces, starting agents, its own storage and secrets',
+  },
+  {
+    name: 'Strukt Editor', id: 'strukt-editor', shot: 'panel-editor', alt: 'The VS Code sidebar panel with the workspace in focus.',
+    p: "VS Code for the workspace in focus, in an Orca tab, following Orca's light or dark theme. Extensions come from Open VSX.",
+    adds: 'A sidebar panel, a command with a shortcut and a status bar item',
+    asks: 'Workspaces and its own settings',
+  },
+];
+
+const shared = [
+  ['Workflows and their phases', '.strukt/workflows/', 'Same file'],
+  ['The workflow new workspaces follow', '.strukt/project.json', 'Same key'],
+  ['The checks command', '.strukt/project.json', 'Same key'],
+  ['Dashboards', '.strukt/dashboards/', 'Same file'],
+  ['Connections', '.strukt/mcp.json', 'Same file, each Mac keeps its own secrets'],
+  ['Queued, work slots, memory levels', null, 'Per Mac, on purpose'],
+] as const;
+---
+<Site
+  title="Strukt for Orca: the queue, workflows and dashboards in your workspaces"
+  description="Three plugins bring Strukt's memory-aware queue, workflows, repo dashboards and a VS Code editor to your Orca workspaces. Coming soon."
+  path="/orca/"
+  active="orca"
+>
+  <section class="s-hero">
+    <div class="s-wrap s-hero-in">
+      <div class="s-crumbs"><a href="/">Products</a><span aria-hidden="true">/</span><span>Strukt for Orca</span><span class="s-pill soon">Coming soon</span></div>
+      <h1>Strukt's engine, inside <span class="s-route">Orca.</span></h1>
+      <p class="s-lede">Three plugins bring Strukt's memory-aware queue, workflows, repo dashboards and a VS Code editor to your Orca workspaces. They read and write the same <code>.strukt</code> folder as the Mac app, so both stay in step.</p>
+      <div class="s-btn-row">
+        <span class="s-btn" aria-disabled="true"><Icon name="plug" />Coming to Orca's plugin directory</span>
+        <a class="s-btn primary" href={LINKS.repo} target="_blank" rel="noopener"><Icon name="github" />Follow on GitHub</a>
+      </div>
+      <div class="s-meta"><span>3 plugins</span><span>Free, MIT licensed</span><span>No bundled binaries</span></div>
+    </div>
+    <Tour label="Board tabs" shots={tour} />
+  </section>
+
+  <section class="s-sec">
+    <div class="s-wrap">
+      <div class="s-head">
+        <span class="s-eyebrow">The plugins</span>
+        <h2>Install one, or all three</h2>
+        <p class="s-lede">Each plugin has its own listing, version and access list, built from the same code as the Mac app.</p>
+      </div>
+      <div class="s-plugins">
+        {plugins.map((x) => (
+          <article class="s-plugin">
+            <div class="s-card-top"><span class="s-ico"><Mark /></span><div class="s-grow"><h3>{x.name}</h3><span class="s-path">{x.id}</span></div></div>
+            <div class="s-shot"><img src={o(x.shot)} width="431" height="1012" loading="lazy" decoding="async" alt={x.alt} /></div>
+            <p>{x.p}</p>
+            <dl><div><dt>Adds</dt><dd>{x.adds}</dd></div><div><dt>Asks for</dt><dd>{x.asks}</dd></div></dl>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <div class="s-wrap">
+      <div class="s-feat">
+        <div class="s-feat-copy"><span class="s-eyebrow">Queue</span><h3>A queue that watches memory</h3><p>Add briefs to Queued and they start their own workspace when there is room. An item can wait for another item or workspace to be ready for review, done or merged, and work in the same project builds on the branch it waits for.</p><p class="s-note">A brief without a size gets a guess from its words. Large takes two work slots.</p></div>
+        <div class="s-frame"><img src={o('board-queue')} width="1315" height="924" loading="lazy" decoding="async" alt="Queued as steps: three briefs, each waiting for the one before." /></div>
+      </div>
+      <div class="s-feat flip">
+        <div class="s-feat-copy"><span class="s-eyebrow">Workflows</span><h3>Phases and gates, from the repo</h3><p>New workspaces follow the project's default workflow. Change workflow keeps the phase when the new one has the same name. Fast mode skips Plan and Review, and the push gate runs the checks before anything leaves your Mac.</p></div>
+        <div class="s-frame"><img src={o('board-workflows')} width="1320" height="820" loading="lazy" decoding="async" alt="The Workflows and phases tab of the Strukt board." /></div>
+      </div>
+      <div class="s-feat">
+        <div class="s-feat-copy"><span class="s-eyebrow">Memory</span><h3>Work at the same time, within reason</h3><p>Choose how many workspaces run: let memory decide up to a number, wait while memory is low, or ignore memory. Each project can have its own limit, and a project at its limit waits without holding up the others.</p><p class="s-note">Acting on memory pressure is off until you turn it on, since it signals processes on your Mac.</p></div>
+        <div class="s-frame"><img src={o('board-memory')} width="1315" height="924" loading="lazy" decoding="async" alt="The Memory and slots tab with per-project limits and memory levels." /></div>
+      </div>
+      <div class="s-feat flip">
+        <div class="s-feat-copy"><span class="s-eyebrow">Workspaces</span><h3>Every workspace, by project</h3><p>The board lists every Orca workspace. The ones Strukt doesn't follow yet say so and have Follow. Their agents still count for memory and work slots, and show under Working.</p></div>
+        <div class="s-frame"><img src={o('board-spaces')} width="1320" height="820" loading="lazy" decoding="async" alt="The Workspaces tab with every Orca workspace grouped by project." /></div>
+      </div>
+      <div class="s-feat">
+        <div class="s-feat-copy"><span class="s-eyebrow">Dashboards</span><h3>Production, in a tab</h3><p>Dashboards live in <code>.strukt/dashboards</code> and open in Orca's editor area. They pull from MCP servers or HTTP APIs with Strukt's safety rules. Destructive tools never run, and anything not marked read-only waits until you allow that exact call.</p></div>
+        <div class="s-frame"><img src={o('dashboard-editor')} width="1320" height="820" loading="lazy" decoding="async" alt="The Production dashboard: services, deploys, error budget, incidents and charts." /></div>
+      </div>
+      <div class="s-feat flip">
+        <div class="s-feat-copy"><span class="s-eyebrow">Build with AI</span><h3>Describe it, check the plan, build it</h3><p>Say what you want to see. The agent surveys your connections and samples read-only calls, then shows the dashboard drawn on real rows with its exact calls per hour. Build it, ask for changes, or cancel and nothing is saved.</p><p class="s-note">Works with the agent Orca starts.</p></div>
+        <div class="s-pair">
+          <figure><div class="s-frame"><img src={o('ai-building')} width="1440" height="820" loading="lazy" decoding="async" alt="Build with AI while it builds." /></div><figcaption>While it builds</figcaption></figure>
+          <figure><div class="s-frame"><img src={o('ai-plan')} width="1440" height="820" loading="lazy" decoding="async" alt="The plan to approve, drawn on sampled rows." /></div><figcaption>The plan to approve</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <div class="s-wrap">
+      <div class="s-head">
+        <span class="s-eyebrow">Shared with the Mac app</span>
+        <h2>Same files, either app</h2>
+        <p class="s-lede">The plugins use Strukt's own parsers, so a teammate on the Mac app sees the same boards, workflows and connections.</p>
+      </div>
+      <div class="s-tbl" tabindex="0" role="region" aria-label="What the plugins share with the Mac app">
+        <table>
+          <thead><tr><th scope="col">What</th><th scope="col">Where, in the repo</th><th scope="col">Shared</th></tr></thead>
+          <tbody>
+            {shared.map(([what, where, how]) => (
+              <tr><td>{what}</td><td>{where ? <code>{where}</code> : 'On each Mac'}</td><td>{how}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <div class="s-wrap">
+      <div class="s-head">
+        <span class="s-eyebrow">Roadmap</span>
+        <h2>What comes first</h2>
+        <p class="s-lede">The plugins run today as a working prototype. This is the plan for the first release.</p>
+      </div>
+      <div class="s-roadmap">
+        <div><span class="s-pill soon">First release</span><ul class="s-ticks"><li>Everything on this page, Build with AI included</li><li>Stopping hung and stray tool runs</li><li>Idle editors sleep when memory is tight</li><li>Memory history from 15 minutes to 24 hours</li></ul></div>
+        <div class="later"><span class="s-pill mit">After that</span><ul class="s-ticks dim"><li>Linear and GitHub issues feeding Queued</li><li>Signing in to MCP servers with OAuth</li><li>Reading dashboard results with AI</li><li>Home, as an Orca bot</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-closing">
+    <div class="s-wrap s-closing-in">
+      <span class="s-pill soon">Coming soon</span>
+      <h2>Bring some Strukt-ure to Orca.</h2>
+      <p class="s-lede">Follow the repo to hear when the plugins are listed.</p>
+      <div class="s-btn-row">
+        <a class="s-btn primary" href={LINKS.repo} target="_blank" rel="noopener"><Icon name="github" />Follow on GitHub</a>
+        <a class="s-btn" href="/app/"><Icon name="apple" />See Strukt for Mac</a>
+      </div>
+    </div>
+  </section>
+</Site>

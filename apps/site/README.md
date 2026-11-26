@@ -7,10 +7,13 @@ pnpm --filter @strukt/site dev      # http://localhost:4200
 pnpm --filter @strukt/site build    # writes apps/site/dist
 ```
 
-- `src/pages/index.astro`: the page.
-- `public/shots/`: screens from the real app running the demo workspace (`pnpm demo:seed`, then the app with `STRUKT_DEMO=1`), captured at 1280×800 and 2x as WebP. The page shows them whole in the hero's tour and as zoomed crops in the sections (`--x`, `--y`, `--w` on each `.crop`). Re-capture them when the screens change.
+- `src/pages/index.astro`: the home page, every product on one line. `src/pages/orca.astro` and `src/pages/app.astro`: a page per product. `src/pages/docs/`: the user guide.
+- `src/layouts/Site.astro`: the head, header and footer every product page shares. `src/styles/site.css`: the look, dark only.
+- `public/shots/`: screens from the real app running the demo workspace (`pnpm demo:seed`, then the app with `STRUKT_DEMO=1`), captured at 1280×800 and 2x as WebP. `public/shots/orca/`: the plugins in Orca on the mock project. Re-capture them when the screens change.
 - Brand assets come from `@strukt/brand`.
-- `src/components/Tour.astro`: the hero's tour of the app, one tab per screen; it moves on by itself while on screen, never with reduced motion.
+- `src/components/Tour.astro`: the screenshots under each hero, one tab per screen. Every picture is in the page, and the script only switches which one shows.
+- Docs links go to the guide on GitHub (`docs/user`).
+- Fonts: Geist and Geist Mono from Google Fonts.
 - `src/downloads.ts`: the Download for Mac buttons. They link `https://downloads.strukt.app/latest?mac=arm64` (or `x64`), which redirects to the newest DMG. The page swaps in the Intel link when the browser shows an Intel Mac (Chromium reports the CPU; elsewhere the graphics chip's name hints at it, and Safari falls back to Apple silicon with the Intel build one click away).
 
 ## Opening downloads

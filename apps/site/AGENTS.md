@@ -1,6 +1,6 @@
 # Agent guide for apps/site
 
-The landing page. When you change it:
+strukt.app: a home page, a page per product (`/orca/`, `/app/`) and the user guide. When you change it:
 
 - Static output only; no server code. It's built with Astro.
 - Import brand assets from `@strukt/brand`; never copy them in.

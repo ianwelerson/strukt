@@ -105,7 +105,8 @@ describe('the services list', () => {
 describe('the website', () => {
   const component = read('apps/site/src/components/Services.astro');
   const experimentalNote = read('apps/site/src/components/EarlyServices.astro');
-  const page = read('apps/site/src/pages/index.astro');
+  // The services section is on the Mac app's page.
+  const page = read('apps/site/src/pages/app.astro');
   const list = read('apps/site/src/services.ts');
 
   /** Every file the site is built from, as text (no images). */

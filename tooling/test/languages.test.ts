@@ -96,16 +96,13 @@ describe('the site’s languages', () => {
     expect(sorted(NOT_PROVEN)).toEqual(sorted(rest.flatMap(namesOf)));
   });
 
-  it('renders every list on the page, and says Claude works in any language', () => {
+  it('says on the Mac app page which languages work with nothing to install', () => {
     const text = LANGUAGE_GROUPS.map((g) => g.p).join('\n');
     for (const name of [...BUILT_IN, ...HIGHLIGHTED, ...NOT_PROVEN, ...WITH_EXTENSION.map((l) => l.name)])
       expect(text, name).toContain(name);
     expect(LANGUAGE_GROUPS.map((g) => g.h)).toContain('Claude works in any language');
-    const page = read('apps/site/src/pages/index.astro');
-    expect(page).toMatch(/from '\.\.\/languages'/);
-    expect(page).toContain('LANGUAGE_GROUPS.map(');
-    // Right after the editor's own section.
-    expect(page.indexOf('id="languages"')).toBeGreaterThan(page.indexOf('id="editor"'));
-    expect(page.indexOf('id="languages"')).toBeLessThan(page.indexOf('id="engine"'));
+    const page = read('apps/site/src/pages/app.astro');
+    expect(page).toMatch(/import \{ BUILT_IN \} from '\.\.\/languages'/);
+    expect(page).toContain('work with nothing to install.');
   });
 });

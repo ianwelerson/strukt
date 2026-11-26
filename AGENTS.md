@@ -48,7 +48,7 @@ Strukt is built from scratch. The rules are in `docs/original-work.md`.
 - Never copy code, prompts, schemas or file layouts from another product unless its license allows it, and then keep the license and list it in `THIRD_PARTY_NOTICES.md`.
 - Nothing company-specific: every external service goes behind a provider interface.
 - Don't name or compare Strukt with other products (editors, agent tools, IDEs) in the repo, the site, docs or commit messages. Describe what Strukt does on its own terms.
-- One exception, for host apps (ADR 0071): an app Strukt runs inside may be named where Strukt runs in it, and only there: its folder `plugins/<app>/`, its user guide (`docs/user/<app>/`), the README's products table and section, its site page, and the ADRs and plan sections about it. Never compared, never in `packages/`, never in the Mac app or its Help.
+- One exception, for host apps (ADR 0071): an app Strukt runs inside may be named where Strukt runs in it, and only there: its folder `plugins/<app>/`, its user guide (`docs/user/<app>/`), the README's products table and section, its site page and its card on the site's home page, and the ADRs and plan sections about it. Never compared, never in `packages/`, never in the Mac app or its Help.
 - If unsure whether something crosses the line, stop and ask.
 
 ## Repository map

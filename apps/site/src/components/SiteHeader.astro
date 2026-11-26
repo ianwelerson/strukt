@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+import { LINKS } from '../links';
+
+interface Props {
+  active?: 'home' | 'orca' | 'app';
+}
+const { active = 'home' } = Astro.props;
+const on = (key: Props['active']) => (active === key ? 'on' : undefined);
+---
+<header class="s-top">
+  <div class="s-wrap s-top-in">
+    <a class="s-brand" href="/"><Mark />Strukt</a>
+    <nav class="s-nav" aria-label="Site">
+      <a class={on('orca')} href="/orca/" aria-current={active === 'orca' ? 'page' : undefined}>Orca plugins</a>
+      <a class={on('app')} href="/app/" aria-current={active === 'app' ? 'page' : undefined}>Mac app</a>
+      <a href={LINKS.docs} target="_blank" rel="noopener">Docs</a>
+      <a href={LINKS.releases} target="_blank" rel="noopener">Changelog</a>
+    </nav>
+    <div class="s-top-r">
+      <span class="s-pill mit s-hide-sm">MIT licensed</span>
+      <a class="s-icon-btn" href={LINKS.repo} target="_blank" rel="noopener" aria-label="Strukt on GitHub"><Icon name="github" /></a>
+      <a class="s-btn sm" href={LINKS.repo} target="_blank" rel="noopener"><Icon name="star" />Star on GitHub</a>
+    </div>
+  </div>
+</header>

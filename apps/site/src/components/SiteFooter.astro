@@ -1,0 +1,40 @@
+---
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+import { LINKS } from '../links';
+---
+<footer class="s-foot">
+  <div class="s-wrap">
+    <div class="s-foot-grid">
+      <div class="s-foot-brand">
+        <a class="s-brand" href="/"><Mark />Strukt</a>
+        <p>Open-source tooling for daily coding work with AI agents.</p>
+        <a class="s-btn sm s-foot-repo" href={LINKS.repo} target="_blank" rel="noopener"><Icon name="github" />ianwelerson/strukt</a>
+      </div>
+      <div>
+        <h4>Products</h4>
+        <ul><li><a href="/orca/">Strukt for Orca</a></li><li><a href="/app/">Strukt for Mac</a></li></ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul>
+          <li><a href={LINKS.docs} target="_blank" rel="noopener">Docs</a></li>
+          <li><a href={LINKS.releases} target="_blank" rel="noopener">Changelog</a></li>
+          <li><a href={LINKS.issues} target="_blank" rel="noopener">Report an issue</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Open source</h4>
+        <ul>
+          <li><a href={LINKS.repo} target="_blank" rel="noopener">Source code</a></li>
+          <li><a href={LINKS.license} target="_blank" rel="noopener">MIT license</a></li>
+          <li><a href={LINKS.fork} target="_blank" rel="noopener">Fork it</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="s-foot-base">
+      <span>Created by <a href="https://ianwelerson.com" target="_blank" rel="noopener">Ian Welerson</a>, 2026</span>
+      <span>Free and open source, MIT licensed</span>
+    </div>
+  </div>
+</footer>

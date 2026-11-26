@@ -10,7 +10,7 @@ Status: accepted on 25 November 2026. Widens the naming rule in AGENTS.md and `d
    - its folder `plugins/<app>/`,
    - its user guide `docs/user/<app>/`,
    - the README's products table and section, and the product's name in issue and PR templates,
-   - its page on the site,
+   - its page on the site, and its product card, links and screenshots on the site's home page,
    - the ADRs and plan sections about it.
 
    It's never compared with Strukt or anything else, and never named in `packages/`, in the Mac app or in its Help.

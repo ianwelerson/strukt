@@ -22,10 +22,10 @@ const mono = font('@fontsource/jetbrains-mono', 'jetbrains-mono-latin-400-normal
 const mark = readFileSync(require.resolve('@strukt/brand/mark.svg'), 'utf8');
 
 // The site's own words: its headline and the first line of its description.
-const HEADLINE = ['The only Strukt', 'your code needs.'];
-const LINE = 'Run many AI coding tasks at once on your Mac.';
-// A few of the page's stations, drawn as the line the site runs along.
-const STATIONS = ['Ask', 'Queue', 'Space', 'Review', 'Ship'];
+const HEADLINE = ['Give your agents', 'some structure.'];
+const LINE = 'Open-source tooling for coding with AI agents.';
+// What Strukt structures, as the home page lists it, drawn as the line the site runs along.
+const STATIONS = ['Agents', 'Queue', 'Workflows', 'Memory', 'Production'];
 
 const html = `<!doctype html>
 <html><head><meta charset="utf-8" />
