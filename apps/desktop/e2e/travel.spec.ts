@@ -158,7 +158,7 @@ test('offline, a posted review waits in the Outbox and goes once from your Send'
   const outbox = win.getByRole('dialog', { name: 'Outbox' });
   await expect(outbox.getByText('Comment on #91')).toBeVisible();
   await expect(outbox.getByText(/You're offline/)).toBeVisible();
-  await expect(outbox.getByRole('button', { name: 'Send', exact: true })).toBeDisabled();
+  await expect(outbox.getByRole('button', { name: 'Send…', exact: true })).toBeDisabled();
   expect(host.reviews).toEqual([]);
 
   // Back online (two passing checks): nothing goes by itself.
@@ -170,15 +170,15 @@ test('offline, a posted review waits in the Outbox and goes once from your Send'
   expect(host.reviews).toEqual([]);
 
   // Your Send, after its confirm, posts it once.
-  await outbox.getByRole('button', { name: 'Send', exact: true }).click();
-  const send = win.getByRole('dialog', { name: 'Send it now?' });
-  await send.getByRole('button', { name: 'Send', exact: true }).click();
+  await outbox.getByRole('button', { name: 'Send…', exact: true }).click();
+  const send = win.getByRole('dialog', { name: 'Comment on #91?' });
+  await send.getByRole('button', { name: 'Post the review', exact: true }).click();
   await expect(outbox.getByText(/^Sent /)).toBeVisible({ timeout: 15_000 });
   expect(host.reviews).toHaveLength(1);
   expect(host.reviews[0]!.review).toMatchObject({
     event: 'comment',
     body: 'Looks good; one question inline.',
   });
-  await expect(outbox.getByRole('button', { name: 'Send', exact: true })).toBeHidden();
+  await expect(outbox.getByRole('button', { name: 'Send…', exact: true })).toBeHidden();
   expect(await win.locator('body').textContent()).not.toMatch(/undefined|NaN/);
 });

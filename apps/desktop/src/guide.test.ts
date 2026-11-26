@@ -14,7 +14,7 @@ const pages = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
     d.isDirectory() ? pages(join(dir, d.name)) : d.name.endsWith('.md') ? [join(dir, d.name)] : [],
   );
-/** The Orca plugins' guide is another product's, never in the app's Help (ADR 0071). */
+/** A host-app plugin's guide is another product's, never in the app's Help (ADR 0071). */
 const ORCA = join(DOCS, 'orca');
 const out = mkdtempSync(join(tmpdir(), 'strukt-renderer-'));
 afterAll(() => rmSync(out, { recursive: true, force: true }));

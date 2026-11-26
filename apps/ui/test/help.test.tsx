@@ -105,7 +105,7 @@ describe('the guide markdown', () => {
 
 describe('the bundled guide', () => {
   it('bundles every page of docs/user/, README first and in its order', () => {
-    // The Orca plugins' guide (docs/user/orca/) belongs to another product (ADR 0071).
+    // A host-app plugin's guide (docs/user/orca/) belongs to another product (ADR 0071).
     expect(GUIDE).toHaveLength(mdFiles(DOCS).filter((f) => !f.startsWith(join(DOCS, 'orca/'))).length);
     expect(GUIDE.some((p) => p.id.startsWith('orca/'))).toBe(false);
     expect(GUIDE.map((p) => p.id).slice(0, 4)).toEqual(['README', 'getting-started', 'concepts', 'screens']);
@@ -206,13 +206,11 @@ describe('Help', () => {
     expect(pane()).toBe(mcp);
   });
 
-  it('opens from the sidebar and ⌘?', async () => {
+  it('opens from the title row and ⌘?', async () => {
     // Settings has no footer: each section links to its part of the guide instead.
     useUi.setState({ route: { view: 'home' } });
     render(<App />);
-    await userEvent.click(
-      within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Help' }),
-    );
+    await userEvent.click(within(screen.getByTestId('titlebar')).getByRole('button', { name: 'Help' }));
     expect(useUi.getState().route).toEqual({ view: 'help' });
     useUi.getState().go({ view: 'settings' });
     expect(matchShortcut({ key: '?', metaKey: true, shiftKey: true, ctrlKey: false, altKey: false })).toBe(
@@ -232,18 +230,14 @@ describe('Help', () => {
   });
 });
 
-describe('Help from the sidebar', () => {
+describe('Help from the title row', () => {
   it('opens on the section for the screen you are on', async () => {
     useUi.setState({ route: { view: 'mcp' } });
     render(<App />);
-    await userEvent.click(
-      within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Help' }),
-    );
+    await userEvent.click(within(screen.getByTestId('titlebar')).getByRole('button', { name: 'Help' }));
     expect(useUi.getState().help).toEqual({ page: 'mcp' });
     act(() => useUi.setState({ route: { view: 'work' } }));
-    await userEvent.click(
-      within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Help' }),
-    );
+    await userEvent.click(within(screen.getByTestId('titlebar')).getByRole('button', { name: 'Help' }));
     expect(useUi.getState().help).toEqual({ page: 'screens', anchor: 'work' });
   });
 });

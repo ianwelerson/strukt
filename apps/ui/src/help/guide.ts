@@ -5,7 +5,7 @@
  */
 import { parseMarkdown, plain, type Block } from './markdown';
 
-// docs/user/orca/ is the guide for the Orca plugins, not part of the app's Help (ADR 0071).
+// docs/user/orca/ is the guide for a host-app plugin, not part of the app's Help (ADR 0071).
 const RAW = import.meta.glob(['../../../../docs/user/**/*.md', '!../../../../docs/user/orca/**'], {
   query: '?raw',
   import: 'default',

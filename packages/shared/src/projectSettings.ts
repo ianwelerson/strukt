@@ -1,6 +1,6 @@
 /**
  * The project settings every Strukt product reads from a repo's `.strukt/project.json`, so the
- * Mac app and the Orca plugins read and write the same keys the same way. Settings live in the
+ * Mac app and the host-app plugins read and write the same keys the same way. Settings live in the
  * file's `strukt` section (ADR 0012), the project's own fields (like its checks) in `project`.
  */
 import {

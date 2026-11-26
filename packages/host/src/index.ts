@@ -128,7 +128,7 @@ export interface HostMachine {
 }
 
 export interface Host {
-  /** Where it runs, for what the services say ("in Orca", "in Strukt"). */
+  /** Where it runs, for what the services say ("in Strukt", or the host app's name). */
   name: string;
   workspaces?: HostWorkspaces;
   agents?: HostAgents;
