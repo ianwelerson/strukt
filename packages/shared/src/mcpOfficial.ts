@@ -319,16 +319,18 @@ export interface McpOriginHints {
   lookups?: readonly OfficialLookup[];
 }
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+/** A name reduced to its letters and digits, for matching services. */
+export const serviceSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** The list's entry for a service, by its name or another word for it. */
 export function officialEntryFor(service: string | null | undefined): OfficialMcpServer | null {
   if (!service) return null;
-  const s = slug(service);
+  const s = serviceSlug(service);
   if (!s) return null;
   return (
-    OFFICIAL_MCP_SERVERS.find((e) => slug(e.service) === s || (e.aliases ?? []).some((a) => slug(a) === s)) ??
-    null
+    OFFICIAL_MCP_SERVERS.find(
+      (e) => serviceSlug(e.service) === s || (e.aliases ?? []).some((a) => serviceSlug(a) === s),
+    ) ?? null
   );
 }
 
@@ -476,13 +478,13 @@ function matchService(
     signals: e as ServiceSignals,
     basis: 'known' as const,
   }));
-  const listed = new Set(OFFICIAL_MCP_SERVERS.map((e) => slug(e.service)));
+  const listed = new Set(OFFICIAL_MCP_SERVERS.map((e) => serviceSlug(e.service)));
   const found = (h.lookups ?? [])
-    .filter((l) => !listed.has(slug(l.service)) && tiedTo(lookupSignals(l), h))
+    .filter((l) => !listed.has(serviceSlug(l.service)) && tiedTo(lookupSignals(l), h))
     .map((l) => ({ service: l.service, signals: lookupSignals(l), basis: 'lookup' as const }));
   const all = [...known, ...found];
   return (
-    all.find((m) => named && slug(m.service) === slug(named)) ??
+    all.find((m) => named && serviceSlug(m.service) === serviceSlug(named)) ??
     all.find((m) => ownedBy(m.signals, h)) ??
     all[0] ??
     null
@@ -514,13 +516,13 @@ export function mcpOriginOf(h: McpOriginHints): McpOrigin | null {
   if (!match && !gateway && owner) {
     const label = owner.kind === 'github' ? owner.account : owner.domain.split('.').slice(-2)[0]!;
     const service = h.service ?? null;
-    const named = [service, h.title].filter((x): x is string => Boolean(x)).map(slug);
+    const named = [service, h.title].filter((x): x is string => Boolean(x)).map(serviceSlug);
     const hosts = (h.urls ?? []).map(hostOf).filter((x): x is string => Boolean(x));
     const urlsOk =
       owner.kind === 'domain' ? hosts.every((host) => onDomain(host, owner.domain)) : hosts.length === 0;
     // A listed service's name only counts on the list's own terms ("io.github.neon" isn't Neon).
-    if (named.includes(slug(label)) && urlsOk && !officialEntryFor(label)) {
-      const name = [service, h.title].find((x) => x && slug(x) === slug(label)) ?? label;
+    if (named.includes(serviceSlug(label)) && urlsOk && !officialEntryFor(label)) {
+      const name = [service, h.title].find((x) => x && serviceSlug(x) === serviceSlug(label)) ?? label;
       return { official: true, service: name, publisher: name, gateway: false, basis: 'registry' };
     }
   }

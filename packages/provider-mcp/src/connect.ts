@@ -15,6 +15,7 @@ import {
   resolveCommand,
   StruktError,
   type ResolvedCommand,
+  isPlainObject,
 } from '@strukt/shared';
 
 /** One tool a server offers, as it lists it, with everything it says about itself. */
@@ -56,12 +57,10 @@ export interface McpResource {
 }
 
 const HINTS = ['readOnlyHint', 'destructiveHint', 'idempotentHint', 'openWorldHint'] as const;
-const isObj = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** A listed tool, kept whole: title, annotations, output schema and execution too. */
 export function toolOf(t: Record<string, unknown>): McpTool {
-  const a = isObj(t.annotations) ? t.annotations : null;
+  const a = isPlainObject(t.annotations) ? t.annotations : null;
   const annotations: McpToolAnnotations = {};
   if (a) {
     if (typeof a.title === 'string') annotations.title = a.title.slice(0, 200);
@@ -71,10 +70,10 @@ export function toolOf(t: Record<string, unknown>): McpTool {
     name: String(t.name),
     ...(typeof t.title === 'string' && t.title ? { title: t.title.slice(0, 200) } : {}),
     description: typeof t.description === 'string' ? t.description : '',
-    inputSchema: isObj(t.inputSchema) ? t.inputSchema : { type: 'object' },
-    ...(isObj(t.outputSchema) ? { outputSchema: t.outputSchema } : {}),
+    inputSchema: isPlainObject(t.inputSchema) ? t.inputSchema : { type: 'object' },
+    ...(isPlainObject(t.outputSchema) ? { outputSchema: t.outputSchema } : {}),
     ...(Object.keys(annotations).length ? { annotations } : {}),
-    ...(isObj(t.execution) ? { execution: t.execution } : {}),
+    ...(isPlainObject(t.execution) ? { execution: t.execution } : {}),
   };
 }
 

@@ -608,7 +608,13 @@ import { siteConfig, type FaviconResolver } from './favicon';
 /** A server Strukt reaches over HTTP or SSE: the kind that has headers, OAuth and a sign-in. */
 const isRemote = (c: ServerConfig): c is Extract<ServerConfig, { transport: 'http' | 'sse' }> =>
   c.transport === 'http' || c.transport === 'sse';
-import { ImportPickInput, scanForImport, type ImportSourceFile, type ScanResult } from './importScan';
+import {
+  ImportPickInput,
+  maskScan,
+  scanForImport,
+  type ImportSourceFile,
+  type ScanResult,
+} from './importScan';
 
 const RUNS: Record<string, string> = {
   npx: 'Downloads the package from npm and runs it on your Mac.',
@@ -1551,7 +1557,8 @@ export function createMcpHost(database: Database, deps: McpHostDeps = {}) {
         ...(deps.importFiles ? { files: deps.importFiles } : {}),
         taken: (id) => Boolean(row(id)),
       });
-      return { servers, unreadable, looked };
+      // Shown to you and to Home's model: credentials in arguments and URLs stay hidden.
+      return maskScan({ servers, unreadable, looked });
     },
 
     /**

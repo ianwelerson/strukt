@@ -14,12 +14,11 @@ import {
   type WorkItem,
   type WorkItemDetail,
 } from '@strukt/providers';
-import { StruktError } from '@strukt/shared';
+import { StruktError, isPlainObject } from '@strukt/shared';
 import type { McpToolResult } from './connect';
 import { renderArgs, type Mapping } from './mapping';
 
 type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
 /** A tool result as data: its structured result, its text as JSON, or the text. */
 export function resultData(r: McpToolResult): unknown {
@@ -46,12 +45,12 @@ const LIST_KEYS = [
 
 /** The list of objects in a result: the result itself, or its first list of objects. */
 export function listIn(data: unknown, depth = 0): Obj[] {
-  if (Array.isArray(data)) return data.filter(isObj);
-  if (!isObj(data) || depth > 3) return [];
+  if (Array.isArray(data)) return data.filter(isPlainObject);
+  if (!isPlainObject(data) || depth > 3) return [];
   for (const k of LIST_KEYS) if (Array.isArray(data[k])) return listIn(data[k], depth + 1);
   for (const v of Object.values(data)) {
-    if (Array.isArray(v) && v.some(isObj)) return v.filter(isObj);
-    if (isObj(v)) {
+    if (Array.isArray(v) && v.some(isPlainObject)) return v.filter(isPlainObject);
+    if (isPlainObject(v)) {
       const inner = listIn(v, depth + 1);
       if (inner.length) return inner;
     }
@@ -60,7 +59,7 @@ export function listIn(data: unknown, depth = 0): Obj[] {
 }
 
 function at(o: unknown, path: string): unknown {
-  return path.split('.').reduce<unknown>((x, k) => (isObj(x) ? x[k] : undefined), o);
+  return path.split('.').reduce<unknown>((x, k) => (isPlainObject(x) ? x[k] : undefined), o);
 }
 function first(o: unknown, paths: readonly string[]): unknown {
   for (const p of paths) {
@@ -147,7 +146,7 @@ export function priorityFrom(v: unknown): TrackerPriority | undefined {
     const level = PRIORITY_NAMES[name.toLowerCase()];
     return level ? { level, name } : undefined;
   }
-  if (isObj(v)) {
+  if (isPlainObject(v)) {
     const name = str(first(v, ['name', 'label', 'displayName']));
     const byName = name ? priorityFrom(name) : undefined;
     if (byName) return byName;
@@ -169,11 +168,11 @@ function urlOf(o: Obj, key: string): string {
 
 function textOf(v: unknown): string {
   if (typeof v === 'string') return v;
-  if (isObj(v) || Array.isArray(v)) {
+  if (isPlainObject(v) || Array.isArray(v)) {
     // Rich text documents (paragraphs of text nodes): keep their words.
     const parts: string[] = [];
     const walk = (x: unknown) => {
-      if (isObj(x)) {
+      if (isPlainObject(x)) {
         if (typeof x.text === 'string') parts.push(x.text);
         Object.values(x).forEach(walk);
       } else if (Array.isArray(x)) x.forEach(walk);
@@ -320,7 +319,7 @@ export function createMcpTracker(o: McpTrackerOptions): TrackerProvider {
           throw new StruktError('NOT_FOUND', `${o.displayName} has no item ${key}.`, { cause: error });
         throw error;
       }
-      const raw = isObj(data) ? (isObj(data.issue) ? data.issue : data) : null;
+      const raw = isPlainObject(data) ? (isPlainObject(data.issue) ? data.issue : data) : null;
       const item = raw ? toItem(raw) : null;
       if (!raw || !item) throw new StruktError('NOT_FOUND', `${o.displayName} has no item ${key}.`);
       const toComment = (c: Obj, n: number): TrackerComment => ({
@@ -332,7 +331,7 @@ export function createMcpTracker(o: McpTrackerOptions): TrackerProvider {
       const listed = first(raw, P.comments);
       // The item's own comments, else its comments tool's (Linear's get_issue leaves them out).
       const comments: TrackerComment[] = Array.isArray(listed)
-        ? listed.filter(isObj).map(toComment)
+        ? listed.filter(isPlainObject).map(toComment)
         : actions.comments
           ? listIn(await run('comments', { key })).map(toComment)
           : [];
@@ -464,7 +463,7 @@ export function createMcpTracker(o: McpTrackerOptions): TrackerProvider {
               ).filter(([, v]) => v !== ''),
             );
             const data = resultData(await o.call(a.tool, args));
-            const raw = isObj(data) ? (isObj(data.issue) ? data.issue : data) : null;
+            const raw = isPlainObject(data) ? (isPlainObject(data.issue) ? data.issue : data) : null;
             const key = raw ? str(first(raw, P.key)) : undefined;
             if (!raw || !key)
               throw new StruktError('UNAVAILABLE', `${o.displayName} didn't say which item it created.`);

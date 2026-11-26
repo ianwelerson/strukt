@@ -1,4 +1,4 @@
-import { sampledFields, type DashboardRow, type SampledField } from '@strukt/shared';
+import { sampledFields, type DashboardRow, type SampledField, isPlainObject } from '@strukt/shared';
 
 /**
  * What an API source returns, from one sample (ADR 0028, D18.7 step 1): where its rows are, each
@@ -27,16 +27,14 @@ export interface ApiDiscovery {
 }
 
 const SAMPLE = 20;
-const isObj = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** Every list of objects in a body, with its path, the biggest first. Depth 4 at most. */
 function listsIn(value: unknown, path = '$', depth = 0, out: { path: string; list: unknown[] }[] = []) {
   if (Array.isArray(value)) {
-    if (value.some(isObj)) out.push({ path, list: value });
+    if (value.some(isPlainObject)) out.push({ path, list: value });
     return out;
   }
-  if (!isObj(value) || depth >= 4) return out;
+  if (!isPlainObject(value) || depth >= 4) return out;
   for (const [k, v] of Object.entries(value)) {
     if (!/^[A-Za-z_][\w-]*$/.test(k)) continue;
     listsIn(v, `${path}.${k}`, depth + 1, out);
@@ -68,7 +66,7 @@ export function discoverRows(structured: unknown, text: string, more = false): A
   const lists = listsIn(structured).sort((a, b) => b.list.length - a.list.length);
   if (lists.length) {
     rowsAt = lists[0]!.path;
-    rows = lists[0]!.list.filter(isObj);
+    rows = lists[0]!.list.filter(isPlainObject);
   } else if (Array.isArray(structured)) {
     // A list of plain values, or an empty list.
     if (!structured.length)
@@ -78,7 +76,7 @@ export function discoverRows(structured: unknown, text: string, more = false): A
         read: 'structured',
       };
     rows = structured.map((value) => ({ value }));
-  } else if (isObj(structured)) {
+  } else if (isPlainObject(structured)) {
     const emptyList = Object.entries(structured).find(([, v]) => Array.isArray(v) && v.length === 0);
     if (emptyList && !Object.values(structured).some((v) => typeof v === 'number'))
       return {

@@ -19,6 +19,7 @@ import {
   type OfficialLookup,
   type OfficialPackage,
   type OfficialRemote,
+  serviceSlug,
 } from '@strukt/shared';
 import { z } from 'zod';
 import { guessCategory } from './categories';
@@ -26,7 +27,6 @@ import { commandLine, ServerConfig } from './config';
 import { isPublicHost } from './favicon';
 import type { InstallOption, RegistryServer } from './registry';
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The service a result is for: one Strukt recognizes, else the search when its name says so. */
@@ -157,7 +157,7 @@ export function officialServerFor(
   const entry = officialEntryFor(service);
   if (entry && (entry.remote || entry.package))
     return officialResult(entry.service, entry.domains[0]!, entry, 'known');
-  const found = service ? lookups.find((l) => slug(l.service) === slug(service)) : undefined;
+  const found = service ? lookups.find((l) => serviceSlug(l.service) === serviceSlug(service)) : undefined;
   return found ? officialResult(found.service, found.domain, found, 'lookup') : null;
 }
 
@@ -494,8 +494,8 @@ export function memoryLookupCache(): LookupCache {
   const map = new Map<string, LookupResult>();
   return {
     all: () => [...map.values()],
-    get: (service) => map.get(slug(service)) ?? null,
-    set: (r) => void map.set(slug(r.service), r),
+    get: (service) => map.get(serviceSlug(service)) ?? null,
+    set: (r) => void map.set(serviceSlug(r.service), r),
   };
 }
 
@@ -510,9 +510,9 @@ export function fileLookupCache(file: string): LookupCache {
   };
   return {
     all: () => Object.values(read()),
-    get: (service) => read()[slug(service)] ?? null,
+    get: (service) => read()[serviceSlug(service)] ?? null,
     set: (r) => {
-      const all = { ...read(), [slug(r.service)]: r };
+      const all = { ...read(), [serviceSlug(r.service)]: r };
       mkdirSync(dirname(file), { recursive: true });
       const tmp = `${file}.tmp`;
       writeFileSync(tmp, JSON.stringify(all, null, 2));

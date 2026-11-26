@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { CATEGORY_IDS, guessCategory, type CategoryId } from './categories';
 import { isReservedServerId, SERVER_ID, ServerConfig } from './config';
+import { isPlainObject } from '@strukt/shared';
 
 /**
  * MCP servers you already set up in other apps on this Mac (D17.1): read from their config
@@ -68,9 +69,6 @@ const UNRESOLVED = /\$\{(input|env|command):[^}]+\}/;
 
 const looksSecret = (name: string, value: string) => SECRET_NAME.test(name) || SECRET_VALUE.test(value);
 
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
-
 /** A slug for an id: lowercase letters, numbers and dashes, starting with a letter. */
 export function slugOf(name: string): string {
   const slug = name
@@ -100,7 +98,7 @@ export function convertEntry(
   const secretValues: Record<string, string> = {};
   const secrets: string[] = [];
   const unresolved: string[] = [];
-  if (!isObject(raw)) return { secretValues, secrets, unresolved, problem: 'Not a server entry.' };
+  if (!isPlainObject(raw)) return { secretValues, secrets, unresolved, problem: 'Not a server entry.' };
   const type = typeof raw.type === 'string' ? raw.type : undefined;
   const url =
     typeof raw.url === 'string' ? raw.url : typeof raw.serverUrl === 'string' ? raw.serverUrl : undefined;
@@ -164,6 +162,54 @@ export function convertEntry(
   return { config: parsed.data, secretValues, secrets, unresolved };
 }
 
+const MASK = '••••';
+const SECRET_PARAM = /(key|token|secret|password|passwd|pwd|auth|signature|sig)/i;
+
+/** A URL with its password and secret-looking query values hidden. Not a URL: as it was. */
+function maskUrl(text: string): string {
+  return text.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s'"]+/gi, (found) => {
+    let url: URL;
+    try {
+      url = new URL(found);
+    } catch {
+      return found;
+    }
+    if (url.password) url.password = MASK;
+    for (const [k] of [...url.searchParams]) if (SECRET_PARAM.test(k)) url.searchParams.set(k, MASK);
+    return url.toString();
+  });
+}
+
+/** One argument with credentials hidden: URLs, `Authorization: Bearer …`, `--api-key=…`. */
+function maskArg(arg: string): string {
+  return maskUrl(arg)
+    .replace(/^((?:authorization|proxy-authorization)\s*:\s*(?:bearer|token|basic)?\s*)\S.*$/i, `$1${MASK}`)
+    .replace(/^(--?[\w-]*(?:key|token|secret|password)[\w-]*=).+$/i, `$1${MASK}`);
+}
+
+/**
+ * The scan as anything but the daemon sees it: credentials written into a command's arguments or a
+ * URL are hidden (env and header values never come out at all). Importing reads the files again.
+ */
+export function maskScan(scan: ScanResult): ScanResult {
+  return {
+    ...scan,
+    servers: scan.servers.map((s) => {
+      const c = s.config as { args?: string[]; url?: string } | undefined;
+      if (!c) return s;
+      let prevSecretFlag = false;
+      const args = c.args?.map((a) => {
+        // `--token value`, `--header 'X-Api-Key: value'`: the value after a secret flag.
+        const out = prevSecretFlag ? MASK : maskArg(a);
+        prevSecretFlag = /^--?[\w-]*(key|token|secret|password)[\w-]*$/i.test(a);
+        return out;
+      });
+      const config = { ...c, ...(args ? { args } : {}), ...(c.url ? { url: maskUrl(c.url) } : {}) };
+      return { ...s, config } as typeof s;
+    }),
+  };
+}
+
 export interface ScanResult {
   servers: FoundServer[];
   /** Files that exist but couldn't be read. */
@@ -199,7 +245,7 @@ export function scanForImport(options: {
       unreadable.push(file.path);
       continue;
     }
-    const entries = isObject(json) && isObject(json[file.field]) ? json[file.field] : {};
+    const entries = isPlainObject(json) && isPlainObject(json[file.field]) ? json[file.field] : {};
     for (const [name, raw] of Object.entries(entries as Record<string, unknown>).slice(0, 100)) {
       const converted = convertEntry(name, raw);
       let id = slugOf(name);

@@ -161,10 +161,6 @@ export function secretWhy(displayName: string, name: string, kind: 'server' | 'a
   return `The ${service} server needs your ${service} ${secretKind(name)} to reach your account. It stays in your Keychain.`;
 }
 
-/** Said under every secret field, so nobody mistakes it for a project's environment. */
-export const SECRET_SCOPE_NOTE =
-  "Only this server reads it, when it starts. It isn't a project variable and never goes in a file.";
-
 const FIX_LABEL = (fix: McpFix, ctx: { projectName?: string }): string => {
   switch (fix.kind) {
     case 'install':

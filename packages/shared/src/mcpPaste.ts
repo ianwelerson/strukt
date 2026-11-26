@@ -1,3 +1,4 @@
+import { isPlainObject } from './plain';
 /**
  * Reads an MCP server config pasted from a service's docs (UF-014): an `mcpServers` JSON block
  * (or one server's object), an add command (`claude mcp add …`, `… mcp add-json …`), a command
@@ -151,7 +152,7 @@ function fromObject(key: string | null, o: Record<string, unknown>): PastedServe
     const args = Array.isArray(o.args) ? o.args.map(String) : [];
     const command = words[0] ?? '';
     const all = [...words.slice(1), ...args];
-    const env = isObj(o.env) ? Object.entries(o.env).map(([n, v]) => valueOf(n, v, false)) : [];
+    const env = isPlainObject(o.env) ? Object.entries(o.env).map(([n, v]) => valueOf(n, v, false)) : [];
     const k = key ?? slugOf(packageOf(command, all));
     return {
       key: slugOf(k),
@@ -165,7 +166,9 @@ function fromObject(key: string | null, o: Record<string, unknown>): PastedServe
     };
   }
   if (url && /^https?:\/\//i.test(url)) {
-    const headers = isObj(o.headers) ? Object.entries(o.headers).map(([n, v]) => valueOf(n, v, true)) : [];
+    const headers = isPlainObject(o.headers)
+      ? Object.entries(o.headers).map(([n, v]) => valueOf(n, v, true))
+      : [];
     const k = key ?? serviceOfUrl(url);
     return {
       key: slugOf(k),
@@ -180,9 +183,6 @@ function fromObject(key: string | null, o: Record<string, unknown>): PastedServe
   }
   return null;
 }
-
-const isObj = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** JSON as docs print it: trailing commas, comments, or a `"name": {…}` without its braces. */
 function looseJson(text: string): unknown {
@@ -202,15 +202,18 @@ function looseJson(text: string): unknown {
 }
 
 function fromJson(value: unknown, name: string | null = null): PastedServer[] {
-  if (!isObj(value)) return [];
-  const block = [value.mcpServers, value.servers, isObj(value.mcp) ? value.mcp.servers : undefined].find(
-    isObj,
-  );
-  if (block) return Object.entries(block).flatMap(([k, v]) => (isObj(v) ? (fromObject(k, v) ?? []) : []));
+  if (!isPlainObject(value)) return [];
+  const block = [
+    value.mcpServers,
+    value.servers,
+    isPlainObject(value.mcp) ? value.mcp.servers : undefined,
+  ].find(isPlainObject);
+  if (block)
+    return Object.entries(block).flatMap(([k, v]) => (isPlainObject(v) ? (fromObject(k, v) ?? []) : []));
   const one = fromObject(name, value);
   if (one) return [one];
   // `{ "resend": { … } }`
-  return Object.entries(value).flatMap(([k, v]) => (isObj(v) ? (fromObject(k, v) ?? []) : []));
+  return Object.entries(value).flatMap(([k, v]) => (isPlainObject(v) ? (fromObject(k, v) ?? []) : []));
 }
 
 /** An add command: `claude mcp add [--transport http] [-e K=V] [-H "Name: v"] name url|-- cmd…`. */

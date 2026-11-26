@@ -97,4 +97,35 @@ describe('importing MCP servers from other apps', () => {
       database.close();
     }
   });
+
+  it('hides credentials written into arguments and URLs from what the scan returns', () => {
+    const f = files();
+    f.write(0, {
+      mcpServers: {
+        pg: { command: 'npx', args: ['-y', 'pg-mcp', 'postgresql://me:DUMMY-PW-1@localhost/db'] },
+        remote: {
+          command: 'npx',
+          args: ['mcp-remote', 'https://x.test/sse', '--header', 'Authorization: Bearer DUMMY-TOK-2'],
+        },
+        flag: { command: 'tool', args: ['--api-key=DUMMY-KEY-3', '--token', 'DUMMY-TOK-4'] },
+      },
+    });
+    f.write(1, { servers: { q: { type: 'http', url: 'https://x.test/mcp?api_key=DUMMY-KEY-5&team=a' } } });
+    const database = openDatabase({ file: ':memory:' });
+    const host = createMcpHost(database, {
+      secrets: memorySecretStore(),
+      connector: memoryConnector({}),
+      importFiles: f.list,
+    });
+    try {
+      const text = JSON.stringify(host.importScan());
+      for (const secret of ['DUMMY-PW-1', 'DUMMY-TOK-2', 'DUMMY-KEY-3', 'DUMMY-TOK-4', 'DUMMY-KEY-5'])
+        expect(text).not.toContain(secret);
+      expect(text).toContain('team=a');
+      expect(text).toContain('pg-mcp');
+    } finally {
+      void host.close();
+      database.close();
+    }
+  });
 });

@@ -3,13 +3,11 @@
  * to be published, each through the tool you confirmed in the mapping.
  */
 import type { CmsCapability, CmsPending, CmsProvider } from '@strukt/providers';
-import { StruktError } from '@strukt/shared';
+import { StruktError, isPlainObject } from '@strukt/shared';
 import type { McpToolResult } from './connect';
 import { renderArgs, type Mapping } from './mapping';
 import { listIn, resultData } from './tracker';
 
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const str = (v: unknown) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : undefined);
 
 export interface McpCmsOptions {
@@ -38,7 +36,9 @@ export function createMcpCms(o: McpCmsOptions): CmsProvider {
     },
     async previewToken(workspace) {
       const data = await run('previewToken', { workspace });
-      const token = isObj(data) ? str(data.token ?? data.previewToken ?? data.preview_token) : str(data);
+      const token = isPlainObject(data)
+        ? str(data.token ?? data.previewToken ?? data.preview_token)
+        : str(data);
       if (!token) throw new StruktError('UNAVAILABLE', `${o.displayName} didn't return a preview token.`);
       return token.trim();
     },
