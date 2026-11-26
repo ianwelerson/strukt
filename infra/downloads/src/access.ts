@@ -31,10 +31,20 @@ function base64url(input: string): Uint8Array<ArrayBuffer> {
 const json = (part: string): Record<string, unknown> =>
   JSON.parse(decoder.decode(base64url(part))) as Record<string, unknown>;
 
-const defaultFetchCerts: FetchCerts = async (url) => {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Access certs: ${res.status}`);
-  return (await res.json()) as { keys: Jwk[] };
+/** The team's signing keys change rarely: kept for 10 minutes per isolate, not fetched per request. */
+const certCache = new Map<string, { at: number; keys: Promise<{ keys: Jwk[] }> }>();
+const CERTS_FOR_MS = 10 * 60_000;
+const defaultFetchCerts: FetchCerts = (url) => {
+  const hit = certCache.get(url);
+  if (hit && Date.now() - hit.at < CERTS_FOR_MS) return hit.keys;
+  const keys = (async () => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Access certs: ${res.status}`);
+    return (await res.json()) as { keys: Jwk[] };
+  })();
+  certCache.set(url, { at: Date.now(), keys });
+  keys.catch(() => certCache.delete(url));
+  return keys;
 };
 
 export interface AccessConfig {

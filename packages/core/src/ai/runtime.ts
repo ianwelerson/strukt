@@ -427,6 +427,10 @@ export function createAgentRuntime(deps: RuntimeDeps, options: AgentRuntimeOptio
   /** Sub-agents running now across every space: the space of each, by tool call id (layer 3). */
   const subagents = new Map<string, string>();
   const runningIn = (spaceId: string) => [...subagents.values()].filter((s) => s === spaceId).length;
+  /** A stopped turn or an ended session sends no result for its sub-agents: let them go. */
+  const releaseSubagents = (spaceId: string) => {
+    for (const [id, s] of subagents) if (s === spaceId) subagents.delete(id);
+  };
   const memoryHold = () => {
     try {
       return options.memoryHold?.() ?? null;
@@ -990,6 +994,7 @@ export function createAgentRuntime(deps: RuntimeDeps, options: AgentRuntimeOptio
     if (live.turn) endTurn(live, 'error', 'The agent stopped before the turn ended.');
     clearTimeout(live.idleTimer);
     clearTimeout(live.backgroundTimer);
+    releaseSubagents(live.spaceId);
     if (lives.get(live.spaceId) === live) lives.delete(live.spaceId);
   }
 
@@ -1224,6 +1229,7 @@ export function createAgentRuntime(deps: RuntimeDeps, options: AgentRuntimeOptio
     if (!turn) return;
     const lost = status === 'error' && lostSession(live, turn, error);
     live.turn = null;
+    releaseSubagents(live.spaceId);
     clearTimeout(live.backgroundTimer);
     if (turn.partial.trim()) entry(live, 'assistant', turn.partial);
     deps.snapshots
@@ -1327,6 +1333,7 @@ export function createAgentRuntime(deps: RuntimeDeps, options: AgentRuntimeOptio
     live.closed = true;
     clearTimeout(live.idleTimer);
     clearTimeout(live.backgroundTimer);
+    releaseSubagents(live.spaceId);
     if (lives.get(live.spaceId) === live) lives.delete(live.spaceId);
     await live.session.close().catch((e) => onError(e, 'closing a session'));
   }

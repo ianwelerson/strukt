@@ -98,21 +98,33 @@ export interface FileChange {
  */
 export async function fileChanges(cwd: string, from: string, to: string): Promise<FileChange[]> {
   const numstat = await git(['diff', '--numstat', '-z', '--no-renames', from, to, '--'], { cwd });
-  const out: FileChange[] = [];
-  for (const record of numstat.split('\0').filter(Boolean)) {
-    const [added, deleted, ...rest] = record.split('\t');
-    const path = rest.join('\t');
-    const patch = await git(['diff', '--no-renames', '--unified=1', from, to, '--', path], { cwd });
-    const body = patch
-      .split('\n')
-      .filter((l) => !/^(diff --git|index |@@)/.test(l))
-      .join('\n');
-    out.push({
-      path,
-      hash: createHash('sha256').update(body).digest('hex').slice(0, 32),
-      lines: (Number(added) || 0) + (Number(deleted) || 0),
+  const files = numstat
+    .split('\0')
+    .filter(Boolean)
+    .map((record) => {
+      const [added, deleted, ...rest] = record.split('\t');
+      return { path: rest.join('\t'), lines: (Number(added) || 0) + (Number(deleted) || 0) };
     });
+  // One diff for all files, split at its file headers, in the same order as the numstat.
+  const whole = await git(['diff', '--no-renames', '--unified=1', from, to, '--'], { cwd });
+  const sections: string[][] = [];
+  for (const line of whole.split('\n')) {
+    if (line.startsWith('diff --git ')) sections.push([]);
+    sections.at(-1)?.push(line);
   }
+  const bodies =
+    sections.length === files.length
+      ? sections.map((s) => [...(s.at(-1) === '' ? s.slice(0, -1) : s), ''])
+      : // A count that doesn't line up: diff each file on its own, as before.
+        await Promise.all(
+          files.map(async (f) =>
+            (await git(['diff', '--no-renames', '--unified=1', from, to, '--', f.path], { cwd })).split('\n'),
+          ),
+        );
+  const out = files.map((f, i) => {
+    const body = bodies[i]!.filter((l) => !/^(diff --git|index |@@)/.test(l)).join('\n');
+    return { ...f, hash: createHash('sha256').update(body).digest('hex').slice(0, 32) };
+  });
   return out.sort((a, b) => a.path.localeCompare(b.path));
 }
 
@@ -141,7 +153,10 @@ export const commitExists = (cwd: string, sha: string) =>
 
 /** Subject and body of the branch's own commits, oldest first. */
 export async function commitMessages(cwd: string, shas: readonly string[]): Promise<string[]> {
-  const out: string[] = [];
-  for (const sha of shas) out.push((await git(['log', '-1', '--format=%B', sha], { cwd })).trim());
-  return out;
+  if (!shas.length) return [];
+  const out = await git(['log', '--no-walk=unsorted', '--format=%B%x00', ...shas, '--'], { cwd });
+  return out
+    .split('\0')
+    .slice(0, shas.length)
+    .map((m) => m.trim());
 }

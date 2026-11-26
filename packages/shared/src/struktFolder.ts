@@ -1,3 +1,4 @@
+import { isPlainObject } from './plain';
 import { createHash } from 'node:crypto';
 import {
   existsSync,
@@ -44,9 +45,6 @@ export const STRUKT_GITIGNORE = `# Written by Strukt. Everything here is shared 
 # Notes, briefs, tickets and evidence stay on this Mac; secrets stay in each Mac's Keychain.
 ${STRUKT_LOCAL_DIR}/
 `;
-
-/** A space's own files, relative to its folder: `.strukt/local/…`. */
-export const spaceLocalPath = (...parts: string[]): string => join(STRUKT_DIR, STRUKT_LOCAL_DIR, ...parts);
 
 /**
  * The same rule for the repo's exclude file (`.git/info/exclude`, shared by every worktree), for
@@ -131,8 +129,7 @@ export interface ProjectConfigFile {
   [section: string]: unknown;
 }
 
-export const isPlainObject = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
+export { isPlainObject } from './plain';
 
 /**
  * Whether `full` (inside `root`) is reached without a symlink: a repo you cloned can commit

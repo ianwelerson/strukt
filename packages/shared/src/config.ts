@@ -42,7 +42,7 @@ export function parseConfig(input: unknown): Config {
   const result = ConfigSchema.safeParse(input ?? {});
   if (!result.success) {
     const issues = result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`);
-    throw new StruktError('INVALID_INPUT', `config.json has invalid values: ${issues.join('; ')}`, {
+    throw new StruktError('INVALID_INPUT', `config.json has invalid values:\n${issues.join('\n')}`, {
       details: { issues },
     });
   }

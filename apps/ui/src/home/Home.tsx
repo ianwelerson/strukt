@@ -56,21 +56,14 @@ import {
   type ChatModelChoice,
   type HomeState,
 } from './useHome';
+import { dayOf } from '../ai/Chapters';
 import { PromptField } from '../ai/PromptField';
 import { BarSep, CONTENT_ID, TopBar } from '../shell/TopBar';
 
 /** A message's time, written like a space's timeline and Home's Morning brief: "9:04 AM". */
 const hhmm = (at: number) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-const dayLabel = (at: number, now = Date.now()) => {
-  const day = (t: number) => new Date(t).setHours(0, 0, 0, 0);
-  const d = Math.round((day(now) - day(at)) / 86_400_000);
-  return d <= 0
-    ? 'Today'
-    : d === 1
-      ? 'Yesterday'
-      : new Date(at).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
-};
+const dayLabel = (at: number, now = Date.now()) => dayOf(at, now, true);
 
 const chapterName = (c: { seq: number; title: string }) =>
   !c.title || c.title === `Chapter ${c.seq}` ? `Chapter ${c.seq}` : `Chapter ${c.seq}: ${c.title}`;

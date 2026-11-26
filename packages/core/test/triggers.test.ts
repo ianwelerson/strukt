@@ -32,6 +32,8 @@ describe('schedules', () => {
     // Day of month or day of week, when both are given.
     expect(nextCron('0 8 1 * mon', at(2026, 11, 20))).toBe(at(2026, 11, 23, 8));
     expect(nextCron('0 0 31 2 *', at(2026, 1, 1))).toBeNull();
+    // A day field starting with * restricts nothing on its own: Mondays on odd dates only.
+    expect(nextCron('0 9 */2 * 1', at(2026, 11, 20))).toBe(at(2026, 11, 23, 9));
   });
 
   it('repeats every so many minutes, never under five', () => {

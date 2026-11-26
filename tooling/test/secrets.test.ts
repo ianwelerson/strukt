@@ -13,12 +13,14 @@ describe('secrets check', () => {
       `token: ${fake('ghp_', 36)}`,
       `aws ${fake('AKIA', 16, 'ABC')}`,
       ['-----BEGIN', 'OPENSSH PRIVATE KEY-----'].join(' '),
+      `CLAUDE_CODE_OAUTH_TOKEN=${fake('sk-ant-oat01-', 95)}`,
     ].join('\n');
     expect((scan(text) as [number, string][]).map(([line, name]) => `${line} ${name}`)).toEqual([
       '1 Anthropic API key',
       '2 GitHub token',
       '3 AWS access key',
       '4 Private key',
+      '5 Anthropic API key',
     ]);
   });
 

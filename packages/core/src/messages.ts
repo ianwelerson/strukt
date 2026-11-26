@@ -11,8 +11,6 @@ import { z } from 'zod';
 import type { Card, InboxService } from './inbox';
 import type { SpacesService } from './spaces';
 
-export const MESSAGE_FROM = ['you', 'home'] as const;
-
 export const SpaceMessageInput = z
   .object({
     toSpaceId: z.string().min(1),

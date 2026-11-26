@@ -179,7 +179,7 @@ export function SpaceScreen({ id }: { id: string }) {
             <>
               {prActions && !tight ? (
                 <span className={v.fHide}>
-                  <ReviewHeaderActions spaceId={space.id} />
+                  <ReviewHeaderActions key={space.id} spaceId={space.id} />
                 </span>
               ) : null}
               {prActions && !tight ? <BarSep /> : null}

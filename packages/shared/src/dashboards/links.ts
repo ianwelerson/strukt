@@ -28,6 +28,3 @@ export function linkHost(value: unknown): string {
   const url = safeLink(value);
   return url ? new URL(url).host : '';
 }
-
-/** `true` when the value is an http(s) URL Strukt would open. */
-export const isSafeLink = (value: unknown): value is string => safeLink(value) !== null;

@@ -577,8 +577,9 @@ async function main(argv: string[]): Promise<number> {
   const redactor = new Redactor();
   const say = (text = '') => process.stdout.write(`${redactor.values(text)}\n`);
   const run: Run = (cmd, args, o) => runSync(cmd, args, o);
-  // Mac releases tag mac-v<version> (ADR 0072). A version tagged v<version> before keeps it.
-  const legacy = run('git', ['tag', '--list', `v${version}`]).stdout.trim() !== '';
+  // Mac releases tag mac-v<version> (ADR 0072). A version tagged v<version> before keeps it. Those
+  // were all pre-releases: a plain x.y.z v-tag is a plugin release, never a Mac one.
+  const legacy = version.includes('-') && run('git', ['tag', '--list', `v${version}`]).stdout.trim() !== '';
   const tag = macTag(version, legacy);
 
   say(

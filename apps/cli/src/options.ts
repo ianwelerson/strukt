@@ -165,8 +165,10 @@ export function inputFrom(
   fields: FieldOption[],
   opts: Record<string, unknown>,
 ): Record<string, unknown> | undefined {
-  const base =
-    typeof opts.input === 'string' ? (parseJsonValue('--input')(opts.input) as Record<string, unknown>) : {};
+  const parsed = typeof opts.input === 'string' ? parseJsonValue('--input')(opts.input) : {};
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))
+    throw new Error('--input takes a JSON object, like {"spaceId":"spc_…"}.');
+  const base = parsed as Record<string, unknown>;
   const input: Record<string, unknown> = { ...base };
   for (const field of fields) {
     const camel = field.option.attributeName();

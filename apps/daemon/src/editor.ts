@@ -94,8 +94,9 @@ export function createEditorControl(options: EditorControlOptions): EditorContro
           writeQueue(readQueue().filter((id) => id !== next));
           done += 1;
         }
-        if (done)
-          log.info({ installed: done - failed.length, failed: failed.length }, 'background extensions done');
+        if (done) log.info({ installed: done - failed.length, failed }, 'background extensions done');
+        // A failed one (offline, Open VSX down) is tried again the next time the engine starts.
+        if (failed.length) writeQueue([...new Set([...readQueue(), ...failed])]);
       } finally {
         background = null;
         worker = null;

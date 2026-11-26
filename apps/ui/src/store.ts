@@ -9,6 +9,9 @@ import { create } from 'zustand';
 import type { RepoInspection } from './data/workspace';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+/** How many resized panels keep their width (two per space: the AI panel and the terminal). */
+const PANEL_WIDTHS_KEPT = 120;
+
 /** Home's tabs: the chat, the overview, and the app's dashboards (D18.9). */
 export type HomeTab = 'chat' | 'overview' | 'dashboards';
 export type ViewId = 'home' | 'work' | 'reviews' | 'activity' | 'skills' | 'mcp' | 'settings' | 'help';
@@ -245,8 +248,11 @@ export const useUi = create<UiState>()(
       panelWidths: {},
       setPanelWidth: (id, width) => {
         const next = { ...get().panelWidths };
-        if (width === undefined) delete next[id];
-        else next[id] = width;
+        delete next[id];
+        if (width !== undefined) next[id] = width;
+        // Widths are kept per space: only the most recently resized ones, so the list never grows.
+        const ids = Object.keys(next);
+        for (const old of ids.slice(0, Math.max(0, ids.length - PANEL_WIDTHS_KEPT))) delete next[old];
         set({ panelWidths: next });
       },
       terminalDock: {},

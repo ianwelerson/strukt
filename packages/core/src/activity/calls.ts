@@ -7,7 +7,6 @@ import type {
   CallRecorder,
   CallStart,
   RateLimitReading,
-  TokenUsage,
 } from '@strukt/providers';
 import { newId, redactText, type Logger } from '@strukt/shared';
 
@@ -363,17 +362,3 @@ export function createCalls(database: Database, options: CallsOptions = {}) {
   };
 }
 export type CallsService = ReturnType<typeof createCalls>;
-
-/** Adds token counts per model (for report rows). */
-export function sumUsage(rows: Record<string, Record<string, number>>[]): Record<string, TokenUsage> {
-  const out: Record<string, TokenUsage> = {};
-  for (const usage of rows)
-    for (const [model, u] of Object.entries(usage)) {
-      const t = (out[model] ??= { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 });
-      t.input += u.input ?? 0;
-      t.output += u.output ?? 0;
-      t.cacheRead += u.cacheRead ?? 0;
-      t.cacheWrite += u.cacheWrite ?? 0;
-    }
-  return out;
-}

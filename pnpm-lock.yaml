@@ -1244,6 +1244,9 @@ importers:
       '@strukt/orca-shared':
         specifier: workspace:*
         version: link:../shared
+      '@strukt/provider-claude':
+        specifier: workspace:*
+        version: link:../../../packages/provider-claude
       '@strukt/provider-mcp':
         specifier: workspace:*
         version: link:../../../packages/provider-mcp

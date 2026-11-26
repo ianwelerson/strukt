@@ -217,6 +217,10 @@ if (dry) {
 // 4. release/orca: a worktree of its own, so main's checkout is never touched.
 const wt = mkdtempSync(join(tmpdir(), 'strukt-release-orca-'));
 rmSync(wt, { recursive: true, force: true });
+// However it ends (a failed step stops the script), the worktree is never left behind.
+process.once('exit', () => {
+  if (existsSync(wt)) run('git', ['worktree', 'remove', '--force', wt]);
+});
 if (hasBranch) git('worktree', 'add', '-B', BRANCH, wt, `origin/${BRANCH}`);
 else {
   git('worktree', 'add', '--detach', wt);

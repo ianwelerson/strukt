@@ -41,13 +41,17 @@ export const chapterName = (c: { seq: number; title: string }) =>
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
-/** "Today", "Yesterday" or the date a chapter ended. */
-export function dayOf(at: number, now = Date.now()) {
+/** "Today", "Yesterday" or the date (with its weekday when `weekday`), as a chapter or a day's messages show it. */
+export function dayOf(at: number, now = Date.now(), weekday = false) {
   const day = (t: number) => new Date(t).setHours(0, 0, 0, 0);
   const days = Math.round((day(now) - day(at)) / 86_400_000);
   if (days <= 0) return 'Today';
   if (days === 1) return 'Yesterday';
-  return new Date(at).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  return new Date(at).toLocaleDateString([], {
+    ...(weekday ? { weekday: 'long' as const } : {}),
+    month: 'short',
+    day: 'numeric',
+  });
 }
 
 /**

@@ -490,7 +490,7 @@ export const DashboardSpecSchema = z
       for (const path of found)
         ctx.addIssue({
           code: 'custom',
-          message: 'Secrets never go in a dashboard; the server’s sign-in holds them',
+          message: 'Secrets never go in a dashboard. The server’s sign-in holds them',
           path,
         });
       for (const ref of templateRefs(JSON.stringify(source.args)))

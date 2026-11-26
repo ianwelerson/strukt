@@ -219,6 +219,11 @@ describe('strukt CLI', () => {
 
     expect(await cli('search', '--text', 'x', '--limit', 'many')).toBe(EXIT.invalid);
     expect(err).toContain('--limit needs a number');
+
+    expect(await cli('events', 'watch', '--count', 'lots')).toBe(EXIT.invalid);
+    expect(err).toContain('--count takes a whole number');
+    expect(await cli('spaces', 'list', '--input', '[1,2]')).toBe(EXIT.invalid);
+    expect(err).toContain('--input takes a JSON object');
   });
 
   it('streams events', async () => {

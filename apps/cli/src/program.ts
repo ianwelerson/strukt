@@ -121,6 +121,8 @@ export function buildProgram(deps: CliDeps): Command {
     let input: unknown;
     try {
       input = withAbsolutePaths(inputFrom(fields, opts));
+      if (opts.count !== undefined && !/^[1-9]\d{0,6}$/.test(String(opts.count)))
+        throw new Error('--count takes a whole number of events, 1 or more.');
       const secret = proc.meta?.secret;
       if (secret && input && secret in (input as Record<string, unknown>))
         throw new Error(`Never pass the ${secret} in the command. Use --ask-${secret} and type it.`);

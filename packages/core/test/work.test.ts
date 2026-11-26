@@ -331,6 +331,20 @@ describe('Work with no tracker connected', () => {
     expect(new Set(cards.map((c) => c.spaceId)).size).toBe(cards.length);
   });
 
+  it('starts an item once when Start now is pressed twice or races the queue', async () => {
+    const item = core.queue.addBrief({ title: 'Once only', projectId, instructions: 'One space.' });
+    const results = await Promise.allSettled([
+      core.queue.startNow({ itemId: item.id }),
+      core.queue.startNow({ itemId: item.id }),
+      core.queue.startNext(),
+    ]);
+    const started = results.flatMap((r) => (r.status === 'fulfilled' && r.value ? [r.value] : []));
+    expect(started).toHaveLength(1);
+    await core.spaces.settled(started[0]!.id);
+    expect(core.spaces.list().filter((s) => s.title === 'Once only')).toHaveLength(1);
+    expect(core.queue.get(item.id)).toMatchObject({ status: 'started', spaceId: started[0]!.id });
+  });
+
   it('starts the space with the approval level the item carries', async () => {
     core.settings.set({ key: 'spaces.autonomy', value: 'light', scope: { scope: 'project', id: projectId } });
     const full = core.queue.addBrief({ title: 'Run it all', projectId, autonomy: 'full' });

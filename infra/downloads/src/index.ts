@@ -129,7 +129,11 @@ async function file(
   const info = parseFileKey(key);
   if (!info) return text('Not found.', 404);
   const headers = new Headers();
-  headers.set('cache-control', 'public, max-age=31536000, immutable');
+  // Files never change. A DMG sits behind Access, so shared caches must not keep it for others.
+  headers.set(
+    'cache-control',
+    info.kind === 'update' ? 'public, max-age=31536000, immutable' : 'private, max-age=31536000, immutable',
+  );
   headers.set('accept-ranges', 'bytes');
   headers.set('content-disposition', `attachment; filename="${info.name}"`);
 
@@ -150,8 +154,12 @@ async function file(
   if (!obj) return text('Not found.', 404);
   obj.writeHttpMetadata(headers);
   headers.set('etag', obj.httpEtag);
-  // A failed precondition (If-None-Match matched) gives metadata without a body.
-  if (!('body' in obj)) return new Response(null, { status: ranged ? 412 : 304, headers });
+  // A failed precondition gives metadata without a body: an If-None-Match or If-Modified-Since
+  // that matched is "not modified" (with or without a range), an If-Match that failed is 412.
+  if (!('body' in obj)) {
+    const notModified = request.headers.has('if-none-match') || request.headers.has('if-modified-since');
+    return new Response(null, { status: notModified ? 304 : 412, headers });
+  }
   const body = obj as R2ObjectBodyLike;
   const range = ranged ? contentRange(body) : undefined;
   if (range) headers.set('content-range', range.header);

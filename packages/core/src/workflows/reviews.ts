@@ -5,7 +5,15 @@
  */
 import { desc, eq, reviews, type Database, type ReviewFinding, type ReviewRow, type Space } from '@strukt/db';
 import { reviewAddition } from '../settings';
-import { branchState, commitExists, fileChanges, filesBetween, git, linesBetween } from '@strukt/git';
+import {
+  branchState,
+  commitExists,
+  fileChanges,
+  filesBetween,
+  git,
+  linesBetween,
+  type FileChange,
+} from '@strukt/git';
 import { DEFAULT_REVIEW_PROMPT, newId, promptOrDefault, StruktError } from '@strukt/shared';
 import { z } from 'zod';
 import type { AgentRuntime } from '../ai/runtime';
@@ -128,7 +136,9 @@ export function createReviews(deps: ReviewsDeps) {
   /** What the next review of the space needs to be. */
   async function decide(
     space: Space,
-  ): Promise<ReviewDecision & { sha: string; baseSha: string; mergeBase: string }> {
+  ): Promise<
+    ReviewDecision & { sha: string; baseSha: string; mergeBase: string; cwd: string; current: FileChange[] }
+  > {
     const { cwd, state } = await headOf(space);
     const current = await fileChanges(cwd, state.mergeBase, state.head);
     const last = lastDone(space.id);
@@ -150,7 +160,14 @@ export function createReviews(deps: ReviewsDeps) {
         changedLines: await linesBetween(cwd, last.sha, state.head),
       });
     }
-    return { ...decision, sha: state.head, baseSha: state.mergeBase, mergeBase: state.mergeBase };
+    return {
+      ...decision,
+      sha: state.head,
+      baseSha: state.mergeBase,
+      mergeBase: state.mergeBase,
+      cwd,
+      current,
+    };
   }
 
   async function review(spaceId: string, full: boolean): Promise<Review> {
@@ -163,8 +180,7 @@ export function createReviews(deps: ReviewsDeps) {
     const open = list(spaceId).find((r) => r.status === 'running');
     if (open) return open;
     const kind = full || d.kind !== 'focused' ? 'full' : 'focused';
-    const { cwd } = await headOf(space);
-    const files = await fileChanges(cwd, d.mergeBase, d.sha);
+    const { cwd, current: files } = d;
     const reviewFiles = kind === 'full' ? files.map((f) => f.path) : d.files;
     const id = newId('rev');
     db.insert(reviews)

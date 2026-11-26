@@ -1569,6 +1569,8 @@ function createChat(deps: ChatDeps) {
         break;
       }
     }
+    // A stopped turn sends no result for its helpers: they no longer count against the cap.
+    for (const id of toolSeq.keys()) helpers.delete(id);
     if (failure && !ended) call.end({ outcome: 'error', error: failure });
     if (failure && lost(failure) && !signal.aborted) return startOver();
     streaming = '';

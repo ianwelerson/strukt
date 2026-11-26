@@ -1,6 +1,7 @@
 import { spawn as nodeSpawn, type ChildProcess } from 'node:child_process';
 import type { RunControl, RunStatus } from '@strukt/api';
 import type { Logger } from '@strukt/shared';
+import { trackGroup } from './groups';
 
 /** Output lines kept per space (older ones scroll away). */
 export const RUN_LINES_MAX = 2000;
@@ -139,6 +140,7 @@ export function createRunManager(options: { log: Logger; spawn?: typeof nodeSpaw
       run.child = null;
       resolveExit();
     });
+    trackGroup(child);
     options.log.info({ spaceId, pid: child.pid }, 'run command started');
     return status(spaceId);
   }

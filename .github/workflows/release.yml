@@ -30,13 +30,13 @@
 # OFF FOR NOW (ADR 0037): releases are built on the owner's Mac with `pnpm release:local`, which
 # runs this workflow's checks (tooling/scripts/check-make.mjs) and publishes the release itself.
 # A pushed tag no longer starts this workflow. It still runs by hand from Actions › Release. To
-# turn GitHub builds back on, put back the `push: tags: ['v*']` trigger below and the one in
+# turn GitHub builds back on, put back the `push: tags: ['mac-v*']` trigger below and the one in
 # downloads.yml, and remove the Off step in release-start.yml.
 name: Release
 
 on:
   # push:
-  #   tags: ['v*']
+  #   tags: ['mac-v*'] # v* tags are the Orca plugins' releases (ADR 0072)
   workflow_dispatch:
     inputs:
       version:

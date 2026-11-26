@@ -11,7 +11,7 @@ import { readFileSync, statSync } from 'node:fs';
 
 /** Shapes of real secrets: long enough that test fixtures and docs examples don't match. */
 export const PATTERNS = [
-  ['Anthropic API key', /sk-ant-(?:api|admin)\d{2}-[A-Za-z0-9_-]{80,}/],
+  ['Anthropic API key', /sk-ant-(?:api|admin|oat)\d{2}-[A-Za-z0-9_-]{80,}/],
   ['GitHub token', /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b/],
   ['GitHub fine-grained token', /\bgithub_pat_[A-Za-z0-9_]{80,}\b/],
   ['AWS access key', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/],

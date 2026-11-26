@@ -191,15 +191,4 @@ export const WORKBENCH_FROM_TOKENS: Readonly<Record<string, ColorToken>> = {
   'button.foreground': 'on-accent',
 };
 
-/** Non-color tokens, mirrored in tokens.css. */
-export const TYPE_SCALE = {
-  label: 11.5,
-  meta: 12.5,
-  body: 13.5,
-  title: 15,
-  section: 14,
-  display: 26,
-} as const;
 export const SPACE = [4, 6, 8, 10, 12, 16, 20, 24, 28, 32] as const;
-export const RADIUS = { chip: 6, control: 7, menu: 8, card: 12, dialog: 14, pill: 11 } as const;
-export const MOTION = { fast: 0.14, base: 0.18, slow: 0.24, ease: 'cubic-bezier(.2,.8,.2,1)' } as const;

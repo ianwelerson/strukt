@@ -513,8 +513,24 @@ export function createQueueRunner(deps: QueueRunnerDeps) {
   const { db } = deps.database;
   const admit = deps.admit ?? slotAdmission;
   let starting: Promise<unknown> | null = null;
+  /** Items starting right now, claimed before the first await so one item never starts twice. */
+  const claimed = new Set<string>();
 
   async function start(item: QueueItem, stackedOn: string | undefined, manual: boolean): Promise<Space> {
+    if (claimed.has(item.id)) throw new StruktError('CONFLICT', `${item.title} is starting already.`);
+    claimed.add(item.id);
+    try {
+      return await startClaimed(item, stackedOn, manual);
+    } finally {
+      claimed.delete(item.id);
+    }
+  }
+
+  async function startClaimed(
+    item: QueueItem,
+    stackedOn: string | undefined,
+    manual: boolean,
+  ): Promise<Space> {
     const brief = await firstPrompt(item, deps);
     const space = await deps.startSpace(
       {
@@ -614,7 +630,9 @@ export function createQueueRunner(deps: QueueRunnerDeps) {
     ): Promise<QueueStartResult> {
       if (starting || !deps.workOn()) return {};
       if (deps.work.slots().paused) return { heldBy: 'The queue is paused' };
-      const { rows, logic } = queued();
+      const all = queued();
+      const rows = all.rows.filter((r) => !claimed.has(r.id));
+      const logic = all.logic.filter((l) => !claimed.has(l.id));
       if (!rows.length) return {};
       const pick = pickNext(logic, deps.work.refs(), (i) => check(i));
       const row = pick.item && rows.find((r) => r.id === pick.item!.id);

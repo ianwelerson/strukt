@@ -2,7 +2,16 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { branchState, dirtyFiles, fileChanges, git, linesBetween, wasForcePushed } from '../src';
+import { createHash } from 'node:crypto';
+import {
+  branchState,
+  commitMessages,
+  dirtyFiles,
+  fileChanges,
+  git,
+  linesBetween,
+  wasForcePushed,
+} from '../src';
 
 let tmp: string;
 let repo: string;
@@ -89,5 +98,34 @@ describe('branch state', () => {
     expect(after).toEqual(before);
     expect(before[0]).toMatchObject({ path: 'a.ts', lines: 2 });
     expect(await linesBetween(repo, 'main', 'HEAD')).toEqual({ 'a.ts': 2 });
+  });
+
+  it('hashes many files from one diff exactly as diffing each file did', async () => {
+    await run(['checkout', '-q', 'work']);
+    await writeFile(path.join(repo, 'with space.ts'), 'a\nb\n');
+    await writeFile(path.join(repo, 'bin.dat'), Buffer.from([0, 1, 2, 3, 0, 255]));
+    await writeFile(path.join(repo, 'z.md'), '# z\n');
+    await run(['add', '-A']);
+    await run(['commit', '-q', '-m', 'many', '--', '.']);
+    const mb = (await run(['merge-base', 'HEAD', 'main'])).trim();
+    const got = await fileChanges(repo, mb, 'HEAD');
+    const each = await Promise.all(
+      got.map(async (f) => {
+        const patch = await git(['diff', '--no-renames', '--unified=1', mb, 'HEAD', '--', f.path], {
+          cwd: repo,
+        });
+        const body = patch
+          .split('\n')
+          .filter((l) => !/^(diff --git|index |@@)/.test(l))
+          .join('\n');
+        return createHash('sha256').update(body).digest('hex').slice(0, 32);
+      }),
+    );
+    expect(got.map((f) => f.hash)).toEqual(each);
+    expect(got.map((f) => f.path)).toEqual(expect.arrayContaining(['with space.ts', 'bin.dat', 'z.md']));
+    const shas = (await run(['rev-list', '--reverse', `${mb}..HEAD`])).trim().split('\n');
+    expect(await commitMessages(repo, shas)).toEqual(
+      await Promise.all(shas.map(async (s) => (await run(['log', '-1', '--format=%B', s])).trim())),
+    );
   });
 });

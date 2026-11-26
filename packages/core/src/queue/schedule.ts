@@ -79,7 +79,8 @@ export function parseCron(line: string): CronFields {
     dayOfMonth,
     month,
     dayOfWeek,
-    eitherDay: parts[2] !== '*' && parts[4] !== '*',
+    // Standard cron: a day field that starts with * (such as */2) doesn't restrict on its own.
+    eitherDay: !parts[2]!.startsWith('*') && !parts[4]!.startsWith('*'),
   };
 }
 

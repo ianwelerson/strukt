@@ -202,8 +202,6 @@ const CHECKS: Record<ExtMethod, Check> = {
     p.description.length <= MAX_TEXT,
 };
 
-export const EXT_METHODS = Object.keys(CHECKS) as ExtMethod[];
-
 /** Narrows an untrusted message to a request with a known method and exactly its params. */
 export function parseExtRequest(data: unknown): ExtRequest | undefined {
   if (typeof data !== 'object' || data === null) return undefined;

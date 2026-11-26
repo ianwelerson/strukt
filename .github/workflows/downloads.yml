@@ -20,7 +20,7 @@ on:
   workflow_call:
     inputs:
       tag:
-        description: 'The release tag, like v0.9.1-alpha.1'
+        description: 'The Mac release tag, like mac-v0.9.1-alpha.1'
         required: true
         type: string
   # Off for now (ADR 0037): `pnpm release:local` uploads each release itself. Put this back with
@@ -30,7 +30,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'The release tag to send again, like v0.9.1-alpha.1'
+        description: 'The Mac release tag to send again, like mac-v0.9.1-alpha.1'
         required: true
         type: string
 
@@ -45,6 +45,8 @@ concurrency:
 jobs:
   upload:
     name: Upload
+    # Mac releases only: plain vX.Y.Z tags are the Orca plugins' releases (ADR 0072).
+    if: ${{ !startsWith(inputs.tag || github.event.release.tag_name, 'v') || contains(inputs.tag || github.event.release.tag_name, '-') }}
     runs-on: ubuntu-latest
     # The Cloudflare secrets will live in this environment.
     environment: downloads
@@ -65,7 +67,9 @@ jobs:
             echo "::error::$TAG is still a draft. Publish it first."
             exit 1
           fi
-          version="${TAG#v}"
+          # mac-v<version> (ADR 0072), or v<version> for releases tagged before that.
+          version="${TAG#mac-}"
+          version="${version#v}"
           if [ "$(jq -r .isPrerelease <<< "$info")" = true ]; then channel=alpha; else channel=stable; fi
           {
             echo "version=$version"
