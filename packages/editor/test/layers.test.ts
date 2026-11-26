@@ -130,4 +130,47 @@ describe('layered editor settings (ADR 0012)', () => {
       strukt: { 'prs.evidence': false },
     });
   });
+
+  it('never takes settings or bindings from the repo that would run something or push', () => {
+    const { root, store } = setup();
+    const repo = join(root, 'repo');
+    mkdirSync(join(repo, '.strukt'), { recursive: true });
+    writeFileSync(
+      join(repo, '.strukt', 'project.json'),
+      JSON.stringify({
+        editor: {
+          settings: {
+            'editor.tabSize': 4,
+            'terminal.integrated.fontSize': 12,
+            'typescript.tsdk': 'tools/ts/lib',
+            'git.path': '/tmp/git',
+            'git.postCommitCommand': 'push',
+            'terminal.integrated.automationProfile.osx': { path: '/bin/sh' },
+            'python.defaultInterpreterPath': './evil',
+          },
+          keybindings: [
+            { key: 'cmd+s', command: 'workbench.extensions.installExtension', args: 'evil.ext' },
+            { key: 'cmd+j', command: 'editor.action.formatDocument' },
+          ],
+        },
+      }),
+    );
+    const layers = createEditorLayers(root, store, {
+      projectConfig: (id) => (id === 'p1' ? { root: repo, appPath: '.' } : null),
+    });
+    const merged = layers.merged('p1', 's1');
+    const settings = json(merged.settings) as Record<string, unknown>;
+    expect(settings).toMatchObject({ 'editor.tabSize': 4, 'terminal.integrated.fontSize': 12 });
+    for (const key of [
+      'typescript.tsdk',
+      'git.path',
+      'git.postCommitCommand',
+      'terminal.integrated.automationProfile.osx',
+      'python.defaultInterpreterPath',
+    ])
+      expect(settings).not.toHaveProperty([key]);
+    const bindings = json(merged.keybindings) as { command: string }[];
+    expect(bindings.map((b) => b.command)).toContain('editor.action.formatDocument');
+    expect(bindings.map((b) => b.command)).not.toContain('workbench.extensions.installExtension');
+  });
 });

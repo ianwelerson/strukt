@@ -1,6 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { readProjectConfig, writeProjectConfigSection, type ProjectConfigRef } from '@strukt/shared';
+import {
+  readProjectConfig,
+  writeProjectConfigSection,
+  type ProjectConfigRef,
+  isPlainObject,
+} from '@strukt/shared';
 import { parseJsonc, type UserDataStore } from './userData';
 import { THEME_SETTING } from './themeChoice';
 import { isAppOnlySetting, isManagedSetting, USER_FILE_MAX, type UserData, type UserFile } from './workbench';
@@ -49,12 +54,10 @@ export interface LayeredSetting {
 }
 
 const EMPTY = (): EditorLayer => ({ settings: {}, removed: [], keybindings: [] });
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const isBinding = (v: unknown): v is Keybinding =>
-  isObject(v) && typeof v.key === 'string' && typeof v.command === 'string';
+  isPlainObject(v) && typeof v.key === 'string' && typeof v.command === 'string';
 const isEmpty = (l: EditorLayer) =>
   !Object.keys(l.settings).length && !l.removed.length && !l.keybindings.length;
 
@@ -106,9 +109,9 @@ export function diffLayer(
 function parseLayer(text: string): EditorLayer {
   try {
     const v: unknown = JSON.parse(text);
-    if (!isObject(v)) return EMPTY();
+    if (!isPlainObject(v)) return EMPTY();
     return {
-      settings: isObject(v.settings) ? v.settings : {},
+      settings: isPlainObject(v.settings) ? v.settings : {},
       removed: Array.isArray(v.removed) ? v.removed.filter((k): k is string => typeof k === 'string') : [],
       keybindings: Array.isArray(v.keybindings) ? v.keybindings.filter(isBinding) : [],
     };
@@ -141,6 +144,39 @@ export interface EditorLayers {
   drop(level: Exclude<EditorLevel, { scope: 'app' }>): void;
 }
 
+/**
+ * Settings a repo's committed editor layer never sets: the ones Strukt manages (pushes go
+ * through it), and ones that name a program, a shell or a command the editor server would run
+ * outside the sandbox. The repo is content anyone with commit access wrote.
+ */
+const REPO_REFUSED = [
+  // Shells, profiles and their environment for terminals and tasks the server starts.
+  /^terminal\.integrated\.(profiles|automationProfile|defaultProfile|shell|shellArgs|env)\b/,
+  /^(tasks?|npm|extensions|security|remote)\./,
+  /^http\.proxy/,
+  // A program or command by name: git.path, eslint.nodePath, typescript.tsdk,
+  // python.defaultInterpreterPath, *.executable, *.command.
+  /(^|\.)(path|paths|executable|tsdk|shell|shellArgs|command|commands|args|env)$/i,
+  /[a-z](Path|Paths|Executable|Command|Commands|Args)$/,
+];
+/** Commands a repo's keybinding never triggers: installs, terminal input, tasks, pushes. */
+const REPO_REFUSED_COMMANDS =
+  /^(workbench\.extensions\.|workbench\.action\.(terminal\.|tasks\.)|git\.(push|sync|publish)|workbench\.action\.openSettingsJson)/i;
+
+function fromRepo(layer: EditorLayer): EditorLayer {
+  return {
+    ...layer,
+    settings: Object.fromEntries(
+      Object.entries(layer.settings).filter(
+        ([k]) => !isManagedSetting(k) && !REPO_REFUSED.some((r) => r.test(k)),
+      ),
+    ),
+    keybindings: layer.keybindings.filter(
+      (b) => b.args === undefined && !REPO_REFUSED_COMMANDS.test(b.command.replace(/^-/, '')),
+    ),
+  };
+}
+
 export interface EditorLayersOptions {
   /**
    * Where a project's shared config lives in its repo. With it, the project's layer is the
@@ -171,7 +207,7 @@ export function createEditorLayers(
   };
   const read = (level: Exclude<EditorLevel, { scope: 'app' }>): EditorLayer => {
     const repo = repoFolder(level);
-    if (repo) return parseLayer(JSON.stringify(readProjectConfig(repo).editor ?? {}));
+    if (repo) return fromRepo(parseLayer(JSON.stringify(readProjectConfig(repo).editor ?? {})));
     try {
       return parseLayer(readFileSync(fileOf(level), 'utf8'));
     } catch {
@@ -244,7 +280,7 @@ export function createEditorLayers(
 
     saveFromSpace(projectId, spaceId, file, content) {
       const parsed = parseJsonc(content, file === 'settings' ? 'settings.json' : 'keybindings.json');
-      if (file === 'settings' && parsed !== undefined && !isObject(parsed))
+      if (file === 'settings' && parsed !== undefined && !isPlainObject(parsed))
         throw new Error('settings.json must hold an object.');
       if (file === 'keybindings' && parsed !== undefined && !Array.isArray(parsed))
         throw new Error('keybindings.json must hold a list.');

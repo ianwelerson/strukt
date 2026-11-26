@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve, sep } from 'node:path';
 import { parse, type ParseError } from 'jsonc-parser';
+import { isPlainObject } from '@strukt/shared';
 
 /**
  * Reading color themes from extension folders, the way the workbench finds them: each
@@ -58,9 +59,6 @@ const readJsonc = (file: string): unknown => {
   }
 };
 
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
-
 const inside = (root: string, file: string) =>
   file === root || file.startsWith(root.endsWith(sep) ? root : root + sep);
 
@@ -72,13 +70,13 @@ export function readThemeColors(file: string, root: string = dirname(file), dept
   const path = resolve(file);
   if (depth > 5 || !inside(resolve(root), path) || !path.toLowerCase().endsWith('.json')) return {};
   const value = readJsonc(path);
-  if (!isObject(value)) return {};
+  if (!isPlainObject(value)) return {};
   const base =
     typeof value.include === 'string'
       ? readThemeColors(resolve(dirname(path), value.include), root, depth + 1)
       : {};
   const own: ThemeColors = {};
-  if (isObject(value.colors))
+  if (isPlainObject(value.colors))
     for (const [key, color] of Object.entries(value.colors)) {
       const hex = normalizeColor(color);
       if (hex && key.length <= 80) own[key] = hex;
@@ -98,7 +96,7 @@ function localize(value: unknown, nls: Record<string, unknown>): string | undefi
   if (!m) return value;
   const text = nls[m[1]!];
   if (typeof text === 'string') return text;
-  return isObject(text) && typeof text.message === 'string' ? text.message : undefined;
+  return isPlainObject(text) && typeof text.message === 'string' ? text.message : undefined;
 }
 
 /**
@@ -111,14 +109,14 @@ export function themesOfExtension(
   locate: (declared: string) => string = (declared) => resolve(dir, declared),
 ): ThemeContribution[] {
   const manifest = readJsonc(join(dir, 'package.json'));
-  if (!isObject(manifest) || !isObject(manifest.contributes)) return [];
+  if (!isPlainObject(manifest) || !isPlainObject(manifest.contributes)) return [];
   const list = manifest.contributes.themes;
   if (!Array.isArray(list)) return [];
   const nlsValue = readJsonc(join(dir, 'package.nls.json'));
-  const nls = isObject(nlsValue) ? nlsValue : {};
+  const nls = isPlainObject(nlsValue) ? nlsValue : {};
   const out: ThemeContribution[] = [];
   for (const entry of list) {
-    if (!isObject(entry) || typeof entry.path !== 'string') continue;
+    if (!isPlainObject(entry) || typeof entry.path !== 'string') continue;
     const uiTheme = UI_THEMES.has(entry.uiTheme as UiTheme) ? (entry.uiTheme as UiTheme) : 'vs-dark';
     const label = localize(entry.label, nls) ?? basename(entry.path).replace(/\.json$/i, '');
     const id = typeof entry.id === 'string' && entry.id.trim() ? entry.id.trim() : undefined;
@@ -136,7 +134,8 @@ export function installedThemes(extensionsDir: string): ThemeContribution[] {
   if (!Array.isArray(list)) return [];
   const out: ThemeContribution[] = [];
   for (const entry of list) {
-    if (!isObject(entry) || !isObject(entry.identifier) || typeof entry.identifier.id !== 'string') continue;
+    if (!isPlainObject(entry) || !isPlainObject(entry.identifier) || typeof entry.identifier.id !== 'string')
+      continue;
     const folder = typeof entry.relativeLocation === 'string' ? entry.relativeLocation : null;
     if (!folder || folder.includes('/') || folder.includes('..')) continue;
     const dir = join(extensionsDir, folder);

@@ -10,6 +10,7 @@ import {
   type UserFile,
 } from './workbench';
 import type { ThemeRecord } from './themeChoice';
+import { isPlainObject } from '@strukt/shared';
 
 const EMPTY_SETTINGS = '{}\n';
 const EMPTY_KEYBINDINGS = '[]\n';
@@ -30,15 +31,12 @@ export function parseJsonc(text: string, what: string): unknown {
   return value;
 }
 
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
-
 /** Checks a user file's text before it is kept: a settings object or a keybindings list. */
 export function checkUserFile(file: UserFile, text: string): void {
   if (text.length > USER_FILE_MAX) throw new Error(`Your ${file} file is too large.`);
   const value = parseJsonc(text, file === 'settings' ? 'settings.json' : 'keybindings.json');
   if (value === undefined) return;
-  if (file === 'settings' && !isObject(value)) throw new Error('settings.json must hold an object.');
+  if (file === 'settings' && !isPlainObject(value)) throw new Error('settings.json must hold an object.');
   if (file === 'keybindings' && !Array.isArray(value)) throw new Error('keybindings.json must hold a list.');
 }
 
@@ -55,12 +53,12 @@ export function withoutManaged(text: string): string {
     return EMPTY_SETTINGS;
   }
   if (value === undefined) return text;
-  if (!isObject(value)) return EMPTY_SETTINGS;
+  if (!isPlainObject(value)) return EMPTY_SETTINGS;
   const managed = Object.keys(value).filter(isManagedSetting);
   let out = text;
   for (const key of managed) out = applyEdits(out, modify(out, [key], undefined, FORMAT));
   try {
-    if (isObject(parseJsonc(out, 'settings.json'))) return out;
+    if (isPlainObject(parseJsonc(out, 'settings.json'))) return out;
   } catch {
     // Falls through to the plain copy below.
   }
@@ -154,7 +152,7 @@ export function createUserDataStore(editorRoot: string): UserDataStore {
     settings() {
       try {
         const value = parseJsonc(store.read().settings, 'settings.json');
-        return isObject(value) ? value : {};
+        return isPlainObject(value) ? value : {};
       } catch {
         return {};
       }
@@ -172,7 +170,7 @@ export function createUserDataStore(editorRoot: string): UserDataStore {
       } catch {
         throw new Error('Your editor settings.json is not valid JSON, so it was left as it is.');
       }
-      if (value !== undefined && !isObject(value))
+      if (value !== undefined && !isPlainObject(value))
         throw new Error('Your editor settings.json must hold an object, so it was left as it is.');
       save(fileOf('settings'), setSettings(current, values));
     },
