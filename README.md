@@ -21,7 +21,7 @@
 </p>
 
 > [!NOTE]
-> Strukt is an **early alpha**. Strukt for Orca is coming soon, and you can load its plugins from this repo today ([Install](docs/user/orca/install.md)). Strukt for Mac is in development, and developers run it from source ([Development](#development)).
+> Strukt is an **early alpha**. Strukt for Orca is coming soon, and you can install its plugins from the Strukt catalog today ([Install](docs/user/orca/install.md)). Strukt for Mac is in development, and developers run it from source ([Development](#development)).
 
 ## Why
 

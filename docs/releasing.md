@@ -21,7 +21,7 @@ Orca installs a plugin from a repo's files at a tag, and never builds it. So a r
 
 **The release check** (`pnpm release:orca --check-only` for all three): no source maps, nothing minified, a LICENSE, `dist/THIRD_PARTY_NOTICES.md` listing every package the bundles include, the changelog section, `orca plugin validate`, and Orca's limits (2,000 files and 50 MiB per plugin, 10 MiB per panel or editor).
 
-**To install a release before it is listed:** `orca plugin install https://github.com/<owner>/<repo>/tree/orca-strukt-v0.1.0/plugins/orca/strukt`. A private repo needs Git signed in to GitHub on that Mac (`gh auth setup-git`), or an SSH address.
+**The Strukt catalog.** `release/orca` also holds `orca-catalog.json`, a catalog that lists every release. `pnpm release:orca` adds each new one and checks the file with `orca plugin validate`. Anyone installs from it with `orca plugin catalog add <owner>/<repo> --ref release/orca`, then `orca plugin install <publisher>.<id>` ([Install](user/orca/install.md)). A private repo needs Git signed in to GitHub on that Mac (`gh auth setup-git`). The catalog entry `release-entry` prints is also what Orca's own listing takes.
 
 ## Strukt for Mac
 

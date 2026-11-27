@@ -39,11 +39,38 @@ export const orcaReleaseTitle = (name, version) => `${name} plugin for Orca ${ve
 /** Below 1.0.0, or with a suffix (0.9.1-alpha.1): a GitHub pre-release. */
 export const isPrerelease = (version) => version.includes('-') || Number(version.split('.')[0]) < 1;
 
-/** An Orca plugin release's notes: its changelog section, then how to install it from GitHub. */
-export function orcaReleaseNotes(changelog, version, installUrl) {
+/** The branch that holds the plugins' built files and their catalog, `orca-catalog.json` (ADR 0072). */
+export const ORCA_CATALOG_REF = 'release/orca';
+
+/**
+ * An Orca plugin release's notes: its changelog section, then how to install it from the Strukt
+ * catalog on release/orca. `repo` is `owner/name`, `pluginKey` the plugin's `publisher.id`.
+ */
+export function orcaReleaseNotes(changelog, version, { repo, pluginKey }) {
   const notes = section(changelog, version);
   if (notes === null) throw new Error(`CHANGELOG.md has no "## ${version}" section.`);
-  return `${notes}\n\n### Install\n\nInstall this release from GitHub:\n\n\`\`\`\norca plugin install ${installUrl}\n\`\`\`\n`;
+  const commands = [
+    `orca plugin catalog add ${repo} --ref ${ORCA_CATALOG_REF}`,
+    `orca plugin install ${pluginKey}`,
+  ];
+  return `${notes}\n\n### Install\n\nAdd the Strukt catalog to Orca once, then install the plugin by name:\n\n\`\`\`\n${commands.join('\n')}\n\`\`\`\n`;
+}
+
+/**
+ * The catalog with one more plugin release: newest first in its plugin's `releases`, and the plugin
+ * added when the catalog doesn't list it yet. A version already listed is replaced. Returns a copy.
+ */
+export function withCatalogRelease(catalog, { id, source, description, entry }) {
+  const next = structuredClone(catalog ?? { catalogVersion: 2, plugins: [] });
+  let plugin = next.plugins.find((p) => p.id === id);
+  if (!plugin) {
+    plugin = { id, source, description, releases: [] };
+    next.plugins.push(plugin);
+  }
+  plugin.source = source;
+  plugin.description = description;
+  plugin.releases = [entry, ...plugin.releases.filter((r) => r.version !== entry.version)];
+  return next;
 }
 
 /** `0.9.1-alpha.1` from `mac-v0.9.1-alpha.1`, `v0.9.1-alpha.1` or `0.9.1-alpha.1`; null for anything else. */

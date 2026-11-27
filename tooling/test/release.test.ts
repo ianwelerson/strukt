@@ -9,6 +9,7 @@ import {
   notesHeading,
   orcaReleaseNotes,
   orcaReleaseTitle,
+  withCatalogRelease,
   orcaTag,
   parseVersion,
   releaseNotes,
@@ -117,12 +118,53 @@ describe('Orca plugin releases', () => {
   });
 
   it('writes the notes from the version’s section, then how to install it', () => {
-    const url = 'https://github.com/o/r/tree/orca-strukt-v0.1.0/plugins/orca/strukt';
-    const notes = orcaReleaseNotes(PLUGIN_CHANGELOG, '0.1.0', url);
+    const where = { repo: 'o/r', pluginKey: 'o.strukt' };
+    const notes = orcaReleaseNotes(PLUGIN_CHANGELOG, '0.1.0', where);
     expect(notes.startsWith('The first release.')).toBe(true);
     expect(notes).not.toContain('New.');
-    expect(notes).toContain(`orca plugin install ${url}`);
-    expect(() => orcaReleaseNotes(PLUGIN_CHANGELOG, '0.3.0', url)).toThrow('## 0.3.0');
+    expect(notes).toContain('orca plugin catalog add o/r --ref release/orca\norca plugin install o.strukt');
+    expect(() => orcaReleaseNotes(PLUGIN_CHANGELOG, '0.3.0', where)).toThrow('## 0.3.0');
+  });
+
+  it('adds a release to the catalog, newest first, and adds a plugin it doesn’t list', () => {
+    const source = {
+      kind: 'git',
+      url: 'https://github.com/o/r.git',
+      ref: 'release/orca',
+      path: 'plugins/orca/strukt',
+    };
+    const one = withCatalogRelease(undefined, {
+      id: 'o.strukt',
+      source,
+      description: 'd',
+      entry: { version: '0.1.0' },
+    });
+    expect(one.catalogVersion).toBe(2);
+    const two = withCatalogRelease(one, {
+      id: 'o.strukt',
+      source,
+      description: 'd2',
+      entry: { version: '0.2.0' },
+    });
+    expect(two.plugins).toHaveLength(1);
+    expect(two.plugins[0].releases.map((r: { version: string }) => r.version)).toEqual(['0.2.0', '0.1.0']);
+    expect(two.plugins[0].description).toBe('d2');
+    const again = withCatalogRelease(two, {
+      id: 'o.strukt',
+      source,
+      description: 'd2',
+      entry: { version: '0.2.0', commit: 'b' },
+    });
+    expect(again.plugins[0].releases).toHaveLength(2);
+    expect(again.plugins[0].releases[0].commit).toBe('b');
+    const other = withCatalogRelease(two, {
+      id: 'o.editor',
+      source,
+      description: 'e',
+      entry: { version: '0.1.0' },
+    });
+    expect(other.plugins.map((p: { id: string }) => p.id)).toEqual(['o.strukt', 'o.editor']);
+    expect(one.plugins[0].releases).toHaveLength(1);
   });
 });
 
