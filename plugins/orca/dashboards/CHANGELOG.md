@@ -2,6 +2,12 @@
 
 What changed in each version of Strukt Dashboards for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
+## 0.1.2
+
+- **Build with AI shows the dashboard itself.** The plan draws on rows sampled just now. Remove a chart with its ✕, add more from **More charts**, the survey's other views of your data, best first, each drawn on its own rows.
+- **Other data** lists what the survey found with no chart yet, with its fields. Pick some and **Ask for charts of these** sends one request to the agent.
+- **Details** holds what happened, the plan's calls and how often they run. Ask for changes opens from the header.
+
 ## 0.1.1
 
 - **New dashboard** shows a connection as soon as you add it, and says it was added when the project had none.

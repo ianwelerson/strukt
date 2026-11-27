@@ -30832,6 +30832,11 @@ function sortRows(rows, sort) {
   }).map((x) => x.row);
 }
 __name(sortRows, "sortRows");
+function sourcesOf(data) {
+  const ids = [data.source, ...(data.merge ?? []).map((m) => m.source), data.join?.source];
+  return [...new Set(ids.filter((s) => s !== void 0))];
+}
+__name(sourcesOf, "sourcesOf");
 function transform2(data, sources) {
   let rows = startRows(data, sources);
   if (data.join) rows = joinRows(rows, data.join, sources);
@@ -39310,6 +39315,140 @@ function changeWords(p) {
 }
 __name(changeWords, "changeWords");
 var shq = /* @__PURE__ */ __name((s) => `'${s.replace(/'/g, `'\\''`)}'`, "shq");
+var callKey = /* @__PURE__ */ __name((s) => JSON.stringify([s.server, s.tool ?? s.resource ?? "", s.args ?? {}]), "callKey");
+function widgetCalls(spec) {
+  return spec.widgets.map((w) => {
+    const data = w.data;
+    const ids = data ? sourcesOf(data) : [];
+    return new Set(ids.flatMap((id) => spec.sources[id] ? [callKey(spec.sources[id])] : []));
+  });
+}
+__name(widgetCalls, "widgetCalls");
+function picksFor(survey, spec) {
+  if (!survey) return [];
+  const used = widgetCalls(spec);
+  const inPlan = new Set(used.flatMap((u) => [...u]));
+  const bySource = /* @__PURE__ */ new Map();
+  const out = [];
+  for (const server of survey.servers)
+    for (const g of server.groups)
+      for (const t of g.tools) {
+        if (!t.sourceId || !t.source) continue;
+        bySource.set(t.sourceId, t.source);
+        if (t.view && !inPlan.has(callKey(t.source)))
+          out.push({
+            id: `v-${t.sourceId}`,
+            label: t.view.label,
+            why: t.view.why,
+            kind: "view",
+            sources: { [t.sourceId]: t.source },
+            widget: t.view.widget
+          });
+      }
+  survey.comparisons.forEach((c, i) => {
+    const sources = c.sources.flatMap((id) => bySource.has(id) ? [[id, bySource.get(id)]] : []);
+    if (sources.length !== c.sources.length) return;
+    const keys = new Set(sources.map(([, s]) => callKey(s)));
+    if (used.some((u) => u.size === keys.size && [...keys].every((k) => u.has(k)))) return;
+    out.push({
+      id: `c-${i}`,
+      label: c.title,
+      why: c.why,
+      kind: "comparison",
+      sources: Object.fromEntries(sources),
+      widget: c.widget
+    });
+  });
+  return out;
+}
+__name(picksFor, "picksFor");
+function otherDataFor(survey, spec, picks) {
+  if (!survey) return [];
+  const shown = /* @__PURE__ */ new Set([
+    ...Object.values(spec.sources).map((s) => `${s.server}:${s.tool ?? s.resource ?? ""}`),
+    ...picks.flatMap((p) => Object.values(p.sources).map((s) => `${s.server}:${s.tool ?? s.resource ?? ""}`))
+  ]);
+  const out = [];
+  for (const server of survey.servers)
+    for (const g of server.groups)
+      for (const t of g.tools) {
+        const key = `${server.server}:${t.tool}`;
+        if (shown.has(key) || t.use === "skip" || t.use === "reference") continue;
+        if (t.view && t.use === "sample") continue;
+        out.push({
+          key,
+          server: server.server,
+          tool: t.tool,
+          topic: g.topic,
+          description: t.description?.slice(0, 160) ?? null,
+          fields: (t.fields ?? []).map((f) => f.path).slice(0, 8),
+          needs: t.needs ?? []
+        });
+      }
+  return out;
+}
+__name(otherDataFor, "otherDataFor");
+function freeId(taken, label2) {
+  const base = label2.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "widget";
+  let id = base;
+  for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+  taken.add(id);
+  return id;
+}
+__name(freeId, "freeId");
+function editSpec(spec, remove, add) {
+  const next = structuredClone(spec);
+  next.widgets = next.widgets.filter((w) => !remove.includes(w.id));
+  const widgetIds = new Set(next.widgets.map((w) => w.id));
+  const sourceIds = new Set(Object.keys(next.sources));
+  let y = next.widgets.reduce((m, w) => Math.max(m, w.y + w.h), 0);
+  let x = 0;
+  let rowH = 0;
+  for (const p of add) {
+    const rename = /* @__PURE__ */ new Map();
+    for (const [id, src] of Object.entries(p.sources)) {
+      const same2 = Object.entries(next.sources).find(([, s]) => callKey(s) === callKey(src));
+      if (same2) rename.set(id, same2[0]);
+      else {
+        const nid = sourceIds.has(id) ? freeId(sourceIds, id) : (sourceIds.add(id), id);
+        next.sources[nid] = src;
+        rename.set(id, nid);
+      }
+    }
+    const widget = JSON.parse(
+      JSON.stringify(p.widget).replace(
+        /"(source)":"([^"]+)"/g,
+        (m, k, v) => rename.has(v) ? `"${k}":"${rename.get(v)}"` : m
+      )
+    );
+    const w = Math.min(12, Math.max(1, widget.w ?? 4));
+    const h = Math.max(1, widget.h ?? 3);
+    if (x + w > 12) {
+      y += rowH;
+      x = 0;
+      rowH = 0;
+    }
+    next.widgets.push({
+      ...widget,
+      id: freeId(widgetIds, p.label),
+      x,
+      y,
+      w,
+      h
+    });
+    x += w;
+    rowH = Math.max(rowH, h);
+  }
+  const read = new Set(
+    next.widgets.flatMap((w) => {
+      const data = w.data;
+      return data ? sourcesOf(data) : [];
+    })
+  );
+  for (const id of Object.keys(next.sources)) if (!read.has(id)) delete next.sources[id];
+  return next;
+}
+__name(editSpec, "editSpec");
 var KEEP_BUILT_MS = 24 * 60 * 6e4;
 function createAi(deps) {
   const { orca, log, changed } = deps;
@@ -39330,6 +39469,52 @@ function createAi(deps) {
     description: t.description,
     inputSchema: external_exports.toJSONSchema(t.input)
   }));
+  function extras(s) {
+    if (s.plan?.kind !== "new" || s.status !== "plan") return { picks: [], otherData: [] };
+    const spec = s.plan.preview.spec;
+    const picks = picksFor(s.survey, spec);
+    return {
+      picks: picks.map((p) => {
+        const rows = s.pickRows?.[p.id];
+        return {
+          id: p.id,
+          label: p.label,
+          why: p.why,
+          kind: p.kind,
+          widget: { ...p.widget, id: p.id, x: 0, y: 0 },
+          result: rows?.result ?? null,
+          ...rows?.error ? { error: rows.error } : {}
+        };
+      }),
+      otherData: otherDataFor(s.survey, spec, picks)
+    };
+  }
+  __name(extras, "extras");
+  const pickSpec = /* @__PURE__ */ __name((s, p) => ({
+    version: 1,
+    id: `strukt-pick-${s.id.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    title: p.label,
+    sources: p.sources,
+    widgets: [
+      { ...p.widget, id: p.id, x: 0, y: 0, w: p.widget.w ?? 4, h: p.widget.h ?? 3 }
+    ]
+  }), "pickSpec");
+  async function fillPicks(s) {
+    if (s.plan?.kind !== "new") return;
+    for (const p of picksFor(s.survey, s.plan.preview.spec)) {
+      if (s.status !== "plan") return;
+      if (s.pickRows?.[p.id]) continue;
+      let row;
+      try {
+        const preview = await builder.preview({ projectId: s.projectId, spec: pickSpec(s, p) });
+        row = { result: preview.results[p.id] ?? null };
+      } catch (e) {
+        row = { result: null, error: e.message.slice(0, 200) };
+      }
+      set2(s, { pickRows: { ...s.pickRows, [p.id]: row } });
+    }
+  }
+  __name(fillPicks, "fillPicks");
   const view = /* @__PURE__ */ __name((s) => ({
     id: s.id,
     projectId: s.projectId,
@@ -39345,6 +39530,7 @@ function createAi(deps) {
     removes: s.removes ?? null,
     history: s.history,
     plan: s.plan ? { kind: s.plan.kind, preview: s.plan.preview } : null,
+    ...extras(s),
     built: s.built ? {
       dashboardId: s.built.dashboardId,
       title: s.built.title,
@@ -39429,8 +39615,11 @@ function createAi(deps) {
         } : { lastPlan: null, note: "Nothing yet: this is a new dashboard." };
       case "dashboardBuilder_catalog":
         return builder.catalog();
-      case "dashboardBuilder_survey":
-        return builder.survey(input2);
+      case "dashboardBuilder_survey": {
+        const survey = await builder.survey(input2);
+        set2(s, { survey });
+        return survey;
+      }
       case "dashboardBuilder_sample":
         return builder.sample(input2);
       case "dashboardBuilder_preview":
@@ -39466,6 +39655,7 @@ function createAi(deps) {
           plan: isNew ? { kind: "new", preview, input: input2 } : { kind: "change", preview, input: input2 }
         });
         void deps.openSession(s.projectId, s.id).catch(() => void 0);
+        if (isNew) void fillPicks(s);
         const answer = await new Promise(
           (resolve) => {
             const t = setTimeout(
@@ -39488,7 +39678,8 @@ function createAi(deps) {
           };
         }
         if (answer.decision === "build") {
-          const built = isNew ? await builder.build(input2) : await builder.change(input2);
+          const current = s.plan?.input ?? input2;
+          const built = isNew ? await builder.build(current) : await builder.change(current);
           s.removes = null;
           s.history.push({ at: Date.now(), who: "done", text: `Built and saved in .strukt/${built.path}.` });
           set2(s, { status: "built", built, plan: null, builtAt: Date.now() });
@@ -39677,6 +39868,35 @@ function createAi(deps) {
       return [...sessions.values()].filter(
         (s) => s.status !== "closed" && !(s.status === "built" && Date.now() - (s.builtAt ?? 0) > 10 * 6e4)
       ).map(view);
+    },
+    /**
+     * Your picks on a new dashboard's plan, without the agent: the charts you removed go, the ones
+     * you added come in, and Strukt checks and samples the result like any plan. It becomes the
+     * plan Build it saves, and the one the agent starts from if you ask it for more.
+     */
+    async edit(id, remove, add) {
+      const s = sessions.get(id);
+      if (!s || s.status !== "plan" || s.plan?.kind !== "new")
+        return { ok: false, message: "There is no plan to change here." };
+      const spec = s.plan.preview.spec;
+      const picks = picksFor(s.survey, spec).filter((p) => add.includes(p.id));
+      const next = editSpec(spec, remove, picks);
+      if (!next.widgets.length)
+        return { ok: false, message: "Keep at least one chart, or cancel the build." };
+      try {
+        const input2 = { projectId: s.projectId, spec: next };
+        const preview = await builder.preview(input2);
+        const words3 = [
+          ...spec.widgets.filter((w) => remove.includes(w.id)).map((w) => `removed ${w.title ?? w.id}`),
+          ...picks.map((p) => `added ${p.label}`)
+        ];
+        s.lastSpec = preview.spec;
+        if (words3.length) s.history.push({ at: Date.now(), who: "you", text: `You ${words3.join(", ")}.` });
+        set2(s, { plan: { kind: "new", preview, input: input2 } });
+        return { ok: true, message: null };
+      } catch (e) {
+        return { ok: false, message: e.message };
+      }
     },
     async decide(id, decision, note) {
       const s = sessions.get(id);
@@ -40766,6 +40986,7 @@ async function activate(orca) {
     await ai.decide(sessionId, decision, note);
     return { ok: true };
   });
+  orca.panels.handle("ai.edit", async ({ sessionId, remove, add }) => ai.edit(sessionId, remove, add));
   const timer = setInterval(() => {
     void (async () => {
       const ps = await projects().catch(() => []);

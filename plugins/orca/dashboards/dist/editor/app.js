@@ -51225,8 +51225,13 @@ var DOING = {
 function AiBuild({ sessionId }) {
   const [s, setS] = (0, import_react27.useState)(void 0);
   const [note, setNote] = (0, import_react27.useState)("");
-  const [changing, setChanging] = (0, import_react27.useState)(false);
+  const [asking, setAsking] = (0, import_react27.useState)(false);
+  const [details, setDetails] = (0, import_react27.useState)(false);
   const [confirmCancel, setConfirmCancel] = (0, import_react27.useState)(false);
+  const [busy, setBusy] = (0, import_react27.useState)(false);
+  const [editError, setEditError] = (0, import_react27.useState)(null);
+  const [chosen, setChosen] = (0, import_react27.useState)(/* @__PURE__ */ new Set());
+  const [allPicks, setAllPicks] = (0, import_react27.useState)(false);
   const [now, setNow] = (0, import_react27.useState)(Date.now());
   (0, import_react27.useEffect)(() => {
     const load = () => void orca3.plugin.request("ai.get", { sessionId }).then((r2) => setS(r2.session));
@@ -51240,16 +51245,24 @@ function AiBuild({ sessionId }) {
   }, [sessionId]);
   (0, import_react27.useEffect)(() => {
     window.scrollTo({ top: 0 });
+    setChosen(/* @__PURE__ */ new Set());
   }, [s?.status]);
-  const decide = async (decision) => {
+  const decide = async (decision, text) => {
     await orca3.plugin.request("ai.decide", {
       sessionId,
       decision,
-      ...decision === "change" ? { note: note.trim() } : {}
+      ...decision === "change" ? { note: (text ?? note).trim() } : {}
     });
     setConfirmCancel(false);
-    setChanging(false);
+    setAsking(false);
     setNote("");
+  };
+  const edit = async (remove, add) => {
+    setBusy(true);
+    setEditError(null);
+    const r2 = await orca3.plugin.request("ai.edit", { sessionId, remove, add }).catch((e) => ({ ok: false, message: e.message }));
+    setBusy(false);
+    if (!r2.ok) setEditError(r2.message);
   };
   if (s === void 0)
     return /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "frame", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "muted", children: "Loading" }) });
@@ -51262,10 +51275,23 @@ function AiBuild({ sessionId }) {
   const agentName = s.agent === "codex" ? "Codex" : "Claude Code";
   const title = plan ? plan.preview.spec.title : s.built ? s.built.title : s.dashboardId ? `Change ${s.dashboardId}` : "New dashboard";
   const live = s.status === "starting" || s.status === "working" || s.status === "plan";
+  const working = s.status === "starting" || s.status === "working";
   const stepAt = stepOf(s);
-  const status = s.status === "starting" ? `Starting ${agentName}` : s.status === "working" ? DOING[s.lastTool ?? ""] ?? "Working out what to build" : s.status === "plan" ? "The plan waits for you" : s.status === "built" ? "Built" : "Closed";
+  const doing = s.status === "starting" ? `Starting ${agentName}` : DOING[s.lastTool ?? ""] ?? "Working out what to build";
+  const status = s.status === "plan" ? "Ready for you" : s.status === "built" ? "Built" : s.status === "closed" ? "Closed" : doing;
   const showTerminal = () => void orca3.plugin.request("ai.focus", { sessionId });
   const slow = s.status === "starting" && !s.lastTool && now - s.startedAt > 2e4;
+  const isNew = plan?.kind === "new";
+  const picks = allPicks ? s.picks : s.picks.slice(0, 6);
+  const askForData = () => {
+    const items = s.otherData.filter((d) => chosen.has(d.key));
+    if (!items.length) return;
+    const list = items.map((d) => `${d.server} ${d.tool}${d.fields.length ? ` (fields ${d.fields.join(", ")})` : ""}`).join("; ");
+    void decide(
+      "change",
+      `Keep the current plan as it is (read dashboardBuilder_current) and add a chart for each of these: ${list}.`
+    );
+  };
   return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "frame", children: [
     /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("header", { className: "dhead", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "dhead-row", children: [
       /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "head-text titled", children: [
@@ -51275,128 +51301,228 @@ function AiBuild({ sessionId }) {
           /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "dash-meta", children: [s.projectName, `built with AI by ${agentName}`, status].join(", ") })
         ] })
       ] }),
-      live ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "head-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost", onClick: () => setConfirmCancel(true), children: "Cancel" }),
-        plan && s.status === "plan" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn primary", onClick: () => void decide("build"), children: plan.kind === "change" ? "Apply the change" : "Build it" }) : null
-      ] }) : s.status === "built" && s.built ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "head-actions", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
-        "button",
-        {
-          className: "dash-btn primary",
-          onClick: () => void orca3.plugin.request("dash.open", { projectId: s.projectId, file: s.built.path }),
-          children: "Open the dashboard"
-        }
-      ) }) : null
-    ] }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-layout", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-main", children: [
-        live ? s.needsYou ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-term needs", role: "status", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "ai-term-dot", "aria-hidden": "true" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-term-text", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: `${agentName} is waiting for your answer` }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: "The first time, Claude asks you to accept the permissions mode Orca starts it in. Answer it in its terminal and the build carries on." })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn primary", onClick: showTerminal, children: "Answer in terminal" })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-term", role: "status", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "ai-term-dot calm", "aria-hidden": "true" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-term-text", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: slow ? `${agentName} hasn\u2019t started on the dashboard yet` : `${agentName} works in its terminal` }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: slow ? "It may be asking you something in its terminal." : "Check it if the build seems stuck: it may be asking you something there." })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: slow ? "dash-btn primary" : "dash-btn", onClick: showTerminal, children: "Open terminal" })
-        ] }) : null,
-        s.status === "starting" || s.status === "working" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-skel", "aria-label": "The dashboard is being built", role: "img", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "ai-skel-caption", children: `${status}\u2026` }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-skel-row", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel tile" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel tile" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel tile" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel tile" })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-skel-row", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel chart" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel side" })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel table" })
-        ] }) : null,
-        plan ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
-          s.removes?.items.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("section", { className: "card ai-removes", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "card-head", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { children: "Removes" }),
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted", children: `You asked: \u201C${s.removes.asked}\u201D` })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("ul", { children: s.removes.items.map((x) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("li", { children: x }, x)) })
-          ] }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "muted ai-kept", children: plan.kind === "change" ? "Everything you didn\u2019t ask to change stays as it is." : s.history.filter((h) => h.who === "plan").length > 1 ? "Everything of the last plan you didn\u2019t ask to change is kept." : null }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("section", { className: "card ai-plan", children: plan.kind === "change" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(DashboardChangeBody, { preview: plan.preview }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(DashboardPlanBody, { preview: plan.preview }) })
-        ] }) : null,
-        s.status === "built" && s.built ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "empty big", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { children: `Built ${s.built.title}` }),
-          `Saved in ${s.built.path} and open in its own tab. ${s.built.approved === 1 ? "1 call refreshes on its own." : `${s.built.approved} calls refresh on their own.`}${s.built.waiting ? ` ${s.built.waiting} wait for you to allow them on the dashboard.` : ""} Commit the file to share it.`
-        ] }) : null,
-        s.status === "closed" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "empty big", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { children: "Closed" }),
-          s.note ? `${s.note} Nothing was saved. Start another from the Dashboards panel.` : "Nothing was saved. Start another from the Dashboards panel."
-        ] }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("aside", { className: "ai-rail", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("section", { className: "card ai-steps", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { children: "Progress" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("ol", { children: STEPS.map((label, i) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
-            "li",
-            {
-              className: i < stepAt || s.status === "built" ? "done" : i === stepAt && s.status === "plan" ? "ready" : i === stepAt && live ? "on" : "",
-              children: [
-                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "ai-step-mark", "aria-hidden": "true" }),
-                label
-              ]
-            },
-            label
-          )) })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("section", { className: "card ai-convo", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { children: "Conversation" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("ol", { className: "ai-timeline", children: s.history.map((h, i) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("li", { className: h.who, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "ai-who", children: h.who === "you" ? i === 0 ? "You asked for" : "You asked to change" : h.who === "plan" ? "Plan" : h.text.startsWith("You cancelled") ? "Cancelled" : "Done" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "ai-what", children: h.text })
-          ] }, i)) }),
-          s.status === "plan" && plan ? changing ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-ask", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("label", { className: "ai-label", htmlFor: "ai-note", children: "Ask for changes" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
-              "textarea",
-              {
-                id: "ai-note",
-                rows: 3,
-                value: note,
-                placeholder: "Show failures as a line per day, and drop the table",
-                onChange: (e) => setNote(e.target.value)
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted ai-hint", children: `It goes to ${agentName}, which comes back with a new plan here. Nothing is saved until you build it.` }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-actions", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost", onClick: () => setChanging(false), children: "Cancel" }),
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
-                "button",
-                {
-                  className: "dash-btn primary",
-                  disabled: !note.trim(),
-                  onClick: () => void decide("change"),
-                  children: "Send"
-                }
-              )
-            ] })
-          ] }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "head-actions", children: [
+        s.history.length > 1 || plan ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost", onClick: () => setDetails(true), children: "Details" }) : null,
+        live ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+          plan && s.status === "plan" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
             "button",
             {
-              className: "dash-btn ai-ask-open",
+              className: "dash-btn",
               onClick: () => {
-                setChanging(true);
+                setAsking(true);
                 setTimeout(() => document.getElementById("ai-note")?.focus(), 0);
               },
               children: "Ask for changes"
             }
-          ) : null
-        ] })
+          ) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost", onClick: () => setConfirmCancel(true), children: "Cancel" }),
+          plan && s.status === "plan" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn primary", disabled: busy, onClick: () => void decide("build"), children: plan.kind === "change" ? "Apply the change" : "Build it" }) : null
+        ] }) : s.status === "built" && s.built ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+          "button",
+          {
+            className: "dash-btn primary",
+            onClick: () => void orca3.plugin.request("dash.open", { projectId: s.projectId, file: s.built.path }),
+            children: "Open the dashboard"
+          }
+        ) : null
       ] })
+    ] }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-page", children: [
+      working || s.needsYou ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: s.needsYou || slow ? "ai-term needs" : "ai-term", role: "status", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: s.needsYou || slow ? "ai-term-dot" : "ai-term-dot calm", "aria-hidden": "true" }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-term-text", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: s.needsYou ? `${agentName} is waiting for your answer` : slow ? `${agentName} hasn\u2019t started on the dashboard yet` : `${doing}\u2026` }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: s.needsYou ? "The first time, Claude asks you to accept the permissions mode Orca starts it in. Answer it in its terminal and the build carries on." : slow ? "It may be asking you something in its terminal." : `Step ${Math.min(stepAt + 1, STEPS.length)} of ${STEPS.length}. ${agentName} works in its terminal.` })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: s.needsYou || slow ? "dash-btn primary" : "dash-btn", onClick: showTerminal, children: s.needsYou ? "Answer in terminal" : "Open terminal" })
+      ] }) : null,
+      working ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-skel", "aria-label": "The dashboard is being built", role: "img", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-skel-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel tile" }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel tile" }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel tile" }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel tile" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-skel-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel chart" }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel side" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel table" })
+      ] }) : null,
+      plan && isNew ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("section", { className: "ai-section", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-sec-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h2", { children: "Your dashboard" }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted", children: busy ? "Checking it against sampled rows\u2026" : `${plan.preview.spec.widgets.length} ${plan.preview.spec.widgets.length === 1 ? "chart" : "charts"}, drawn on rows sampled just now. Remove what you don\u2019t need.` })
+          ] }),
+          editError ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "ai-error", children: editError }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: busy ? "card ai-dash busy" : "card ai-dash", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+            DashboardGrid,
+            {
+              widgets: plan.preview.spec.widgets,
+              results: plan.preview.results,
+              now: plan.preview.sampledAt,
+              aside: (w) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+                "button",
+                {
+                  className: "ai-x",
+                  disabled: busy,
+                  "aria-label": `Remove ${w.title ?? w.id}`,
+                  title: "Remove",
+                  onClick: () => void edit([w.id], []),
+                  children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(X, { size: 14, "aria-hidden": true })
+                }
+              )
+            }
+          ) })
+        ] }),
+        s.picks.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("section", { className: "ai-section", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-sec-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h2", { children: "More charts" }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted", children: `What ${agentName} found in your connections, best first.` })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "ai-picks", children: picks.map((p) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("article", { className: "card ai-pick", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-pick-head", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-pick-text", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: p.label }),
+                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted", children: p.why })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
+                "button",
+                {
+                  className: "dash-btn",
+                  disabled: busy || !!p.error,
+                  onClick: () => void edit([], [p.id]),
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Plus, { size: 14, "aria-hidden": true }),
+                    "Add"
+                  ]
+                }
+              )
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "ai-pick-body", children: p.result ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+              DashboardWidgetView,
+              {
+                widget: p.widget,
+                result: p.result,
+                now: plan.preview.sampledAt
+              }
+            ) : p.error ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "muted", children: p.error }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel chart", "aria-label": "Sampling its rows" }) })
+          ] }, p.id)) }),
+          s.picks.length > 6 ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost ai-more", onClick: () => setAllPicks(!allPicks), children: allPicks ? "Show fewer" : `Show ${s.picks.length - 6} more` }) : null
+        ] }) : null,
+        s.otherData.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("section", { className: "ai-section", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-sec-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h2", { children: "Other data" }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted", children: `Data with no chart yet. Pick what you want to see, and ${agentName} adds charts for it.` })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "card ai-data", children: [
+            s.otherData.map((d) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("label", { className: "ai-data-row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+                "input",
+                {
+                  type: "checkbox",
+                  checked: chosen.has(d.key),
+                  onChange: (e) => {
+                    const next = new Set(chosen);
+                    if (e.target.checked) next.add(d.key);
+                    else next.delete(d.key);
+                    setChosen(next);
+                  }
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: "ai-data-text", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: d.tool }),
+                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted", children: [d.server, d.topic, d.needs.length ? `needs ${d.needs.join(", ")}` : null].filter(Boolean).join(", ") }),
+                d.fields.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "ai-fields-line", children: d.fields.map((f) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("code", { children: f }, f)) }) : null
+              ] })
+            ] }, d.key)),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "ai-data-foot", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn primary", disabled: !chosen.size || busy, onClick: askForData, children: chosen.size ? `Ask for charts of ${chosen.size === 1 ? "this" : `these ${chosen.size}`}` : "Ask for charts of these" }) })
+          ] })
+        ] }) : null
+      ] }) : null,
+      plan && !isNew ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+        s.removes?.items.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("section", { className: "card ai-removes", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "card-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { children: "Removes" }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted", children: `You asked: \u201C${s.removes.asked}\u201D` })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("ul", { children: s.removes.items.map((x) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("li", { children: x }, x)) })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "muted ai-kept", children: "Everything you didn\u2019t ask to change stays as it is." }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("section", { className: "card ai-plan", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(DashboardChangeBody, { preview: plan.preview }) })
+      ] }) : null,
+      s.status === "built" && s.built ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "empty big", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { children: `Built ${s.built.title}` }),
+        `Saved in ${s.built.path} and open in its own tab. ${s.built.approved === 1 ? "1 call refreshes on its own." : `${s.built.approved} calls refresh on their own.`}${s.built.waiting ? ` ${s.built.waiting} wait for you to allow them on the dashboard.` : ""} Commit the file to share it.`
+      ] }) : null,
+      s.status === "closed" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "empty big", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { children: "Closed" }),
+        s.note ? `${s.note} Nothing was saved. Start another from the Dashboards panel.` : "Nothing was saved. Start another from the Dashboards panel."
+      ] }) : null
     ] }),
+    asking ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "ai-modal-back", role: "presentation", onClick: () => setAsking(false), children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
+      "div",
+      {
+        className: "ai-modal card",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-labelledby": "ai-ask-title",
+        onClick: (e) => e.stopPropagation(),
+        onKeyDown: (e) => e.key === "Escape" && setAsking(false),
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { id: "ai-ask-title", children: "Ask for changes" }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+            "textarea",
+            {
+              id: "ai-note",
+              rows: 4,
+              value: note,
+              placeholder: "Show failures as a line per day, and drop the table",
+              onChange: (e) => setNote(e.target.value)
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "muted", children: `It goes to ${agentName}, which comes back with a new plan here. Nothing is saved until you build it.` }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost", onClick: () => setAsking(false), children: "Cancel" }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+              "button",
+              {
+                className: "dash-btn primary",
+                disabled: !note.trim(),
+                onClick: () => void decide("change"),
+                children: "Send"
+              }
+            )
+          ] })
+        ]
+      }
+    ) }) : null,
+    details ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "ai-modal-back", role: "presentation", onClick: () => setDetails(false), children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
+      "div",
+      {
+        className: "ai-modal card wide",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-labelledby": "ai-details-title",
+        onClick: (e) => e.stopPropagation(),
+        onKeyDown: (e) => e.key === "Escape" && setDetails(false),
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-modal-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { id: "ai-details-title", children: "Details" }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost", autoFocus: true, onClick: () => setDetails(false), children: "Close" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h4", { children: "What happened" }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("ol", { className: "ai-timeline", children: s.history.map((h, i) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("li", { className: h.who, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "ai-who", children: h.who === "you" ? i === 0 ? "You asked for" : "You" : h.who === "plan" ? "Plan" : h.text.startsWith("You cancelled") ? "Cancelled" : "Done" }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "ai-what", children: h.text })
+          ] }, i)) }),
+          plan ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h4", { children: "The plan, its calls and how often they run" }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("section", { className: "ai-plan", children: plan.kind === "change" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(DashboardChangeBody, { preview: plan.preview }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(DashboardPlanBody, { preview: plan.preview }) })
+          ] }) : null
+        ]
+      }
+    ) }) : null,
     confirmCancel ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "ai-modal-back", role: "presentation", onClick: () => setConfirmCancel(false), children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
       "div",
       {
