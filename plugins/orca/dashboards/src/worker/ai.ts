@@ -869,7 +869,7 @@ export function createAi(deps: AiDeps) {
         const words = [
           ...spec.widgets
             .filter((w) => remove.includes(w.id))
-            .map((w) => `removed ${(w as { title?: string }).title ?? w.id}`),
+            .map((w) => `removed ${(w.props as { label?: string } | undefined)?.label ?? w.id}`),
           ...picks.map((p) => `added ${p.label}`),
         ];
         s.lastSpec = preview.spec;

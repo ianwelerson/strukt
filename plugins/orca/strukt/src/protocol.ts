@@ -189,7 +189,8 @@ export interface RequirementView {
   reason: string;
 }
 
-export type SpaceAction = 'approve_plan' | 'finish_phase' | 'run_checks' | 'approve_one_commit';
+export type SpaceAction =
+  'approve_plan' | 'finish_phase' | 'run_checks' | 'approve_one_commit' | 'open_workspace';
 
 export interface Features {
   queue: boolean;

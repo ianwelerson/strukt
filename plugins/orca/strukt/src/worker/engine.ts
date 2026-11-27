@@ -146,6 +146,12 @@ interface SpaceData {
   hadCommits?: boolean;
   /** Merged into its base (git) or its pull request merged (GitHub CLI). */
   mergedAt?: number;
+  /**
+   * What Strukt still has to tell the agent (its next phase, failed checks). Orca types only into
+   * the workspace in focus, and Strukt never types while the agent works, so it waits here and
+   * goes as soon as the workspace is open and the agent is idle.
+   */
+  tell?: string;
 }
 
 export interface EngineDeps {
@@ -725,7 +731,16 @@ fi
     const key = JSON.stringify(row);
     const hit = stepCache.get(row.workspace_id);
     if (hit && hit.key === key && Date.now() - hit.at < 2_500) return hit.step;
-    const fresh = computeStep(row);
+    // A message for the agent that waits for its workspace to open is what needs you first.
+    const fresh = computeStep(row).then((s) =>
+      dataOf(row).tell && !s.actions.length
+        ? {
+            ...s,
+            next: 'Its agent gets the next step when you open this workspace.',
+            actions: ['open_workspace' as const],
+          }
+        : s,
+    );
     stepCache.set(row.workspace_id, { key, at: Date.now(), step: fresh });
     fresh.catch(() => stepCache.delete(row.workspace_id));
     return fresh;
@@ -835,25 +850,65 @@ fi
     deps.changed();
   }
 
-  /** Types a message to the space's agent, only while it is idle so it never lands mid-turn. */
+  /**
+   * Tells the space's agent something: now if it can, else it waits in the space's data (`tell`)
+   * and goes once the workspace is in focus and the agent is idle. Returns whether it went now.
+   */
   async function sendToAgent(workspaceId: string, text: string): Promise<boolean> {
-    const a = agentState.get(workspaceId);
-    // Only to an agent waiting for its next prompt: never while it works, and never into a
-    // permission prompt it's showing (Enter would answer it).
-    if (!a?.terminalId || a.state === 'working' || a.state === 'blocked') {
-      log(`not sent to ${workspaceId}: agent ${a ? a.state : 'unknown'}`);
-      return false;
-    }
     // One line: text from the repo's workflows or a checks run must never reach a shell as
     // several commands if the agent has gone and the terminal is a shell again.
     const line = text.replace(/\s*\n\s*/g, ' ').trim();
-    const r = await host
-      .call('terminal.sendText', { terminalId: a.terminalId, text: line, enter: true })
-      .catch(() => ({ accepted: false }));
-    return r.accepted;
+    const sent = await typeLine(workspaceId, line);
+    const row = spaceRow(canon(workspaceId) ?? workspaceId);
+    if (row) {
+      const d = dataOf(row);
+      if (sent && d.tell) {
+        delete d.tell;
+        saveData(row.workspace_id, d);
+      } else if (!sent && d.tell !== line) {
+        d.tell = line;
+        saveData(row.workspace_id, d);
+        log(`${row.title}: its agent gets the next step when you open the workspace`);
+      }
+    }
+    return sent;
+  }
+
+  /**
+   * Types one line into the agent's terminal. Only to an agent waiting for its next prompt: never
+   * while it works, and never into a permission prompt it shows (Enter would answer it). Orca
+   * refuses a terminal outside the workspace in focus; that counts as not sent.
+   */
+  async function typeLine(workspaceId: string, line: string): Promise<boolean> {
+    const a = agentState.get(canon(workspaceId) ?? workspaceId);
+    if (!a?.terminalId || a.state === 'working' || a.state === 'blocked') return false;
+    try {
+      const r = await host.call('terminal.sendText', { terminalId: a.terminalId, text: line, enter: true });
+      return r.accepted;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Sends what waits for the space in focus, once its agent is idle. */
+  async function flushTell(): Promise<void> {
+    const waiting = spaceRows().filter((r) => dataOf(r).tell);
+    if (!waiting.length) return;
+    const ctx = await host.call('workspace.readContext').catch(() => null);
+    const focused = ctx?.workspaceId ? (canon(ctx.workspaceId) ?? ctx.workspaceId) : null;
+    const row = waiting.find((r) => r.workspace_id === focused);
+    if (!row) return;
+    const d = dataOf(row);
+    if (await typeLine(row.workspace_id, d.tell!)) {
+      delete d.tell;
+      saveData(row.workspace_id, d);
+      log(`${row.title}: told its agent the next step`);
+      deps.changed();
+    }
   }
 
   async function tickSpaces(): Promise<void> {
+    await flushTell();
     for (const row of spaceRows()) {
       const wf = workflowOf(row.workflow_id, row.project_id);
       if (dataOf(row).phase >= wf.phases.length) continue;
@@ -1355,6 +1410,14 @@ fi
       const wf = workflowOf(row.workflow_id, row.project_id);
       const d = dataOf(row);
       const phase = wf.phases[d.phase];
+      // Orca types only into the workspace in focus: opening it lets the next step reach the agent.
+      if (action === 'approve_plan' || action === 'finish_phase' || action === 'open_workspace')
+        await host.call('workspace.open', { workspaceId: row.workspace_id }).catch(() => undefined);
+      if (action === 'open_workspace') {
+        await flushTell();
+        deps.changed();
+        return dataOf(spaceRow(row.workspace_id)!).tell ? 'The agent gets it once it is idle.' : 'Done.';
+      }
       if (action === 'approve_plan') d.approvals.plan = new Date().toISOString();
       else if (action === 'finish_phase' && phase) d.approvals[phase.id] = new Date().toISOString();
       else if (action === 'approve_one_commit') d.approvals.one_commit = new Date().toISOString();

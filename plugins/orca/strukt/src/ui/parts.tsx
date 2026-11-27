@@ -70,8 +70,12 @@ export const ACTION: Record<SpaceAction, { label: string; help: string }> = {
     label: 'Keep several commits',
     help: 'Lets the branch keep its commits instead of one.',
   },
+  open_workspace: {
+    label: 'Open the workspace',
+    help: 'Orca lets Strukt write to an agent only in the workspace you have open. Opening it gives the agent its next step.',
+  },
 };
-export const PRIMARY: SpaceAction[] = ['approve_plan', 'finish_phase'];
+export const PRIMARY: SpaceAction[] = ['approve_plan', 'finish_phase', 'open_workspace'];
 
 /** A space's state, the way the panel names and colors it. */
 export type State =

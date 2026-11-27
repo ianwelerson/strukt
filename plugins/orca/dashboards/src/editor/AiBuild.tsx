@@ -247,7 +247,7 @@ export function AiBuild({ sessionId }: { sessionId: string }) {
                     <button
                       className="ai-x"
                       disabled={busy}
-                      aria-label={`Remove ${(w as { title?: string }).title ?? w.id}`}
+                      aria-label={`Remove ${(w.props as { label?: string } | undefined)?.label ?? w.id}`}
                       title="Remove"
                       onClick={() => void edit([w.id], [])}
                     >

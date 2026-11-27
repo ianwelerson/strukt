@@ -2,6 +2,10 @@
 
 What changed in each version of the Strukt plugin for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
+## 0.1.3
+
+- **The next step reaches the agent.** Orca lets Strukt type only into the workspace you have open. Approve the plan and Finish this phase now open the workspace first. A step that can't go yet waits, shows in Needs you with **Open the workspace**, and goes as soon as you open it.
+
 ## 0.1.2
 
 Needs Orca 1.4.274 or later.

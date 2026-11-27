@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { assert, mockHost, mountWorker, test } from 'orca/testing';
+import { assert, hostError, mockHost, mountWorker, test } from 'orca/testing';
 
 const base = mkdtempSync(join(tmpdir(), 'so-'));
 /** This file's data folder, set right before its worker starts (test files share one process). */
@@ -24,6 +24,8 @@ const PROJECT = 'proj-1';
 const WS = 'ws-1';
 
 test('The queue starts a workspace, tags its agent and follows its phases', async () => {
+  /** The workspace in focus in Orca, for the host's rule on typing into terminals. */
+  let focused = WS;
   const host = mockHost({
     capabilities: [
       'workspace:read',
@@ -57,13 +59,21 @@ test('The queue starts a workspace, tags its agent and follows its phases', asyn
         truncated: false,
       },
       'workspace.create': { workspaceId: WS, terminalId: 't-1' },
-      'workspace.readContext': {
-        workspaceId: WS,
+      // Orca types only into a terminal of the workspace in focus, and opening one focuses it.
+      'workspace.readContext': () => ({
+        workspaceId: focused,
         branch: 'fix-flaky-upload',
         displayName: 'fix-flaky-upload',
         terminals: [],
+      }),
+      'workspace.open': (p: { workspaceId: string }) => {
+        focused = p.workspaceId;
+        return { opened: true };
       },
-      'terminal.sendText': { accepted: true },
+      'terminal.sendText': () => {
+        if (focused !== WS) throw hostError('action_failed', 'terminal is outside the active worktree');
+        return { accepted: true };
+      },
       'statusBar.update': { ok: true },
       'notifications.show': { shown: true },
     },
@@ -204,6 +214,27 @@ test('The queue starts a workspace, tags its agent and follows its phases', asyn
       told.some((t) => t.includes('now follows Ship as draft PR')),
       'the agent is told about the new workflow',
     );
+
+    // With another workspace in focus, Orca refuses to type into this one. The message waits,
+    // the workspace asks you to open it, and opening it delivers the message.
+    focused = 'ws-elsewhere';
+    await worker.request('space.changeWorkflow', { workspaceId: WS, workflowId: 'free-form' });
+    await worker.request('space.changeWorkflow', { workspaceId: WS, workflowId: 'ship-draft-pr' });
+    cur = await worker.request('space.current');
+    assert.ok(
+      cur.needsYou.some((n) => n.workspaceId === WS && n.id.endsWith('open_workspace')),
+      'the message waits for the workspace to open, in Needs you',
+    );
+    const sentBefore = host.callsOf('terminal.sendText').length;
+    await worker.request('space.action', { workspaceId: WS, action: 'open_workspace' });
+    assert.equal(focused, WS, 'Open the workspace focuses it');
+    const after = host.callsOf('terminal.sendText').map((c) => (c as { text: string }).text);
+    assert.ok(
+      after.length > sentBefore && after.at(-1)!.includes('now follows Ship as draft PR'),
+      'then it goes',
+    );
+    cur = await worker.request('space.current');
+    assert.ok(!cur.needsYou.some((n) => n.id.endsWith('open_workspace')), 'and nothing waits any more');
 
     // A project default: workspaces made in Orca follow it. It's kept where the Strukt app reads
     // it, `strukt["workflow.default"]` in the repo's .strukt/project.json.
