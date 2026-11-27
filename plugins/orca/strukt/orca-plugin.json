@@ -3,11 +3,11 @@
   "id": "strukt",
   "publisher": "ianwelerson",
   "name": "Strukt",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces.",
   "license": "MIT",
   "engines": {
-    "orca": ">=1.4.259"
+    "orca": ">=1.4.274"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,
@@ -17,7 +17,10 @@
       {
         "id": "strukt",
         "title": "Strukt",
-        "icon": "layers",
+        "icon": {
+          "path": "M19.7 5.25a2 2 0 1 1-4 0a2 2 0 1 1 4 0M15.7 5.25H9L6 8.25V9L9 12H15L18 15V15.75L15 18.75H8.3M8.3 18.75a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
+          "mode": "stroke"
+        },
         "entry": "dist/strukt/index.html",
         "ui": "html"
       }

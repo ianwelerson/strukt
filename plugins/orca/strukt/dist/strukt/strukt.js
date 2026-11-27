@@ -47487,6 +47487,7 @@ function Head({ title, sub, right }) {
 
 // src/ui/kit.tsx
 var import_react20 = __toESM(require_react(), 1);
+var import_react_dom2 = __toESM(require_react_dom(), 1);
 
 // ../../../packages/governor/src/levels.ts
 var DEFAULT_THRESHOLDS = {
@@ -47583,15 +47584,18 @@ function Tip({
       onBlur: () => setOpen(false),
       children: [
         children,
-        open2 ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
-          "div",
-          {
-            ref: tip,
-            role: "tooltip",
-            className: "tip-box",
-            style: pos ? { left: pos.left, top: pos.top } : { visibility: "hidden", left: 0, top: 0 },
-            children: content
-          }
+        open2 ? (0, import_react_dom2.createPortal)(
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
+            "div",
+            {
+              ref: tip,
+              role: "tooltip",
+              className: "tip-box",
+              style: pos ? { left: pos.left, top: pos.top } : { visibility: "hidden", left: 0, top: 0 },
+              children: content
+            }
+          ),
+          document.body
         ) : null
       ]
     }

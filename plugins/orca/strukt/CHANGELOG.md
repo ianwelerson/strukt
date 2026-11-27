@@ -2,6 +2,13 @@
 
 What changed in each version of the Strukt plugin for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
+## 0.1.2
+
+Needs Orca 1.4.274 or later.
+
+- **The Strukt mark** is the panel's icon in Orca's sidebar, drawn in the theme's colors like Orca's own icons.
+- **Tooltips** sit next to the ? you point at, wherever it is in the panel.
+
 ## 0.1.1
 
 - **Needs you** has the same line under its title as Working, on the Now tab and on the board.
