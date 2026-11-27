@@ -37,7 +37,7 @@ export const isPrerelease = (version) => version.includes('-') || Number(version
 export function orcaReleaseNotes(changelog, version, installUrl) {
   const notes = section(changelog, version);
   if (notes === null) throw new Error(`CHANGELOG.md has no "## ${version}" section.`);
-  return `${notes}\n\n### Install\n\nUntil it is in Orca's plugin directory, install it from this release:\n\n\`\`\`\norca plugin install ${installUrl}\n\`\`\`\n`;
+  return `${notes}\n\n### Install\n\nInstall this release from GitHub:\n\n\`\`\`\norca plugin install ${installUrl}\n\`\`\`\n`;
 }
 
 /** `0.9.1-alpha.1` from `mac-v0.9.1-alpha.1`, `v0.9.1-alpha.1` or `0.9.1-alpha.1`; null for anything else. */
