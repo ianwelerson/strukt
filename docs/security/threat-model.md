@@ -1,6 +1,6 @@
 # Threat model
 
-What Strukt protects, from whom, and where each boundary is enforced. Written for the 1.0 security review (plan step D19.4); the findings of that review are in [review-2026-11.md](review-2026-11.md). Update this file when a boundary moves.
+What Strukt protects, from whom, and where each boundary is enforced. Written for the 1.0 security review (plan step D19.4). The findings of that review are in [review-2026-11.md](review-2026-11.md). Update this file when a boundary moves.
 
 ## The system
 
@@ -8,14 +8,14 @@ Strukt runs entirely on one Mac, as the logged-in user. There are no accounts, n
 
 | Part                   | Runs as                                                                                    | Talks to                                                                                    |
 | ---------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| App (`apps/desktop`)   | Electron main process, plus a sandboxed renderer (`apps/ui`)                               | The daemon over its Unix socket; the renderer only through the preload bridge               |
-| Editor frames          | One `strukt-editor://<space>` iframe per warm space (VS Code workbench)                    | The window by `postMessage`; the editor server (REH) on `127.0.0.1` with a connection token |
+| App (`apps/desktop`)   | Electron main process, plus a sandboxed renderer (`apps/ui`)                               | The daemon over its Unix socket. The renderer only through the preload bridge               |
+| Editor frames          | One `strukt-editor://<space>` iframe per warm space (VS Code workbench)                    | The window by `postMessage`. The editor server (REH) on `127.0.0.1` with a connection token |
 | Daemon (`apps/daemon`) | The engine helper (`Strukt Engine.app`, pinned Node, ADR 0024), detached, one per data dir | SQLite, git, the Keychain (`security`), providers over HTTPS, MCP servers, agents, the REH  |
 | CLI and TUI            | The engine helper (or your Node from the sources), in your terminal                        | The daemon socket with the token from `daemon.json`                                         |
-| Agents                 | The agent program (Claude Code through the Agent SDK) under `sandbox-exec`                 | Its model API; Strukt's tools through the SDK; the space's files                            |
+| Agents                 | The agent program (Claude Code through the Agent SDK) under `sandbox-exec`                 | Its model API. Strukt's tools through the SDK. The space's files                            |
 | Local checks           | `/bin/sh -c <command>` under the same sandbox profile as the agent                         | The space's files                                                                           |
-| MCP servers            | The command you confirmed (stdio) or a remote URL (HTTP/SSE)                               | Agents through the SDK; the daemon for dashboards                                           |
-| Editor server (REH)    | VSCodium REH, unsandboxed, started by the daemon                                           | Editor frames; your shell in its terminals; extensions from Open VSX                        |
+| MCP servers            | The command you confirmed (stdio) or a remote URL (HTTP/SSE)                               | Agents through the SDK. The daemon for dashboards                                           |
+| Editor server (REH)    | VSCodium REH, unsandboxed, started by the daemon                                           | Editor frames. Your shell in its terminals. Extensions from Open VSX                        |
 
 ## What is protected
 
@@ -29,10 +29,10 @@ Strukt runs entirely on one Mac, as the logged-in user. There are no accounts, n
 
 | Actor                                                                                   | Trust                                                                                     | Typical path                                                                           |
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **A space's agent** (prompt-injected or mistaken)                                       | Low. It runs code you didn't review.                                                      | Bash and file tools; files it leaves in the space that something else runs later       |
+| **A space's agent** (prompt-injected or mistaken)                                       | Low. It runs code you didn't review.                                                      | Bash and file tools. Files it leaves in the space that something else runs later       |
 | **Content the AI reads**: tickets, PR comments, web pages, MCP tool results, repo files | Untrusted text                                                                            | Prompt injection into Home, the project chat or a space agent                          |
 | **A repository you add** (cloned, a teammate's push)                                    | Untrusted files                                                                           | `.strukt/` config, `.strukt/mcp.json`, symlinks, workflow YAML, `package.json` scripts |
-| **An MCP server** you confirmed                                                         | Trusted to be what you confirmed; its tool results are untrusted text                     | Tool annotations (read-only claims), tool output                                       |
+| **An MCP server** you confirmed                                                         | Trusted to be what you confirmed. Its tool results are untrusted text                     | Tool annotations (read-only claims), tool output                                       |
 | **Web content in the app**: dashboard links, markdown, extension pages                  | Untrusted                                                                                 | Navigation, `window.open`, `postMessage`                                               |
 | **Another local user**                                                                  | None                                                                                      | The daemon socket, the data folder, the REH port                                       |
 | **Another process of your user**                                                        | Same OS authority as you. Out of scope except where Strukt makes it easier (noted below). | `security`, the engine helper as Node                                                  |
@@ -43,9 +43,9 @@ Strukt runs entirely on one Mac, as the logged-in user. There are no accounts, n
 ### Agent to Mac: the OS sandbox and the guard
 
 - **OS sandbox** (`packages/policy/src/sandbox.ts`, ADR 0003): the hard limit. Writes only to the space, temp folders, reference copies, the agent's own state, Strukt's tool caches (package-manager and build caches pointed there by their variables, plus an npmrc copy without credentials: [tool-caches.md](tool-caches.md)) and the space's git objects and branch. Strukt's data folder, SSH keys, cloud credentials and Keychain files are neither readable nor writable. The Keychain service, SSH agents and the daemon socket can't be reached. Agent settings and hooks, `.mcp.json`, `.strukt/rules`, `.vscode/` and `*.code-workspace` are read-only wherever they are, and so are the space's own `.git` pointer and its `.claude` and `.strukt` folders (they can't be moved, replaced or removed: a renamed parent folder would swap every sealed file in it, and a `.git` pointing elsewhere would pick the git config Strukt's own git reads). Your Claude rules (`~/.claude/rules`) are read-only too. `~/.claude.json`, which Claude Code itself writes during a session, stays writable: see the residual risks.
-- **Guard** (`packages/policy/src/guard.ts`, `allowlist.ts`, `rules.ts`): every tool call. Allowlisted commands run; anything else is an approval card; refusals (merges, raw pushes, protected branches, tampering, secrets, obfuscation, real-data requests, read-only modes) are denied with a reason. The corpus in `packages/policy/test/corpus.ts` and `audit-corpus.ts` pins these decisions.
+- **Guard** (`packages/policy/src/guard.ts`, `allowlist.ts`, `rules.ts`): every tool call. Allowlisted commands run. Anything else is an approval card. Refusals (merges, raw pushes, protected branches, tampering, secrets, obfuscation, real-data requests, read-only modes) are denied with a reason. The corpus in `packages/policy/test/corpus.ts` and `audit-corpus.ts` pins these decisions.
 - **Pushes** go through Strukt (`spaces.push`), which checks the target and that local checks passed on that exact commit.
-- **Environment:** agents never inherit host, tracker, registry or cloud-switch credentials (`AUTH_VARS` in `packages/provider-claude/src/provider.ts`); they get only the key Strukt sets.
+- **Environment:** agents never inherit host, tracker, registry or cloud-switch credentials (`AUTH_VARS` in `packages/provider-claude/src/provider.ts`). They get only the key Strukt sets.
 - **MCP secrets:** a session's MCP servers, with their secret headers and env values, reach Claude Code on a pipe (fd 3, `--mcp-config /dev/fd/3`), never in its arguments, its environment or a file (`agentSpawn` in `packages/provider-claude/src/provider.ts`). Claude Code reads the pipe once at start, before any tool runs, and it is empty after. This covers every session: spaces, Home, the project chat, reviews and AI checks. `packages/provider-claude/test/argv.test.ts` runs the real SDK and spawn with a fake `claude` and checks no secret is in its argv (F-SEC-1, 2026-11 product review).
 - **Checks** the daemon runs for a space (`packages/verify/src/local-ci.ts`) run the agent's code, so they get the same sandbox profile (without agent state) and the same environment scrub (`apps/daemon/src/sandbox.ts#checksSandbox`).
 - **Setup on a branch an agent may have committed to** (a restored, retried, stacked or reopened branch with commits the base doesn't have) runs like the checks: sandboxed and without credentials (`fromAgent` in `packages/core/src/spaces/create.ts`, `spaceSetup` in `apps/daemon/src/spaces.ts`). A new space's setup on your base runs your confirmed command as before.
@@ -54,13 +54,13 @@ Strukt runs entirely on one Mac, as the logged-in user. There are no accounts, n
 
 **A repository's own settings** never lower a safety control on their own: its `.strukt/project.json` approval level counts up to yours, above it only when you chose that level for the project on this Mac, and its real-data request rules add to yours (`fromRepoFile` in `packages/core/src/settings.ts`). Its editor layer can't set Strukt-managed settings, program or shell paths, or keybindings that install, run tasks, type into terminals or push (`fromRepo` in `packages/editor/src/layers.ts`). A PR checkout in Code Review loads none of the PR's agent settings, hooks or commands, and its sessions get no SSH agent. The Skills CLI runs from Strukt's own folder (`pinnedRunner` in `packages/skills/src/cli.ts`), so a repo's `node_modules` or `.npmrc` never picks what runs.
 
-**Residual risk (accepted):** code the agent writes runs unsandboxed whenever _you_ run it: your terminal, Run, and the editor server's extensions that execute project files (an ESLint or Prettier config, a TypeScript plugin, a test explorer). Workspace trust is off in the editor (`apps/editor-frame/src/boot.ts`), so the editor treats every space as trusted. The automatic paths (`.vscode` tasks that run when a folder opens, `git.path` and other settings with program paths) are closed by the sandbox; reviewing what an agent changed before you run it is still on you. A sandboxed extension host is a follow-up.
+**Residual risk (accepted):** code the agent writes runs unsandboxed whenever _you_ run it: your terminal, Run, and the editor server's extensions that execute project files (an ESLint or Prettier config, a TypeScript plugin, a test explorer). Workspace trust is off in the editor (`apps/editor-frame/src/boot.ts`), so the editor treats every space as trusted. The automatic paths (`.vscode` tasks that run when a folder opens, `git.path` and other settings with program paths) are closed by the sandbox. Reviewing what an agent changed before you run it is still on you. A sandboxed extension host is a follow-up.
 
 ### Daemon files and processes the agent can influence
 
 - The daemon never follows a symlink inside `.strukt/` (in a repo's main checkout or a space): `linkFree` in `packages/shared/src/struktFolder.ts`, the space notes reader and attachments.
 - Space creation refuses symlinks on every path it writes (`assertNoSymlinks`, `writeFileSafely` in `packages/core/src/spaces/files.ts`).
-- Strukt's own git runs with hooks and fsmonitor off and no inherited `GIT_*` variables (`packages/git/src/run.ts`); arguments are passed as a list after `--`, and branch names are checked with `git check-ref-format` and never start with `-`.
+- Strukt's own git runs with hooks and fsmonitor off and no inherited `GIT_*` variables (`packages/git/src/run.ts`). Arguments are passed as a list after `--`, and branch names are checked with `git check-ref-format` and never start with `-`.
 
 ### AI with cards: Home, the project chat, Decide for me
 
@@ -68,32 +68,32 @@ Strukt runs entirely on one Mac, as the logged-in user. There are no accounts, n
 - A space agent's only Strukt tool is `message_space`, which proposes a message you approve.
 - MCP tools other than Strukt's own ask first. No server can take Strukt's own name (`RESERVED_SERVER_IDS` in `packages/provider-mcp/src/config.ts`).
 - Dashboard refresh and sampling call only tools marked `readOnlyHint: true` and not `destructiveHint`, after you approved the exact call (`packages/core/src/dashboards/engine.ts`).
-- Decide for me answers only questions with a recommendation and never ones about publishing, deleting, merging, logins, secrets or money (`autoMayAnswer` in `packages/core/src/inbox.ts`). Approvals, logins, to-dos and confirmations are never auto-answered. This is a soft control over the agent's own words; the hard limits are the guard and the sandbox, which an answer can't change.
+- Decide for me answers only questions with a recommendation and never ones about publishing, deleting, merging, logins, secrets or money (`autoMayAnswer` in `packages/core/src/inbox.ts`). Approvals, logins, to-dos and confirmations are never auto-answered. This is a soft control over the agent's own words. The hard limits are the guard and the sandbox, which an answer can't change.
 
-**Residual risk (accepted):** prompt injection can still make an agent propose a harmful card, or send what it can read (the space's files) out through web tools, which are allowed. Cards show the exact call and input; the user is the check.
+**Residual risk (accepted):** prompt injection can still make an agent propose a harmful card, or send what it can read (the space's files) out through web tools, which are allowed. Cards show the exact call and input. The user is the check.
 
 ### Repository content
 
 - A repo's `.strukt/workflows/<id>.yaml` sets only that project's own workflow. Ids are unique per project (`workflows_scope_id`), a space resolves an id in its own project, then app-wide, then built-in, and a file named like a built-in workflow is skipped (`packages/core/src/workflows/engine.ts`).
-- `.strukt/mcp.json` servers run only after you confirm the exact command, arguments, environment names and values, URL and headers on this Mac. The confirm carries the hash of the entry you saw; an entry that changed since is refused (`confirmFromRepo` in `packages/provider-mcp/src/host.ts`), and a later change waits for you again. A repo's own `.mcp.json` never starts a server.
+- `.strukt/mcp.json` servers run only after you confirm the exact command, arguments, environment names and values, URL and headers on this Mac. The confirm carries the hash of the entry you saw. An entry that changed since is refused (`confirmFromRepo` in `packages/provider-mcp/src/host.ts`), and a later change waits for you again. A repo's own `.mcp.json` never starts a server.
 - Files in `.strukt/` that hold usage, costs, tokens or secrets are refused for commits.
 
 ### The app and the editor frames
 
 - Windows: `sandbox`, `contextIsolation`, no Node integration, `webSecurity` on, a strict CSP (no inline or eval script in production), every permission denied except clipboard for editor frames (`apps/desktop/src/security.ts`).
-- Navigation: only the app's own page (its exact file, or the dev server's origin); sub-frames only `strukt-editor://`. `window.open` opens only http and https links with a host and no credentials, in your browser (`safeLink`).
-- The preload bridge exposes fixed channels; the main process checks the sender is an app window and every write's input shape (`apps/desktop/src/engine.ts`) before it reaches the daemon. The daemon token never reaches the renderer.
-- Editor frames: each space has its own origin; the frame only accepts messages from its parent; the window only accepts messages from the frame's own origin and answers to it. The connection token is posted to the frame's origin, never put in its URL or an attribute. Host commands are a fixed list; `vscode.open` takes only a path inside the space. The extension channel checks each method's exact params and adds the frame's own space id.
+- Navigation: only the app's own page (its exact file, or the dev server's origin). Sub-frames only `strukt-editor://`. `window.open` opens only http and https links with a host and no credentials, in your browser (`safeLink`).
+- The preload bridge exposes fixed channels. The main process checks the sender is an app window and every write's input shape (`apps/desktop/src/engine.ts`) before it reaches the daemon. The daemon token never reaches the renderer.
+- Editor frames: each space has its own origin. The frame only accepts messages from its parent. The window only accepts messages from the frame's own origin and answers to it. The connection token is posted to the frame's origin, never put in its URL or an attribute. Host commands are a fixed list. `vscode.open` takes only a path inside the space. The extension channel checks each method's exact params and adds the frame's own space id.
 - The `strukt-editor://` handler serves only files inside the built frame folder.
 
 ### Local users and the daemon
 
-- The data folder is `0700`; `daemon.json` (token) and the lock are `0600`; the socket is created under `umask 0177` and then `chmod 0600`. Every HTTP request and WebSocket upgrade needs the per-start token (compared in constant time). Node can't read a Unix socket's peer credentials, so the socket's mode and the token are the check.
+- The data folder is `0700`. `daemon.json` (token) and the lock are `0600`. The socket is created under `umask 0177` and then `chmod 0600`. Every HTTP request and WebSocket upgrade needs the per-start token (compared in constant time). Node can't read a Unix socket's peer credentials, so the socket's mode and the token are the check.
 - The REH listens on `127.0.0.1` and needs its connection token, kept in the data folder.
 
 ### Secrets
 
-- In the login Keychain only, written by the daemon through `security -i` with the value on stdin (never as an argument). Names follow a fixed pattern; values are checked before they are quoted.
+- In the login Keychain only, written by the daemon through `security -i` with the value on stdin (never as an argument). Names follow a fixed pattern. Values are checked before they are quoted.
 - One Keychain service per data folder (`keychainServiceFor` in `packages/shared/src/secretStore.ts`): `Strukt` for the default folder, `Strukt (<hash>)` for any other `STRUKT_HOME`, so a test home, a perf run or a dev preview never reads or replaces the real items. `STRUKT_SECRETS=memory` keeps secrets in memory only. `strukt status` names the store, and a CLI command that starts an engine says which data folder and store it uses (F-SEC-2).
 - Secret values are never a process argument: not for `security`, not for the agent (above). A stdio MCP server gets its secrets in its own environment, which it needs to read them.
 - Logs redact secret keys at any depth and secret-looking values in text (`packages/shared/src/log.ts`), and links lose their query strings.
@@ -103,7 +103,7 @@ Strukt runs entirely on one Mac, as the logged-in user. There are no accounts, n
 
 ### Packaging and updates
 
-- Fuses: cookie encryption on; `NODE_OPTIONS` and inspect arguments off (inspect only in the e2e build); embedded ASAR integrity and load-from-ASAR only.
+- Fuses: cookie encryption on. `NODE_OPTIONS` and inspect arguments off (inspect only in the e2e build). Embedded ASAR integrity and load-from-ASAR only.
 - **RunAsNode is off** (ADR 0024). The daemon, the CLI and the TUI run with the engine helper, `Contents/Frameworks/Strukt Engine.app`: the official Node runtime, pinned by version and sha256, with its own bundle id. No other process can start the Strukt binary as a script runner under its signature and its privacy grants (Screen Recording). The helper is a Node runtime too, but its identity has no privacy grants, and `ensureDaemon` and the launcher keep `NODE_OPTIONS` from it. A build made with `STRUKT_ENGINE_HELPER=off` keeps the fuse on and runs the engine as the app binary, as 1.0 did.
 - When signed, the helper gets the hardened runtime with JIT only (`build/entitlements.engine.plist`), with library validation on.
 - Updates come from `https://downloads.strukt.app` (a feed per channel and Mac type on R2, ADR 0022). The app only follows a feed to a newer version, and only over https. Signed builds install with Squirrel.Mac, which requires the same Developer ID signature as the running app.

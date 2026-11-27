@@ -16,7 +16,7 @@ extension ──request──▶ frame (window.parent.postMessage) ──▶ app
 
 - `src/protocol.ts` is the contract: the methods (`ExtMethods`), their params and results, and `parseExtRequest`, which the app runs on every request. A request can't name a space, a path outside the space, or a method that isn't listed.
 - Answers go back with `postMessage(…, 'strukt-editor://<space>')`, to that frame's origin only.
-- `ai.draft` puts text in the space's AI message box; nothing is sent to the AI without you.
+- `ai.draft` puts text in the space's AI message box. Nothing is sent to the AI without you.
 
 ## Commands
 
@@ -35,7 +35,7 @@ The app may run only the commands in `HOST_CALLABLE` (and the frame's own allowl
 `src/changes.ts` shows what the AI changed, from `changes.hunks` (refreshed every 5 s, on save and when the app says so):
 
 - **Source control:** a provider titled "<agent>'s changes" (the mock's "Claude's changes") with two groups: "This turn (turn N)" and "Earlier turns". Clicking a file opens it at its first AI hunk.
-- **In the editor:** the AI's lines get the diff editor's inserted-line background; a removed block gets a line above where it was; hovering shows what the AI replaced. Above each hunk, a CodeLens bar: "◆ Claude changed this in turn 4 | Keep | Revert | Ask why" (the mock's agent bar). A hunk you edited since says so and has no Revert.
+- **In the editor:** the AI's lines get the diff editor's inserted-line background. A removed block gets a line above where it was. Hovering shows what the AI replaced. Above each hunk, a CodeLens bar: "◆ Claude changed this in turn 4 | Keep | Revert | Ask why" (the mock's agent bar). A hunk you edited since says so and has no Revert.
 - **Revert** saves your unsaved edits to the file first, then asks Strukt to put back only that hunk's removed lines. **Keep** stops showing it. **Ask why** puts a question in the AI box.
 - **Turn diff** (`strukt.turnDiff`, also in the source control title bar) opens VS Code's multi-file diff of the latest turn, reading each side from Strukt's copies (`strukt-turn:` documents).
 

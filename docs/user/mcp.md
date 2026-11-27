@@ -141,7 +141,7 @@ In **Settings › Connections**, each server's card has **Settings**: a new valu
 
 ## Servers in the repo
 
-A teammate's `.strukt/mcp.json` never starts anything on your Mac by itself. Its servers show on the Connections tab under **In the repo, waiting for you**, with the exact command or address, the secrets it will read from your Keychain, and whether it signs in through the browser. **Review and connect** confirms it on this Mac; **Not for me** hides it.
+A teammate's `.strukt/mcp.json` never starts anything on your Mac by itself. Its servers show on the Connections tab under **In the repo, waiting for you**, with the exact command or address, the secrets it will read from your Keychain, and whether it signs in through the browser. **Review and connect** confirms it on this Mac. **Not for me** hides it.
 
 Strukt confirms exactly the entry you were shown. If the file changes while the dialog is open, nothing is confirmed and you see the new entry first. Strukt remembers the entry you confirmed. When a pull changes it, the server shows **Changed in the repo** and is left out of sessions until you confirm it again. A server removed from the repo shows **Removed from the repo**.
 

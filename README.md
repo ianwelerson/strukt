@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Give your agents some structure.</b><br>
-  Open-source tooling for developers who code with AI agents: a queue that starts work when there is room, workflows with phases and requirements, and production data next to the code. Use it inside the tools you already work in.
+  Open-source tooling for developers who code with AI agents: a queue that runs tasks when there is room, workflows with phases and gates, and production data next to the code, inside the tools you already use.
 </p>
 
 <p align="center">

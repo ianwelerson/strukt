@@ -112,7 +112,17 @@ strukt diagnostics start    # or stop
 strukt diagnostics status   # what it holds, what it costs, how to run the session
 ```
 
-While it records, the engine takes a sample every minute (**Sample every**): memory and CPU of the engine, each space's processes, the editor server, the app and MCP servers; event loop lag; how long each command and each MCP, API and model call takes and how often it fails; agent turns and their tokens; the window's long tasks, stalled frames, DOM and listeners, and space switches; the governor's decisions; and the engine's warnings and errors, counted once per kind of line. It marks when the Mac slept and leaves anything that spanned a sleep out of the timings. A command that fails leaves one line with its name and error code, and a failed MCP call names its server, tool and a short reason. It keeps no keys, prompts, file contents or chat text. Samples go in `diagnostics/samples/` in the data folder, at most 64 MB and 7 days by default, and pause while memory is critical. Recording costs about a millisecond of CPU a sample.
+While it records, the engine takes a sample every minute (**Sample every**) of:
+
+- memory and CPU of the engine, each space's processes, the editor server, the app and MCP servers
+- event loop lag
+- how long each command and each MCP, API and model call takes, and how often it fails
+- agent turns and their tokens
+- the window's long tasks, stalled frames, DOM and listeners, and space switches
+- the governor's decisions
+- the engine's warnings and errors, counted once per kind of line
+
+It marks when the Mac slept and leaves anything that spanned a sleep out of the timings. A command that fails leaves one line with its name and error code, and a failed MCP call names its server, tool and a short reason. It keeps no keys, prompts, file contents or chat text. Samples go in `diagnostics/samples/` in the data folder, at most 64 MB and 7 days by default, and pause while memory is critical. Recording costs about a millisecond of CPU a sample.
 
 **Read it:**
 
@@ -123,7 +133,7 @@ strukt diagnostics export --since 1d --json > strukt-diagnostics.json   # with t
 
 `--since` and `--until` take `30m`, `2h`, `1d`, a time today like `14:30`, or a date. **Export** in Settings saves the last 24 hours as a file.
 
-**Map it with Claude.** A Claude Code session reads the diagnostics through `strukt` (never the files) every 20 minutes and keeps `diagnostics/findings.md` in the data folder: each finding with its evidence, how serious it is and where in the code a fix would go. It runs on the small model (Haiku) and spends tokens only while you run it. `strukt diagnostics` prints the exact command for your data folder; with the usual one it is:
+**Map it with Claude.** A Claude Code session reads the diagnostics through `strukt` (never the files) every 20 minutes and keeps `diagnostics/findings.md` in the data folder: each finding with its evidence, how serious it is and where in the code a fix would go. It runs on the small model (Haiku) and spends tokens only while you run it. `strukt diagnostics` prints the exact command for your data folder. With the usual one it is:
 
 ```sh
 cd ~/Library/Application\ Support/strukt/diagnostics

@@ -7,12 +7,13 @@ Each product launches on its own. Strukt for Orca launches first (below), then S
 Nothing here happens until the owner says go. The repo goes public before the plugins are listed.
 
 1. **Everything is green.** _Owner or Claude._ `pnpm orca:test` and `pnpm release:orca --check-only` pass, plus `pnpm lint`, `pnpm typecheck` and `pnpm test`.
-2. **A real run in Orca.** _Owner._ Each plugin loaded from this repo in Orca, light and dark, against the [guide's screenshots](user/orca/README.md). One Build with AI run with Claude and one with Codex. One turn gate and one interrupt in a real Claude session.
-3. **Questions for Orca's team answered.** _Owner._ That child processes, local sockets, localhost ports and git hooks are fine for a listed plugin, and that the directory reads tags on the `release/orca` branch (a test tag first, [releasing.md](releasing.md#strukt-for-orca)).
-4. **The repo is public.** _Owner._ Then add the `orca-plugin` topic, which lists the repo in Orca's directory.
-5. **Release each plugin.** _Owner, or Claude when the owner asks for it by name._ `pnpm release:orca <plugin> 0.1.0` for each, then push when it asks.
-6. **Check the listing.** _Owner._ Install each plugin from Orca's directory on a clean Orca profile and run the same checks as step 2.
-7. **Update the site.** _Owner deploys._ The Orca page goes from Coming soon to install steps.
+2. **A real run in Orca.** _Owner._ Each plugin installed from the Strukt catalog in Orca, light and dark, against the [guide's screenshots](user/orca/README.md). One Build with AI run with Claude and one with Codex. One turn gate and one interrupt in a real Claude session.
+3. **Questions for Orca's team answered.** _Owner._ That child processes, local sockets, localhost ports and git hooks are fine for a listed plugin, and how a plugin joins Orca's official catalog.
+4. **The repo is public.** _Owner._ Then `pnpm repo:rulesets` applies the rulesets ([ADR 0073](decisions/0073-branches-and-rulesets.md)), and the site's share card becomes the repo's social preview (Settings › General, 1280×640).
+5. **The releases.** 0.1.0 of each plugin is on `release/orca`, in the Strukt catalog and on GitHub as a pre-release. A newer version releases with `pnpm release:orca <plugin> <version> --push` ([releasing.md](releasing.md#strukt-for-orca)). _Owner, or Claude when the owner asks for it by name._
+6. **Listed by Orca.** _Owner._ Each plugin's entry in `orca-catalog.json` goes to Orca's official catalog, the way Orca's team asks for it.
+7. **Check the listing.** _Owner._ Install each plugin from Orca's directory on a clean Orca profile and run the same checks as step 2.
+8. **Update the site.** _Owner deploys._ The Orca page goes from Coming soon to install steps, and `GITHUB_OPEN` in `apps/site/src/links.ts` opens the GitHub links.
 
 ## Strukt for Mac 1.0
 
@@ -36,7 +37,7 @@ What comes after 1.0 is in [roadmap.md](roadmap.md). How builds, signing and upd
 6. **Release.** _Owner, or Claude when the owner asks for it by name._ `pnpm release:local 1.0.0` on this Mac ([releasing.md](releasing.md)). It builds for Apple silicon, checks the build, tags `mac-v1.0.0` and makes a **draft** GitHub release with the DMG, the ZIP and `SHA256SUMS.txt`. A stable version stays a draft.
 7. **Test the DMG on a clean Mac account.** _Owner._ Make a new macOS user with nothing of Strukt in it. Download the DMG from the draft, check its line in `SHA256SUMS.txt` (`shasum -a 256`), drag Strukt to Applications and open it. The build is unsigned until the Apple Developer membership exists: macOS refuses it once, then **System Settings › Privacy & Security › Open Anyway** opens it ([Getting started](user/getting-started.md#install-a-test-build)). Run first-run setup, add a project, start a space, run a turn, open the editor, quit with work running, and open again. Anything that fails stops the launch: delete the draft and the tag, fix, and start again from step 1.
 8. **Publish the draft.** _Owner._ Publish `Strukt 1.0.0` as the latest release, not a pre-release, then send it to the downloads site ([releasing.md](releasing.md)).
-9. **Update the site.** _Owner deploys; Claude may prepare the change after the signal._ In `apps/site`, turn on downloads (`DOWNLOADS_OPEN`), replace the "Coming soon" copy with a download link and a link to the repo, check it in a browser at phone and desktop widths, then deploy.
+9. **Update the site.** _Owner deploys. Claude may prepare the change after the signal._ In `apps/site`, turn on downloads (`DOWNLOADS_OPEN`), replace the "Coming soon" copy with a download link and a link to the repo, check it in a browser at phone and desktop widths, then deploy.
 
 ### After launch
 

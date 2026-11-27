@@ -106,7 +106,7 @@ The same timeline in both modes:
 - After a turn, the AI may suggest your next message above the box. A click puts it in the box for you to change or send. Nothing sends by itself. Settings › AI › **Suggest a next message** turns it off.
 - The AI doesn't add itself as co-author of its commits (no Co-Authored-By line) or credit itself in PR descriptions. Settings › AI › **Add the AI as co-author of its commits** turns it on, for the app or one project.
 - **Ask about this** tabs (up to four) ask a read-only copy of the session.
-- **Take over** opens the session in a terminal; **Hand back** returns it.
+- **Take over** opens the session in a terminal. **Hand back** returns it.
 - **Start a new chapter**, **Compact**, and old chapters with **Read it**, **Ask about it** and **Use as source**.
 
 ### Overview

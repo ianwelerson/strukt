@@ -25,13 +25,13 @@ Default `~/Library/Application Support/strukt` (mode 0700):
 
 | File                   | What                                                                  |
 | ---------------------- | --------------------------------------------------------------------- |
-| `config.json`          | Optional boot config (zod schema in `@strukt/shared`; all defaults)   |
+| `config.json`          | Optional boot config (zod schema in `@strukt/shared`, all defaults)   |
 | `strukt.db`            | SQLite in WAL mode: domain tables, the event log, FTS5 search         |
 | `daemon.sock`          | The API socket, mode 0600                                             |
-| `daemon.json`          | pid, socket and the per-start token (0600); removed on a clean stop   |
+| `daemon.json`          | pid, socket and the per-start token (0600). Removed on a clean stop   |
 | `daemon.lock`          | Single-instance lock (a kernel `flock` on macOS) with the owner's pid |
 | `governor-frozen.json` | Tool runs the governor paused, so a crash can't leave them paused     |
-| `logs/daemon.log`      | pino JSON log; secrets and URL query strings are redacted             |
+| `logs/daemon.log`      | pino JSON log. Secrets and URL query strings are redacted             |
 | `logs/daemon.out`      | stdout/stderr of the detached process (startup crashes land here)     |
 
 `config.json` example:
@@ -43,11 +43,11 @@ Default `~/Library/Application Support/strukt` (mode 0700):
 ## How it fits together
 
 - **Start** (`ensureDaemon` in `@strukt/api`): connects if `daemon.json` points at a daemon that
-  answers; otherwise spawns `src/main.ts` detached (its own process group, stdio to
+  answers. Otherwise spawns `src/main.ts` detached (its own process group, stdio to
   `logs/daemon.out`) and waits until it answers. A packaged app runs it with the engine helper
   (`Contents/Frameworks/Strukt Engine.app`, pinned Node, ADR 0024), kept from `NODE_OPTIONS`;
   from Electron without the helper it runs Electron as Node (`ELECTRON_RUN_AS_NODE=1`).
-  TypeScript entries (development) run through tsx; a packaged app
+  TypeScript entries (development) run through tsx. A packaged app
   runs the bundle in `Contents/Resources/runtime` (built by `apps/desktop/scripts/build-runtime.mjs`:
   `dist/daemon.mjs` with the third-party packages it imports, the migrations and the native addon
   next to it).
@@ -55,7 +55,7 @@ Default `~/Library/Application Support/strukt` (mode 0700):
   to answer), starting (a live lock holder, no socket yet) or gone (no runtime file, a dead pid, a
   refused socket). `ensureDaemon` starts one only when it is gone, and waits for a busy or
   starting one (up to 2 minutes) instead of a fixed deadline.
-- **Single instance:** a running daemon that answers wins; otherwise the lock. On macOS it is a
+- **Single instance:** a running daemon that answers wins. Otherwise the lock. On macOS it is a
   kernel lock taken atomically with `open(O_EXLOCK)` on `daemon.lock`: only one process holds
   it, it goes with the process however it ends, and no child inherits it. Elsewhere (CI) it is a
   file linked into place with the pid, and a stale one (a dead pid, or one never answering after
@@ -65,7 +65,7 @@ Default `~/Library/Application Support/strukt` (mode 0700):
   ends, or a call is refused or gets a 401 (a new token), they look for the engine that runs now,
   move to it and subscribe again.
 - **API:** tRPC over the Unix socket, HTTP for calls and a WebSocket for subscriptions. Every
-  request and upgrade needs `Authorization: Bearer <token>`; the token is new on every start.
+  request and upgrade needs `Authorization: Bearer <token>`. The token is new on every start.
 - **Engine:** a 1 s tick running isolated steps (stop check, sample memory every 5 s, govern
   memory, admit one queued item, keep awake, housekeeping, idle check). A step that throws is logged;
   one that hangs past `engine.stepTimeoutMs` is skipped until it finishes.
@@ -78,22 +78,22 @@ Default `~/Library/Application Support/strukt` (mode 0700):
   power assertion while a turn runs. Housekeeping adds `hung commands` (60 s), `stray processes` (15 s,
   only spaces you archived) and `memory samples` (1 h, 24 h retention). It signals only
   processes that still carry one of this daemon's space ids and no protected `STRUKT_PROCESS`
-  marker (editor server, MCP servers, terminals); the agent itself is never touched. Spaces you
-  start yourself skip all of it (ADR 0002); under pressure the answer carries a `memoryNote`.
+  marker (editor server, MCP servers, terminals). The agent itself is never touched. Spaces you
+  start yourself skip all of it (ADR 0002). Under pressure the answer carries a `memoryNote`.
   Frozen groups are written to `governor-frozen.json` as they change. At start the governor
   resumes them, and any stopped process in a space's tool, server or stray group, so a crash
   never leaves work paused (`governor.recovered`).
 - **Housekeeping:** jobs with their own intervals, slowed ×6 after 15 minutes without activity in a
-  window (`presence.active`); a refresh runs one at once. Registered: `environment branches`
+  window (`presence.active`). A refresh runs one at once. Registered: `environment branches`
   (30 min) finds long-lived environment branches that were merged or deleted and asks once, in
   the inbox, whether to remove or keep the environment (from refs already fetched).
-- **Spaces:** `spaces.create` records the space as setting up and returns at once (ADR 0002); the
+- **Spaces:** `spaces.create` records the space as setting up and returns at once (ADR 0002). The
   daemon then makes the worktree under `<home>/spaces`, clones `node_modules` with APFS
   `clonefile` when the lockfile matches (or runs the setup command in `/bin/sh`, 20 min limit),
   copies listed files with the space's ports and writes `.strukt/`. It ends ready (then the first
-  prompt) or blocked with the error; `spaces.retry` runs it again. `spaces.archive` saves
+  prompt) or blocked with the error. `spaces.retry` runs it again. `spaces.archive` saves
   uncommitted work as a checkpoint ref (notes under `<home>/spaces/.archived`), keeps the branch,
-  removes the folder and frees the ports; `spaces.restore` brings it all back with new ports.
+  removes the folder and frees the ports. `spaces.restore` brings it all back with new ports.
 - **Idle shutdown:** after `daemon.idleShutdownMinutes` with nothing queued, working or waiting,
   no open subscription and no calls. `0` never stops.
 - **AI sessions:** the daemon owns every space's agent session (`core.ai.runtime`), so a turn
@@ -104,12 +104,12 @@ Default `~/Library/Application Support/strukt` (mode 0700):
   or the scripted fake with `STRUKT_FAKE_AGENT=1`, which spends no tokens.
 - **Stops and crashes:** a clean stop pauses working spaces and records `daemon.stopped`. If the
   last record is `daemon.started` (the process died), the next start pauses working spaces and
-  records `daemon.recovered` with their ids; `spaces.welcomeBack` lists them until you answer
+  records `daemon.recovered` with their ids. `spaces.welcomeBack` lists them until you answer
   (`spaces.answerWelcomeBack`: continue all or keep paused). Sessions are closed on
-  stop; a turn that was running is recorded as interrupted (also after a crash).
+  stop. A turn that was running is recorded as interrupted (also after a crash).
 
 ## Tests
 
 `pnpm exec vitest run apps/daemon`: the lifecycle tests start real daemons in temp folders
 (outlives its parent, state across restarts, token checks, SIGKILL recovery, idle exit, Electron's
-Node); the engine tests use fake timers.
+Node). The engine tests use fake timers.

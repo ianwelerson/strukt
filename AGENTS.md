@@ -22,9 +22,9 @@ A macOS desktop app for daily coding work with AI agents, built on VS Code's wor
 - **Home:** a long-running chat that knows every project and space and starts or steers work after asking.
 - **Work:** your queue (Queued) of briefs, which need no ticket, and of items assigned to you when you connect a tracker. Spaces you start by hand skip the queue.
 - **Code Review:** PRs waiting for you, reviewed with AI.
-- **Optional features:** Home, Work, Code Review and others can each be turned off in setup or Settings; off means hidden and idle.
+- **Optional features:** Home, Work, Code Review and others can each be turned off in setup or Settings. Off means hidden and idle.
 - **A real editor:** VS Code's workbench (monaco-vscode-api) backed by a local VSCodium REH server.
-- **Everything is a provider:** trackers, code hosts, AI agents, CMSs. Linear, GitHub and Claude first; several of one kind work side by side.
+- **Everything is a provider:** trackers, code hosts, AI agents, CMSs. Linear, GitHub and Claude first. Several of one kind work side by side.
 
 Status: alpha. The Mac app (0.1.0-alpha), the engine, the CLI and the terminal dashboard run end to end on Apple silicon Macs. The Orca plugins (0.1.0) run in Orca as development folders. What is built and what comes next is in the build plan's Build status and in `docs/roadmap.md`.
 
@@ -36,7 +36,7 @@ Status: alpha. The Mac app (0.1.0-alpha), the engine, the CLI and the terminal d
 | UI            | `apps/ui`, `packages/ui-kit`       | The app is the visual reference for every screen (ADR 0030).                                                                                         |
 | Brand         | `packages/brand/`                  | Logo mark, app icon, mono mark.                                                                                                                      |
 | Decisions     | `docs/decisions/`                  | Short ADRs. Add one when a decision changes the plan.                                                                                                |
-| User docs     | `docs/user/`                       | The user guide. `docs/user/reference/` is generated (`pnpm docs:generate`); a test fails when it is out of date or a setting or screen has no entry. |
+| User docs     | `docs/user/`                       | The user guide. `docs/user/reference/` is generated (`pnpm docs:generate`). A test fails when it is out of date or a setting or screen has no entry. |
 | Original work | `docs/original-work.md`            | **Read before writing any product code.**                                                                                                            |
 
 When the plan and the app disagree: the plan wins on behavior, the app wins on look. If you change behavior, update the plan in the same change.
@@ -94,7 +94,7 @@ docs/             the plan, ADRs, user guide, testing and security notes
 
 ## Working on the Orca plugins
 
-- Each plugin is a workspace package (`@strukt/orca-strukt`, `-dashboards`, `-editor`) that imports the core from source: `@strukt/<package>/<file>` resolves to `packages/<package>/src/<file>` (`plugins/orca/shared/build.mjs`). Don't copy core code into a plugin; move what both need into `packages/`.
+- Each plugin is a workspace package (`@strukt/orca-strukt`, `-dashboards`, `-editor`) that imports the core from source: `@strukt/<package>/<file>` resolves to `packages/<package>/src/<file>` (`plugins/orca/shared/build.mjs`). Don't copy core code into a plugin. Move what both need into `packages/`.
 - Orca runs a plugin's worker in Node and its panels and editors in frames with no network. Everything a frame needs goes through its worker (`orca.plugin.request`).
 - No native addons and no bundled binaries: memory and processes come from macOS tools (`plugins/orca/strukt/src/worker/macos.ts`).
 - Orca hooks have 2 s and pass on failure. Waits go in the agent's own hooks (the turn gate), never in an Orca hook.
@@ -112,17 +112,17 @@ When asked to "build Dx.y":
 2. Open the real screens it touches and their neighbors (`pnpm --filter @strukt/ui dev` on sample data, or the app with `STRUKT_DEMO=1`).
 3. Implement with tests. A step is done only when its acceptance criteria pass.
 4. Update `docs/` and the plan if behavior differs from what the plan says.
-5. Keep each step to one focused change; do not start the next step unasked.
+5. Keep each step to one focused change. Do not start the next step unasked.
 
 ## Conventions
 
-- **Tooling:** pnpm workspaces + Turborepo, Node 26 LTS, TypeScript 6 strict (typescript-eslint does not support 7 yet), ESM everywhere. Internal packages export their TypeScript source (`exports: ./src/index.ts`); bundlers and tsx compile it.
-- **Layering:** `tooling/layers.json` gives each package a layer; ESLint (`boundaries/dependencies`) fails any import of a same or higher layer. Shared types between apps go in `@strukt/shared`.
+- **Tooling:** pnpm workspaces + Turborepo, Node 26 LTS, TypeScript 6 strict (typescript-eslint does not support 7 yet), ESM everywhere. Internal packages export their TypeScript source (`exports: ./src/index.ts`). Bundlers and tsx compile it.
+- **Layering:** `tooling/layers.json` gives each package a layer. ESLint (`boundaries/dependencies`) fails any import of a same or higher layer. Shared types between apps go in `@strukt/shared`.
 - **Packages:** scoped `@strukt/<name>`, `private: true` unless published.
 - **Tests:** Vitest for unit and integration, Playwright `_electron` for end to end. Every step ships tests. No test spends real AI tokens except the cost-capped nightly smoke run.
 - **Commits:** Conventional Commits (`feat(spaces): …`, `fix(governor): …`, `docs(plan): …`). One logical change per commit. Never commit secrets or `.env` files.
 - **Branches:** work branches from `develop` (the default), `d3.2-worktree-create` style for plan steps. `main` is what has been released, `release/orca` holds the plugins' built files, and history stays linear (ADR 0073).
-- **Third-party APIs:** verify names in the plan against the installed package's types before coding; if a name changed, follow the types and update the plan.
+- **Third-party APIs:** verify names in the plan against the installed package's types before coding. If a name changed, follow the types and update the plan.
 - **AI models (Claude provider):** `claude-opus-5-5` (default, effort `medium`), `claude-sonnet-5-5`, `claude-haiku-5-5` for small calls, `claude-fable-5-1` only when the account lists it. Newer versions of these families come from the account's model list (`packages/provider-claude/src/models.ts`). Don't hard-code other model IDs. Pick models through automatic model choice (`packages/providers/src/routing.ts`, ADR 0039), not by id.
 
 ## UI rules (from the app and the UI kit)
@@ -132,14 +132,14 @@ The Orca plugins follow the same rules, with one difference: their surfaces, lin
 - Build UI directly in the app. Every new field, label, card and piece of content matches the app's existing screens: the same ui-kit components, tokens, spacing, header and empty-state patterns, and copy.
 - Every color is a token derived from the active VS Code theme (One Dark Pro Night Flat by default). No literal colors in components.
 - Type: body 13.5 px, meta 12.5, labels 11.5 uppercase, titles 15. Nothing under 11.5 px.
-- Icons and avatars sit on the text's center line; flex rows use `align-items: center`.
-- Motion 0.14–0.24 s with `cubic-bezier(.2,.8,.2,1)`; respect reduced motion.
+- Icons and avatars sit on the text's center line. Flex rows use `align-items: center`.
+- Motion 0.14–0.24 s with `cubic-bezier(.2,.8,.2,1)`. Respect reduced motion.
 - Copy: plain words from the user's side, active voice, controls say exactly what happens. No apologies, no vague errors.
 - Irreversible or external actions always confirm first. Marking a PR ready, approving and merging are always the user's.
 
 ## Security and privacy
 
-- Secrets only in the macOS login Keychain (the engine uses `/usr/bin/security`), or Orca's encrypted plugin secrets for the plugins; never in files, logs or transcripts.
+- Secrets only in the macOS login Keychain (the engine uses `/usr/bin/security`), or Orca's encrypted plugin secrets for the plugins. Never in files, logs or transcripts.
 - No telemetry by default. No accounts.
 - Extensions only from Open VSX (Visual Studio Marketplace terms forbid non-Microsoft products).
 - Claude auth: an API key, or the Claude CLI the user is signed in to (ADR 0020: Strukt runs their `claude`, never reads its login). Spaces use a token from Connect Claude (`claude setup-token`), kept in the Keychain. Bedrock and Vertex come from the engine's environment. Never build a sign-in to claude.ai inside Strukt.
@@ -159,5 +159,6 @@ pnpm docs:generate    # regenerate docs/user/reference/ (settings, CLI, TUI keys
 pnpm release:local 0.1.1-alpha.1 --dry-run   # release the Mac app from this Mac: checks, the arm64 build, tag mac-v…, GitHub release, R2 (docs/releasing.md, ADR 0037)
 pnpm orca:build       # build the Orca plugins into plugins/orca/<plugin>/dist
 pnpm orca:test        # build, test (orca plugin test), validate and typecheck each plugin; needs Orca installed
-pnpm release:orca strukt 0.1.1 --dry-run     # release one plugin: checks, built files on release/orca, tag (docs/releasing.md, ADR 0072)
+pnpm release:orca strukt 0.1.1 --dry-run     # release one plugin: checks, built files and the Strukt catalog on release/orca, tag orca-strukt-v0.1.1 (docs/releasing.md, ADR 0072)
+pnpm repo:rulesets --dry-run  # the branch and tag rulesets in .github/rulesets, applied once the repo is public (ADR 0073)
 ```

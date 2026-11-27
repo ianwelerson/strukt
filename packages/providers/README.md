@@ -16,7 +16,7 @@ CMSs join with their delivery.
 
 ## Registry
 
-Providers register with a manifest: kind, id, how you connect it (`auth`, `authMethods`, the `secret` it reads), a settings schema (the settings form is rendered from it) and `tested` (the Tested badge; MCP-mapped ones are Community). Several of one kind work side by side: `all('tracker')` lists every tracker, `get('tracker')` is the default. `codeHostFor(remoteUrl)` asks each code host's `parseRemote`, so a new host needs no table elsewhere.
+Providers register with a manifest: kind, id, how you connect it (`auth`, `authMethods`, the `secret` it reads), a settings schema (the settings form is rendered from it) and `tested` (the Tested badge, MCP-mapped ones are Community). Several of one kind work side by side: `all('tracker')` lists every tracker, `get('tracker')` is the default. `codeHostFor(remoteUrl)` asks each code host's `parseRemote`, so a new host needs no table elsewhere.
 
 ## Trackers and status mapping
 
@@ -26,17 +26,17 @@ Every tracker maps its statuses onto `backlog`, `todo`, `started`, `review`, `do
 
 - `capabilities` says what a provider can do (hooks, permission callback, fork, MCP, subagents, effort, context usage, compact, Send now). Strukt checks them before offering a feature.
 - A session streams `delta` text, then a full `text`, tool calls and results, `compact`, `background` and one `result` per turn with tokens per model.
-- `send({ text, now: true })` joins the running turn (Send now); without `now` it waits for the next turn.
+- `send({ text, now: true })` joins the running turn (Send now). Without `now` it waits for the next turn.
 - `startSession({ resume, fork: true, readOnly: true })` is how chapters are asked about without touching the live session.
 - `costOf(usage, prices)` turns tokens into an estimate from list prices.
 
 ## Secrets
 
-Providers get credentials from an injected `SecretSource` and never keep, write or log them. A `SecretStore` can also save and forget (connecting and disconnecting a provider); `firstOf` reads several sources in order. `memorySecrets` is for tests; `envSecrets` reads `ANTHROPIC_API_KEY` for a daemon run by hand. The app's Keychain source comes with onboarding (D17).
+Providers get credentials from an injected `SecretSource` and never keep, write or log them. A `SecretStore` can also save and forget (connecting and disconnecting a provider). `firstOf` reads several sources in order. `memorySecrets` is for tests. `envSecrets` reads `ANTHROPIC_API_KEY` for a daemon run by hand. The app's Keychain source comes with onboarding (D17).
 
 ## Testing
 
-- `@strukt/providers/testing`: `createFakeProvider` (scripted sessions kept in memory so resume and fork work; `[slow]`, `edit <path>` and `ask` in a message change what it does) and `createFakeSmallModel`.
+- `@strukt/providers/testing`: `createFakeProvider` (scripted sessions kept in memory so resume and fork work, `[slow]`, `edit <path>` and `ask` in a message change what it does) and `createFakeSmallModel`.
 - `@strukt/providers/contract`: `describeAgentProviderContract(name, setup, { quick, slow })`. Every agent provider runs it against mocked traffic. No test may reach a real AI service.
 - `createFakeTracker` and `createFakeCodeHost` keep items and PRs in memory. `describeTrackerContract`, `describeCodeHostContract` and `describeSmallModelContract` are the suites every tracker, code host and small model passes against recorded fixtures or a fake server. A new provider is done when its suite passes.
 

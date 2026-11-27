@@ -13,4 +13,4 @@ STRUKT_REH_DIR=<reh> STRUKT_REH_EXTENSIONS=<exts> ../../node_modules/.bin/electr
   --mode=iframe --out=/tmp/spike/iframe.json <folderA> <folderB>
 ```
 
-`--mode` is `iframe` or `view` (WebContentsView). `--switches` (default 20) and `--settle` (ms before measuring memory, default 15000) are optional. The JSON has the milestones per frame, every switch sample and the physical footprint of each process; a screenshot is saved next to it. Memory needs `@strukt/native-darwin` built (`pnpm --filter @strukt/native-darwin build:native`).
+`--mode` is `iframe` or `view` (WebContentsView). `--switches` (default 20) and `--settle` (ms before measuring memory, default 15000) are optional. The JSON has the milestones per frame, every switch sample and the physical footprint of each process. A screenshot is saved next to it. Memory needs `@strukt/native-darwin` built (`pnpm --filter @strukt/native-darwin build:native`).

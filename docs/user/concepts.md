@@ -64,12 +64,12 @@ The agent knows its level. Its instructions say what runs without asking and wha
 
 ### Editor mode and AI mode
 
-Each space opens in one of two modes. Switch with the switch in the space's header or ⌃⌘A; the space remembers its mode.
+Each space opens in one of two modes. Switch with the switch in the space's header or ⌃⌘A. The space remembers its mode.
 
 - **Editor**: the code is the center, with the full VS Code workbench, and the AI panel on the right.
 - **AI**: the conversation is the center, with a Changes panel beside it. Click a file to see its diff, with **Keep** and **Revert** per change and **Ask about this**. **Open in editor** jumps to that line in Editor mode.
 
-The editor stays warm in the background, so switching is instant. Strukt keeps the editors of your two most recent other spaces warm too; Settings › Memory › Warm editors changes how many.
+The editor stays warm in the background, so switching is instant. Strukt keeps the editors of your two most recent other spaces warm too. Settings › Memory › Warm editors changes how many.
 
 #### When the editor is off
 
@@ -96,7 +96,7 @@ A long session gets slow and expensive. A chapter is one session. A new chapter 
 - **Start a new chapter**: the small model writes a handover (decisions, state, open to-dos, files). You edit it, choose what to carry (space notes, open to-dos, the last five messages), and the new session starts from it. Starting a chapter spends no tokens until you write.
 - Above **Suggest a new chapter above** (70% of the context window by default), a bar suggests one.
 - **Spin off a new space instead** carries the handover into a new space.
-- **Names**: a chapter is named after its first exchange (by the small model, or from your first message when there is none). **Rename this chapter** in the chapter menu gives it your own name; Strukt never replaces a name you gave.
+- **Names**: a chapter is named after its first exchange (by the small model, or from your first message when there is none). **Rename this chapter** in the chapter menu gives it your own name. Strukt never replaces a name you gave.
 - Old chapters stay: **Read it**, **Ask about it** (a read-only copy, so the live session isn't touched), **Use as source** (attach it to a message), or search them.
 - **Compact** shrinks the session in place, after the current turn.
 
@@ -285,7 +285,7 @@ When you quit with work running, Strukt asks: **Keep working** (the window close
 
 **Usage limits**: when a provider's limit is reached, work waits for the reset with a card, or you **carry on now**. A provider billed per use, such as an API key, only meets short rate limits: Strukt tries again after 1, 2, 5, then 10 minutes, without a card. When your Claude account has extra usage turned on, a used-up limit doesn't pause work: Claude carries on and the limit shows as used up.
 
-**Budgets**: set a monthly AI budget in Settings › AI (across all projects) or in a project's AI tab (just that project). Strukt notifies you at 80% and when it is reached. By default, new turns then wait with a card in the space: **Raise it** a quarter, **Carry on once**, or **Wait until next month**. You can choose to only be notified, or to pause the queue instead. Costs are estimates at API list prices. Signed in through the Claude CLI, your plan isn't billed per call, so the figures show what the same work would cost on the API ("≈ $26.82 at API prices"). The usage dialog (the Claude tile in Activity) shows this month against the budget. To hide the amounts on spaces, tiles and the status bar, turn off **Show estimated cost** in Settings › AI; they then show tokens, and the usage dialog still shows the estimates.
+**Budgets**: set a monthly AI budget in Settings › AI (across all projects) or in a project's AI tab (just that project). Strukt notifies you at 80% and when it is reached. By default, new turns then wait with a card in the space: **Raise it** a quarter, **Carry on once**, or **Wait until next month**. You can choose to only be notified, or to pause the queue instead. Costs are estimates at API list prices. Signed in through the Claude CLI, your plan isn't billed per call, so the figures show what the same work would cost on the API ("≈ $26.82 at API prices"). The usage dialog (the Claude tile in Activity) shows this month against the budget. To hide the amounts on spaces, tiles and the status bar, turn off **Show estimated cost** in Settings › AI. They then show tokens, and the usage dialog still shows the estimates.
 
 ## Optional features
 

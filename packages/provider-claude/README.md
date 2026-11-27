@@ -10,7 +10,7 @@ Claude as Strukt's first AI agent provider (through `@anthropic-ai/claude-agent-
 - Options: `cwd`, `model`, `effort` (Opus 5.5 at `high`, since its own default is `medium`), `includePartialMessages`, `settingSources: ['project']`, the `claude_code` system prompt preset with Strukt's additions appended, `resume`, `forkSession`.
 - Read-only sessions (asking an old chapter) run in plan mode with `Write`, `Edit`, `MultiEdit`, `NotebookEdit` and `Bash` disallowed.
 - Send now pushes the message with `priority: 'now'`. Compact sends `/compact`.
-- Edits are accepted; commands wait for the policy guard's approvals, which arrive with D7 (hooks and `canUseTool`).
+- Edits are accepted. Commands wait for the policy guard's approvals, which arrive with D7 (hooks and `canUseTool`).
 - `mapSdkMessage` turns SDK messages into `AgentEvent`s. Subagent traffic is left out of the timeline. Usage comes from `modelUsage`.
 
 ## Auth
@@ -22,7 +22,7 @@ Claude as Strukt's first AI agent provider (through `@anthropic-ai/claude-agent-
 
 ## Models and prices
 
-`CLAUDE_MODELS`: `claude-opus-5-5` (default), `claude-sonnet-5-5`, `claude-haiku-5-5`, 1M tokens of context each. `CLAUDE_PRICES` in dollars per million tokens: Opus $4 in, $20 out, $0.20 cache reads; Sonnet $2, $10, $0.20; Haiku $0.10, $0.50. Cache writes are priced at 1.25 times input and Haiku cache reads at a tenth of input; tune them in `src/models.ts`.
+`CLAUDE_MODELS`: `claude-opus-5-5` (default), `claude-sonnet-5-5`, `claude-haiku-5-5`, 1M tokens of context each. `CLAUDE_PRICES` in dollars per million tokens: Opus $4 in, $20 out, $0.20 cache reads. Sonnet $2, $10, $0.20. Haiku $0.10, $0.50. Cache writes are priced at 1.25 times input and Haiku cache reads at a tenth of input. Tune them in `src/models.ts`.
 
 `provider.models()` hides the ones an API key can't use: it reads Anthropic's model list for the key (no tokens spent, kept an hour per key, `listModels` in tests) and keeps those through `usableModels`. An unreadable list, or another way of reaching Claude, offers all three.
 

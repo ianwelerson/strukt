@@ -2,7 +2,7 @@
 
 The agent guard ([ADR 0003](../../docs/decisions/0003-agent-guard-allowlist-and-sandbox.md)).
 
-The guard is the first line, the OS sandbox the second; neither is meant to stand alone. Every Claude session runs the guard in a `PreToolUse` hook (with `ask` going to an approval card through `canUseTool`) and runs under the sandbox. Pushes go through Strukt (`spaces.push`). Providers without a hook can't be guarded; the session manager reports it.
+The guard is the first line, the OS sandbox the second. Neither is meant to stand alone. Every Claude session runs the guard in a `PreToolUse` hook (with `ask` going to an approval card through `canUseTool`) and runs under the sandbox. Pushes go through Strukt (`spaces.push`). Providers without a hook can't be guarded. The session manager reports it.
 
 ## How a command is decided
 
@@ -19,17 +19,17 @@ Deny wins over allow. Nothing unresolved is ever a silent allow.
 
 | Mode       | What runs without asking                                                               |
 | ---------- | -------------------------------------------------------------------------------------- |
-| `space`    | Reads, project scripts, local commits and writes inside the space; anything else asks. |
+| `space`    | Reads, project scripts, local commits and writes inside the space. Anything else asks. |
 | `planning` | Read-only, except the space notes (`notesDir`).                                        |
 | `ask`      | Read-only.                                                                             |
 | `review`   | Read-only in the review checkout.                                                      |
-| `home`     | Read-only; Home acts through Strukt tools.                                             |
+| `home`     | Read-only. Home acts through Strukt tools.                                             |
 
 In read-only modes anything that writes or runs code is `deny` (`read-only-mode`), not `ask`.
 
 ## Tests
 
-`test/audit-corpus.ts` holds every bypass the 2026-11 audit found, by finding id; each must now be `ask` or `deny`. `test/guard.test.ts` also pins what must keep running without asking.
+`test/audit-corpus.ts` holds every bypass the 2026-11 audit found, by finding id. Each must now be `ask` or `deny`. `test/guard.test.ts` also pins what must keep running without asking.
 
 ## OS sandbox
 
