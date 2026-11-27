@@ -14,6 +14,85 @@
       "description": "Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces.",
       "releases": [
         {
+          "version": "0.1.1",
+          "commit": "9beee8edd0e3fbff424cc8e975d98969f96e4f3b",
+          "contentHash": "4a7a0d0da0bb5ddc0f7d8cdd53c2842d6efe53535854be9738f9d4ce2aca85cc",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.259",
+          "name": "Strukt",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Strukt"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Open the board"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Start the next queued item if it may"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Pause or run the queue"
+            },
+            {
+              "kind": "events",
+              "name": "agent.status.changed"
+            },
+            {
+              "kind": "events",
+              "name": "workspace.created"
+            },
+            {
+              "kind": "events",
+              "name": "workspace.removed"
+            },
+            {
+              "kind": "hooks",
+              "name": "agent.launch.before"
+            },
+            {
+              "kind": "hooks",
+              "name": "workspace.create.after"
+            },
+            {
+              "kind": "keybindings",
+              "name": "Mod+Alt+B",
+              "detail": "strukt.openBoard"
+            },
+            {
+              "kind": "customEditors",
+              "name": "Strukt board",
+              "detail": ".strukt-board"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "Strukt"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "workspace:write",
+            "workspace:create",
+            "agent:read",
+            "agent:launch",
+            "terminal:send",
+            "notifications:show",
+            "storage:own",
+            "settings:own",
+            "secrets:own"
+          ],
+          "fileTypes": [
+            "strukt-board"
+          ],
+          "editorFileTypes": [
+            "strukt-board"
+          ],
+          "license": "MIT"
+        },
+        {
           "version": "0.1.0",
           "commit": "ebb8df8d0e8c7c3c83ffe7c2df5ec369ebbcdcd2",
           "contentHash": "1d1ee69a124043e8456c1832aab01953f05609bd93a6c758191fa841a654b013",
