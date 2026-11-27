@@ -1,0 +1,202 @@
+{
+  "catalogVersion": 2,
+  "name": "Strukt for Orca",
+  "owner": "ianwelerson",
+  "plugins": [
+    {
+      "id": "ianwelerson.strukt",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/ianwelerson/strukt.git",
+        "ref": "release/orca",
+        "path": "plugins/orca/strukt"
+      },
+      "description": "Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces.",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "commit": "ebb8df8d0e8c7c3c83ffe7c2df5ec369ebbcdcd2",
+          "contentHash": "1d1ee69a124043e8456c1832aab01953f05609bd93a6c758191fa841a654b013",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.259",
+          "name": "Strukt",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Strukt"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Open the board"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Start the next queued item if it may"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Pause or run the queue"
+            },
+            {
+              "kind": "events",
+              "name": "agent.status.changed"
+            },
+            {
+              "kind": "events",
+              "name": "workspace.created"
+            },
+            {
+              "kind": "events",
+              "name": "workspace.removed"
+            },
+            {
+              "kind": "hooks",
+              "name": "agent.launch.before"
+            },
+            {
+              "kind": "hooks",
+              "name": "workspace.create.after"
+            },
+            {
+              "kind": "keybindings",
+              "name": "Mod+Alt+B",
+              "detail": "strukt.openBoard"
+            },
+            {
+              "kind": "customEditors",
+              "name": "Strukt board",
+              "detail": ".strukt-board"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "Strukt"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "workspace:write",
+            "workspace:create",
+            "agent:read",
+            "agent:launch",
+            "terminal:send",
+            "notifications:show",
+            "storage:own",
+            "settings:own",
+            "secrets:own"
+          ],
+          "fileTypes": [
+            "strukt-board"
+          ],
+          "editorFileTypes": [
+            "strukt-board"
+          ],
+          "license": "MIT"
+        }
+      ]
+    },
+    {
+      "id": "ianwelerson.strukt-dashboards",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/ianwelerson/strukt.git",
+        "ref": "release/orca",
+        "path": "plugins/orca/dashboards"
+      },
+      "description": "Repo dashboards from MCP servers and HTTP APIs, with Strukt's builder, Build and Change with AI, and connections with encrypted secrets.",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "commit": "33e0d14078f33b7d5cb6d36e983af6b1c702a33d",
+          "contentHash": "e73c59b3308b0ae13cf8dc4b7ffab98868d10e44ea05bf9436d86a8b9881bf18",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.259",
+          "name": "Strukt Dashboards",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Dashboards"
+            },
+            {
+              "kind": "events",
+              "name": "agent.status.changed"
+            },
+            {
+              "kind": "hooks",
+              "name": "agent.launch.before"
+            },
+            {
+              "kind": "customEditors",
+              "name": "Dashboard",
+              "detail": ".strukt-dashboard, .dashboard.json"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "workspace:write",
+            "workspace:create",
+            "storage:own",
+            "secrets:own",
+            "agent:launch",
+            "agent:read",
+            "terminal:send"
+          ],
+          "fileTypes": [
+            "strukt-dashboard"
+          ],
+          "editorFileTypes": [
+            "strukt-dashboard"
+          ],
+          "license": "MIT"
+        }
+      ]
+    },
+    {
+      "id": "ianwelerson.strukt-editor",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/ianwelerson/strukt.git",
+        "ref": "release/orca",
+        "path": "plugins/orca/editor"
+      },
+      "description": "VS Code (VSCodium) for the workspace in focus, in an Orca tab, following Orca's theme. Extensions from Open VSX.",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "commit": "8e799851c48a7dd0da561b2e900c08ffee140479",
+          "contentHash": "f929655cd5c862ab3887fc684b99928180e150cfa0ddf50b991918976e12246e",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.259",
+          "name": "Strukt Editor",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "VS Code"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Open this workspace in VS Code"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Stop every VS Code server"
+            },
+            {
+              "kind": "keybindings",
+              "name": "Mod+Alt+E",
+              "detail": "strukt.editor.open"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "VS Code"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "settings:own"
+          ],
+          "license": "MIT"
+        }
+      ]
+    }
+  ]
+}
