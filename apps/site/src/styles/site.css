@@ -116,12 +116,6 @@
   color: var(--lo);
   font-size: 15px;
 }
-.s-eyebrow {
-  font: 500 12.5px/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--amber);
-}
 .s-page code {
   font: 14px var(--mono);
   color: var(--hi);
@@ -150,13 +144,13 @@
 .s-top-in {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 32px;
   min-height: 60px;
 }
 .s-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   font-weight: 650;
   font-size: 17px;
   color: var(--hi) !important;
@@ -220,9 +214,9 @@
 .s-btn {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 16px;
   border-radius: 10px;
   font: 500 15px/1 var(--sans);
   text-decoration: none;
@@ -264,7 +258,7 @@
   min-height: 36px;
   padding: 0 12px;
   font-size: 14px;
-  gap: 7px;
+  gap: 8px;
   border-radius: 9px;
 }
 .s-btn[aria-disabled='true'] {
@@ -289,19 +283,10 @@
 .s-link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   color: var(--hi);
   font-weight: 500;
   font-size: 15px;
-}
-.s-link .arr,
-.s-announce .arr {
-  width: 16px;
-  height: 16px;
-  transition: transform 0.16s var(--ease);
-}
-a:hover .arr {
-  transform: translateX(3px);
 }
 
 /* Pills */
@@ -335,7 +320,7 @@ a:hover .arr {
   align-items: center;
   gap: 10px;
   min-height: 36px;
-  padding: 5px 14px 5px 6px;
+  padding: 4px 14px 4px 6px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--raise);
@@ -397,7 +382,7 @@ a:hover .arr {
 .s-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
+  gap: 6px 16px;
   justify-content: center;
   align-items: center;
   font-size: 14px;
@@ -438,7 +423,6 @@ a:hover .arr {
   border: 1px solid var(--line-hi);
   background: #0d0d10;
   overflow: hidden;
-  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9);
 }
 .s-frame img {
   width: 100%;
@@ -448,22 +432,11 @@ a:hover .arr {
   position: relative;
   margin-top: 56px;
 }
-.s-stage::before {
-  content: '';
-  position: absolute;
-  left: 12%;
-  right: 12%;
-  top: -30px;
-  height: 180px;
-  z-index: -1;
-  background: radial-gradient(ellipse at center, rgba(240, 180, 60, 0.14), transparent 70%);
-  filter: blur(20px);
-}
 .s-tour {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22px;
+  gap: 24px;
 }
 .s-tour .s-frame {
   width: 100%;
@@ -533,7 +506,7 @@ a:hover .arr {
 }
 .s-pillars > div {
   background: var(--bg);
-  padding: 28px 26px;
+  padding: 32px 24px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -567,13 +540,13 @@ a:hover .arr {
 .s-product {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 .s-stn {
   width: 24px;
   height: 24px;
-  margin: 17px 0 0 22px;
+  margin: 16px 0 0 24px;
   border-radius: 50%;
   border: 4px solid var(--amber);
   background: var(--bg);
@@ -626,35 +599,6 @@ a.s-card:hover {
   font: 13px/1.3 var(--mono);
   color: var(--lo);
 }
-.s-ico {
-  width: 44px;
-  height: 44px;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  background: #17191c;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  color: var(--hi);
-  flex: none;
-}
-.s-ico svg {
-  width: 24px;
-  height: 24px;
-}
-.s-ico.lg {
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-}
-.s-ico.lg svg {
-  width: 34px;
-  height: 34px;
-}
-.s-card.next .s-ico {
-  background: transparent;
-  border-style: dashed;
-  color: var(--lo);
-}
 .s-card p {
   font-size: 15.5px;
 }
@@ -694,7 +638,7 @@ a.s-card:hover {
   flex: none;
   width: 14px;
   height: 14px;
-  margin-top: 5px;
+  margin-top: 4px;
   border-radius: 50%;
   border: 2px solid var(--amber);
 }
@@ -724,7 +668,7 @@ a.s-card:hover {
 .s-term-bar {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   height: 38px;
   padding: 0 14px;
   border-bottom: 1px solid var(--line);
@@ -740,11 +684,11 @@ a.s-card:hover {
 .s-term-bar span {
   flex: 1;
   text-align: center;
-  padding-right: 50px;
+  padding-right: 48px;
 }
 .s-term pre {
   margin: 0;
-  padding: 18px 20px;
+  padding: 16px 20px;
   overflow-x: auto;
   color: var(--fg);
   font: inherit;
@@ -781,10 +725,10 @@ a.s-card:hover {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--raise);
-  padding: 28px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
   justify-content: space-between;
   min-width: 0;
 }
@@ -803,7 +747,7 @@ a.s-card:hover {
 .s-dev-copy {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   align-items: flex-start;
   min-width: 0;
 }
@@ -961,7 +905,7 @@ a.s-card:hover {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 22px;
+  padding: 24px;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--raise);
@@ -1001,7 +945,7 @@ a.s-card:hover {
   margin-top: 16px;
 }
 .s-grid3 > div {
-  padding: 22px;
+  padding: 24px;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--raise);
@@ -1023,7 +967,7 @@ a.s-card:hover {
 }
 .s-steps li {
   counter-increment: s;
-  padding: 22px;
+  padding: 24px;
   border: 1px solid var(--line);
   border-radius: 14px;
   display: flex;
@@ -1114,7 +1058,7 @@ a.s-card:hover {
 .s-tbl th,
 .s-tbl td {
   text-align: left;
-  padding: 14px 18px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
@@ -1189,7 +1133,7 @@ a.s-card:hover {
   transform: rotate(-135deg);
 }
 .s-ans {
-  padding: 0 4px 22px;
+  padding: 0 4px 24px;
   max-width: 680px;
   font-size: 15.5px;
 }
@@ -1198,25 +1142,13 @@ a.s-card:hover {
 .s-closing {
   position: relative;
   isolation: isolate;
-  padding-block: 140px 120px;
-}
-.s-closing::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 30%;
-  width: min(900px, 100%);
-  height: 300px;
-  transform: translateX(-50%);
-  z-index: -1;
-  background: radial-gradient(ellipse at center, rgba(240, 180, 60, 0.12), transparent 70%);
-  filter: blur(10px);
+  padding-block: 120px 120px;
 }
 .s-closing-in {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22px;
+  gap: 24px;
   text-align: center;
 }
 .s-closing h2 {
@@ -1335,7 +1267,7 @@ a.s-card:hover {
     padding-top: 48px;
   }
   .s-sec {
-    padding-block: 88px 0;
+    padding-block: 96px 0;
   }
   .s-dev {
     padding: 24px;
@@ -1359,11 +1291,11 @@ a.s-card:hover {
     font-size: 12.5px;
   }
   .s-closing {
-    padding-block: 96px 88px;
+    padding-block: 96px 96px;
   }
 }
 .s-code {
-  padding: 18px 20px;
+  padding: 16px 20px;
   overflow-x: auto;
   color: var(--fg);
 }
@@ -1456,9 +1388,6 @@ a.s-card:hover {
   }
 }
 @media (max-width: 360px) {
-  .s-announce .arr {
-    display: none;
-  }
 }
 
 /* GitHub links while the repo is closed (GITHUB_OPEN in links.ts): on the page, disabled. */

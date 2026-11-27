@@ -37,7 +37,7 @@ const id = `tour-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     </div>
     {shots.map((s, i) => (
       <figure data-shot id={`${id}-panel-${i}`} role="tabpanel" aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0}>
-        <div class="s-frame glow">
+        <div class="s-frame">
           <img
             src={s.src}
             alt={s.alt}

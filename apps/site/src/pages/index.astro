@@ -1,7 +1,6 @@
 ---
 import Gh from '../components/Gh.astro';
 import Icon from '../components/Icon.astro';
-import Mark from '../components/Mark.astro';
 import Tour, { type Shot } from '../components/Tour.astro';
 import Site from '../layouts/Site.astro';
 import { GITHUB_OPEN, LINKS } from '../links';
@@ -24,12 +23,12 @@ const tour: Shot[] = [
 ];
 
 const pillars = [
-  { e: 'Agents', h: 'One task, one place', p: "Every task runs on its own branch and worktree, so agents work side by side without touching each other's files." },
-  { e: 'Queue', h: 'Work in the right order', p: 'Briefs wait in Queued and start when what they depend on is ready and there is room to run them.' },
-  { e: 'Workflows', h: 'Phases and gates', p: 'Plan, build, review, ship. The phases live in your repo, and the checks run before anything is pushed.' },
-  { e: 'Memory', h: 'A machine that keeps up', p: 'An engine watches free memory, holds new work when it is tight and pauses heavy runs before things slow down.' },
-  { e: 'Production', h: 'Data next to the code', p: 'Dashboards from your own MCP servers and APIs, built by hand or by asking, refreshed without spending tokens.' },
-  { e: 'You', h: 'Decisions stay yours', p: 'Risky steps ask first, nothing is posted until you send it, and merging is always yours.' },
+  { h: 'One task, one place', p: "Every task runs on its own branch and worktree, so agents work side by side without touching each other's files." },
+  { h: 'Work in the right order', p: 'Briefs wait in Queued and start when what they depend on is ready and there is room to run them.' },
+  { h: 'Phases and gates', p: 'Each project keeps its phases in the repo, and the checks run before anything is pushed.' },
+  { h: 'Work that fits in memory', p: 'An engine watches free memory, holds new work when it is tight and pauses heavy runs before your Mac starts swapping.' },
+  { h: 'Data next to the code', p: 'Dashboards from your own MCP servers and APIs, built by hand or by asking, refreshed without spending tokens.' },
+  { h: 'Decisions stay yours', p: 'Risky steps ask first, you send everything that gets posted, and merging is always yours.' },
 ];
 ---
 <Site
@@ -40,17 +39,16 @@ const pillars = [
 >
   <section class="s-hero">
     <div class="s-wrap s-hero-in">
-      <a class="s-announce" href="/orca/"><span class="s-pill soon">Coming soon</span><span class="s-long">Strukt for Orca, three plugins for your workspaces</span><span class="s-short">Three plugins for Orca</span><Icon name="arrow" class="arr" /></a>
+      <a class="s-announce" href="/orca/"><span class="s-pill soon">Coming soon</span><span class="s-long">Strukt for Orca, three plugins for your workspaces</span><span class="s-short">Three plugins for Orca</span></a>
       <h1>Give your agents some <span class="s-route">structure.</span></h1>
-      <p class="s-lede">Strukt is open-source tooling for developers who code with AI agents. It gives the work a shape: a queue that runs tasks when there is room, workflows with phases and gates, and production data next to the code. Use it inside the tools you already work in.</p>
+      <p class="s-lede">Strukt is open-source tooling for developers who code with AI agents. It adds a queue that runs tasks when there is room, workflows with phases and gates, and production data next to the code, inside the tools you already use.</p>
       <div class="s-btn-row">
-        <a class="s-btn amber" href="/orca/"><Icon name="plug" />Strukt for Orca</a>
-        <a class="s-btn" href="/app/"><Icon name="apple" />Strukt for Mac<span class="s-pill dev">In development</span></a>
+        <a class="s-btn amber" href="/orca/">Strukt for Orca</a>
+        <a class="s-btn" href="/app/">Strukt for Mac<span class="s-pill dev">In development</span></a>
       </div>
       <div class="s-meta">
-        <Gh href={LINKS.repo}><Icon name="github" />ianwelerson/strukt</Gh>
-        <span>Free and open source, MIT</span>
-        <span>No account, no telemetry</span>
+        <Gh href={LINKS.repo}>ianwelerson/strukt</Gh>
+        <span>Free and MIT licensed, with no account and no telemetry</span>
       </div>
     </div>
     <Tour label="Products" shots={tour} />
@@ -59,13 +57,12 @@ const pillars = [
   <section class="s-sec">
     <div class="s-wrap">
       <div class="s-head center">
-        <span class="s-eyebrow">What it structures</span>
-        <h2>Structure for every part of the work</h2>
-        <p class="s-lede">Agents are fast. Strukt keeps them pointed at the right task, in the right order, on the right branch, without taking over your machine.</p>
+        
+        <h2>What Strukt does</h2>
       </div>
       <div class="s-pillars">
         {pillars.map((x) => (
-          <div><span class="s-eyebrow">{x.e}</span><h3>{x.h}</h3><p>{x.p}</p></div>
+          <div><h3>{x.h}</h3><p>{x.p}</p></div>
         ))}
       </div>
     </div>
@@ -74,7 +71,7 @@ const pillars = [
   <section class="s-sec">
     <div class="s-wrap">
       <div class="s-head">
-        <span class="s-eyebrow">Where it runs</span>
+        
         <h2>One core, more places to run it</h2>
         <p class="s-lede">The queue, engine, workflows and dashboards are one open-source core. Each product puts that core where you already code, and they all read the same <code>.strukt</code> folder in your repo.</p>
       </div>
@@ -85,7 +82,7 @@ const pillars = [
             <span class="s-stn solid" aria-hidden="true"></span>
             <a class="s-card" href="/orca/">
               <div class="s-card-top">
-                <span class="s-ico"><Icon name="plug" /></span>
+                
                 <div class="s-grow"><h3>Strukt for Orca</h3><span class="s-path">strukt.app/orca</span><span class="s-pill soon">Coming soon</span></div>
               </div>
               <div class="s-preview"><img src="/shots/orca/board-now.png" width="1320" height="820" loading="lazy" decoding="async" alt="The Strukt board inside Orca: vitals, two plans waiting for approval and the Queued list." /></div>
@@ -95,14 +92,14 @@ const pillars = [
                 <li>Workflows with phases, from the repo</li>
                 <li>Repo dashboards, built by hand or with AI</li>
               </ul>
-              <span class="s-link">Explore the Orca plugins<Icon name="arrow" class="arr" /></span>
+              <span class="s-link">Explore the Orca plugins</span>
             </a>
           </div>
           <div class="s-product">
             <span class="s-stn" aria-hidden="true"></span>
             <a class="s-card" href="/app/">
               <div class="s-card-top">
-                <span class="s-ico"><Mark /></span>
+                
                 <div class="s-grow"><h3>Strukt for Mac</h3><span class="s-path">strukt.app/app</span><span class="s-pill dev">In development</span></div>
               </div>
               <div class="s-preview"><img src="/shots/space.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="A space in the Mac app: the agent's explanation of a fix, with the changes panel on the right." /></div>
@@ -112,7 +109,7 @@ const pillars = [
                 <li>Home, a chat that knows every project</li>
                 <li>Code Review and dashboards built in</li>
               </ul>
-              <span class="s-link">Explore the Mac app<Icon name="arrow" class="arr" /></span>
+              <span class="s-link">Explore the Mac app</span>
             </a>
           </div>
           <div class="s-product">
@@ -120,7 +117,7 @@ const pillars = [
             {GITHUB_OPEN ? (
               <a class="s-card next" href={LINKS.discussions} target="_blank" rel="noopener">
                 <div class="s-card-top">
-                  <span class="s-ico"><Icon name="plus" /></span>
+                  
                   <div class="s-grow"><h3>Next stop</h3><span class="s-path">More apps and plugins</span></div>
                 </div>
                 <p>The core runs through one host layer, so Strukt can live in more of the tools you use.</p>
@@ -130,7 +127,7 @@ const pillars = [
             ) : (
               <div class="s-card next">
                 <div class="s-card-top">
-                  <span class="s-ico"><Icon name="plus" /></span>
+                  
                   <div class="s-grow"><h3>Next stop</h3><span class="s-path">More apps and plugins</span></div>
                 </div>
                 <p>The core runs through one host layer, so Strukt can live in more of the tools you use.</p>
@@ -146,10 +143,10 @@ const pillars = [
   <section class="s-sec">
     <div class="s-wrap s-split">
       <div class="s-head">
-        <span class="s-eyebrow">Shared config</span>
+        
         <h2>Your setup lives in the repo</h2>
         <p class="s-lede">Workflows, dashboards and connections are plain files you commit. Someone in Orca and someone on the Mac app see the same boards and the same phases, because every product reads them with the same parser.</p>
-        <p class="s-lo">Secrets never go in the folder. Each Mac keeps its own values, and the file only names them.</p>
+        <p class="s-lo">Each Mac keeps its own secrets, and the file only names them.</p>
       </div>
       <div class="s-term" role="img" aria-label="The .strukt folder: workflows, dashboards, mcp.json, project.json and a local folder kept out of git, read by Strukt for Orca and Strukt for Mac.">
         <div class="s-term-bar" aria-hidden="true"><i></i><i></i><i></i><span>harbor/.strukt</span></div>
@@ -172,9 +169,8 @@ const pillars = [
   <section class="s-sec">
     <div class="s-wrap">
       <div class="s-head center">
-        <span class="s-eyebrow">Open source</span>
-        <h2>Read it, run it, change it</h2>
-        <p class="s-lede">Every product is built in one open-source monorepo under the MIT license: the plugins, the Mac app, the engine and the CLI.</p>
+        
+        <h2>Open source under the MIT license</h2>
       </div>
       <div class="s-oss">
         <div class="s-term">
@@ -197,8 +193,8 @@ const pillars = [
             <li><span><b>Tested without spending tokens.</b> Every change ships tests, and none of them call a real model.</span></li>
           </ul>
           <div class="s-btn-row start">
-            <Gh class="s-btn primary" href={LINKS.repo} pill><Icon name="github" />View on GitHub</Gh>
-            <Gh class="s-btn" href={LINKS.fork} pill><Icon name="fork" />Fork it</Gh>
+            <Gh class="s-btn primary" href={LINKS.repo} pill>View on GitHub</Gh>
+            <Gh class="s-btn" href={LINKS.fork} pill>Fork it</Gh>
           </div>
         </div>
       </div>
@@ -220,13 +216,12 @@ const pillars = [
 
   <section class="s-closing">
     <div class="s-wrap s-closing-in">
-      <span class="s-ico lg"><Mark /></span>
-      <h2>Give your work some Strukt-ure.</h2>
-      <p class="s-lede">Free and open source, for Orca and for Mac.</p>
+      
+      <h2>Free and open source, for Orca and for Mac</h2>
       <div class="s-btn-row">
-        <a class="s-btn amber" href="/orca/"><Icon name="plug" />Strukt for Orca</a>
-        <a class="s-btn" href="/app/"><Icon name="apple" />Strukt for Mac</a>
-        <Gh class="s-btn" href={LINKS.repo} pill><Icon name="github" />GitHub</Gh>
+        <a class="s-btn amber" href="/orca/">Strukt for Orca</a>
+        <a class="s-btn" href="/app/">Strukt for Mac</a>
+        <Gh class="s-btn" href={LINKS.repo} pill>GitHub</Gh>
       </div>
     </div>
   </section>
