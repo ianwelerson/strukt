@@ -4589,6 +4589,10 @@ textarea {
 .sk-callout p {
   margin: 0;
 }
+.sk-callout.ok {
+  border-color: color-mix(in oklab, var(--green) 38%, var(--bg));
+  background: var(--green-soft, var(--well));
+}
 .sk-command {
   display: block;
   font-family: var(--font-mono, ui-monospace, monospace);

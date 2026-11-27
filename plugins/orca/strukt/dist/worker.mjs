@@ -29642,7 +29642,7 @@ ${name === "pre-push" ? gate : ""}${chain(name)}`);
           break;
         }
         case "review":
-          out.push({ ...base, status: "skipped", reason: "Strukt for Orca doesn\u2019t run the AI review yet." });
+          out.push({ ...base, status: "skipped", reason: "The AI review runs in Strukt for Mac." });
           break;
         case "explanation":
           out.push({ ...base, status: "skipped", reason: "Written with the draft PR." });
@@ -29650,7 +29650,7 @@ ${name === "pre-push" ? gate : ""}${chain(name)}`);
         case "preview":
         case "visual_match":
         case "pr_evidence":
-          out.push({ ...base, status: "skipped", reason: "Strukt for Orca doesn\u2019t check previews yet." });
+          out.push({ ...base, status: "skipped", reason: "Preview checks run in Strukt for Mac." });
           break;
         case "wrap_up_note":
           out.push({ ...base, status: "skipped", reason: "No ticket." });

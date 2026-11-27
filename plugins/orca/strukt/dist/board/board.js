@@ -52890,7 +52890,7 @@ function Board() {
         ) : null
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-cols", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Panel, { title: "Needs you", count: model.todo.length || void 0, children: model.todo.length ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "sk-cards", children: model.todo.map((r2, i) => /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Panel, { title: "Needs you", count: model.todo.length || void 0, rows: true, children: model.todo.length ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "sk-cards", children: model.todo.map((r2, i) => /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
           WaitingCard,
           {
             s: r2.s,
@@ -52902,7 +52902,7 @@ function Board() {
             onAnswer: (text) => r2.need && void orca.plugin.request("space.answer", { id: r2.need.id, answer: text }).then(load)
           },
           r2.s?.workspaceId ?? r2.need?.id ?? i
-        )) }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "sk-note", children: "Nothing waits on you." }) }),
+        )) }) }) }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-note", children: "Nothing waits on you." }) }) }),
         /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-stack", children: [
           /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
             Panel,

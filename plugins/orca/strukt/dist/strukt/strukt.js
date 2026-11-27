@@ -50082,8 +50082,9 @@ function StruktPanel() {
         {
           title: "Needs you",
           count: model.todo.length || void 0,
+          rows: true,
           right: toBoard("now", "what needs you"),
-          children: model.todo.length ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "sk-stack tight", children: model.todo.map((r2, i) => /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+          children: model.todo.length ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "sk-stack tight sk-grow", children: model.todo.map((r2, i) => /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
             WaitingCard,
             {
               s: r2.s,
@@ -50095,7 +50096,7 @@ function StruktPanel() {
               onAnswer: (text) => r2.need && void orca.plugin.request("space.answer", { id: r2.need.id, answer: text }).then(load)
             },
             r2.s?.workspaceId ?? r2.need?.id ?? i
-          )) }) : /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "sk-note", children: "Nothing waits on you." })
+          )) }) }) : /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "sk-note", children: "Nothing waits on you." }) })
         }
       ),
       /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(

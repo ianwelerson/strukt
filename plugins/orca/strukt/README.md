@@ -5,7 +5,7 @@ Strukt's queue, work slots, memory governor and workflows with phases and requir
 - **The queue:** briefs start as workspaces when memory and a work slot allow, with dependencies, sizes and per-project limits.
 - **Workspaces:** every Orca workspace by project, with the phase it's in and what waits on you.
 - **Workflows:** the repo's `.strukt/workflows/`, the same files Strukt for Mac reads.
-- **Memory:** Strukt's governor, read with tools that come with macOS. Act on pressure is off until you turn it on.
+- **Memory:** Strukt's governor, read with tools that come with macOS. It acts on memory pressure once you turn on Act on pressure.
 
 Guide: [Strukt](../../../docs/user/orca/strukt.md). Access it asks for: [reference](../../../docs/user/orca/reference.md#strukt).
 
