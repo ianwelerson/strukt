@@ -1033,6 +1033,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     await ai.decide(sessionId, decision, note);
     return { ok: true as const };
   });
+  orca.panels.handle('ai.edit', async ({ sessionId, remove, add }) => ai.edit(sessionId, remove, add));
 
   // ------------------------------------------------------------------ schedule
   const timer = setInterval(() => {

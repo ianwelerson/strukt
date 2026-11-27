@@ -240,14 +240,43 @@ test('building a dashboard with AI shows a checked plan and saves only what you 
     // Build it: saved in Strukt's layout, its read-only call confirmed so it refreshes on its own.
     const building = call('dashboardBuilder_build', { spec: { ...SPEC, title: 'Shipping' } });
     await plan();
+
+    // The page offers what the survey found beside the plan: each extra chart drawn on its own
+    // sampled rows, and the data no chart shows. Your picks change the plan without the agent.
+    let page = (await worker.request('ai.get', { sessionId })).session!;
+    assert.ok(page.picks.length > 0, 'More charts come from the survey');
+    assert.ok(
+      page.picks.every((p) => p.id !== 'v-deploys'),
+      'a chart of data the plan already shows is not offered again',
+    );
+    for (let i = 0; i < 80 && !page.picks.some((p) => p.result); i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      page = (await worker.request('ai.get', { sessionId })).session!;
+    }
+    const pick = page.picks.find((p) => p.result);
+    assert.ok(pick, 'an extra chart is drawn on sampled rows');
+    const added = await worker.request('ai.edit', { sessionId, remove: [], add: [pick!.id] });
+    assert.deepEqual(added, { ok: true, message: null });
+    page = (await worker.request('ai.get', { sessionId })).session!;
+    assert.equal(page.plan?.preview.spec.widgets.length, 2, 'the chart joins the plan');
+    assert.ok(!page.picks.some((p) => p.id === pick!.id), 'and leaves More charts');
+    const emptied = await worker.request('ai.edit', {
+      sessionId,
+      remove: page.plan!.preview.spec.widgets.map((w) => w.id),
+      add: [],
+    });
+    assert.equal(emptied.ok, false, 'a plan keeps at least one chart');
+
     await worker.request('ai.decide', { sessionId, decision: 'build' });
     const built = (await building) as { built: boolean; approved: string[]; path: string };
     assert.equal(built.built, true);
-    assert.deepEqual(built.approved, ['deploys']);
+    assert.ok(built.approved.includes('deploys'));
     const saved = JSON.parse(readFileSync(join(ROOT, '.strukt/dashboards/deploys.json'), 'utf8')) as {
       title: string;
+      widgets: unknown[];
     };
     assert.equal(saved.title, 'Shipping');
+    assert.equal(saved.widgets.length, 2, 'Build it saves the plan as you left it');
     const view = await worker.request('dash.view', {
       text: readFileSync(join(ROOT, '.strukt/dashboards/deploys.json'), 'utf8'),
     });
@@ -305,7 +334,7 @@ test('building a dashboard with AI shows a checked plan and saves only what you 
     await asking;
     assert.equal(
       JSON.parse(readFileSync(join(ROOT, '.strukt/dashboards/deploys.json'), 'utf8')).widgets.length,
-      1,
+      2,
       'cancelled: the file is unchanged',
     );
 

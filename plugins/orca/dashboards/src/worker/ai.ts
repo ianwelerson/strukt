@@ -17,12 +17,21 @@ import {
   SampleSourceInput,
   SurveyServersInput,
   type DashboardBuilderDeps,
+  type DashboardSurvey,
 } from '@strukt/core/dashboards/builder';
-import type { DashboardBuilt, DashboardChangePreview, DashboardPlanPreview } from '@strukt/shared';
+import { sourcesOf } from '@strukt/core/dashboards/transforms';
+import type {
+  DashboardBuilt,
+  DashboardChangePreview,
+  DashboardPlanPreview,
+  DashboardSource,
+  DashboardSpec,
+  WidgetResult,
+} from '@strukt/shared';
 import { addMcpServer } from '@strukt/orca-shared/agent-launch';
 import { serveSocket } from '@strukt/orca-shared/socket';
 import { notReadyReason } from '../protocol';
-import type { AiSessionView, ConnectionView } from '../protocol';
+import type { AiOtherData, AiPick, AiSessionView, ConnectionView } from '../protocol';
 import { askedFor, losses } from './keep';
 
 type Orca = OrcaWorkerApi;
@@ -141,6 +150,175 @@ interface Session {
    * applies the stored plan, and Ask for changes goes to the agent in its terminal.
    */
   detached?: boolean;
+  /** What the agent's last survey found: the charts and data the page offers beside the plan. */
+  survey?: DashboardSurvey;
+  /** Each extra chart drawn once on its own sampled rows, by pick id. */
+  pickRows?: Record<string, { result: WidgetResult | null; error?: string }>;
+}
+
+/** An extra chart the survey suggested: one view of one tool, or a comparison of several. */
+interface PickDef {
+  id: string;
+  label: string;
+  why: string;
+  kind: 'view' | 'comparison';
+  sources: Record<string, DashboardSource>;
+  widget: Record<string, unknown>;
+}
+
+/** One call, as a key: two sources that make the same call are the same data. */
+const callKey = (s: DashboardSource) => JSON.stringify([s.server, s.tool ?? s.resource ?? '', s.args ?? {}]);
+
+/** The calls each widget of a spec reads, by widget. */
+function widgetCalls(spec: DashboardSpec): Set<string>[] {
+  return spec.widgets.map((w) => {
+    const data = (w as { data?: Parameters<typeof sourcesOf>[0] }).data;
+    const ids = data ? sourcesOf(data) : [];
+    return new Set(ids.flatMap((id) => (spec.sources[id] ? [callKey(spec.sources[id]!)] : [])));
+  });
+}
+
+/**
+ * The extra charts for a plan, best first: the survey's view of each piece of data the plan
+ * doesn't show yet, in the survey's order (by topic), then its comparisons.
+ */
+function picksFor(survey: DashboardSurvey | undefined, spec: DashboardSpec): PickDef[] {
+  if (!survey) return [];
+  const used = widgetCalls(spec);
+  const inPlan = new Set(used.flatMap((u) => [...u]));
+  const bySource = new Map<string, DashboardSource>();
+  const out: PickDef[] = [];
+  for (const server of survey.servers)
+    for (const g of server.groups)
+      for (const t of g.tools) {
+        if (!t.sourceId || !t.source) continue;
+        bySource.set(t.sourceId, t.source);
+        if (t.view && !inPlan.has(callKey(t.source)))
+          out.push({
+            id: `v-${t.sourceId}`,
+            label: t.view.label,
+            why: t.view.why,
+            kind: 'view',
+            sources: { [t.sourceId]: t.source },
+            widget: t.view.widget as Record<string, unknown>,
+          });
+      }
+  survey.comparisons.forEach((c, i) => {
+    const sources = c.sources.flatMap((id) => (bySource.has(id) ? [[id, bySource.get(id)!] as const] : []));
+    if (sources.length !== c.sources.length) return;
+    const keys = new Set(sources.map(([, s]) => callKey(s)));
+    if (used.some((u) => u.size === keys.size && [...keys].every((k) => u.has(k)))) return;
+    out.push({
+      id: `c-${i}`,
+      label: c.title,
+      why: c.why,
+      kind: 'comparison',
+      sources: Object.fromEntries(sources),
+      widget: c.widget as Record<string, unknown>,
+    });
+  });
+  return out;
+}
+
+/** Data the survey found that no chart shows: tools with no view, or that need arguments first. */
+function otherDataFor(
+  survey: DashboardSurvey | undefined,
+  spec: DashboardSpec,
+  picks: PickDef[],
+): AiOtherData[] {
+  if (!survey) return [];
+  const shown = new Set([
+    ...Object.values(spec.sources).map((s) => `${s.server}:${s.tool ?? s.resource ?? ''}`),
+    ...picks.flatMap((p) => Object.values(p.sources).map((s) => `${s.server}:${s.tool ?? s.resource ?? ''}`)),
+  ]);
+  const out: AiOtherData[] = [];
+  for (const server of survey.servers)
+    for (const g of server.groups)
+      for (const t of g.tools) {
+        const key = `${server.server}:${t.tool}`;
+        if (shown.has(key) || t.use === 'skip' || t.use === 'reference') continue;
+        if (t.view && t.use === 'sample') continue;
+        out.push({
+          key,
+          server: server.server,
+          tool: t.tool,
+          topic: g.topic,
+          description: t.description?.slice(0, 160) ?? null,
+          fields: (t.fields ?? []).map((f) => f.path).slice(0, 8),
+          needs: t.needs ?? [],
+        });
+      }
+  return out;
+}
+
+/** A unique id in a spec's widgets or sources, from a label. */
+function freeId(taken: Set<string>, label: string): string {
+  const base =
+    label
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 40) || 'widget';
+  let id = base;
+  for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+  taken.add(id);
+  return id;
+}
+
+/**
+ * The plan with your picks: the widgets you removed go (with sources nothing else reads), and each
+ * chart you added comes in with its sources, laid out after the others, row by row.
+ */
+export function editSpec(spec: DashboardSpec, remove: string[], add: PickDef[]): DashboardSpec {
+  const next = structuredClone(spec) as DashboardSpec;
+  next.widgets = next.widgets.filter((w) => !remove.includes(w.id));
+  const widgetIds = new Set(next.widgets.map((w) => w.id));
+  const sourceIds = new Set(Object.keys(next.sources));
+  let y = next.widgets.reduce((m, w) => Math.max(m, w.y + w.h), 0);
+  let x = 0;
+  let rowH = 0;
+  for (const p of add) {
+    const rename = new Map<string, string>();
+    for (const [id, src] of Object.entries(p.sources)) {
+      const same = Object.entries(next.sources).find(([, s]) => callKey(s) === callKey(src));
+      if (same) rename.set(id, same[0]);
+      else {
+        const nid = sourceIds.has(id) ? freeId(sourceIds, id) : (sourceIds.add(id), id);
+        next.sources[nid] = src;
+        rename.set(id, nid);
+      }
+    }
+    const widget = JSON.parse(
+      JSON.stringify(p.widget).replace(/"(source)":"([^"]+)"/g, (m, k, v) =>
+        rename.has(v) ? `"${k}":"${rename.get(v)}"` : m,
+      ),
+    ) as { w?: number; h?: number };
+    const w = Math.min(12, Math.max(1, widget.w ?? 4));
+    const h = Math.max(1, widget.h ?? 3);
+    if (x + w > 12) {
+      y += rowH;
+      x = 0;
+      rowH = 0;
+    }
+    next.widgets.push({
+      ...widget,
+      id: freeId(widgetIds, p.label),
+      x,
+      y,
+      w,
+      h,
+    } as DashboardSpec['widgets'][number]);
+    x += w;
+    rowH = Math.max(rowH, h);
+  }
+  const read = new Set(
+    next.widgets.flatMap((w) => {
+      const data = (w as { data?: Parameters<typeof sourcesOf>[0] }).data;
+      return data ? sourcesOf(data) : [];
+    }),
+  );
+  for (const id of Object.keys(next.sources)) if (!read.has(id)) delete next.sources[id];
+  return next;
 }
 
 /** Sessions kept on disk: what a restarted worker reopens. Built ones go after a day. */
@@ -190,6 +368,56 @@ export function createAi(deps: AiDeps) {
     inputSchema: z.toJSONSchema(t.input),
   }));
 
+  /** The page's extra charts and other data for a new dashboard's plan. */
+  function extras(s: Session): Pick<AiSessionView, 'picks' | 'otherData'> {
+    if (s.plan?.kind !== 'new' || s.status !== 'plan') return { picks: [], otherData: [] };
+    const spec = s.plan.preview.spec;
+    const picks = picksFor(s.survey, spec);
+    return {
+      picks: picks.map((p): AiPick => {
+        const rows = s.pickRows?.[p.id];
+        return {
+          id: p.id,
+          label: p.label,
+          why: p.why,
+          kind: p.kind,
+          widget: { ...p.widget, id: p.id, x: 0, y: 0 } as AiPick['widget'],
+          result: rows?.result ?? null,
+          ...(rows?.error ? { error: rows.error } : {}),
+        };
+      }),
+      otherData: otherDataFor(s.survey, spec, picks),
+    };
+  }
+
+  /** A pick alone in a dashboard of its own, for checking and drawing it on sampled rows. */
+  const pickSpec = (s: Session, p: PickDef) => ({
+    version: 1,
+    id: `strukt-pick-${s.id.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    title: p.label,
+    sources: p.sources,
+    widgets: [
+      { ...p.widget, id: p.id, x: 0, y: 0, w: (p.widget.w as number) ?? 4, h: (p.widget.h as number) ?? 3 },
+    ],
+  });
+
+  /** Draws each extra chart once, in the background, one call at a time. */
+  async function fillPicks(s: Session) {
+    if (s.plan?.kind !== 'new') return;
+    for (const p of picksFor(s.survey, s.plan.preview.spec)) {
+      if (s.status !== 'plan') return;
+      if (s.pickRows?.[p.id]) continue;
+      let row: { result: WidgetResult | null; error?: string };
+      try {
+        const preview = await builder.preview({ projectId: s.projectId, spec: pickSpec(s, p) });
+        row = { result: preview.results[p.id] ?? null };
+      } catch (e) {
+        row = { result: null, error: (e as Error).message.slice(0, 200) };
+      }
+      set(s, { pickRows: { ...s.pickRows, [p.id]: row } });
+    }
+  }
+
   const view = (s: Session): AiSessionView => ({
     id: s.id,
     projectId: s.projectId,
@@ -205,6 +433,7 @@ export function createAi(deps: AiDeps) {
     removes: s.removes ?? null,
     history: s.history,
     plan: s.plan ? { kind: s.plan.kind, preview: s.plan.preview } : null,
+    ...extras(s),
     built: s.built
       ? {
           dashboardId: s.built.dashboardId,
@@ -309,8 +538,12 @@ export function createAi(deps: AiDeps) {
           : { lastPlan: null, note: 'Nothing yet: this is a new dashboard.' };
       case 'dashboardBuilder_catalog':
         return builder.catalog();
-      case 'dashboardBuilder_survey':
-        return builder.survey(input as z.input<typeof SurveyServersInput>);
+      case 'dashboardBuilder_survey': {
+        const survey = await builder.survey(input as z.input<typeof SurveyServersInput>);
+        // Kept for the page: what the plan doesn't show becomes More charts and Other data.
+        set(s, { survey });
+        return survey;
+      }
       case 'dashboardBuilder_sample':
         return builder.sample(input as z.input<typeof SampleSourceInput>);
       case 'dashboardBuilder_preview':
@@ -359,6 +592,7 @@ export function createAi(deps: AiDeps) {
             : { kind: 'change', preview: preview as DashboardChangePreview, input },
         });
         void deps.openSession(s.projectId, s.id).catch(() => undefined);
+        if (isNew) void fillPicks(s);
         const answer = await new Promise<{ decision: 'build' | 'change' | 'dismiss'; note?: string }>(
           (resolve) => {
             const t = setTimeout(
@@ -381,9 +615,11 @@ export function createAi(deps: AiDeps) {
           };
         }
         if (answer.decision === 'build') {
+          // The plan as it is now: your picks on the page change it after the agent proposed it.
+          const current = s.plan?.input ?? input;
           const built = isNew
-            ? await builder.build(input as z.input<typeof ProposeDashboardInput>)
-            : await builder.change(input as z.input<typeof ChangeDashboardInput>);
+            ? await builder.build(current as z.input<typeof ProposeDashboardInput>)
+            : await builder.change(current as z.input<typeof ChangeDashboardInput>);
           s.removes = null;
           s.history.push({ at: Date.now(), who: 'done', text: `Built and saved in .strukt/${built.path}.` });
           set(s, { status: 'built', built, plan: null, builtAt: Date.now() });
@@ -608,6 +844,41 @@ export function createAi(deps: AiDeps) {
             s.status !== 'closed' && !(s.status === 'built' && Date.now() - (s.builtAt ?? 0) > 10 * 60_000),
         )
         .map(view);
+    },
+    /**
+     * Your picks on a new dashboard's plan, without the agent: the charts you removed go, the ones
+     * you added come in, and Strukt checks and samples the result like any plan. It becomes the
+     * plan Build it saves, and the one the agent starts from if you ask it for more.
+     */
+    async edit(
+      id: string,
+      remove: string[],
+      add: string[],
+    ): Promise<{ ok: boolean; message: string | null }> {
+      const s = sessions.get(id);
+      if (!s || s.status !== 'plan' || s.plan?.kind !== 'new')
+        return { ok: false, message: 'There is no plan to change here.' };
+      const spec = s.plan.preview.spec;
+      const picks = picksFor(s.survey, spec).filter((p) => add.includes(p.id));
+      const next = editSpec(spec, remove, picks);
+      if (!next.widgets.length)
+        return { ok: false, message: 'Keep at least one chart, or cancel the build.' };
+      try {
+        const input = { projectId: s.projectId, spec: next };
+        const preview = await builder.preview(input);
+        const words = [
+          ...spec.widgets
+            .filter((w) => remove.includes(w.id))
+            .map((w) => `removed ${(w as { title?: string }).title ?? w.id}`),
+          ...picks.map((p) => `added ${p.label}`),
+        ];
+        s.lastSpec = preview.spec;
+        if (words.length) s.history.push({ at: Date.now(), who: 'you', text: `You ${words.join(', ')}.` });
+        set(s, { plan: { kind: 'new', preview, input } });
+        return { ok: true, message: null };
+      } catch (e) {
+        return { ok: false, message: (e as Error).message };
+      }
     },
     async decide(id: string, decision: 'build' | 'change' | 'dismiss', note?: string): Promise<void> {
       const s = sessions.get(id);

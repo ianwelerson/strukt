@@ -1,6 +1,7 @@
 // What the engine's frames share (the board and the Memory panel): Orca's theme, a tooltip, the
 // memory charts, and the phase stepper with what each phase does on hover.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import {
   REQUIREMENT_HINT,
   REQUIREMENT_LABEL,
@@ -78,7 +79,8 @@ export const ago = (t: number) => {
 
 /**
  * A tooltip on hover and keyboard focus. It sits above its target, or below when there's no room,
- * and stays inside the window.
+ * and stays inside the window. It renders at the page's root: a section with a transform (its
+ * entrance animation leaves one) would otherwise become what `position: fixed` measures from.
  */
 export function Tip({
   content,
@@ -114,16 +116,19 @@ export function Tip({
       onBlur={() => setOpen(false)}
     >
       {children}
-      {open ? (
-        <div
-          ref={tip}
-          role="tooltip"
-          className="tip-box"
-          style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden', left: 0, top: 0 }}
-        >
-          {content}
-        </div>
-      ) : null}
+      {open
+        ? createPortal(
+            <div
+              ref={tip}
+              role="tooltip"
+              className="tip-box"
+              style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden', left: 0, top: 0 }}
+            >
+              {content}
+            </div>,
+            document.body,
+          )
+        : null}
     </span>
   );
 }

@@ -5,6 +5,7 @@ import type {
   DashboardRow,
   DashboardSource,
   DashboardSpec,
+  DashboardWidget,
   WidgetResult,
 } from '@strukt/shared/browser';
 export {};
@@ -32,6 +33,10 @@ export interface AiSessionView {
   /** The builder tool the agent used last, to say what it's doing. */
   lastTool: string | null;
   plan: { kind: 'new' | 'change'; preview: DashboardPlanPreview | DashboardChangePreview } | null;
+  /** Charts the survey suggested that the plan doesn't show, best first, each on its own sampled rows. */
+  picks: AiPick[];
+  /** Data the survey found that no chart shows yet, to ask the agent for charts of. */
+  otherData: AiOtherData[];
   built: {
     dashboardId: string;
     title: string;
@@ -40,6 +45,31 @@ export interface AiSessionView {
     waiting: number;
     refused: string[];
   } | null;
+}
+
+/** A chart you can add to the plan: the survey's view of one piece of data, or a comparison. */
+export interface AiPick {
+  id: string;
+  label: string;
+  why: string;
+  kind: 'view' | 'comparison';
+  /** The widget as it would draw, alone (its id is the pick's). */
+  widget: DashboardWidget;
+  /** Its rows, sampled once. Null while they load. */
+  result: WidgetResult | null;
+  error?: string;
+}
+
+/** Data the survey found with no chart: a tool, its topic and the fields it returns. */
+export interface AiOtherData {
+  key: string;
+  server: string;
+  tool: string;
+  topic: string;
+  description: string | null;
+  fields: string[];
+  /** Arguments it needs before it can be read. */
+  needs: string[];
 }
 
 export interface DashboardEntry {
@@ -243,6 +273,11 @@ declare module 'orca' {
     'ai.decide': {
       input: { sessionId: string; decision: 'build' | 'change' | 'dismiss'; note?: string };
       output: { ok: true };
+    };
+    /** Your picks on a new dashboard's plan: charts removed and added, checked against sampled rows again. */
+    'ai.edit': {
+      input: { sessionId: string; remove: string[]; add: string[] };
+      output: { ok: boolean; message: string | null };
     };
   }
   interface PluginPanelEvents {

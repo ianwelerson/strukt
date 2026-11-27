@@ -6,7 +6,7 @@ Every setting, command, shortcut and access of the three plugins, as each manife
 
 ## Strukt
 
-Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces. Version 0.1.1.
+Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces. Version 0.1.2.
 
 ### Settings
 
@@ -53,7 +53,7 @@ Strukt's memory-aware queue, work slots, memory governor and workflows with phas
 
 ## Strukt Dashboards
 
-Repo dashboards from MCP servers and HTTP APIs, with Strukt's builder, Build and Change with AI, and connections with encrypted secrets. Version 0.1.1.
+Repo dashboards from MCP servers and HTTP APIs, with Strukt's builder, Build and Change with AI, and connections with encrypted secrets. Version 0.1.2.
 
 ### Access it asks for
 
