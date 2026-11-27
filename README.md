@@ -21,7 +21,7 @@
 </p>
 
 > [!NOTE]
-> Strukt is an **early alpha**. The Orca plugins come first and aren't listed yet, so you load them from this repo. The Mac app is in development, with no download yet, so developers run it from source (below).
+> Strukt is an **early alpha**. Strukt for Orca is coming soon, and you can load its plugins from this repo today ([Install](docs/user/orca/install.md)). Strukt for Mac is in development, and developers run it from source ([Development](#development)).
 
 ## Why
 
@@ -50,7 +50,7 @@ The plugins live in [`plugins/orca/`](plugins/orca). The [Strukt for Orca guide]
 ### Strukt for Mac
 
 - **A space for every task.** Each task runs on its own branch in its own git worktree, with its own ports, env, terminals, editor state and AI session. Jump between spaces with <kbd>⌘</kbd> <kbd>K</kbd>.
-- **Nothing freezes.** The engine starts the next task when there is memory for it, puts idle editors to sleep and pauses heavy jobs before the Mac starts swapping.
+- **Your Mac keeps up.** The engine starts the next task when there is memory for it, puts idle editors to sleep and pauses heavy jobs before the Mac starts swapping.
 - **Home asks first, then acts.** One long chat that knows every project and space. Ask what needs you, or start new work in a sentence.
 - **Work and Code Review.** Write a brief and it starts as a space when there is room. Code Review lists the PRs waiting for you, with findings ready before you open them.
 - **Still your editor.** Built on the open-source VS Code workbench, served by a local VSCodium server, with extensions from Open VSX.
@@ -76,7 +76,7 @@ Workflows, dashboards and connections are plain files you commit in `.strukt/`. 
 | ------- | ---------------------------------------------------------------------------------------------------- |
 | Version | Strukt for Orca 0.1.0. Strukt for Mac 0.1.0-alpha, on Apple silicon with macOS 13.5 or later.        |
 | Plan    | The [build plan](docs/plan/strukt-build-plan.html) covers the core, each product and every delivery. |
-| Next    | The [roadmap](docs/roadmap.md) lists what isn't built yet, per product.                              |
+| Next    | The [roadmap](docs/roadmap.md) lists what comes next, per product.                                   |
 | Design  | Every product is built from [`@strukt/ui-kit`](packages/ui-kit). See [DESIGN.md](DESIGN.md).         |
 
 ## Repository
@@ -84,7 +84,7 @@ Workflows, dashboards and connections are plain files you commit in `.strukt/`. 
 ```
 packages/        the core: engine, queue, workflows, dashboards, providers, UI kit, shared code
 plugins/
-  orca/          Strukt for Orca: engine, dashboards, editor and what they share
+  orca/          Strukt for Orca: strukt, dashboards, editor and what they share
 apps/
   desktop/       Strukt for Mac (Electron)
   ui/            the Mac app's React screens

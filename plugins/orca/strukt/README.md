@@ -13,7 +13,7 @@ Guide: [Strukt](../../../docs/user/orca/strukt.md). Access it asks for: [referen
 
 ```bash
 pnpm --filter @strukt/orca-strukt build      # dist/: the worker, the Strukt panel and the board
-pnpm orca:test engine                        # types, build, tests, manifest, typecheck
+pnpm orca:test strukt                        # types, build, tests, manifest, typecheck
 orca plugin dev load plugins/orca/strukt     # load it into Orca as a development folder
 ```
 

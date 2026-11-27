@@ -371,7 +371,7 @@ export const OTHER_SETTINGS: Record<
   },
   'setup.codeFolder': {
     label: 'Default folder for new projects',
-    text: 'Where your code lives, and where new clones and new projects go unless you choose another folder. Setup looks for git repos here. Nothing in it changes.',
+    text: 'Where your code lives, and where new clones and new projects go unless you choose another folder. Setup looks for git repos here and leaves them as they are.',
   },
   'setup.projectFolders': {
     label: 'Also look for projects in',

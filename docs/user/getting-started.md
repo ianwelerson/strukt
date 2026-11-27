@@ -6,7 +6,7 @@ You need a Mac with Apple silicon and macOS 13.5 or later, git and an Anthropic 
 
 ## Install a test build
 
-Test builds of Strukt are not signed by Apple yet. They work the same, but macOS asks you to allow the app once.
+Test builds of Strukt carry their own signature instead of an Apple one, so macOS asks you to allow the app once. After that they work like any app.
 
 1. Open the `.dmg` and drag **Strukt** into **Applications**. (A `.zip` build unzips to the same `Strukt.app`.)
 2. Open Strukt from Applications. macOS says it can't check the app for malicious software, and offers only **Done** or **Move to Trash**. Click **Done**.

@@ -291,7 +291,7 @@ function AiSignInDialog() {
       open
       onOpenChange={(o) => (o || busy ? undefined : close())}
       title="AI provider"
-      description="Claude is the only provider for now. Choose how Strukt signs in."
+      description="Strukt works with Claude. Choose how it signs in."
       width={640}
       footer={
         <>
@@ -449,9 +449,9 @@ function OnboardingWizard() {
             'Where should your projects live?',
             'A folder on this Mac for your projects. Each project is a repository: a folder that keeps your code and its history.',
           ]
-        : ['Where is your code?', 'Strukt finds your git repos here. Nothing in it changes.'],
-    reqs: ['Requirements', 'Checked on this Mac. Nothing is installed without asking.'],
-    ai: ['AI provider', 'Claude is the only provider for now. Choose how Strukt signs in.'],
+        : ['Where is your code?', 'Strukt finds your git repos here and leaves them as they are.'],
+    reqs: ['Requirements', 'Checked on this Mac. Strukt asks before it installs anything.'],
+    ai: ['AI provider', 'Strukt works with Claude. Choose how it signs in.'],
     features: [
       'What do you want to use?',
       'Turn off what you don’t need. You can change this in Settings › Features.',
@@ -1062,9 +1062,7 @@ function ModeStep() {
           />
           <small>{COMPLEXITY_HINT[complexity]}</small>
           {picked ? (
-            <small>
-              Code Review, Work and Activity are off for now. Turn them on in Settings › Features.
-            </small>
+            <small>Code Review, Work and Activity start off. Turn them on in Settings › Features.</small>
           ) : null}
         </div>
       ) : null}

@@ -10,7 +10,7 @@ Strukt for Orca is three plugins that bring Strukt into Orca workspaces. Each on
 
 ![The Strukt board in Orca: memory and work slots, workspaces waiting on you and the queue.](images/board-now.png)
 
-Strukt for Orca is coming soon. Until the plugins are listed in Orca's directory, you load them from a clone of this repo ([Install](install.md)).
+Strukt for Orca is coming soon to Orca's plugin directory. Today you load the plugins from a clone of this repo ([Install](install.md)).
 
 ## Guides
 
@@ -24,7 +24,7 @@ Strukt for Orca is coming soon. Until the plugins are listed in Orca's directory
 
 ## What stays yours
 
-- It never merges, marks a PR ready or posts for you.
-- It types into a followed workspace's agent only between turns, to say which phase starts next. It never answers an agent's question for you.
-- With **Act on pressure** off (the default), the governor only writes down what it would have done. It never pauses or stops a process until you turn it on.
-- Secrets stay in Orca's encrypted plugin storage, never in your repo.
+- Merging, marking a PR ready and posting are always yours.
+- It types into a followed workspace's agent only between turns, to say which phase starts next. You answer the agent's questions.
+- The governor writes down what it would do under memory pressure. It pauses or stops processes only after you turn on **Act on pressure**.
+- Secrets stay in Orca's encrypted plugin storage, out of your repo.

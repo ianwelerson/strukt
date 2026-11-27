@@ -14,8 +14,8 @@ A version tagged `v<version>` before per-product tags (like `v0.1.0-alpha`) keep
 Orca installs a plugin from a repo's files at a tag, and never builds it. So a release commits each plugin's built files to the `release/orca` branch and tags that commit. `main` never holds built files. Orca's directory reads every plugin's version from its manifest at the tag.
 
 1. On `main`, set the plugin's version in its `orca-plugin.json` and `package.json`, add its `## <version>` section to its `CHANGELOG.md`, commit and push. A release that asks Orca for new access says so first in its notes: every user approves it again.
-2. See the plan: `pnpm release:orca engine 0.1.1 --dry-run`. It runs `pnpm orca:test engine`, a release build and the release check, then prints what it would commit and tag.
-3. Release it: `pnpm release:orca engine 0.1.1`. It commits the built plugin to `release/orca` (in a worktree of its own), tags it with the next `v<x.y.z>` of that branch, prints the catalog entry and asks before it pushes.
+2. See the plan: `pnpm release:orca strukt 0.1.1 --dry-run`. It runs `pnpm orca:test strukt`, a release build and the release check, then prints what it would commit and tag.
+3. Release it: `pnpm release:orca strukt 0.1.1`. It commits the built plugin to `release/orca` (in a worktree of its own), tags it with the next `v<x.y.z>` of that branch, prints the catalog entry and asks before it pushes.
 
 **The release check** (`pnpm release:orca --check-only` for all three): no source maps, nothing minified, a LICENSE, `dist/THIRD_PARTY_NOTICES.md` listing every package the bundles include, the changelog section, `orca plugin validate`, and Orca's limits (2,000 files and 50 MiB per plugin, 10 MiB per panel or editor).
 

@@ -1,6 +1,6 @@
 # Install
 
-The plugins aren't listed in Orca's directory yet. Until they are, you load them from a clone of this repo as development folders. Each one is separate: load the ones you want.
+Strukt for Orca is coming soon to Orca's plugin directory. Today you load the plugins from a clone of this repo as development folders. Each one is separate: load the ones you want.
 
 ## What you need
 

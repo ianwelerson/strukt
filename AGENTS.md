@@ -55,7 +55,7 @@ Strukt is built from scratch. The rules are in `docs/original-work.md`.
 
 ```
 plugins/
-  orca/           Strukt for Orca: engine/, dashboards/, editor/ (one Orca plugin each), shared/ (build, header, theme bridge, socket and launch helpers), testing/ (a mock project for tests)
+  orca/           Strukt for Orca: strukt/, dashboards/, editor/ (one Orca plugin each), shared/ (build, header, theme bridge, socket and launch helpers), testing/ (a mock project for tests)
 apps/
   desktop/        the Electron app (main, preload, packaging, perf harnesses)
   ui/             the React renderer

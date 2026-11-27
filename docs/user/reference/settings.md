@@ -1381,6 +1381,6 @@ These keys are set from other screens, or kept by Strukt itself. They show in `s
 - `home.briefAt`: When the morning brief is written, local time (HH:MM). 09:00 by default. Set with `strukt settings set-home`.
 - `home.digestMinutes`: Home batches what happened into one digest this often, in minutes; 60 by default, 0 turns digests off. Set with `strukt settings set-home`.
 - `setup.completedAt`: When first-run setup finished. Strukt keeps it; 0 means setup opens on the next start.
-- `setup.codeFolder`: Where your code lives, and where new clones and new projects go unless you choose another folder. Setup looks for git repos here. Nothing in it changes.
+- `setup.codeFolder`: Where your code lives, and where new clones and new projects go unless you choose another folder. Setup looks for git repos here and leaves them as they are.
 - `setup.projectFolders`: More folders Strukt looks for git repos in, besides the default folder. Empty means only the default folder. Set in Settings › Setup and health, or with `strukt setup add-folder` and `strukt setup remove-folder`. Nothing in them changes.
 - `telemetry.enabled`: Always off. Strukt sends no telemetry, and this key can’t be turned on.

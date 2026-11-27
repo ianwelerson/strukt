@@ -1,6 +1,6 @@
 # Roadmap
 
-What isn’t built yet, per product, in plain words. Nothing here has a date, and the order inside each group is roughly the order it will be built. Each item says what changes for you. Built work leaves this page: the user guide and the build plan describe it.
+What comes next, per product, in plain words. Nothing here has a date, and the order inside each group is roughly the order it will be built. Each item says what changes for you. Built work leaves this page: the user guide and the build plan describe it.
 
 The build plan (`docs/plan/strukt-build-plan.html`) keeps the detail of what each product does. The launch steps are in [launch.md](launch.md).
 
