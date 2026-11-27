@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "new-dashboard",
+  "title": "New dashboard",
+  "sources": {},
+  "widgets": [
+    {
+      "id": "intro",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "w": 12,
+      "h": 1,
+      "props": {
+        "markdown": "Add sources from this project's `.strukt/mcp.json` servers, then widgets. Switch to **Source** to edit."
+      }
+    }
+  ]
+}
