@@ -1,5 +1,6 @@
 ---
 import EarlyServices from '../components/EarlyServices.astro';
+import Gh from '../components/Gh.astro';
 import Icon from '../components/Icon.astro';
 import Services from '../components/Services.astro';
 import Tour, { type Shot } from '../components/Tour.astro';
@@ -31,7 +32,7 @@ const lanes: { name: string; segs: Seg[] }[] = [
 ---
 <Site
   title="Strukt for Mac: run many AI coding tasks at once"
-  description="A code editor for Mac, built on VS Code's workbench. Each task gets its own git worktree, ports, terminals and AI session. In development, and you can build it from source today."
+  description="A code editor for Mac, built on VS Code's workbench. Each task gets its own git worktree, ports, terminals and AI session. In development."
   path="/app/"
   active="app"
 >
@@ -41,8 +42,8 @@ const lanes: { name: string; segs: Seg[] }[] = [
       <h1>Run many AI coding tasks <span class="s-route">at once.</span></h1>
       <p class="s-lede">A code editor for Mac, built on VS Code's workbench. Each task gets its own git worktree, ports, terminals and AI session, and new work starts only when your Mac has memory to spare.</p>
       <div class="s-btn-row">
-        <a class="s-btn amber" href="#build"><Icon name="code" />Build it from source</a>
-        <a class="s-btn" href={LINKS.repo} target="_blank" rel="noopener"><Icon name="github" />Follow on GitHub</a>
+        <span class="s-btn amber s-locked" aria-disabled="true" title="Coming soon"><Icon name="apple" />Download for Mac<span class="s-pill soon">Coming soon</span></span>
+        <Gh class="s-btn" href={LINKS.repo} pill><Icon name="github" />Follow on GitHub</Gh>
       </div>
       <div class="s-meta"><span>In development</span><span>For Macs with Apple silicon</span><span>Free, MIT licensed</span></div>
     </div>
@@ -54,16 +55,16 @@ const lanes: { name: string; segs: Seg[] }[] = [
       <div class="s-dev">
         <div class="s-dev-copy">
           <span class="s-pill dev">In development</span>
-          <h2>Not released yet. You can still run it.</h2>
-          <p class="s-lede">The Mac app is being built in the open. There's no download yet, but if you're a developer you can clone the repo and run it today. Expect rough edges and changes between builds.</p>
+          <h2>Built in the open</h2>
+          <p class="s-lede">The Mac app is in development in the same open-source repo as the Orca plugins. Developers run it from source, on sample projects or on their own.</p>
           <dl class="s-facts">
             <div><dt>You need</dt><dd>A Mac with Apple silicon, Node 26, pnpm and git</dd></div>
             <div><dt>For the AI</dt><dd>The Claude CLI you're signed in to, or an API key</dd></div>
             <div><dt>To try it safely</dt><dd><code>STRUKT_DEMO=1</code> opens it on sample projects</dd></div>
           </dl>
           <div class="s-btn-row start">
-            <a class="s-btn primary" href={LINKS.repo} target="_blank" rel="noopener"><Icon name="github" />Open the repo</a>
-            <a class="s-btn" href={LINKS.issues} target="_blank" rel="noopener">Report an issue</a>
+            <Gh class="s-btn primary" href={LINKS.repo} pill><Icon name="github" />Open the repo</Gh>
+            <Gh class="s-btn" href={LINKS.issues} pill>Report an issue</Gh>
           </div>
         </div>
         <div class="s-term">
@@ -102,7 +103,7 @@ const lanes: { name: string; segs: Seg[] }[] = [
         <div class="s-frame"><img src="/shots/editor.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="A space in Editor mode with the AI panel beside the code." /></div>
       </div>
       <div class="s-feat">
-        <div class="s-feat-copy"><span class="s-eyebrow">Run</span><h3>Nothing freezes</h3><p>A background engine decides what runs by how much memory is free. It starts the next task when there is room, puts idle editors to sleep and pauses a heavy test run before swapping slows your Mac down. The paused run resumes once memory frees up.</p></div>
+        <div class="s-feat-copy"><span class="s-eyebrow">Run</span><h3>Your Mac keeps up</h3><p>A background engine decides what runs by how much memory is free. It starts the next task when there is room, puts idle editors to sleep and pauses a heavy test run before swapping slows your Mac down. The paused run resumes once memory frees up.</p></div>
         <figure class="s-lanes" aria-label="Four tasks over one afternoon. Three run side by side, one pauses its tests for 22 seconds then resumes, and the fourth waits until 2 GB of memory is free.">
           {lanes.map((l) => (
             <div class="s-lane" aria-hidden="true">
@@ -129,7 +130,7 @@ const lanes: { name: string; segs: Seg[] }[] = [
         <div class="s-frame"><img src="/shots/project.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="A project page with spaces, cost and workflow." /></div>
       </div>
       <div class="s-feat flip">
-        <div class="s-feat-copy"><span class="s-eyebrow">Review</span><h3>Review pull requests with Claude</h3><p>Code Review lists the PRs waiting for you. Claude checks out the branch in its own folder, runs the tests when you allow it and writes up what it finds. You choose whether to comment, request changes or approve.</p><p class="s-note">Nothing is posted until you click.</p></div>
+        <div class="s-feat-copy"><span class="s-eyebrow">Review</span><h3>Review pull requests with Claude</h3><p>Code Review lists the PRs waiting for you. Claude checks out the branch in its own folder, runs the tests when you allow it and writes up what it finds. You choose whether to comment, request changes or approve.</p><p class="s-note">You decide what gets posted.</p></div>
         <div class="s-frame"><img src="/shots/review.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="Code Review with pull requests waiting." /></div>
       </div>
     </div>
@@ -160,7 +161,7 @@ const lanes: { name: string; segs: Seg[] }[] = [
         <li><b>Start a space</b><span>Ask Home in a sentence, or write a brief. The agent works on its own branch.</span></li>
       </ol>
       <div class="s-grid3">
-        <div><h3>Turn off what you don’t use</h3><p>Home, Work, Code Review, Activity, Skills, Time sheet and Travel mode can each be switched off. Off means hidden and idle.</p></div>
+        <div><h3>Only the features you use</h3><p>Home, Work, Code Review, Activity, Skills, Time sheet and Travel mode each turn on or off. Off means hidden and idle.</p></div>
         <div><h3>Skills for your stack</h3><p>Strukt reads each project's files and suggests skills that fit. Install one for a project or for every project.</p></div>
         <div><h3>From the terminal too</h3><p>The <code>strukt</code> command and a terminal dashboard run the same actions as the app.</p></div>
       </div>
@@ -171,10 +172,10 @@ const lanes: { name: string; segs: Seg[] }[] = [
     <div class="s-wrap s-closing-in">
       <span class="s-pill dev">In development</span>
       <h2>Strukt for Mac is on its way.</h2>
-      <p class="s-lede">Follow the repo for the first build, or run it from source today.</p>
+      <p class="s-lede">A code editor where every task runs in its own space, and your Mac keeps up.</p>
       <div class="s-btn-row">
-        <a class="s-btn primary" href={LINKS.repo} target="_blank" rel="noopener"><Icon name="github" />Follow on GitHub</a>
-        <a class="s-btn" href="/orca/"><Icon name="plug" />Try Strukt for Orca</a>
+        <Gh class="s-btn primary" href={LINKS.repo} pill><Icon name="github" />Follow on GitHub</Gh>
+        <a class="s-btn" href="/orca/"><Icon name="plug" />See Strukt for Orca</a>
       </div>
     </div>
   </section>

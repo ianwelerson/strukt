@@ -1,0 +1,21 @@
+---
+/**
+ * A link to the GitHub repo. While the repo is closed (GITHUB_OPEN in links.ts) it stays on the
+ * page, disabled, and a button says Coming soon.
+ */
+import { GITHUB_OPEN } from '../links';
+
+interface Props {
+  href: string;
+  class?: string;
+  /** Shows the Coming soon pill while closed. Buttons do, text links don't. */
+  pill?: boolean;
+  'aria-label'?: string;
+}
+const { href, class: cls, pill = false, ...rest } = Astro.props;
+---
+{GITHUB_OPEN ? (
+  <a class={cls} href={href} target="_blank" rel="noopener" {...rest}><slot /></a>
+) : (
+  <span class:list={[cls, 's-locked']} aria-disabled="true" title="Coming soon" {...rest}><slot />{pill && <span class="s-pill soon">Coming soon</span>}</span>
+)}

@@ -1460,3 +1460,46 @@ a.s-card:hover {
     display: none;
   }
 }
+
+/* GitHub links while the repo is closed (GITHUB_OPEN in links.ts): on the page, disabled. */
+.s-locked {
+  cursor: not-allowed;
+  user-select: none;
+}
+.s-nav .s-locked {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 14.5px;
+  color: var(--lo);
+  opacity: 0.55;
+}
+.s-meta .s-locked {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--lo);
+}
+.s-foot ul .s-locked {
+  color: var(--lo);
+  opacity: 0.55;
+}
+.s-icon-btn.s-locked {
+  opacity: 0.45;
+}
+.s-icon-btn.s-locked:hover {
+  color: var(--lo);
+  background: transparent;
+}
+.s-btn[aria-disabled='true']:hover {
+  background: transparent;
+  border-color: var(--line-hi);
+}
+@media (max-width: 720px) {
+  .s-top .s-nav .s-locked {
+    min-height: 44px;
+    flex: none;
+  }
+}

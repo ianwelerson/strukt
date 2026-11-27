@@ -1,9 +1,10 @@
 ---
+import Gh from '../components/Gh.astro';
 import Icon from '../components/Icon.astro';
 import Mark from '../components/Mark.astro';
 import Tour, { type Shot } from '../components/Tour.astro';
 import Site from '../layouts/Site.astro';
-import { LINKS } from '../links';
+import { GITHUB_OPEN, LINKS } from '../links';
 
 const tour: Shot[] = [
   {
@@ -39,7 +40,7 @@ const pillars = [
 >
   <section class="s-hero">
     <div class="s-wrap s-hero-in">
-      <a class="s-announce" href="/orca/"><span class="s-pill soon">Coming first</span><span class="s-long">Strukt for Orca, three plugins for your workspaces</span><span class="s-short">Three plugins for Orca</span><Icon name="arrow" class="arr" /></a>
+      <a class="s-announce" href="/orca/"><span class="s-pill soon">Coming soon</span><span class="s-long">Strukt for Orca, three plugins for your workspaces</span><span class="s-short">Three plugins for Orca</span><Icon name="arrow" class="arr" /></a>
       <h1>Give your agents some <span class="s-route">structure.</span></h1>
       <p class="s-lede">Strukt is open-source tooling for developers who code with AI agents. It gives the work a shape: a queue that runs tasks when there is room, workflows with phases and gates, and production data next to the code. Use it inside the tools you already work in.</p>
       <div class="s-btn-row">
@@ -47,7 +48,7 @@ const pillars = [
         <a class="s-btn" href="/app/"><Icon name="apple" />Strukt for Mac<span class="s-pill dev">In development</span></a>
       </div>
       <div class="s-meta">
-        <a href={LINKS.repo} target="_blank" rel="noopener"><Icon name="github" />ianwelerson/strukt</a>
+        <Gh href={LINKS.repo}><Icon name="github" />ianwelerson/strukt</Gh>
         <span>Free and open source, MIT</span>
         <span>No account, no telemetry</span>
       </div>
@@ -88,7 +89,7 @@ const pillars = [
                 <div class="s-grow"><h3>Strukt for Orca</h3><span class="s-path">strukt.app/orca</span><span class="s-pill soon">Coming soon</span></div>
               </div>
               <div class="s-preview"><img src="/shots/orca/board-now.png" width="1320" height="820" loading="lazy" decoding="async" alt="The Strukt board inside Orca: vitals, two plans waiting for approval and the Queued list." /></div>
-              <p>Three plugins that bring Strukt's engine, dashboards and editor into Orca workspaces. The first release.</p>
+              <p>Three plugins that bring Strukt's engine, dashboards and editor into Orca workspaces.</p>
               <ul class="s-ticks">
                 <li>A memory-aware queue and work slots</li>
                 <li>Workflows with phases, from the repo</li>
@@ -105,7 +106,7 @@ const pillars = [
                 <div class="s-grow"><h3>Strukt for Mac</h3><span class="s-path">strukt.app/app</span><span class="s-pill dev">In development</span></div>
               </div>
               <div class="s-preview"><img src="/shots/space.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="A space in the Mac app: the agent's explanation of a fix, with the changes panel on the right." /></div>
-              <p>The full app, a code editor built on VS Code's workbench where every task runs in its own space. Build it from source today.</p>
+              <p>The full app, a code editor built on VS Code's workbench where every task runs in its own space.</p>
               <ul class="s-ticks">
                 <li>Spaces with their own worktree, ports and AI session</li>
                 <li>Home, a chat that knows every project</li>
@@ -116,15 +117,26 @@ const pillars = [
           </div>
           <div class="s-product">
             <span class="s-stn next" aria-hidden="true"></span>
-            <a class="s-card next" href={LINKS.discussions} target="_blank" rel="noopener">
-              <div class="s-card-top">
-                <span class="s-ico"><Icon name="plus" /></span>
-                <div class="s-grow"><h3>Next stop</h3><span class="s-path">More apps and plugins</span></div>
+            {GITHUB_OPEN ? (
+              <a class="s-card next" href={LINKS.discussions} target="_blank" rel="noopener">
+                <div class="s-card-top">
+                  <span class="s-ico"><Icon name="plus" /></span>
+                  <div class="s-grow"><h3>Next stop</h3><span class="s-path">More apps and plugins</span></div>
+                </div>
+                <p>The core runs through one host layer, so Strukt can live in more of the tools you use.</p>
+                <p class="s-lo">Want Strukt somewhere else? Say where on GitHub.</p>
+                <span class="s-link">Suggest a place<Icon name="out" class="arr" /></span>
+              </a>
+            ) : (
+              <div class="s-card next">
+                <div class="s-card-top">
+                  <span class="s-ico"><Icon name="plus" /></span>
+                  <div class="s-grow"><h3>Next stop</h3><span class="s-path">More apps and plugins</span></div>
+                </div>
+                <p>The core runs through one host layer, so Strukt can live in more of the tools you use.</p>
+                <p class="s-lo">Want Strukt somewhere else? Suggestions open on GitHub soon.</p>
               </div>
-              <p>The core runs through one host layer, so Strukt can live in more of the tools you use.</p>
-              <p class="s-lo">Want Strukt somewhere else? Say where on GitHub.</p>
-              <span class="s-link">Suggest a place<Icon name="out" class="arr" /></span>
-            </a>
+            )}
           </div>
         </div>
       </div>
@@ -162,7 +174,7 @@ const pillars = [
       <div class="s-head center">
         <span class="s-eyebrow">Open source</span>
         <h2>Read it, run it, change it</h2>
-        <p class="s-lede">Every product is built in one public monorepo under the MIT license. The Mac app is still in development, and you can build and run it from source today.</p>
+        <p class="s-lede">Every product is built in one open-source monorepo under the MIT license: the plugins, the Mac app, the engine and the CLI.</p>
       </div>
       <div class="s-oss">
         <div class="s-term">
@@ -185,8 +197,8 @@ const pillars = [
             <li><span><b>Tested without spending tokens.</b> Every change ships tests, and none of them call a real model.</span></li>
           </ul>
           <div class="s-btn-row start">
-            <a class="s-btn primary" href={LINKS.repo} target="_blank" rel="noopener"><Icon name="github" />View on GitHub</a>
-            <a class="s-btn" href={LINKS.fork} target="_blank" rel="noopener"><Icon name="fork" />Fork it</a>
+            <Gh class="s-btn primary" href={LINKS.repo} pill><Icon name="github" />View on GitHub</Gh>
+            <Gh class="s-btn" href={LINKS.fork} pill><Icon name="fork" />Fork it</Gh>
           </div>
         </div>
       </div>
@@ -198,7 +210,7 @@ const pillars = [
       <div class="s-head center"><h2>Questions</h2></div>
       <div class="s-faq">
         <details><summary>What is Strukt?</summary><div class="s-ans">Open-source tooling that gives structure to coding with AI agents. Work waits in a queue and starts when there is room, follows a workflow with phases you keep in the repo, and runs on its own branch. Dashboards bring your own services next to the code. It runs inside other tools as plugins, and as its own Mac app.</div></details>
-        <details open><summary>Which comes first, the plugins or the app?</summary><div class="s-ans">The Orca plugins come first. The Mac app is in development, and developers can build and run it from source today. Both read the same <code>.strukt</code> folder, so a team can use either.</div></details>
+        <details open><summary>When can I use Strukt?</summary><div class="s-ans">Strukt for Orca, three plugins for your Orca workspaces, is coming soon. Strukt for Mac is in development. Both read the same <code>.strukt</code> folder, so a team can mix them.</div></details>
         <details><summary>Is it free?</summary><div class="s-ans">Yes. Strukt is open source under the MIT license. You bring your own agent and its plan, and its limits apply.</div></details>
         <details><summary>Does my code or data leave my Mac?</summary><div class="s-ans">Only what your agent sends to its model, and what you choose to post. There's no account and no telemetry.</div></details>
         <details><summary>Which agents does it work with?</summary><div class="s-ans">The Orca plugins work with the agents Orca starts. The Mac app starts with Claude, through your Claude CLI login or an API key.</div></details>
@@ -210,11 +222,11 @@ const pillars = [
     <div class="s-wrap s-closing-in">
       <span class="s-ico lg"><Mark /></span>
       <h2>Give your work some Strukt-ure.</h2>
-      <p class="s-lede">Free and open source. Start in Orca, or build the Mac app yourself.</p>
+      <p class="s-lede">Free and open source, for Orca and for Mac.</p>
       <div class="s-btn-row">
         <a class="s-btn amber" href="/orca/"><Icon name="plug" />Strukt for Orca</a>
         <a class="s-btn" href="/app/"><Icon name="apple" />Strukt for Mac</a>
-        <a class="s-btn" href={LINKS.repo} target="_blank" rel="noopener"><Icon name="github" />GitHub</a>
+        <Gh class="s-btn" href={LINKS.repo} pill><Icon name="github" />GitHub</Gh>
       </div>
     </div>
   </section>

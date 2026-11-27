@@ -225,7 +225,7 @@ describe('the website', () => {
   });
 
   it('names only the app’s optional features as ones you can switch off', () => {
-    const line = page.split('\n').find((l) => l.includes('Turn off what you don’t use'))!;
+    const line = page.split('\n').find((l) => l.includes('Only the features you use'))!;
     for (const f of FEATURES) expect(line, f.id).toContain(f.label.replace(/ and queue$/, ''));
     expect(line).not.toMatch(/dashboards/i);
   });

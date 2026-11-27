@@ -1,4 +1,5 @@
 ---
+import Gh from './Gh.astro';
 import Icon from './Icon.astro';
 import Mark from './Mark.astro';
 import { LINKS } from '../links';
@@ -9,7 +10,7 @@ import { LINKS } from '../links';
       <div class="s-foot-brand">
         <a class="s-brand" href="/"><Mark />Strukt</a>
         <p>Open-source tooling for daily coding work with AI agents.</p>
-        <a class="s-btn sm s-foot-repo" href={LINKS.repo} target="_blank" rel="noopener"><Icon name="github" />ianwelerson/strukt</a>
+        <Gh class="s-btn sm s-foot-repo" href={LINKS.repo} pill><Icon name="github" />ianwelerson/strukt</Gh>
       </div>
       <div>
         <h4>Products</h4>
@@ -18,17 +19,17 @@ import { LINKS } from '../links';
       <div>
         <h4>Resources</h4>
         <ul>
-          <li><a href={LINKS.docs} target="_blank" rel="noopener">Docs</a></li>
-          <li><a href={LINKS.releases} target="_blank" rel="noopener">Changelog</a></li>
-          <li><a href={LINKS.issues} target="_blank" rel="noopener">Report an issue</a></li>
+          <li><Gh href={LINKS.docs}>Docs</Gh></li>
+          <li><Gh href={LINKS.releases}>Changelog</Gh></li>
+          <li><Gh href={LINKS.issues}>Report an issue</Gh></li>
         </ul>
       </div>
       <div>
         <h4>Open source</h4>
         <ul>
-          <li><a href={LINKS.repo} target="_blank" rel="noopener">Source code</a></li>
-          <li><a href={LINKS.license} target="_blank" rel="noopener">MIT license</a></li>
-          <li><a href={LINKS.fork} target="_blank" rel="noopener">Fork it</a></li>
+          <li><Gh href={LINKS.repo}>Source code</Gh></li>
+          <li><Gh href={LINKS.license}>MIT license</Gh></li>
+          <li><Gh href={LINKS.fork}>Fork it</Gh></li>
         </ul>
       </div>
     </div>
