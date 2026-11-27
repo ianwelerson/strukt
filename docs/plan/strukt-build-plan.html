@@ -215,7 +215,7 @@ the acceptance criteria pass.</code></pre>
 <p>Strukt is one core with more than one product (ADR 0070). The core is <code>packages/</code>. Each product runs it in one place and reads the same <code>.strukt/</code> folder with the core's parsers, so a team can mix products.</p>
 <div class="grid2">
   <div class="card"><h4>Strukt for Mac</h4><p><code>apps/</code>: the macOS app this plan describes in full. In development. Tags <code>mac-v&lt;version&gt;</code>.</p></div>
-  <div class="card"><h4>Strukt for Orca</h4><p><code>plugins/orca/</code>: three plugins, Engine (the queue, work slots, the memory governor, workflows), Dashboards (repo dashboards, the builder, Build with AI) and Editor (VS Code in an Orca tab). Ships first. Each plugin has its own version and releases from <code>release/orca</code> (ADR 0072). Delivery <a href="#d35">D35</a>.</p></div>
+  <div class="card"><h4>Strukt for Orca</h4><p><code>plugins/orca/</code>: three plugins, Strukt (the queue, work slots, the memory governor, workflows), Dashboards (repo dashboards, the builder, Build with AI) and Editor (VS Code in an Orca tab). Ships first. Each plugin has its own version and releases from <code>release/orca</code> (ADR 0072). Delivery <a href="#d35">D35</a>.</p></div>
 </div>
 <h3>Rules for a host</h3>
 <ul>

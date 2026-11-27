@@ -2,24 +2,24 @@
 
 Each product releases on its own, with its own version, changelog and tag ([ADR 0072](decisions/0072-releasing-each-product-on-its-own.md)):
 
-| Product         | Version in                                          | Changelog                            | Tag                          |
-| --------------- | --------------------------------------------------- | ------------------------------------ | ---------------------------- |
-| Strukt for Mac  | `apps/desktop/package.json`                         | `CHANGELOG.md` (shown as What's new) | `mac-v<version>` on `main`   |
-| Strukt for Orca | each plugin's `orca-plugin.json` and `package.json` | `plugins/orca/<plugin>/CHANGELOG.md` | `v<x.y.z>` on `release/orca` |
+| Product         | Version in                                          | Changelog                            | Tag                                          |
+| --------------- | --------------------------------------------------- | ------------------------------------ | -------------------------------------------- |
+| Strukt for Mac  | `apps/desktop/package.json`                         | `CHANGELOG.md` (shown as What's new) | `mac-v<version>` on `main`                   |
+| Strukt for Orca | each plugin's `orca-plugin.json` and `package.json` | `plugins/orca/<plugin>/CHANGELOG.md` | `orca-<plugin>-v<version>` on `release/orca` |
 
-A version tagged `v<version>` before per-product tags (like `v0.1.0-alpha`) keeps that tag: a re-run releases it from the same tag.
+Every release also gets a GitHub release with its changelog section, marked as a pre-release while its version is below 1.0.0 or has a suffix. The first releases are `mac-v0.1.0-alpha`, `orca-strukt-v0.1.0`, `orca-dashboards-v0.1.0` and `orca-editor-v0.1.0`.
 
 ## Strukt for Orca
 
-Orca installs a plugin from a repo's files at a tag, and never builds it. So a release commits each plugin's built files to the `release/orca` branch and tags that commit. `main` never holds built files. Orca's directory reads every plugin's version from its manifest at the tag.
+Orca installs a plugin from a repo's files at a tag, and never builds it. So a release commits each plugin's built files to the `release/orca` branch and tags that commit. `main` never holds built files. Orca's catalog pins each release by its commit, folder and content hash.
 
 1. On `main`, set the plugin's version in its `orca-plugin.json` and `package.json`, add its `## <version>` section to its `CHANGELOG.md`, commit and push. A release that asks Orca for new access says so first in its notes: every user approves it again.
 2. See the plan: `pnpm release:orca strukt 0.1.1 --dry-run`. It runs `pnpm orca:test strukt`, a release build and the release check, then prints what it would commit and tag.
-3. Release it: `pnpm release:orca strukt 0.1.1`. It commits the built plugin to `release/orca` (in a worktree of its own), tags it with the next `v<x.y.z>` of that branch, prints the catalog entry and asks before it pushes. `--push` pushes without asking, and with no terminal to ask in (like `!` in an agent's prompt) it doesn't push and prints the `git push` command.
+3. Release it: `pnpm release:orca strukt 0.1.1`. It commits the built plugin to `release/orca` (in a worktree of its own), tags it `orca-<plugin>-v<version>`, prints the catalog entry and asks before it pushes. Once pushed it makes the GitHub release, with the install command for that tag. `--push` pushes without asking, and with no terminal to ask in (like `!` in an agent's prompt) it doesn't push and prints the `git push` command.
 
 **The release check** (`pnpm release:orca --check-only` for all three): no source maps, nothing minified, a LICENSE, `dist/THIRD_PARTY_NOTICES.md` listing every package the bundles include, the changelog section, `orca plugin validate`, and Orca's limits (2,000 files and 50 MiB per plugin, 10 MiB per panel or editor).
 
-**Before the first listing,** push a test tag on `release/orca` and check that Orca's directory reads it. If it reads only `main`, the plan B in ADR 0072 applies.
+**To install a release before it is listed:** `orca plugin install https://github.com/<owner>/<repo>/tree/orca-strukt-v0.1.0/plugins/orca/strukt`. A private repo needs Git signed in to GitHub on that Mac (`gh auth setup-git`), or an SSH address.
 
 ## Strukt for Mac
 

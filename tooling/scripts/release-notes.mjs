@@ -18,13 +18,27 @@ import { fileURLToPath } from 'node:url';
 export const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
 /**
- * Each product tags its own releases (ADR 0072): the Mac app `mac-v<version>`, the Orca plugins
- * `v<version>` on the release/orca branch. Versions tagged `v<version>` before that keep their tag.
+ * Each product tags its own releases (ADR 0072): the Mac app `mac-v<version>`, each Orca plugin
+ * `orca-<plugin>-v<version>` on the release/orca branch. A Mac version tagged `v<version>` before
+ * that keeps its tag.
  */
 export const MAC_TAG_PREFIX = 'mac-v';
 /** The tag a Mac release of `version` gets, or keeps when it was tagged before per-product tags. */
 export const macTag = (version, legacyTagExists = false) =>
   legacyTagExists ? `v${version}` : `${MAC_TAG_PREFIX}${version}`;
+
+/** The tag an Orca plugin release gets: its folder (strukt, dashboards, editor) and its version. */
+export const orcaTag = (plugin, version) => `orca-${plugin}-v${version}`;
+
+/** Below 1.0.0, or with a suffix (0.9.1-alpha.1): a GitHub pre-release. */
+export const isPrerelease = (version) => version.includes('-') || Number(version.split('.')[0]) < 1;
+
+/** An Orca plugin release's notes: its changelog section, then how to install it from GitHub. */
+export function orcaReleaseNotes(changelog, version, installUrl) {
+  const notes = section(changelog, version);
+  if (notes === null) throw new Error(`CHANGELOG.md has no "## ${version}" section.`);
+  return `${notes}\n\n### Install\n\nUntil it is in Orca's plugin directory, install it from this release:\n\n\`\`\`\norca plugin install ${installUrl}\n\`\`\`\n`;
+}
 
 /** `0.9.1-alpha.1` from `mac-v0.9.1-alpha.1`, `v0.9.1-alpha.1` or `0.9.1-alpha.1`; null for anything else. */
 export function parseVersion(input) {

@@ -4,8 +4,11 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain ESM script with no types.
 import {
   channel,
+  isPrerelease,
   missingSection,
   notesHeading,
+  orcaReleaseNotes,
+  orcaTag,
   parseVersion,
   releaseNotes,
   section,
@@ -89,6 +92,31 @@ describe('release notes', () => {
     expect(() =>
       execFileSync(process.execPath, [script, '999.0.0', '--check'], { encoding: 'utf8', stdio: 'pipe' }),
     ).toThrow();
+  });
+});
+
+describe('Orca plugin releases', () => {
+  const PLUGIN_CHANGELOG = '# Changelog\n\nIntro.\n\n## 0.2.0\n\n- New.\n\n## 0.1.0\n\nThe first release.\n';
+
+  it('tags each plugin with its own name and version', () => {
+    expect(orcaTag('strukt', '0.1.0')).toBe('orca-strukt-v0.1.0');
+    expect(orcaTag('dashboards', '0.2.0')).toBe('orca-dashboards-v0.2.0');
+  });
+
+  it('marks versions below 1.0.0 and versions with a suffix as pre-releases', () => {
+    expect(isPrerelease('0.1.0')).toBe(true);
+    expect(isPrerelease('1.0.0-beta.1')).toBe(true);
+    expect(isPrerelease('1.0.0')).toBe(false);
+    expect(isPrerelease('2.3.1')).toBe(false);
+  });
+
+  it('writes the notes from the version’s section, then how to install it', () => {
+    const url = 'https://github.com/o/r/tree/orca-strukt-v0.1.0/plugins/orca/strukt';
+    const notes = orcaReleaseNotes(PLUGIN_CHANGELOG, '0.1.0', url);
+    expect(notes.startsWith('The first release.')).toBe(true);
+    expect(notes).not.toContain('New.');
+    expect(notes).toContain(`orca plugin install ${url}`);
+    expect(() => orcaReleaseNotes(PLUGIN_CHANGELOG, '0.3.0', url)).toThrow('## 0.3.0');
   });
 });
 

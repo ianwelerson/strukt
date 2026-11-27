@@ -12,6 +12,10 @@
  *
  * The release check: no source maps, nothing minified, a LICENSE, third-party notices, a changelog
  * section for the version, the manifest valid (`orca plugin validate`), and Orca's install limits.
+ *
+ * Each plugin release is tagged `orca-<plugin>-v<version>` (strukt, dashboards or editor) and gets a
+ * GitHub release with its changelog section, a pre-release while the version is below 1.0.0 or has
+ * a suffix.
  */
 import { spawnSync } from 'node:child_process';
 import {
@@ -28,6 +32,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { isPrerelease, orcaReleaseNotes, orcaTag } from './release-notes.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const ORCA = process.env.ORCA ?? '/Applications/Orca.app/Contents/Resources/bin/orca';
@@ -181,21 +186,15 @@ build(plugin);
 const check = releaseCheck(dir, version);
 problems.push(...check.problems);
 
-// 3. The tag. Orca's directory reads a repo at its vX.Y.Z tags, each plugin's version from its
-// manifest. The plugins share one tag line on release/orca: the next patch after the last one.
+// 3. The tag: the plugin and its own version, like the Mac app's mac-v<version> (ADR 0072).
 const hasBranch = run('git', ['rev-parse', '--verify', '--quiet', `origin/${BRANCH}`]).status === 0;
-const tags = hasBranch
-  ? git('tag', '--list', 'v*', '--merged', `origin/${BRANCH}`)
-      .split('\n')
-      .filter((x) => /^v\d+\.\d+\.\d+$/.test(x))
-  : [];
-const last = tags
-  .map((x) => x.slice(1).split('.').map(Number))
-  .sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])
-  .at(-1);
-const tag = last ? `v${last[0]}.${last[1]}.${last[2] + 1}` : 'v0.1.0';
-if (git('tag', '--list', tag))
-  problems.push(`${tag} exists already. Fetch tags, or tag release/orca by hand.`);
+const tag = orcaTag(plugin, version);
+if (
+  git('tag', '--list', tag) ||
+  run('git', ['ls-remote', '--exit-code', '--tags', 'origin', tag]).status === 0
+)
+  problems.push(`${tag} exists already. A new release needs a new version.`);
+const prerelease = isPrerelease(version);
 
 say();
 for (const x of problems) say(`✗ ${x}`);
@@ -208,7 +207,8 @@ say(
 );
 say(`  2. Commit "release: ${id} ${version}" there, from main ${head.slice(0, 8)}.`);
 say(`  3. Tag it ${tag}, and push ${BRANCH} and ${tag} after you confirm.`);
-say(`  4. Print the catalog entry (orca plugin release-entry) for the listing.`);
+say(`  4. Make the GitHub ${prerelease ? 'pre-release' : 'release'} ${tag} with the changelog section.`);
+say(`  5. Print the catalog entry (orca plugin release-entry) for the listing.`);
 if (problems.length) stop('Fix those first.');
 if (dry) {
   run('node', ['build.mjs'], { cwd: dir });
@@ -258,8 +258,29 @@ async function confirmPush() {
 if (await confirmPush()) {
   git('-C', wt, 'push', 'origin', BRANCH);
   git('-C', wt, 'push', 'origin', `refs/tags/${tag}`);
+  const repo = run('gh', ['repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner']).stdout.trim();
+  const url = `https://github.com/${repo}/tree/${tag}/plugins/orca/${plugin}`;
+  const notesFile = join(wt, '..', `${tag}-notes.md`);
+  writeFileSync(notesFile, orcaReleaseNotes(readFileSync(join(dir, 'CHANGELOG.md'), 'utf8'), version, url));
+  const name = JSON.parse(readFileSync(join(dir, 'orca-plugin.json'), 'utf8')).name;
+  // --latest=false: GitHub's Latest release stays the Mac app's.
+  const r = run('gh', [
+    'release',
+    'create',
+    tag,
+    '--verify-tag',
+    '--latest=false',
+    '--title',
+    `${name} ${version}`,
+    '--notes-file',
+    notesFile,
+    ...(prerelease ? ['--prerelease'] : []),
+  ]);
+  rmSync(notesFile, { force: true });
   say(
-    `Pushed. Install it with orca plugin install <owner>/<repo>@${tag}, or list it in a catalog with the entry above.`,
+    r.status === 0
+      ? `Pushed, with the GitHub ${prerelease ? 'pre-release' : 'release'} ${tag}. Install it with orca plugin install ${url}`
+      : `Pushed, but the GitHub release failed:\n${r.stdout}${r.stderr}`,
   );
 } else say(`Not pushed. ${BRANCH} and ${tag} are local. Push them with git push origin ${BRANCH} ${tag}.`);
 git('worktree', 'remove', '--force', wt);

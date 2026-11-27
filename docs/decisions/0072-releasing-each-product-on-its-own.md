@@ -1,6 +1,6 @@
 # 0072: Releasing each product on its own
 
-Status: accepted on 25 November 2026. Changes the Mac app's tag (ADR 0037).
+Status: accepted on 25 November 2026, amended on 27 November 2026. Changes the Mac app's tag (ADR 0037).
 
 ## Decision
 
@@ -23,3 +23,9 @@ If Orca's directory only reads tags on the default branch, the plugins move thei
 
 - `pnpm release:local` and `pnpm release` tag `mac-v<version>`. The downloads site and the Mac updater only act on Mac releases.
 - Plugin releases make no GitHub release, so nothing on GitHub reacts to them.
+
+## Amended 27 November 2026: a tag per plugin, and GitHub pre-releases
+
+- **Each plugin tags its own version:** `orca-strukt-v<version>`, `orca-dashboards-v<version>` and `orca-editor-v<version>` on `release/orca`, in place of one shared `v<x.y.z>` line. A tag now says which product and which version it is, like `mac-v<version>`. Orca's catalog pins a release by its commit and content hash, and an install from GitHub names the tag in its address, so neither needs plain `vX.Y.Z` tags. Plan B is moot for the same reason.
+- **The Mac app's first release is `mac-v0.1.0-alpha`.** `v0.1.0-alpha` and the first plugin tags (`v0.1.0` to `v0.1.2`) were renamed on the same commits.
+- **Every release gets a GitHub release** with its changelog section, a pre-release while its version is below 1.0.0 or has a suffix. Plugin releases are never marked Latest, so Latest stays the Mac app's. Nothing on GitHub builds or uploads from them.
