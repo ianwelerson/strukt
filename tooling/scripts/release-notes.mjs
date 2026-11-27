@@ -30,6 +30,12 @@ export const macTag = (version, legacyTagExists = false) =>
 /** The tag an Orca plugin release gets: its folder (strukt, dashboards, editor) and its version. */
 export const orcaTag = (plugin, version) => `orca-${plugin}-v${version}`;
 
+/**
+ * An Orca plugin release's title: which plugin, and that it is for Orca, the way the Mac app's
+ * releases say Strukt for Mac. `Strukt Dashboards plugin for Orca 0.1.0`.
+ */
+export const orcaReleaseTitle = (name, version) => `${name} plugin for Orca ${version}`;
+
 /** Below 1.0.0, or with a suffix (0.9.1-alpha.1): a GitHub pre-release. */
 export const isPrerelease = (version) => version.includes('-') || Number(version.split('.')[0]) < 1;
 

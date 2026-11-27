@@ -32,7 +32,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
-import { isPrerelease, orcaReleaseNotes, orcaTag } from './release-notes.mjs';
+import { isPrerelease, orcaReleaseNotes, orcaReleaseTitle, orcaTag } from './release-notes.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const ORCA = process.env.ORCA ?? '/Applications/Orca.app/Contents/Resources/bin/orca';
@@ -271,7 +271,7 @@ if (await confirmPush()) {
     '--verify-tag',
     '--latest=false',
     '--title',
-    `${name} ${version}`,
+    orcaReleaseTitle(name, version),
     '--notes-file',
     notesFile,
     ...(prerelease ? ['--prerelease'] : []),

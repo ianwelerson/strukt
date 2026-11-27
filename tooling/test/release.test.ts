@@ -8,6 +8,7 @@ import {
   missingSection,
   notesHeading,
   orcaReleaseNotes,
+  orcaReleaseTitle,
   orcaTag,
   parseVersion,
   releaseNotes,
@@ -101,6 +102,11 @@ describe('Orca plugin releases', () => {
   it('tags each plugin with its own name and version', () => {
     expect(orcaTag('strukt', '0.1.0')).toBe('orca-strukt-v0.1.0');
     expect(orcaTag('dashboards', '0.2.0')).toBe('orca-dashboards-v0.2.0');
+  });
+
+  it('titles a release with its plugin and Orca, like Strukt for Mac', () => {
+    expect(orcaReleaseTitle('Strukt', '0.1.0')).toBe('Strukt plugin for Orca 0.1.0');
+    expect(orcaReleaseTitle('Strukt Editor', '0.2.0')).toBe('Strukt Editor plugin for Orca 0.2.0');
   });
 
   it('marks versions below 1.0.0 and versions with a suffix as pre-releases', () => {
