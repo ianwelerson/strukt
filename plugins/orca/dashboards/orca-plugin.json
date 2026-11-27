@@ -1,6 +1,7 @@
 {
   "manifestVersion": 2,
   "id": "strukt-dashboards",
+  "publisher": "ianwelerson",
   "name": "Strukt Dashboards",
   "version": "0.1.0",
   "description": "Repo dashboards from MCP servers and HTTP APIs, with Strukt's builder, Build and Change with AI, and connections with encrypted secrets.",

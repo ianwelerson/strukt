@@ -1,6 +1,7 @@
 {
   "manifestVersion": 2,
   "id": "strukt",
+  "publisher": "ianwelerson",
   "name": "Strukt",
   "version": "0.1.0",
   "description": "Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces.",

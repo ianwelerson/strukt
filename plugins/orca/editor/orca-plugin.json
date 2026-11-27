@@ -1,6 +1,7 @@
 {
   "manifestVersion": 2,
   "id": "strukt-editor",
+  "publisher": "ianwelerson",
   "name": "Strukt Editor",
   "version": "0.1.0",
   "description": "VS Code (VSCodium) for the workspace in focus, in an Orca tab, following Orca's theme. Extensions from Open VSX.",
