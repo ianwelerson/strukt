@@ -39165,6 +39165,15 @@ function serveSocket(path, handle, log) {
 }
 __name(serveSocket, "serveSocket");
 
+// src/protocol.ts
+var isReady = /* @__PURE__ */ __name((c) => c.status !== "needs_secrets" && c.status !== "needs_sign_in", "isReady");
+function notReadyReason(conns) {
+  if (conns.some(isReady)) return null;
+  if (!conns.length) return "none";
+  return conns.some((c) => c.status === "needs_sign_in") ? "sign_in" : "secret";
+}
+__name(notReadyReason, "notReadyReason");
+
 // src/worker/keep.ts
 var isObj = /* @__PURE__ */ __name((v) => typeof v === "object" && v !== null && !Array.isArray(v), "isObj");
 function leaves(v, at, out) {
@@ -39608,9 +39617,10 @@ function createAi(deps) {
         history: [{ at: Date.now(), who: "you", text: input2.goal.trim() }]
       };
       const servers = await deps.servers(p.id);
-      if (!servers.some((x) => x.usable))
+      const why = servers.some((x) => x.usable) ? null : notReadyReason(servers);
+      if (why)
         throw new Error(
-          servers.length ? `${p.name}'s connections need a secret before they can be read. Add it in Connections, then build with AI.` : `${p.name} has no data connections yet. Add an MCP server or an API in Connections, then build with AI.`
+          why === "none" ? `${p.name} has no data connections yet. Add an MCP server or an API in Connections, then build with AI.` : why === "sign_in" ? `Sign in to ${p.name}'s connections first. Open Connections, click Sign in, then build with AI.` : `${p.name}'s connections need a secret before they can be read. Add it in Connections, then build with AI.`
         );
       if (!input2.goal.trim()) throw new Error("Say what the dashboard should show.");
       sessions.set(s.id, s);
@@ -40035,7 +40045,7 @@ async function activate(orca) {
       return (await connections.list(projectId, root)).map((c) => ({
         id: c.id,
         displayName: c.title,
-        usable: c.status !== "needs_secrets" && !c.oauth
+        usable: isReady(c)
       }));
     } catch {
       return [];
@@ -40718,7 +40728,8 @@ async function activate(orca) {
       return (await connections.list(projectId, p.path)).map((c) => ({
         id: c.id,
         title: c.title,
-        usable: c.status !== "needs_secrets" && !c.oauth
+        status: c.status,
+        usable: isReady(c)
       }));
     }, "servers")
   });

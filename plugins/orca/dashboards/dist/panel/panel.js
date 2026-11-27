@@ -45474,6 +45474,14 @@ function syncTheme() {
   document.documentElement.dataset.theme = document.documentElement.classList.contains("light") ? "light" : "dark";
 }
 
+// src/protocol.ts
+var isReady = (c2) => c2.status !== "needs_secrets" && c2.status !== "needs_sign_in";
+function notReadyReason(conns) {
+  if (conns.some(isReady)) return null;
+  if (!conns.length) return "none";
+  return conns.some((c2) => c2.status === "needs_sign_in") ? "sign_in" : "secret";
+}
+
 // src/panel-html.tsx
 var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
 var ago = (t2) => {
@@ -45554,12 +45562,35 @@ function BuildWithAi({
   const [starting, setStarting] = (0, import_react19.useState)(false);
   const [error62, setError] = (0, import_react19.useState)(null);
   const [conns, setConns] = (0, import_react19.useState)(null);
+  const [startedEmpty, setStartedEmpty] = (0, import_react19.useState)(null);
   (0, import_react19.useEffect)(() => {
     setConns(null);
-    if (project)
-      void orca.plugin.request("conn.list", { projectId: project }).then((r2) => setConns(r2.connections)).catch(() => setConns([]));
+    setStartedEmpty(null);
+    if (!project) return;
+    let alive = true;
+    let wait = null;
+    const load = () => orca.plugin.request("conn.list", { projectId: project }).then((r2) => {
+      if (!alive) return;
+      setConns(r2.connections);
+      const ready = r2.connections.some(isReady);
+      setStartedEmpty((was) => was ?? !ready);
+    }).catch(() => alive && setConns((c2) => c2 ?? []));
+    void load();
+    const sub = orca.plugin.on("dash.changed", () => {
+      if (wait) return;
+      wait = setTimeout(() => {
+        wait = null;
+        void load();
+      }, 300);
+    });
+    return () => {
+      alive = false;
+      if (wait) clearTimeout(wait);
+      sub.dispose();
+    };
   }, [project]);
-  const usable = (conns ?? []).filter((c2) => c2.status !== "needs_secrets");
+  const usable = (conns ?? []).filter(isReady);
+  const why = conns ? notReadyReason(conns) : null;
   const start = async () => {
     setStarting(true);
     setError(null);
@@ -45605,17 +45636,20 @@ function BuildWithAi({
       ] })
     ] }),
     conns && !usable.length ? /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-callout", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { children: conns.length ? `${projectName}\u2019s connections need a secret before the agent can read them.` : `${projectName} has no data connections yet. The agent builds from an MCP server or an API you add.` }),
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { children: why === "none" ? `${projectName} has no data connections yet. The agent builds from an MCP server or an API you add.` : why === "sign_in" ? `Sign in to ${projectName}\u2019s connections before the agent can read them.` : `${projectName}\u2019s connections need a secret before the agent can read them.` }),
       /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
         Button,
         {
           size: "sm",
           icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Plus, { size: 13 }),
           onClick: () => void orca.plugin.request("conn.open", { projectId: project }),
-          children: conns.length ? "Open Connections" : "Add a connection"
+          children: why === "none" ? "Add a connection" : "Open Connections"
         }
       )
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "sk-note", children: conns ? `It reads ${usable.map((c2) => c2.title).join(", ")}: samples read-only calls and proposes a dashboard drawn on real rows. It uses your agent account. Nothing is saved until you build the plan.` : "Checking the project\u2019s connections" }),
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
+      conns && startedEmpty ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "sk-callout ok", role: "status", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { children: `${usable.length === 1 ? "Connection" : "Connections"} added: ${usable.map((c2) => c2.title).join(", ")}.` }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "sk-note", children: conns ? `It reads ${usable.map((c2) => c2.title).join(", ")}: samples read-only calls and proposes a dashboard drawn on real rows. It uses your agent account. Nothing is saved until you build the plan.` : "Checking the project\u2019s connections" })
+    ] }),
     error62 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "sk-err", children: error62 }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-actions end", children: [
       /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => onDone(null), children: "Cancel" }),
