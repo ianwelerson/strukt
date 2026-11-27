@@ -1432,3 +1432,42 @@ a.s-card:hover {
     flex: none;
   }
 }
+
+/* Moving between pages: a short cross-fade with the new page rising into place. The header
+   stays put. Browsers without cross-document view transitions just load the page. */
+@view-transition {
+  navigation: auto;
+}
+.s-top {
+  view-transition-name: site-header;
+}
+::view-transition-old(root) {
+  animation: s-page-out 0.14s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-new(root) {
+  animation: s-page-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes s-page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes s-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* A wide logo (Orca's) in a button: more width so it reads at the same weight as the others. */
+.s-btn svg.s-wide {
+  width: 24px;
+  height: 24px;
+  margin-block: -4px;
+}
