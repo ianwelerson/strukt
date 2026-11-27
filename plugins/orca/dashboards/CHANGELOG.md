@@ -2,7 +2,7 @@
 
 What changed in each version of Strukt Dashboards for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
-## Unreleased
+## 0.1.1
 
 - **New dashboard** shows a connection as soon as you add it, and says it was added when the project had none.
 - **Connections that sign in with OAuth** work for Build with AI and the builder once you sign in. Until then the message asks you to sign in, not for a secret.
