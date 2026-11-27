@@ -7,6 +7,7 @@
  *
  *   pnpm release:orca strukt 0.1.1 --dry-run     every check, then the plan; nothing is changed
  *   pnpm release:orca strukt 0.1.1               checks, builds, commits to release/orca, tags, asks before pushing
+ *   pnpm release:orca strukt 0.1.1 --push        the same, and pushes without asking
  *   pnpm release:orca --check-only               builds every plugin as a release and runs the release check
  *
  * The release check: no source maps, nothing minified, a LICENSE, third-party notices, a changelog
@@ -245,13 +246,21 @@ say(`Committed and tagged ${tag} on ${BRANCH}.`);
 const entry = run(ORCA, ['plugin', 'release-entry', target]);
 say(entry.stdout.trim());
 
-const rl = createInterface({ input: process.stdin, output: process.stdout });
-const yes = (await rl.question(`\nPush ${BRANCH} and ${tag} to origin? (y/N) `)).trim().toLowerCase() === 'y';
-rl.close();
-if (yes) {
+/** --push pushes without asking. With no one to ask (no terminal), nothing is pushed. */
+async function confirmPush() {
+  if (flags.has('--push')) return true;
+  if (!process.stdin.isTTY) return false;
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await rl.question(`\nPush ${BRANCH} and ${tag} to origin? (y/N) `);
+  rl.close();
+  return answer.trim().toLowerCase() === 'y';
+}
+if (await confirmPush()) {
   git('-C', wt, 'push', 'origin', BRANCH);
   git('-C', wt, 'push', 'origin', `refs/tags/${tag}`);
-  say(`Pushed. Orca's directory picks ${tag} up when it next reads the repo.`);
+  say(
+    `Pushed. Install it with orca plugin install <owner>/<repo>@${tag}, or list it in a catalog with the entry above.`,
+  );
 } else say(`Not pushed. ${BRANCH} and ${tag} are local. Push them with git push origin ${BRANCH} ${tag}.`);
 git('worktree', 'remove', '--force', wt);
 run('node', ['build.mjs'], { cwd: dir });

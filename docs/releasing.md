@@ -15,7 +15,7 @@ Orca installs a plugin from a repo's files at a tag, and never builds it. So a r
 
 1. On `main`, set the plugin's version in its `orca-plugin.json` and `package.json`, add its `## <version>` section to its `CHANGELOG.md`, commit and push. A release that asks Orca for new access says so first in its notes: every user approves it again.
 2. See the plan: `pnpm release:orca strukt 0.1.1 --dry-run`. It runs `pnpm orca:test strukt`, a release build and the release check, then prints what it would commit and tag.
-3. Release it: `pnpm release:orca strukt 0.1.1`. It commits the built plugin to `release/orca` (in a worktree of its own), tags it with the next `v<x.y.z>` of that branch, prints the catalog entry and asks before it pushes.
+3. Release it: `pnpm release:orca strukt 0.1.1`. It commits the built plugin to `release/orca` (in a worktree of its own), tags it with the next `v<x.y.z>` of that branch, prints the catalog entry and asks before it pushes. `--push` pushes without asking, and with no terminal to ask in (like `!` in an agent's prompt) it doesn't push and prints the `git push` command.
 
 **The release check** (`pnpm release:orca --check-only` for all three): no source maps, nothing minified, a LICENSE, `dist/THIRD_PARTY_NOTICES.md` listing every package the bundles include, the changelog section, `orca plugin validate`, and Orca's limits (2,000 files and 50 MiB per plugin, 10 MiB per panel or editor).
 
