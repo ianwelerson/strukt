@@ -11,4 +11,4 @@ What every Strukt plugin for Orca shares, so they build the same way and look li
 | `src/agent-launch.ts` | Adds an MCP server to an agent's launch, merged into one `--mcp-config`                                                                          |
 | `src/orca.ts`         | The frame's `window.orca`, typed                                                                                                                 |
 
-The plugins never copy the core: what two products need goes into `packages/`.
+What two products need goes into `packages/`, so the plugins never copy the core.

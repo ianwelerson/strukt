@@ -2,7 +2,7 @@
 
 This page takes you from a download to your first space: install the app, open it past macOS's check, and walk through setup.
 
-You need a Mac with Apple silicon and macOS 13.5 or later, git and an Anthropic API key. Strukt is local: there is no account to make.
+You need a Mac with Apple silicon and macOS 13.5 or later, git and an Anthropic API key. Strukt runs on your Mac, with no account to make.
 
 ## Install a test build
 

@@ -14,7 +14,7 @@ pnpm strukt daemon stop
 ```
 
 `STRUKT_HOME=/some/folder` points everything at another data folder (tests use temp folders).
-Keep it short: the socket path must stay under 104 characters on macOS.
+Keep it short. The socket path must stay under 104 characters on macOS.
 
 To run the process in the foreground while developing:
 `STRUKT_HOME=… node --import tsx apps/daemon/src/main.ts`.

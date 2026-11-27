@@ -34,7 +34,7 @@ The engine refreshes each source on its own interval:
 - **Identical calls run once** for every widget and dashboard that has them.
 - **At most 30 calls a minute per server.** A server that says it is rate limited waits 1, 2, 5, then 10 minutes. A source whose call fails waits its interval, then twice that, and so on up to an hour.
 - A call that takes longer than 30 seconds fails.
-- A call cut by the Mac sleeping or the connection dropping isn't a failure: the source keeps its last rows and runs again on the next refresh.
+- A call cut by the Mac sleeping or the connection dropping isn't a failure. The source keeps its last rows and runs again on the next refresh.
 
 A dashboard you just built shows data at once: the rows its plan card was drawn from, dated when they were sampled. A refresh replaces them right away. A dashboard that opens with no data yet and confirmed calls fetches once by itself, so you don't need **Refresh**.
 
@@ -75,7 +75,7 @@ A widget never shows a raw error or a blank. It says what's wrong and offers one
 | The server's version lacks the tool | Resend doesn't have this tool on this Mac.                    | **Change with AI**    |
 | No rows                             | Nothing in this range. The last refresh gave no rows to show. | **Refresh**           |
 
-When a widget had rows before, it keeps them and adds **Showing the last values.** Each source fails on its own: the other widgets keep drawing. A widget whose sources never gave rows shows none, so a count never reads as 0 before the data came. The raw error stays with the source, in Activity's Live flow and `strukt dashboards get`.
+When a widget had rows before, it keeps them and adds **Showing the last values.** Each source fails on its own, and the other widgets keep drawing. A widget whose sources never gave rows shows none, so a count never reads as 0 before the data came. The raw error stays with the source, in Activity's Live flow and `strukt dashboards get`.
 
 ## The spec
 

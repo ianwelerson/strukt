@@ -276,7 +276,7 @@ Needs the Apple Developer Program membership. Then:
    | `APPLE_API_KEY`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER`       | the `.p8` file's text, key ID, issuer |
    | or `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` | the Apple ID route                    |
 
-4. Run the workflow again. Nothing else changes: the workflow imports the certificate into a temporary keychain and sets `APPLE_SIGNING_IDENTITY`; the Forge config then signs every Mach-O file in the app with the hardened runtime (`build/entitlements.mac.plist` for the app, `build/entitlements.engine.plist` for the engine helper; the Agent SDK's binary keeps its maker's notarized signature), notarizes and staples the app, and the workflow signs, notarizes and staples each DMG. The runtime records `signed: true`, so the app turns updates on.
+4. Run the workflow again. Nothing else changes. The workflow imports the certificate into a temporary keychain and sets `APPLE_SIGNING_IDENTITY`; the Forge config then signs every Mach-O file in the app with the hardened runtime (`build/entitlements.mac.plist` for the app, `build/entitlements.engine.plist` for the engine helper; the Agent SDK's binary keeps its maker's notarized signature), notarizes and staples the app, and the workflow signs, notarizes and staples each DMG. The runtime records `signed: true`, so the app turns updates on.
 
 Locally, the same variables sign a build: `APPLE_SIGNING_IDENTITY="Developer ID Application: … (TEAMID)"` with the certificate in your login keychain, plus the notarization variables.
 

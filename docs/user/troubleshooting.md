@@ -91,7 +91,7 @@ From a source checkout, run these as `pnpm strukt …`.
 
 **A turn was interrupted.** Memory went critical, so a turn stopped: the newest one in the space using the most memory. Its session was kept. It continues when memory recovers. Activity's memory timeline shows what happened.
 
-**Nothing reaches the code host.** You may be offline: the status bar says **Offline**, and pushes, PRs and comments wait in the Outbox until you send them. Or low-bandwidth mode is on.
+**Nothing reaches the code host.** You may be offline. The status bar says **Offline**, and pushes, PRs and comments wait in the Outbox until you send them. Or low-bandwidth mode is on.
 
 **Strukt says you're offline but you aren't.** The connection check goes through your proxy when `HTTPS_PROXY` or `HTTP_PROXY` is set in the environment the engine starts with. Some networks block the check's address: set your own in **Settings › Travel › Address to check**. A message that waits for the connection has **Send anyway**, and any call that gets through counts as being online.
 

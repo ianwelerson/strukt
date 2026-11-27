@@ -27,7 +27,7 @@
 
 AI agents can work on many things at once. Your setup usually can't: branches collide, dev servers fight over ports, terminals and chats pile up, and with a few agents plus their test runs the machine starts to swap and freeze.
 
-Strukt gives that work a shape. Each task runs on its own branch, waits its turn in a queue, follows the phases your repo sets and starts only when there is memory for it. You keep starting work without keeping it all in your head.
+Strukt runs each task on its own branch. Tasks wait their turn in a queue, follow the phases your repo sets and start only when there is memory for them.
 
 ## Products
 

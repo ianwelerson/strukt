@@ -134,7 +134,7 @@ An `Authorization` header is sent as `Bearer` and the token. Paste the token alo
 
 On a project's Connections tab each server is one row: its name, where it comes from and where it runs, its state and its tool count, then **Edit**, **Remove** and its menu. Click the row to see the rest in a dialog: its command or address, sign-in, tools, **What it gives you**, **Explore this server** and **Make a dashboard**. A server that needs something shows its fix under the row without opening it.
 
-- **Edit** opens the add form with the server as it is: its name, command or address, variables and headers. Its keys show as saved: paste a new one to update it, or leave it. **Save and check** shows what it will run first. A project server's entry in `.strukt/mcp.json` changes too, so commit that change.
+- **Edit** opens the add form with the server as it is: its name, command or address, variables and headers. Its keys show as saved. Paste a new one to update it, or leave it. **Save and check** shows what it will run first. A project server's entry in `.strukt/mcp.json` changes too, so commit that change.
 - **Remove** asks first. For a server in the repo's `.strukt/mcp.json`, pick **<project> only** (the entry stays for your teammates and doesn't wait for you here again) or **Also from the repo's .strukt/mcp.json** (a change you commit). Its keys leave your Keychain either way.
 
 In **Settings › Connections**, each server's card has **Settings**: a new value for each secret, **Add a token or secret header** or **Add a secret variable**, **Sign in through the browser**, **Check again** and **Remove…**.
@@ -143,7 +143,7 @@ In **Settings › Connections**, each server's card has **Settings**: a new valu
 
 A teammate's `.strukt/mcp.json` never starts anything on your Mac by itself. Its servers show on the Connections tab under **In the repo, waiting for you**, with the exact command or address, the secrets it will read from your Keychain, and whether it signs in through the browser. **Review and connect** confirms it on this Mac; **Not for me** hides it.
 
-Strukt confirms exactly the entry you were shown: if the file changes while the dialog is open, nothing is confirmed and you see the new entry first. Strukt remembers the entry you confirmed. When a pull changes it, the server shows **Changed in the repo** and is left out of sessions until you confirm it again. A server removed from the repo shows **Removed from the repo**.
+Strukt confirms exactly the entry you were shown. If the file changes while the dialog is open, nothing is confirmed and you see the new entry first. Strukt remembers the entry you confirmed. When a pull changes it, the server shows **Changed in the repo** and is left out of sessions until you confirm it again. A server removed from the repo shows **Removed from the repo**.
 
 Each entry is read on its own, so one mistake never hides the others. An entry that isn't valid shows under **In the repo, with mistakes** with what is wrong, like `headers.X-Token: X-Token looks like a secret`. A confirmed server whose entry can't be read shows **Can't read its entry in the repo** and is left out of sessions until the file is fixed. When the whole file isn't valid JSON, the tab says so, and Strukt doesn't write to it until you fix it.
 

@@ -40,7 +40,7 @@ A space is one piece of work. Each space gets:
 
 Most spaces have no ticket. You can link one any time.
 
-Dependencies are fast to set up: when a space's lockfile matches the main checkout, Strukt clones `node_modules` with copy-on-write (APFS), so they take no extra disk and no install. Otherwise the project's setup command runs.
+Dependencies are fast to set up. When a space's lockfile matches the main checkout, Strukt clones `node_modules` with copy-on-write (APFS), so they take no extra disk and no install. Otherwise the project's setup command runs.
 
 A space moves through states you see in the sidebar: setting up, working, needs you, in review, paused, done. A setup that fails marks only that space, with the error and **Retry**.
 
@@ -209,7 +209,7 @@ A space keeps its work after its PR merges. When more comes up, like a ticket mo
 - **With the PR still open**, the new iteration's work goes on that PR, on the same branch.
 - The workflow goes back to building. An approved plan holds.
 - **What's left to do** is optional. It goes to the AI as the iteration starts.
-- Uncommitted changes stop it: commit or discard them first.
+- Uncommitted changes stop it. Commit or discard them first.
 - The **Pull requests** card lists the space's earlier PRs with their iteration and state. The timeline shows each merge and each iteration.
 - A merged PR can't be opened again from the same branch. Start a new PR instead.
 
