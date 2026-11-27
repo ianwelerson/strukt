@@ -36,7 +36,7 @@ name: Release
 
 on:
   # push:
-  #   tags: ['mac-v*'] # v* tags are the Orca plugins' releases (ADR 0072)
+  #   tags: ['mac-v*'] # orca-<plugin>-v* tags are the Orca plugins' releases (ADR 0072)
   workflow_dispatch:
     inputs:
       version:

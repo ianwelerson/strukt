@@ -1,6 +1,8 @@
 # Releasing
 
-Each product releases on its own, with its own version, changelog and tag ([ADR 0072](decisions/0072-releasing-each-product-on-its-own.md)):
+Each product releases on its own, with its own version, changelog and tag ([ADR 0072](decisions/0072-releasing-each-product-on-its-own.md)). Work lands on `develop`, and a release starts from `main`: first move `develop` to `main` by fast-forward (`git push origin develop:main`) ([ADR 0073](decisions/0073-branches-and-rulesets.md)).
+
+The products:
 
 | Product         | Version in                                          | Changelog                            | Tag                                          |
 | --------------- | --------------------------------------------------- | ------------------------------------ | -------------------------------------------- |

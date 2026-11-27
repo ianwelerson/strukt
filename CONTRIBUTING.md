@@ -13,7 +13,7 @@ Strukt is an early alpha. Every product needs Node 26 (LTS) and pnpm 12. Then:
 
 ## Making a change
 
-1. Branch from `main`. Name a plan step's branch after it, like `d3.2-worktree-create`.
+1. Branch from `develop`, the default branch. Name a plan step's branch after it, like `d3.2-worktree-create`. `main` holds what has been released ([ADR 0073](docs/decisions/0073-branches-and-rulesets.md)).
 2. Make the change with tests. A plan step is done when its acceptance criteria pass.
 3. Run `pnpm lint`, `pnpm typecheck` and `pnpm test`. A change to `plugins/orca/` or to a core package the plugins use also runs `pnpm orca:test`. These checks run on your machine.
 4. Update `docs/` and the plan if behavior changes.

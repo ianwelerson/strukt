@@ -78,3 +78,4 @@ Name files `NNNN-short-title.md`. Each one has a status line, then the decision,
 | [0070](0070-strukt-is-a-toolset.md)                             | Strukt is a toolset: one core, with Strukt for Mac and Strukt for Orca as products                                                             |
 | [0071](0071-host-apps-under-plugins.md)                         | Products inside another app live in plugins/<app>/, the only place that app is named                                                           |
 | [0072](0072-releasing-each-product-on-its-own.md)               | Each product has its own version, changelog and tag: mac-v for the Mac app, orca-<plugin>-v on release/orca for the plugins                    |
+| [0073](0073-branches-and-rulesets.md)                           | Work lands on develop, main is what has been released, release/orca holds built plugins, and the rulesets live in the repo                     |

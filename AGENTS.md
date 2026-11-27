@@ -121,7 +121,7 @@ When asked to "build Dx.y":
 - **Packages:** scoped `@strukt/<name>`, `private: true` unless published.
 - **Tests:** Vitest for unit and integration, Playwright `_electron` for end to end. Every step ships tests. No test spends real AI tokens except the cost-capped nightly smoke run.
 - **Commits:** Conventional Commits (`feat(spaces): …`, `fix(governor): …`, `docs(plan): …`). One logical change per commit. Never commit secrets or `.env` files.
-- **Branches:** `d3.2-worktree-create` style for plan steps.
+- **Branches:** work branches from `develop` (the default), `d3.2-worktree-create` style for plan steps. `main` is what has been released, `release/orca` holds the plugins' built files, and history stays linear (ADR 0073).
 - **Third-party APIs:** verify names in the plan against the installed package's types before coding; if a name changed, follow the types and update the plan.
 - **AI models (Claude provider):** `claude-opus-5-5` (default, effort `medium`), `claude-sonnet-5-5`, `claude-haiku-5-5` for small calls, `claude-fable-5-1` only when the account lists it. Newer versions of these families come from the account's model list (`packages/provider-claude/src/models.ts`). Don't hard-code other model IDs. Pick models through automatic model choice (`packages/providers/src/routing.ts`, ADR 0039), not by id.
 
