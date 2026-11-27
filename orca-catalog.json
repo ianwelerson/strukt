@@ -263,6 +263,50 @@
       "description": "Repo dashboards from MCP servers and HTTP APIs, with Strukt's builder, Build and Change with AI, and connections with encrypted secrets.",
       "releases": [
         {
+          "version": "0.1.2",
+          "commit": "0525d20c5026a8d9b55c59a12554115069a7e98f",
+          "contentHash": "12617a2188ec4fd403c30c8a91d8f5a17cf0442e36c791ecdb74d5cc3edfdf44",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.259",
+          "name": "Strukt Dashboards",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Dashboards"
+            },
+            {
+              "kind": "events",
+              "name": "agent.status.changed"
+            },
+            {
+              "kind": "hooks",
+              "name": "agent.launch.before"
+            },
+            {
+              "kind": "customEditors",
+              "name": "Dashboard",
+              "detail": ".strukt-dashboard, .dashboard.json"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "workspace:write",
+            "workspace:create",
+            "storage:own",
+            "secrets:own",
+            "agent:launch",
+            "agent:read",
+            "terminal:send"
+          ],
+          "fileTypes": [
+            "strukt-dashboard"
+          ],
+          "editorFileTypes": [
+            "strukt-dashboard"
+          ],
+          "license": "MIT"
+        },
+        {
           "version": "0.1.1",
           "commit": "80ee849bc91f7eac41c28767334f293afbecf909",
           "contentHash": "0e6dac6a3cd2f28f6499d13e143e1dc2d195f71399a03696091f8aaa750b8f6c",
