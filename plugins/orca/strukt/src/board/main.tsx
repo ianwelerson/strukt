@@ -256,27 +256,35 @@ function Board() {
             ) : null}
           </Vitals>
           <div className="sk-cols">
-            <Panel title="Needs you" count={model.todo.length || undefined}>
+            <Panel title="Needs you" count={model.todo.length || undefined} rows>
               {model.todo.length ? (
-                <div className="sk-cards">
-                  {model.todo.map((r, i) => (
-                    <WaitingCard
-                      key={r.s?.workspaceId ?? r.need?.id ?? i}
-                      s={r.s}
-                      state={r.state}
-                      need={r.need}
-                      project={model.projectOf(r.s)}
-                      onAct={(a) => r.s && void act(r.s.workspaceId, a)}
-                      onOpen={() => open(r.s?.workspaceId ?? r.need?.workspaceId ?? '')}
-                      onAnswer={(text) =>
-                        r.need &&
-                        void orca.plugin.request('space.answer', { id: r.need.id, answer: text }).then(load)
-                      }
-                    />
-                  ))}
-                </div>
+                <PanelRow>
+                  <div className="sk-grow">
+                    <div className="sk-cards">
+                      {model.todo.map((r, i) => (
+                        <WaitingCard
+                          key={r.s?.workspaceId ?? r.need?.id ?? i}
+                          s={r.s}
+                          state={r.state}
+                          need={r.need}
+                          project={model.projectOf(r.s)}
+                          onAct={(a) => r.s && void act(r.s.workspaceId, a)}
+                          onOpen={() => open(r.s?.workspaceId ?? r.need?.workspaceId ?? '')}
+                          onAnswer={(text) =>
+                            r.need &&
+                            void orca.plugin
+                              .request('space.answer', { id: r.need.id, answer: text })
+                              .then(load)
+                          }
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </PanelRow>
               ) : (
-                <p className="sk-note">Nothing waits on you.</p>
+                <PanelRow>
+                  <span className="sk-note">Nothing waits on you.</span>
+                </PanelRow>
               )}
             </Panel>
             <div className="sk-stack">

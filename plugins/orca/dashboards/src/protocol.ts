@@ -90,6 +90,22 @@ export interface ConnectionView {
   oauth: boolean;
 }
 
+/** Ready to read from: its secrets are set and, for a server that signs in with OAuth, you signed in. */
+export const isReady = (c: Pick<ConnectionView, 'status'>) =>
+  c.status !== 'needs_secrets' && c.status !== 'needs_sign_in';
+
+/**
+ * Why none of a project's connections can be read, for the message that asks you: there are none,
+ * one needs signing in, or one needs a secret. Null when one is ready.
+ */
+export function notReadyReason(
+  conns: Pick<ConnectionView, 'status'>[],
+): 'none' | 'sign_in' | 'secret' | null {
+  if (conns.some(isReady)) return null;
+  if (!conns.length) return 'none';
+  return conns.some((c) => c.status === 'needs_sign_in') ? 'sign_in' : 'secret';
+}
+
 export interface DashboardView {
   ok: boolean;
   /** Why the file isn't a dashboard, in plain words, when `ok` is false. */

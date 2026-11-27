@@ -21,7 +21,8 @@ import {
 import type { DashboardBuilt, DashboardChangePreview, DashboardPlanPreview } from '@strukt/shared';
 import { addMcpServer } from '@strukt/orca-shared/agent-launch';
 import { serveSocket } from '@strukt/orca-shared/socket';
-import type { AiSessionView } from '../protocol';
+import { notReadyReason } from '../protocol';
+import type { AiSessionView, ConnectionView } from '../protocol';
 import { askedFor, losses } from './keep';
 
 type Orca = OrcaWorkerApi;
@@ -158,7 +159,9 @@ export interface AiDeps {
   /** Opens the build view of a session in Orca's editor area. */
   openSession: (projectId: string, sessionId: string) => Promise<{ opened: boolean; message: string }>;
   /** The connections a project has, by id and title, for the agent's first message. */
-  servers: (projectId: string) => Promise<{ id: string; title: string; usable: boolean }[]>;
+  servers: (
+    projectId: string,
+  ) => Promise<{ id: string; title: string; usable: boolean; status: ConnectionView['status'] }[]>;
 }
 
 export function createAi(deps: AiDeps) {
@@ -535,11 +538,14 @@ export function createAi(deps: AiDeps) {
       };
       const servers = await deps.servers(p.id);
       // Nothing to read from: say so here instead of starting an agent that can only stop.
-      if (!servers.some((x) => x.usable))
+      const why = servers.some((x) => x.usable) ? null : notReadyReason(servers);
+      if (why)
         throw new Error(
-          servers.length
-            ? `${p.name}'s connections need a secret before they can be read. Add it in Connections, then build with AI.`
-            : `${p.name} has no data connections yet. Add an MCP server or an API in Connections, then build with AI.`,
+          why === 'none'
+            ? `${p.name} has no data connections yet. Add an MCP server or an API in Connections, then build with AI.`
+            : why === 'sign_in'
+              ? `Sign in to ${p.name}'s connections first. Open Connections, click Sign in, then build with AI.`
+              : `${p.name}'s connections need a secret before they can be read. Add it in Connections, then build with AI.`,
         );
       if (!input.goal.trim()) throw new Error('Say what the dashboard should show.');
       sessions.set(s.id, s);

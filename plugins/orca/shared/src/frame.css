@@ -1062,6 +1062,11 @@ textarea {
 .sk-callout p {
   margin: 0;
 }
+/* A callout for something that just worked, like a connection added. */
+.sk-callout.ok {
+  border-color: color-mix(in oklab, var(--green) 38%, var(--bg));
+  background: var(--green-soft, var(--well));
+}
 
 /* A command to copy: one line that wraps, in the mono font. */
 .sk-command {

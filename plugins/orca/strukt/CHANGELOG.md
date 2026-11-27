@@ -2,6 +2,11 @@
 
 What changed in each version of the Strukt plugin for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
+## Unreleased
+
+- **Needs you** has the same line under its title as Working, on the Now tab and on the board.
+- **AI review and preview requirements** say they run in Strukt for Mac.
+
 ## 0.1.0
 
 The first release. It asks Orca for its own encrypted secrets, to keep a Linear API key.

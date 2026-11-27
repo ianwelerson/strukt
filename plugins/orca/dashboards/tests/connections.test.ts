@@ -74,6 +74,12 @@ test('an API source keeps its token out of the file and feeds the builder', asyn
     },
   });
   assert.equal(saved.id, 'billing');
+  // The open panels hear about it, so a New dashboard form waiting for a connection shows it.
+  await new Promise((r) => setTimeout(r, 400));
+  assert.ok(
+    worker.posts.some((p) => p.event === 'dash.changed'),
+    'a saved connection tells the panels',
+  );
   const file = readFileSync(join(ROOT, '.strukt/mcp.json'), 'utf8');
   assert.ok(!file.includes('sk-test-123'), 'the token never lands in the repo file');
   assert.ok(file.includes('billing.example.com'));

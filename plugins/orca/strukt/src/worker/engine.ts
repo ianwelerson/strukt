@@ -694,7 +694,7 @@ fi
           break;
         }
         case 'review':
-          out.push({ ...base, status: 'skipped', reason: 'Strukt for Orca doesn’t run the AI review yet.' });
+          out.push({ ...base, status: 'skipped', reason: 'The AI review runs in Strukt for Mac.' });
           break;
         case 'explanation':
           out.push({ ...base, status: 'skipped', reason: 'Written with the draft PR.' });
@@ -702,7 +702,7 @@ fi
         case 'preview':
         case 'visual_match':
         case 'pr_evidence':
-          out.push({ ...base, status: 'skipped', reason: 'Strukt for Orca doesn’t check previews yet.' });
+          out.push({ ...base, status: 'skipped', reason: 'Preview checks run in Strukt for Mac.' });
           break;
         case 'wrap_up_note':
           out.push({ ...base, status: 'skipped', reason: 'No ticket.' });

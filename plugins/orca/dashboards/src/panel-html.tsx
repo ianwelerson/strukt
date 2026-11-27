@@ -19,6 +19,7 @@ import '@strukt/ui-kit/tokens.css';
 import { Head } from '@strukt/orca-shared/Head';
 import { orca, syncTheme } from '@strukt/orca-shared/orca';
 import '@strukt/orca-shared/frame.css';
+import { isReady, notReadyReason } from './protocol';
 import type { AiSessionView, ConnectionView, DashboardEntry } from './protocol';
 
 const ago = (t: number) => {
@@ -123,15 +124,44 @@ function BuildWithAi({
   const [error, setError] = useState<string | null>(null);
   /** The project's connections: the agent reads only from these, so none means nothing to build from. */
   const [conns, setConns] = useState<ConnectionView[] | null>(null);
+  /**
+   * Whether the project had nothing to build from when the form opened. Then a connection you add
+   * in its Connections tab says it was added. A project that had some says nothing.
+   */
+  const [startedEmpty, setStartedEmpty] = useState<boolean | null>(null);
   useEffect(() => {
     setConns(null);
-    if (project)
-      void orca.plugin
+    setStartedEmpty(null);
+    if (!project) return;
+    let alive = true;
+    let wait: ReturnType<typeof setTimeout> | null = null;
+    const load = () =>
+      orca.plugin
         .request('conn.list', { projectId: project })
-        .then((r) => setConns(r.connections))
-        .catch(() => setConns([]));
+        .then((r) => {
+          if (!alive) return;
+          setConns(r.connections);
+          const ready = r.connections.some(isReady);
+          setStartedEmpty((was) => was ?? !ready);
+        })
+        .catch(() => alive && setConns((c) => c ?? []));
+    void load();
+    // A connection added, removed or given its secret anywhere (the worker sends dash.changed).
+    const sub = orca.plugin.on('dash.changed', () => {
+      if (wait) return;
+      wait = setTimeout(() => {
+        wait = null;
+        void load();
+      }, 300);
+    });
+    return () => {
+      alive = false;
+      if (wait) clearTimeout(wait);
+      sub.dispose();
+    };
   }, [project]);
-  const usable = (conns ?? []).filter((c) => c.status !== 'needs_secrets');
+  const usable = (conns ?? []).filter(isReady);
+  const why = conns ? notReadyReason(conns) : null;
   const start = async () => {
     setStarting(true);
     setError(null);
@@ -184,24 +214,33 @@ function BuildWithAi({
       {conns && !usable.length ? (
         <div className="sk-callout">
           <p>
-            {conns.length
-              ? `${projectName}’s connections need a secret before the agent can read them.`
-              : `${projectName} has no data connections yet. The agent builds from an MCP server or an API you add.`}
+            {why === 'none'
+              ? `${projectName} has no data connections yet. The agent builds from an MCP server or an API you add.`
+              : why === 'sign_in'
+                ? `Sign in to ${projectName}’s connections before the agent can read them.`
+                : `${projectName}’s connections need a secret before the agent can read them.`}
           </p>
           <Button
             size="sm"
             icon={<Plus size={13} />}
             onClick={() => void orca.plugin.request('conn.open', { projectId: project })}
           >
-            {conns.length ? 'Open Connections' : 'Add a connection'}
+            {why === 'none' ? 'Add a connection' : 'Open Connections'}
           </Button>
         </div>
       ) : (
-        <p className="sk-note">
-          {conns
-            ? `It reads ${usable.map((c) => c.title).join(', ')}: samples read-only calls and proposes a dashboard drawn on real rows. It uses your agent account. Nothing is saved until you build the plan.`
-            : 'Checking the project’s connections'}
-        </p>
+        <>
+          {conns && startedEmpty ? (
+            <div className="sk-callout ok" role="status">
+              <p>{`${usable.length === 1 ? 'Connection' : 'Connections'} added: ${usable.map((c) => c.title).join(', ')}.`}</p>
+            </div>
+          ) : null}
+          <p className="sk-note">
+            {conns
+              ? `It reads ${usable.map((c) => c.title).join(', ')}: samples read-only calls and proposes a dashboard drawn on real rows. It uses your agent account. Nothing is saved until you build the plan.`
+              : 'Checking the project’s connections'}
+          </p>
+        </>
       )}
       {error ? <p className="sk-err">{error}</p> : null}
       <div className="sk-actions end">

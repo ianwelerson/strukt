@@ -32,6 +32,7 @@ import { createConnections } from './connections';
 import { createAi } from './ai';
 import { cliModelReader } from './model';
 import type { DashboardBuilderDeps } from '@strukt/core/dashboards/builder';
+import { isReady } from '../protocol';
 import type { ConnectionInput, DashboardEntry, DashboardView, PendingCall, ServerView } from '../protocol';
 
 /** Where the worker keeps its data, read when it starts (tests point it elsewhere). */
@@ -213,7 +214,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
       return (await connections.list(projectId, root)).map((c) => ({
         id: c.id,
         displayName: c.title,
-        usable: c.status !== 'needs_secrets' && !c.oauth,
+        usable: isReady(c),
       }));
     } catch {
       return [];
@@ -991,7 +992,8 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
       return (await connections.list(projectId, p.path)).map((c) => ({
         id: c.id,
         title: c.title,
-        usable: c.status !== 'needs_secrets' && !c.oauth,
+        status: c.status,
+        usable: isReady(c),
       }));
     },
   });

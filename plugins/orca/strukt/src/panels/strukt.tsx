@@ -233,28 +233,33 @@ function StruktPanel() {
           <Panel
             title="Needs you"
             count={model.todo.length || undefined}
+            rows
             right={toBoard('now', 'what needs you')}
           >
             {model.todo.length ? (
-              <div className="sk-stack tight">
-                {model.todo.map((r, i) => (
-                  <WaitingCard
-                    key={r.s?.workspaceId ?? r.need?.id ?? i}
-                    s={r.s}
-                    state={r.state}
-                    need={r.need}
-                    project={projectOf(r.s)}
-                    onAct={(a) => r.s && void act(r.s.workspaceId, a)}
-                    onOpen={() => open(r.s?.workspaceId ?? r.need?.workspaceId ?? '')}
-                    onAnswer={(text) =>
-                      r.need &&
-                      void orca.plugin.request('space.answer', { id: r.need.id, answer: text }).then(load)
-                    }
-                  />
-                ))}
-              </div>
+              <PanelRow>
+                <div className="sk-stack tight sk-grow">
+                  {model.todo.map((r, i) => (
+                    <WaitingCard
+                      key={r.s?.workspaceId ?? r.need?.id ?? i}
+                      s={r.s}
+                      state={r.state}
+                      need={r.need}
+                      project={projectOf(r.s)}
+                      onAct={(a) => r.s && void act(r.s.workspaceId, a)}
+                      onOpen={() => open(r.s?.workspaceId ?? r.need?.workspaceId ?? '')}
+                      onAnswer={(text) =>
+                        r.need &&
+                        void orca.plugin.request('space.answer', { id: r.need.id, answer: text }).then(load)
+                      }
+                    />
+                  ))}
+                </div>
+              </PanelRow>
             ) : (
-              <p className="sk-note">Nothing waits on you.</p>
+              <PanelRow>
+                <span className="sk-note">Nothing waits on you.</span>
+              </PanelRow>
             )}
           </Panel>
 
