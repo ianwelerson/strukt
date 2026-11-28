@@ -32,6 +32,7 @@ import { stableJson } from './templates';
 import { fieldProblems } from './fieldCheck';
 import { transform } from './transforms';
 import {
+  phraseOf,
   requiredArgs,
   rowsFromRaw,
   suggestComparisons,
@@ -490,9 +491,7 @@ export function createDashboardBuilder(deps: DashboardBuilderDeps) {
               else {
                 const id = idOf(server, t.name);
                 const fields = sampledFields(read.rows);
-                const label =
-                  topics[t.name]!.replace(/^./, (c) => c.toUpperCase()) +
-                  (/s$/.test(topics[t.name]!) ? '' : 's');
+                const label = phraseOf(t.name);
                 entry.sourceId = id;
                 entry.source = { ...probe, read: read.read };
                 entry.rows = read.rows.length;

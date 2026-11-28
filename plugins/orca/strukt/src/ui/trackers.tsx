@@ -6,7 +6,11 @@ import { Button, IconButton, Input, Panel, PanelRow, Pill, RowText, Tooltip } fr
 import { orca } from '@strukt/orca-shared/orca';
 import type { TrackerItem, TrackersView } from '../protocol';
 
-export function TrackersPanel({ onAdded }: { onAdded: () => Promise<void> }) {
+/**
+ * Items assigned to you that aren't in the queue. `inQueue` is the board's live queue, so an item
+ * you remove from the queue comes back here at once, without waiting for the next read.
+ */
+export function TrackersPanel({ onAdded, inQueue }: { onAdded: () => Promise<void>; inQueue?: string[] }) {
   const [view, setView] = useState<TrackersView | null>(null);
   const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -50,7 +54,8 @@ export function TrackersPanel({ onAdded }: { onAdded: () => Promise<void> }) {
     await load();
   };
 
-  const open = view ? view.items.filter((i) => !view.queued.includes(i.key)) : [];
+  const queued = inQueue ?? view?.queued ?? [];
+  const open = view ? view.items.filter((i) => !queued.includes(i.key)) : [];
   return (
     <Panel
       title="Assigned to you"

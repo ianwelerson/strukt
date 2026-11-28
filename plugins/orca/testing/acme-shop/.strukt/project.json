@@ -1,9 +1,9 @@
 {
   "project": {
-    "name": "acme-shop",
     "commands": {
       "checks": "sh scripts/check.sh"
-    }
+    },
+    "name": "acme-shop"
   },
   "strukt": {
     "workflow.default": "ship-small"

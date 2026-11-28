@@ -68,7 +68,7 @@ Repo dashboards from MCP servers and HTTP APIs, with Strukt's builder, Build and
 
 ## Strukt Editor
 
-VS Code (VSCodium) for the workspace in focus, in an Orca tab, following Orca's theme. Extensions from Open VSX. Version 0.1.0.
+VS Code (VSCodium) for the workspace in focus, in an Orca tab, following Orca's theme. Extensions from Open VSX. Version 0.1.1.
 
 ### Settings
 

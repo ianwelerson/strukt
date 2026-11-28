@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { DashboardGrid, DashboardWidgetView, formatValue, statusTone } from '../src';
 import { stretchedHeights } from '../src/dashboard/Widget';
+import { TimelineWidget } from '../src/dashboard';
 
 const NOW = Date.parse('2026-11-06T10:00:00Z');
 const example = (kind: WidgetKind) => {
@@ -210,6 +211,25 @@ describe('links to items', () => {
     expect(container.innerHTML).not.toContain('file:');
   });
 
+  it('labels a timeline axis with each day once', () => {
+    const day = 86_400_000;
+    const start = Date.UTC(2026, 10, 24, 12);
+    const { container } = render(
+      <TimelineWidget
+        props={{ label: 'Incidents', kinds: [{ label: 'Major' }, { label: 'Minor' }] } as never}
+        events={[0, 2, 3].map((d, i) => ({
+          start: start + d * day,
+          end: null,
+          title: `e${i}`,
+          kind: i % 2,
+          href: null,
+        }))}
+      />,
+    );
+    const labels = [...container.querySelectorAll('[aria-hidden="true"] span')].map((el) => el.textContent);
+    expect(labels.length).toBeGreaterThan(1);
+    expect(new Set(labels).size).toBe(labels.length);
+  });
   it('links table rows, status rows, timeline marks and a stat', () => {
     for (const kind of ['table', 'status', 'timeline', 'stat'] as const) {
       const { widget, rows } = example(kind);

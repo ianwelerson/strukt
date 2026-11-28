@@ -5,6 +5,8 @@ What changed in each version of Strukt Dashboards for Orca, newest first. A rele
 ## 0.1.3
 
 - **Build with AI** names a chart by its title in its remove button and in Details, not by its id.
+- **Build with AI** names suggested charts in the tool's own words (Daily metrics, Error budget).
+- **Charts** space their dates so they don't overlap, and a timeline shows each date once.
 
 ## 0.1.2
 

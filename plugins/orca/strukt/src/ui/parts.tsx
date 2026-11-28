@@ -669,7 +669,12 @@ export function QueueTab({
             </PanelRow>
           )}
         </Panel>
-        {wide ? <TrackersPanel onAdded={reload} /> : null}
+        {wide ? (
+          <TrackersPanel
+            onAdded={reload}
+            inQueue={view.queue.flatMap((q) => (q.source ? [q.source.key] : []))}
+          />
+        ) : null}
         {wide ? <TriggersPanel onChanged={reload} /> : null}
         {started.length ? (
           <Panel title="Started from the queue" count={started.length} rows>

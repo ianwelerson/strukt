@@ -684,8 +684,10 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
       };
       server = s;
       child.stderr?.on('data', (d) => log(`[vscode] ${String(d).trim().slice(0, 300)}`));
-      child.on('exit', (code) => {
-        log(`VS Code server stopped (${code})`);
+      child.on('exit', (code, signal) => {
+        log(
+          `VS Code server stopped (${code !== null ? `exit code ${code}` : `signal ${signal ?? 'unknown'}`})`,
+        );
         if (server === s) server = null;
         for (const o of opened.values()) delete o.pageId;
         changed();

@@ -21,6 +21,7 @@ import {
   suggestComparisons,
   suggestView,
   toolUse,
+  phraseOf,
   topicsOf,
   transform,
   type Core,
@@ -456,6 +457,13 @@ describe('reading a survey sample', () => {
     });
     expect(toolUse({ name: 'documentation', annotations: ro })).toBe('reference');
     expect(toolUse({ name: 'redeploy' })).toBe('skip');
+  });
+  it('names a chart after what its tool reads, in its own words', () => {
+    expect(phraseOf('list_deploys')).toBe('Deploys');
+    expect(phraseOf('daily_metrics')).toBe('Daily metrics');
+    expect(phraseOf('error_budget')).toBe('Error budget');
+    expect(phraseOf('service_status')).toBe('Service status');
+    expect(phraseOf('query_help')).toBe('Query help');
   });
   it('suggests a stat for one number and a line for a series', () => {
     expect(suggestView('u', 'Uptime', [{ availability: 99.9 }])?.widget.type).toBe('stat');

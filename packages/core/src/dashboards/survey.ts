@@ -78,6 +78,18 @@ const words = (name: string) =>
 const singular = (w: string) => (/(ss|us)$/.test(w) ? w : w.replace(/ies$/, 'y').replace(/s$/, ''));
 
 /**
+ * What a tool reads, in its own words, for naming a chart: `list_deploys` → Deploys,
+ * `daily_metrics` → Daily metrics, `error_budget` → Error budget. Unlike the topic it keeps every
+ * word and never makes one plural or singular.
+ */
+export function phraseOf(name: string): string {
+  const ws = words(name);
+  const nouns = ws.length > 1 && VERBS.has(ws[0]!) && !/^(help|docs?)$/.test(ws[1]!) ? ws.slice(1) : ws;
+  const s = nouns.join(' ') || name;
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/**
  * The thing a tool reads, from its name: `list_monitors`, `monitor_availability` → monitor;
  * `status_page_reports`, `status_pages` → status page; `on_call_events` → on call.
  */

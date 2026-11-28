@@ -2,6 +2,10 @@
 
 What changed in each version of Strukt for Mac, newest first. Every other Strukt product keeps its own changelog next to its code. The app shows a version's notes once after it updates, and **Settings › Advanced › Updates** shows them again with **What's new**. A release adds a heading with its version, like `## 0.5.0`; a build whose version has no heading shows **Unreleased**.
 
+## Unreleased
+
+- **Dashboards.** Charts space their dates so they don't overlap, and a timeline shows each date once. Build with AI names suggested charts in the tool's own words.
+
 ## 0.1.0-alpha
 
 Needs a Mac with Apple silicon and macOS 13.5 or later.

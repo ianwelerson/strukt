@@ -79,9 +79,12 @@ const fmt = (v: number | null, f: ValueFormat, currency?: string) => formatValue
 const readout = (data: SeriesData, i: number, f: ValueFormat, currency?: string) =>
   `${data.labels[i]}: ${data.series.map((s) => `${s.label} ${fmt(s.values[i] ?? null, f, currency)}`).join(', ')}`;
 
-/** How many x labels fit: about one per 70 px, from the widget's width in grid columns. */
+/**
+ * How many x labels fit: about one per 85 px, from the widget's width in grid columns. The first
+ * label sits flush left, so it reaches further right than a centered one and needs the room.
+ */
 const labelEvery = (n: number, columns: number) =>
-  Math.max(1, Math.ceil(n / Math.max(3, Math.round(columns * 1.1))));
+  Math.max(1, Math.ceil(n / Math.max(3, Math.round(columns * 0.9))));
 
 /** The table view every chart has: one row per x value, one column per series. */
 export function ChartTable({

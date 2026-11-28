@@ -53,12 +53,12 @@ export const LEVEL: Record<Level, { text: string; tone: string; help: string }> 
   tight: {
     text: 'Tight',
     tone: 'warn',
-    help: 'Below the Tight level. New work waits until memory is back above the start line.',
+    help: 'Free memory went below the Tight level. It stays Tight until memory is clearly back above it, so it doesn’t flap. New work waits until memory is back above the start line.',
   },
   critical: {
     text: 'Critical',
     tone: 'bad',
-    help: 'Below the Critical level, or macOS reports high pressure. The heaviest tool runs are paused.',
+    help: 'Free memory went below the Critical level, or macOS reports high pressure. The heaviest tool runs are paused until memory is clearly back.',
   },
   emergency: {
     text: 'Emergency',
@@ -739,7 +739,7 @@ export function SlotsControl({ m }: { m: MemoryView }) {
         <div className="sc-projects">
           <h4>
             Per project{' '}
-            <Help>{`How many of the ${s.count} may be one project's at once. Any: no limit of its own. A project at its limit waits without holding up the others. Kept in the project's .strukt/project.json, the same setting the Strukt app reads.`}</Help>
+            <Help>{`How many of the ${s.count} may be one project's at once. Any: no limit of its own. A project at its limit waits without holding up the others. Kept in the project's .strukt/project.json, so everyone on the project shares it, the same setting the Strukt app reads.`}</Help>
           </h4>
           {m.projects.map((p) => (
             <div key={p.id} className="sc-project">

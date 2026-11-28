@@ -5,6 +5,9 @@ What changed in each version of the Strukt plugin for Orca, newest first. A rele
 ## 0.1.3
 
 - **The next step reaches the agent.** Orca lets Strukt type only into the workspace you have open. Approve the plan and Finish this phase now open the workspace first. A step that can't go yet waits, shows in Needs you with **Open the workspace**, and goes as soon as you open it.
+- **Assigned to you** shows an item again as soon as you remove it from the queue.
+- **Memory levels** say what Tight and Critical mean: memory stays at that level until it is clearly back, so it doesn't flap.
+- **Per project** says the limit is shared through the repo with everyone on the project.
 
 ## 0.1.2
 

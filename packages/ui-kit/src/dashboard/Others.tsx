@@ -132,7 +132,10 @@ export function TimelineWidget({ props, events }: { props: TimelineProps; events
   const from = lo - span * 0.03;
   const width = span * 1.06;
   const at = (t: number) => ((t - from) / width) * 100;
-  const ticks = Array.from({ length: 5 }, (_, i) => from + (width * (i + 0.5)) / 5);
+  // Five ticks, minus any that would read the same as the one before (two on one day, say).
+  const ticks = Array.from({ length: 5 }, (_, i) => from + (width * (i + 0.5)) / 5).filter(
+    (t, i, all) => i === 0 || formatTime(t, span) !== formatTime(all[i - 1]!, span),
+  );
   return (
     <div className={styles.tl}>
       <Legend items={props.kinds.map((k) => k.label)} />
