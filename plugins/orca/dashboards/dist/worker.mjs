@@ -38445,6 +38445,13 @@ var VERBS = /* @__PURE__ */ new Set([
 ]);
 var words2 = /* @__PURE__ */ __name((name) => name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean), "words");
 var singular = /* @__PURE__ */ __name((w) => /(ss|us)$/.test(w) ? w : w.replace(/ies$/, "y").replace(/s$/, ""), "singular");
+function phraseOf(name) {
+  const ws = words2(name);
+  const nouns = ws.length > 1 && VERBS.has(ws[0]) && !/^(help|docs?)$/.test(ws[1]) ? ws.slice(1) : ws;
+  const s = nouns.join(" ") || name;
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+__name(phraseOf, "phraseOf");
 function topicsOf(names) {
   const nouns = new Map(
     names.map((n) => {
@@ -39037,7 +39044,7 @@ Fix these and propose it again; nothing was shown to the user.`,
               else {
                 const id = idOf(server, t.name);
                 const fields = sampledFields(read.rows);
-                const label2 = topics[t.name].replace(/^./, (c) => c.toUpperCase()) + (/s$/.test(topics[t.name]) ? "" : "s");
+                const label2 = phraseOf(t.name);
                 entry.sourceId = id;
                 entry.source = { ...probe, read: read.read };
                 entry.rows = read.rows.length;
@@ -39887,7 +39894,7 @@ function createAi(deps) {
         const input2 = { projectId: s.projectId, spec: next };
         const preview = await builder.preview(input2);
         const words3 = [
-          ...spec.widgets.filter((w) => remove.includes(w.id)).map((w) => `removed ${w.title ?? w.id}`),
+          ...spec.widgets.filter((w) => remove.includes(w.id)).map((w) => `removed ${w.props?.label ?? w.id}`),
           ...picks.map((p) => `added ${p.label}`)
         ];
         s.lastSpec = preview.spec;

@@ -2,6 +2,12 @@
 
 What changed in each version of Strukt Dashboards for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
+## 0.1.3
+
+- **Build with AI** names a chart by its title in its remove button and in Details, not by its id.
+- **Build with AI** names suggested charts in the tool's own words (Daily metrics, Error budget).
+- **Charts** space their dates so they don't overlap, and a timeline shows each date once.
+
 ## 0.1.2
 
 - **Build with AI shows the dashboard itself.** The plan draws on rows sampled just now. Remove a chart with its ✕, add more from **More charts**, the survey's other views of your data, best first, each drawn on its own rows.

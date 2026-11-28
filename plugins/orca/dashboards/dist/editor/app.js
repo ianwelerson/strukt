@@ -39734,7 +39734,7 @@ function seriesFrom(props, rows) {
 var hasPoints = (data) => data.series.some((s) => s.values.some((v) => v !== null));
 var fmt = (v, f, currency) => formatValue(v, f, currency);
 var readout = (data, i, f, currency) => `${data.labels[i]}: ${data.series.map((s) => `${s.label} ${fmt(s.values[i] ?? null, f, currency)}`).join(", ")}`;
-var labelEvery = (n, columns) => Math.max(1, Math.ceil(n / Math.max(3, Math.round(columns * 1.1))));
+var labelEvery = (n, columns) => Math.max(1, Math.ceil(n / Math.max(3, Math.round(columns * 0.9))));
 function ChartTable({
   data,
   format,
@@ -40269,7 +40269,9 @@ function TimelineWidget({ props, events }) {
   const from = lo - span * 0.03;
   const width = span * 1.06;
   const at2 = (t2) => (t2 - from) / width * 100;
-  const ticks = Array.from({ length: 5 }, (_, i) => from + width * (i + 0.5) / 5);
+  const ticks = Array.from({ length: 5 }, (_, i) => from + width * (i + 0.5) / 5).filter(
+    (t2, i, all) => i === 0 || formatTime(t2, span) !== formatTime(all[i - 1], span)
+  );
   return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: Dashboard_default.tl, children: [
     /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Legend, { items: props.kinds.map((k) => k.label) }),
     /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: Dashboard_default.tlAxis, "aria-hidden": "true", children: ticks.map((t2) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { style: { left: `${at2(t2)}%`, transform: "translateX(-50%)" }, children: formatTime(t2, span) }, t2)) }),
@@ -51367,7 +51369,7 @@ function AiBuild({ sessionId }) {
                 {
                   className: "ai-x",
                   disabled: busy,
-                  "aria-label": `Remove ${w.title ?? w.id}`,
+                  "aria-label": `Remove ${w.props?.label ?? w.id}`,
                   title: "Remove",
                   onClick: () => void edit([w.id], []),
                   children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(X, { size: 14, "aria-hidden": true })
