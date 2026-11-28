@@ -29667,7 +29667,13 @@ ${name === "pre-push" ? gate : ""}${chain(name)}`);
     const key2 = JSON.stringify(row);
     const hit = stepCache.get(row.workspace_id);
     if (hit && hit.key === key2 && Date.now() - hit.at < 2500) return hit.step;
-    const fresh = computeStep(row);
+    const fresh = computeStep(row).then(
+      (s) => dataOf(row).tell && !s.actions.length ? {
+        ...s,
+        next: "Its agent gets the next step when you open this workspace.",
+        actions: ["open_workspace"]
+      } : s
+    );
     stepCache.set(row.workspace_id, { key: key2, at: Date.now(), step: fresh });
     fresh.catch(() => stepCache.delete(row.workspace_id));
     return fresh;
@@ -29769,17 +29775,52 @@ ${phaseInstructions(entered)}`
   }
   __name(enterNext, "enterNext");
   async function sendToAgent(workspaceId, text) {
-    const a = agentState.get(workspaceId);
-    if (!a?.terminalId || a.state === "working" || a.state === "blocked") {
-      log(`not sent to ${workspaceId}: agent ${a ? a.state : "unknown"}`);
-      return false;
-    }
     const line = text.replace(/\s*\n\s*/g, " ").trim();
-    const r = await host.call("terminal.sendText", { terminalId: a.terminalId, text: line, enter: true }).catch(() => ({ accepted: false }));
-    return r.accepted;
+    const sent = await typeLine(workspaceId, line);
+    const row = spaceRow(canon(workspaceId) ?? workspaceId);
+    if (row) {
+      const d = dataOf(row);
+      if (sent && d.tell) {
+        delete d.tell;
+        saveData(row.workspace_id, d);
+      } else if (!sent && d.tell !== line) {
+        d.tell = line;
+        saveData(row.workspace_id, d);
+        log(`${row.title}: its agent gets the next step when you open the workspace`);
+      }
+    }
+    return sent;
   }
   __name(sendToAgent, "sendToAgent");
+  async function typeLine(workspaceId, line) {
+    const a = agentState.get(canon(workspaceId) ?? workspaceId);
+    if (!a?.terminalId || a.state === "working" || a.state === "blocked") return false;
+    try {
+      const r = await host.call("terminal.sendText", { terminalId: a.terminalId, text: line, enter: true });
+      return r.accepted;
+    } catch {
+      return false;
+    }
+  }
+  __name(typeLine, "typeLine");
+  async function flushTell() {
+    const waiting = spaceRows().filter((r) => dataOf(r).tell);
+    if (!waiting.length) return;
+    const ctx = await host.call("workspace.readContext").catch(() => null);
+    const focused = ctx?.workspaceId ? canon(ctx.workspaceId) ?? ctx.workspaceId : null;
+    const row = waiting.find((r) => r.workspace_id === focused);
+    if (!row) return;
+    const d = dataOf(row);
+    if (await typeLine(row.workspace_id, d.tell)) {
+      delete d.tell;
+      saveData(row.workspace_id, d);
+      log(`${row.title}: told its agent the next step`);
+      deps.changed();
+    }
+  }
+  __name(flushTell, "flushTell");
   async function tickSpaces() {
+    await flushTell();
     for (const row of spaceRows()) {
       const wf = workflowOf(row.workflow_id, row.project_id);
       if (dataOf(row).phase >= wf.phases.length) continue;
@@ -30227,6 +30268,13 @@ ${output2.slice(-1500)}`
       const wf = workflowOf(row.workflow_id, row.project_id);
       const d = dataOf(row);
       const phase = wf.phases[d.phase];
+      if (action === "approve_plan" || action === "finish_phase" || action === "open_workspace")
+        await host.call("workspace.open", { workspaceId: row.workspace_id }).catch(() => void 0);
+      if (action === "open_workspace") {
+        await flushTell();
+        deps.changed();
+        return dataOf(spaceRow(row.workspace_id)).tell ? "The agent gets it once it is idle." : "Done.";
+      }
       if (action === "approve_plan") d.approvals.plan = (/* @__PURE__ */ new Date()).toISOString();
       else if (action === "finish_phase" && phase) d.approvals[phase.id] = (/* @__PURE__ */ new Date()).toISOString();
       else if (action === "approve_one_commit") d.approvals.one_commit = (/* @__PURE__ */ new Date()).toISOString();

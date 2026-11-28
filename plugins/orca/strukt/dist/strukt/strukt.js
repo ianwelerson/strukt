@@ -47534,12 +47534,12 @@ var LEVEL = {
   tight: {
     text: "Tight",
     tone: "warn",
-    help: "Below the Tight level. New work waits until memory is back above the start line."
+    help: "Free memory went below the Tight level. It stays Tight until memory is clearly back above it, so it doesn\u2019t flap. New work waits until memory is back above the start line."
   },
   critical: {
     text: "Critical",
     tone: "bad",
-    help: "Below the Critical level, or macOS reports high pressure. The heaviest tool runs are paused."
+    help: "Free memory went below the Critical level, or macOS reports high pressure. The heaviest tool runs are paused until memory is clearly back."
   },
   emergency: {
     text: "Emergency",
@@ -48010,7 +48010,7 @@ function SlotsControl({ m }) {
       /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("h4", { children: [
         "Per project",
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Help, { children: `How many of the ${s.count} may be one project's at once. Any: no limit of its own. A project at its limit waits without holding up the others. Kept in the project's .strukt/project.json, the same setting the Strukt app reads.` })
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Help, { children: `How many of the ${s.count} may be one project's at once. Any: no limit of its own. A project at its limit waits without holding up the others. Kept in the project's .strukt/project.json, so everyone on the project shares it, the same setting the Strukt app reads.` })
       ] }),
       m.projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sc-project", children: [
         /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("span", { className: "sc-project-name", children: [
@@ -48474,7 +48474,7 @@ var orca2 = window.orca;
 
 // src/ui/trackers.tsx
 var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
-function TrackersPanel({ onAdded }) {
+function TrackersPanel({ onAdded, inQueue }) {
   const [view, setView] = (0, import_react21.useState)(null);
   const [projects, setProjects] = (0, import_react21.useState)([]);
   const [busy, setBusy] = (0, import_react21.useState)(false);
@@ -48515,7 +48515,8 @@ function TrackersPanel({ onAdded }) {
     setConnecting(false);
     await load();
   };
-  const open2 = view ? view.items.filter((i) => !view.queued.includes(i.key)) : [];
+  const queued = inQueue ?? view?.queued ?? [];
+  const open2 = view ? view.items.filter((i) => !queued.includes(i.key)) : [];
   return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)(
     Panel,
     {
@@ -49027,9 +49028,13 @@ var ACTION = {
   approve_one_commit: {
     label: "Keep several commits",
     help: "Lets the branch keep its commits instead of one."
+  },
+  open_workspace: {
+    label: "Open the workspace",
+    help: "Orca lets Strukt write to an agent only in the workspace you have open. Opening it gives the agent its next step."
   }
 };
-var PRIMARY = ["approve_plan", "finish_phase"];
+var PRIMARY = ["approve_plan", "finish_phase", "open_workspace"];
 var STATE2 = {
   plan: { label: "Plan to approve", tone: "yellow" },
   question: { label: "Question", tone: "yellow" },
@@ -49487,7 +49492,13 @@ function QueueTab({
           )) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "sk-note", children: "Nothing queued." }) })
         }
       ),
-      wide ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(TrackersPanel, { onAdded: reload }) : null,
+      wide ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+        TrackersPanel,
+        {
+          onAdded: reload,
+          inQueue: view.queue.flatMap((q) => q.source ? [q.source.key] : [])
+        }
+      ) : null,
       wide ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(TriggersPanel, { onChanged: reload }) : null,
       started.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Panel, { title: "Started from the queue", count: started.length, rows: true, children: started.map((r2) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(RowText, { title: r2.title, meta: r2.projectName }) }, r2.id)) }) : null
     ] }),
