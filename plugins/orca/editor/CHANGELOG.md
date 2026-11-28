@@ -2,6 +2,10 @@
 
 What changed in each version of Strukt Editor for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
+## 0.1.1
+
+- **The log** says how the VS Code server stopped: its exit code or the signal.
+
 ## 0.1.0
 
 The first release.
