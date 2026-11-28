@@ -530,6 +530,42 @@
       "description": "VS Code (VSCodium) for the workspace in focus, in an Orca tab, following Orca's theme. Extensions from Open VSX.",
       "releases": [
         {
+          "version": "0.1.1",
+          "commit": "5c21792e9e02780de5183cb2c4a09caa43ccd707",
+          "contentHash": "8838cbce3d2318e90c619200fed78b7c98294a1dbbd69b75789577c9e18107a4",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.259",
+          "name": "Strukt Editor",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "VS Code"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Open this workspace in VS Code"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Stop every VS Code server"
+            },
+            {
+              "kind": "keybindings",
+              "name": "Mod+Alt+E",
+              "detail": "strukt.editor.open"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "VS Code"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "settings:own"
+          ],
+          "license": "MIT"
+        },
+        {
           "version": "0.1.0",
           "commit": "8e799851c48a7dd0da561b2e900c08ffee140479",
           "contentHash": "f929655cd5c862ab3887fc684b99928180e150cfa0ddf50b991918976e12246e",
