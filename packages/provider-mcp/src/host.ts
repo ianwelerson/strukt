@@ -54,6 +54,7 @@ import {
   type McpProfile,
   type ProfileSignIn,
 } from './profile';
+import { createMcpMessageSource, type McpMessageSource } from './messaging';
 import { createMcpCms } from './cms';
 import type { McpServerSpec, ProviderRegistry, SecretStore, SmallModelProvider } from '@strukt/providers';
 import { CATEGORY_IDS, categoryOf, guessCategory, type CategoryId } from './categories';
@@ -830,7 +831,11 @@ export function createMcpHost(database: Database, deps: McpHostDeps = {}) {
   function usedAsProvider(r: McpServerRow): boolean {
     const m = mappingOf(r);
     return Boolean(
-      r.enabled && r.mappedAt && m && (m.category === 'tracker' || m.category === 'cms') && fitOf(m).usable,
+      r.enabled &&
+      r.mappedAt &&
+      m &&
+      (m.category === 'tracker' || m.category === 'cms' || m.category === 'messaging') &&
+      fitOf(m).usable,
     );
   }
 
@@ -931,7 +936,24 @@ export function createMcpHost(database: Database, deps: McpHostDeps = {}) {
     return config.transport === 'stdio' ? null : config.url;
   };
 
+  /** Messaging servers mapped for the people inbox (D36.18), by server id. */
+  const messaging = new Map<string, McpMessageSource>();
+
   function syncProviders(): void {
+    messaging.clear();
+    for (const r of db.select().from(mcpServers).all()) {
+      const m = mappingOf(r);
+      if (m?.category === 'messaging' && usedAsProvider(r))
+        messaging.set(
+          r.id,
+          createMcpMessageSource({
+            id: `mcp-${r.id}`,
+            displayName: r.displayName,
+            mapping: m,
+            call: (tool, args) => host.call(r.id, tool, args),
+          }),
+        );
+    }
     const registry = deps.registry;
     if (!registry) return;
     for (const r of db.select().from(mcpServers).all()) {
@@ -939,6 +961,7 @@ export function createMcpHost(database: Database, deps: McpHostDeps = {}) {
       registry.unregister('tracker', id);
       registry.unregister('cms', id);
       const m = mappingOf(r);
+      if (m?.category === 'messaging') continue;
       if (!m || !usedAsProvider(r)) {
         db.update(integrations)
           .set({ status: 'disabled', updatedAt: now() })
@@ -1514,6 +1537,8 @@ export function createMcpHost(database: Database, deps: McpHostDeps = {}) {
   }
 
   const host = {
+    /** Mapped messaging servers, as message sources for the people inbox. */
+    messageSources: (): McpMessageSource[] => [...messaging.values()],
     list(): McpServerView[] {
       return db.select().from(mcpServers).all().map(view);
     },

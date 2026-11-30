@@ -17,3 +17,4 @@ export * from './profile';
 export * from './api';
 export * from './official';
 export * from './code';
+export * from './messaging';

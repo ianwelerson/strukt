@@ -152,7 +152,20 @@ export const CATEGORIES: readonly Category[] = [
     ],
   },
   { id: 'database', label: 'Database', noun: 'database actions', usedByStrukt: false, actions: [] },
-  { id: 'messaging', label: 'Messaging', noun: 'messaging actions', usedByStrukt: false, actions: [] },
+  {
+    id: 'messaging',
+    label: 'Messaging',
+    noun: 'messaging actions',
+    // The people inbox reads mentions and direct messages (D36.18). Sending is only ever the
+    // Outbox's, after your Send.
+    usedByStrukt: true,
+    actions: [
+      { id: 'listMentions', label: 'Messages that mention you', required: true, inputs: [] },
+      { id: 'listDirectMessages', label: 'Direct messages to you', inputs: [] },
+      { id: 'readThread', label: 'A thread’s replies', inputs: ['thread'], extra: true },
+      { id: 'sendMessage', label: 'Reply in a thread', inputs: ['thread', 'text'], extra: true },
+    ],
+  },
   { id: 'other', label: 'Other', noun: 'actions', usedByStrukt: false, actions: [] },
 ];
 
