@@ -79,7 +79,12 @@ import {
 } from './providers';
 import { createPriceTable, isGeneratorId } from '@strukt/provider-openai-compatible';
 import { homeVitals } from './vitals';
-import { processVitals } from '@strukt/api';
+import { calendarHostOf, calendarProviderFor, processVitals } from '@strukt/api';
+import { createGitHubMentions, ghCliToken } from '@strukt/provider-github';
+import { githubHostOf as githubHostOfApi } from '@strukt/shared';
+import { startToday, type TodayEngine } from './today';
+import { demoCalendarFromEnv, fakeCalendarFromEnv } from './fakeCalendar';
+import { shortcuts as macShortcuts } from './shortcuts';
 import { startDiagnostics, type Recorder } from './diagnostics';
 import { startSleepWatch } from './sleep';
 import {
@@ -490,6 +495,10 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
     const mcpApi = options.mcpApi ?? (demo ? DEMO_API : fakeApiFromEnv(process.env, paths.home));
     // Sleep and dropped connections stop MCP calls in flight; back online, they try once more.
     const interrupts = createInterrupts();
+    // The same token the GitHub provider uses: the Keychain's, else the GitHub CLI's.
+    const githubMentions = createGitHubMentions({
+      secrets: firstOf(secrets, ghCliToken({ host: githubHostOfApi(process.env.STRUKT_GITHUB_API_URL) })),
+    });
     const mcp = createMcpHost(db, {
       secrets,
       interrupts,
@@ -657,6 +666,18 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
       ...(demo ? {} : { acp: acpHooks({ secrets, struktHome: paths.home, clientVersion: DAEMON_VERSION }) }),
       // Prices for models other than Claude (D24.4), estimates from a public price list.
       priceTable: { lookup: (model) => priceTable.lookup(model), info: () => priceTable.info() },
+      // Today (ADR 0076): calendars through provider-calendar, Shortcuts through execFile.
+      today: {
+        // The soak's calendar on the fake agent (STRUKT_FAKE_CALENDAR=1), the demo's in demo mode, else the real reader.
+        calendarProvider:
+          fakeCalendarFromEnv(process.env, paths.home) ??
+          demoCalendarFromEnv(process.env) ??
+          calendarProviderFor,
+        hostOf: calendarHostOf,
+        shortcuts: macShortcuts,
+        // The people inbox (D36.18): messaging MCP servers you mapped, and GitHub mentions.
+        messageSources: () => [...mcp.messageSources(), githubMentions],
+      },
       // A space's agent calls its project's API sources through Strukt: the key stays here.
       // Anything but a GET asks first with an approval card in the space's Needs you.
       spaceTools: (space, approve) => [
@@ -910,6 +931,7 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
     let resolveStopped!: (reason: StopReason) => void;
     const stopped = new Promise<StopReason>((resolve) => (resolveStopped = resolve));
 
+    let todayEngine: TodayEngine | null = null;
     const control: Omit<DaemonControl, 'connections'> = {
       pid: process.pid,
       version: DAEMON_VERSION,
@@ -945,6 +967,7 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
       },
       away: () => housekeeping.isAway(Date.now()),
       power: (state) => sleepWatch.power(state),
+      todayChanged: () => todayEngine?.changed(),
     };
 
     // The memory governor: on by default on macOS; tests and the simulator pass fakes.
@@ -1247,6 +1270,9 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
       ...(options.editorDefaultLook === false ? { defaultLook: false } : {}),
     });
 
+    // Today (ADR 0076): one scheduler, holding no timer while Today is off.
+    todayEngine = startToday(core, log.child({ part: 'today' }));
+
     // An archived space's folder goes away: its run command and terminals stop with it (R3-4).
     const stopWithSpace = db.events.subscribe((event) => {
       if (event.type !== 'space.archived' || !event.subjectId) return;
@@ -1364,6 +1390,7 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
         }
         await server.close();
         stopWithSpace();
+        todayEngine?.stop();
         await run
           .stopAll()
           .catch((error: unknown) => log.error({ err: error }, 'could not stop run commands'));

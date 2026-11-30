@@ -22,6 +22,7 @@
     "@strukt/native-darwin": "workspace:*",
     "@strukt/policy": "workspace:*",
     "@strukt/provider-acp": "workspace:*",
+    "@strukt/provider-calendar": "workspace:*",
     "@strukt/provider-claude": "workspace:*",
     "@strukt/provider-github": "workspace:*",
     "@strukt/provider-linear": "workspace:*",
