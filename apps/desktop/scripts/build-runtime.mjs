@@ -275,6 +275,11 @@ if (
   );
 mkdirSync(path.join(out, 'build/Release'), { recursive: true });
 cpSync(addon, path.join(out, 'build/Release/strukt_native.node'));
+// The calendars on this Mac (D36.14): its own addon, loaded by the app's main process.
+const calendarAddon = path.join(repo, 'packages/native-darwin/build/Release/strukt_calendar.node');
+if (!existsSync(calendarAddon))
+  throw new Error(`The calendar addon isn't built: ${calendarAddon}. Run pnpm install.`);
+cpSync(calendarAddon, path.join(out, 'build/Release/strukt_calendar.node'));
 // node-pty ships its spawn-helper without the execute bit; terminals start through it.
 const ptyHelper = path.join(out, `node_modules/node-pty/prebuilds/darwin-${TARGET_ARCH}/spawn-helper`);
 if (!existsSync(ptyHelper))

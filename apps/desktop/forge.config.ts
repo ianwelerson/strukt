@@ -49,7 +49,15 @@ const config: ForgeConfig = {
     asar: true,
     // The engine helper's Node needs a newer macOS than Electron. The app asks for the same, so
     // an older Mac says so at once instead of the engine failing to start.
-    ...(engine.helper ? { extendInfo: { LSMinimumSystemVersion: NODE_PIN.minimumSystemVersion } } : {}),
+    // Today reads the calendars on this Mac (D36.14) only after you turn it on: these say why
+    // when macOS asks.
+    extendInfo: {
+      ...(engine.helper ? { LSMinimumSystemVersion: NODE_PIN.minimumSystemVersion } : {}),
+      NSCalendarsFullAccessUsageDescription:
+        'Strukt reads your calendars to plan your day around meetings. It never changes them, and events stay on this Mac.',
+      NSCalendarsUsageDescription:
+        'Strukt reads your calendars to plan your day around meetings. It never changes them, and events stay on this Mac.',
+    },
     // The editor frame (VS Code workbench page), served on strukt-editor:// by main.
     // The pinned editor server tarball for this build's arch (fetched by `pnpm install`, staged by
     // prePackage): a packaged app never downloads it.

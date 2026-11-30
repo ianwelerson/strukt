@@ -51,7 +51,11 @@ import {
   engineHealth,
   engineProblem,
   onEngineStatus,
+  onEngineWrite,
+  pushMacEvents,
 } from './engine';
+import { macCalendars } from '@strukt/native-darwin/calendar';
+import { createMacCalendarBridge, createMenuBarNext, joinable, meetingRefOf, type nextThing } from './today';
 import { handshakeQuestion, readAppBuild, reconcileEngine } from './handshake';
 import { createUpdater, updateMode, type Updater } from './updates';
 import { bundleOf, cleanLeftovers, createSelfInstaller } from './selfUpdate';
@@ -156,7 +160,14 @@ function openRoute(route: unknown) {
  * or the engine's helper left in Notification Center (ADR 0023).
  */
 const notificationClicks = createNotificationClicks({
-  create: ({ id, title, body }) => new Notification({ id, title, body, silent: false }),
+  create: ({ id, title, body, actions }) =>
+    new Notification({
+      id,
+      title,
+      body,
+      silent: false,
+      ...(actions ? { actions: actions.map((text) => ({ type: 'button' as const, text })) } : {}),
+    }),
   delivered: () => (process.platform === 'darwin' ? Notification.getHistory() : Promise.resolve([])),
   open: openRoute,
 });
@@ -167,23 +178,100 @@ function showNotification(data: Record<string, unknown>) {
   const title = typeof data.title === 'string' ? data.title.slice(0, 200) : '';
   if (!title) return;
   const body = typeof data.body === 'string' ? data.body.slice(0, 500) : '';
-  notificationClicks.show({ title, body, route: safeRoute(data.route) });
+  const route = safeRoute(data.route);
+  const meeting = meetingRefOf(route);
+  notificationClicks.show({
+    title,
+    body,
+    ...(route ? { route } : {}),
+    // A meeting alert (D36.16): Join opens its link from your press, Prep opens its page.
+    ...(meeting
+      ? {
+          actions: [
+            { label: 'Join', run: () => void joinMeeting(meeting) },
+            { label: 'Prep', run: () => openRoute(route) },
+          ],
+        }
+      : {}),
+  });
+}
+
+/** Opens a meeting's link: only https to a meeting service, or a meeting app's own scheme. */
+async function joinMeeting(ref: string) {
+  const prep = (await engineQuery('meetings.context', { uid: ref }).catch(() => null)) as {
+    event?: { joinUrl?: string };
+  } | null;
+  const url = joinable(prep?.event?.joinUrl);
+  if (url) await shell.openExternal(url);
+  else openRoute(`meeting/${ref}`);
+}
+
+/** The calendars on this Mac (D36.14): read here, where the Calendar permission is, handed to the engine. */
+const macCalendarBridge = createMacCalendarBridge({
+  addon: macCalendars(
+    app.isPackaged
+      ? runtimePath('build', 'Release', 'strukt_calendar.node')
+      : path.join(app.getAppPath(), '../../packages/native-darwin/build/Release/strukt_calendar.node'),
+  ),
+  sources: async () =>
+    (await engineQuery('calendar.list', undefined).catch(() => null)) as
+      { kind: string; calendars: string[]; enabled: boolean }[] | null,
+  push: (input) => pushMacEvents(input),
+});
+
+/** What's next in the menu bar (D36.16), while Today and its setting are on. */
+let menuBarOn = false;
+const menuBarNext = createMenuBarNext({
+  enabled: () => menuBarOn,
+  read: async () => (await engineQuery('today.view', undefined)) as Parameters<typeof nextThing>[0],
+  setTitle: (title) => tray?.setTitle(title ? ` ${title}` : ''),
+});
+/** Reads whether Today and the menu bar's next thing are on, then starts or stops what they need. */
+async function refreshToday() {
+  const s = (await engineQuery('settings.get', {}).catch(() => null)) as Record<string, unknown> | null;
+  const today = s?.['features.today'] === true;
+  menuBarOn = today && s?.['today.menuBarNext'] !== false;
+  todayFocusOn = today;
+  menuBarNext.poke();
+  if (today) macCalendarBridge.start();
+  else macCalendarBridge.stop();
+  createTray();
 }
 
 function createTray() {
-  const icon = nativeImage.createFromPath(assetPath('trayTemplate.png'));
-  icon.setTemplateImage(true);
-  tray = new Tray(icon);
-  tray.setToolTip('Strukt');
+  if (!tray) {
+    const icon = nativeImage.createFromPath(assetPath('trayTemplate.png'));
+    icon.setTemplateImage(true);
+    tray = new Tray(icon);
+    tray.setToolTip('Strukt');
+  }
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: 'Open Strukt', click: () => (BrowserWindow.getAllWindows()[0] ?? createWindow()).show() },
       { label: 'New space', click: () => sendCommand('newSpace') },
+      // Today (D36.17): focus from the menu bar.
+      ...(menuBarOn || todayFocusOn
+        ? ([
+            { type: 'separator' },
+            { label: 'Today', click: () => openRoute('home') },
+            {
+              label: 'Focus for 25 min',
+              click: () => void engineWrite('focus.start', { minutes: 25 }).catch(() => undefined),
+            },
+            {
+              label: 'Focus for 50 min',
+              click: () => void engineWrite('focus.start', { minutes: 50 }).catch(() => undefined),
+            },
+            { label: 'End focus', click: () => void engineWrite('focus.stop', {}).catch(() => undefined) },
+          ] as const)
+        : []),
       { type: 'separator' },
       { role: 'quit' },
     ]),
   );
 }
+/** Today is on, so the tray offers focus even with the menu bar's next thing off. */
+let todayFocusOn = false;
 
 /** The app's page in a built app. */
 const rendererIndex = () => path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`);
@@ -446,7 +534,7 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('strukt:open-privacy', async (event, pane: unknown) => {
     if (!BrowserWindow.fromWebContents(event.sender)) throw new Error('Not an app window.');
-    const which = pane === 'notifications' ? 'notifications' : 'screen';
+    const which = pane === 'notifications' ? 'notifications' : pane === 'calendars' ? 'calendars' : 'screen';
     // macOS lists an app under Screen Recording only after it asks to capture once. A 1-pixel
     // request adds Strukt to the list (and shows the system question) before the pane opens.
     if (which === 'screen' && process.platform === 'darwin')
@@ -454,6 +542,18 @@ app.whenReady().then(() => {
         .getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } })
         .catch(() => undefined);
     return shell.openExternal(PRIVACY_PANES[which]);
+  });
+  // The calendars on this Mac: asked only from your click on Use calendars on this Mac.
+  ipcMain.handle('strukt:mac-calendars', async (event, action: unknown) => {
+    if (!BrowserWindow.fromWebContents(event.sender)) throw new Error('Not an app window.');
+    if (action === 'request') await macCalendarBridge.requestAccess();
+    else if (action === 'sync') await macCalendarBridge.sync().catch(() => undefined);
+    const authorization = macCalendarBridge.authorization();
+    return {
+      authorization,
+      calendars: authorization === 'authorized' ? macCalendarBridge.calendars() : [],
+      available: process.platform === 'darwin' && authorization !== 'restricted',
+    };
   });
   /** Writes a script to a .command file of its own (named by a checked id) and opens it in Terminal. */
   async function openInTerminal(name: string, script: string): Promise<void> {
@@ -685,6 +785,26 @@ app.whenReady().then(() => {
   powerMonitor.on('suspend', power('suspend'));
   powerMonitor.on('resume', power('resume'));
   createTray();
+  // Today: the menu bar's next thing and the Mac's calendars follow the feature and its settings.
+  onEngineConnected(() => void refreshToday());
+  onEngineWrite((path) => {
+    if (
+      path === 'features.set' ||
+      path === 'settings.set' ||
+      path.startsWith('today.') ||
+      path.startsWith('calendar.')
+    )
+      void refreshToday();
+  });
+  onEngineEvent((e) => {
+    if (
+      e.type === 'today.plan_approved' ||
+      e.type === 'calendar.synced' ||
+      e.type === 'focus.started' ||
+      e.type === 'focus.ended'
+    )
+      menuBarNext.poke();
+  });
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

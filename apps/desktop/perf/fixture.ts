@@ -76,6 +76,8 @@ export function fixtureEnv(home: string): NodeJS.ProcessEnv {
     STRUKT_FAKE_AGENT: '1',
     // API sources on api.soak.test are answered in memory by the engine (apps/daemon/src/fakeApi.ts).
     STRUKT_FAKE_API: '1',
+    // Today's calendar on calendar.soak.test, answered in memory (apps/daemon/src/fakeCalendar.ts).
+    STRUKT_FAKE_CALENDAR: '1',
     GIT_AUTHOR_NAME: 'Soak',
     GIT_AUTHOR_EMAIL: 'soak@example.com',
     GIT_COMMITTER_NAME: 'Soak',

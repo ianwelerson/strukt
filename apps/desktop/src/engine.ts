@@ -306,6 +306,17 @@ const isText =
  * the 4000 characters the MCP host takes.
  */
 const isMcpSecret = (v: unknown) => isSecretValue(v, 4000);
+/** A meeting's or an item's key: tracker keys, PR links and calendar ids, never control characters. */
+const isRef = (max: number) => (v: unknown) =>
+  typeof v === 'string' &&
+  v.length >= 1 &&
+  v.length <= max &&
+  ![...v].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127);
+const isDay = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isEpoch = (v: unknown) => Number.isSafeInteger(v) && (v as number) > 0;
+const isMinutes = (min: number, max: number) => (v: unknown) =>
+  Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
+const isEmail = (v: unknown) => typeof v === 'string' && v.length <= 200 && /^[^\s@]+@[^\s@]+$/.test(v);
 /** Text that may be empty (a command you cleared). */
 const isTextOrEmpty =
   (max = 2000) =>
@@ -729,7 +740,7 @@ const MCP_SERVER: Shape = {
   registryName: opt(isText(200)),
   config: req(isServerConfig),
 };
-const FEATURE_IDS = ['home', 'work', 'reviews', 'activity', 'skills', 'time', 'travel'];
+const FEATURE_IDS = ['home', 'work', 'reviews', 'activity', 'skills', 'time', 'travel', 'today', 'people'];
 
 const partial = (shape: Shape): Shape =>
   Object.fromEntries(Object.entries(shape).map(([k, c]) => [k, { ...c, optional: true }]));
@@ -1252,6 +1263,45 @@ const WRITE_SHAPES: Record<BridgeWrite, Shape> = {
     key: req(oneOf('travel.suggest', 'memory.keepAwake', 'memory.keepAwakeThroughLimit')),
     value: req(isBool),
   },
+  // Today (ADR 0076).
+  'today.approve': { date: opt(isDay) },
+  'today.change': {
+    entryId: req(isRef(700)),
+    at: opt(isEpoch),
+    minutes: opt(isMinutes(5, 480)),
+    remove: opt(isBool),
+  },
+  'today.snooze': { key: req(isRef(600)), until: opt(isEpoch), minutes: opt(isMinutes(5, 7 * 24 * 60)) },
+  'today.dismiss': { key: req(isRef(600)) },
+  'today.pick': { ref: req((v: unknown) => v === null || isRef(600)(v)) },
+  // The address is a secret: it goes to the engine's Keychain and never comes back.
+  'calendar.add': {
+    name: req(isText(80)),
+    address: req((v: unknown) => isSecretValue(v, 4096)),
+    me: opt(listOf(isEmail, 5)),
+  },
+  'calendar.addMac': { calendars: opt(listOf(isRef(200), 100)) },
+  'calendar.remove': { id: req(isId) },
+  'calendar.sync': {},
+  'meetings.link': { uid: req(isRef(700)), ref: req(isRef(600)), remove: opt(isBool) },
+  'meetings.notes': { uid: req(isRef(700)), text: req(isTextOrEmpty(50_000)) },
+  'meetings.createTicket': {
+    uid: req(isRef(700)),
+    draftId: req(isId),
+    title: opt(isText(200)),
+    projectId: opt(isId),
+  },
+  'focus.start': { minutes: opt(isMinutes(5, 240)) },
+  'focus.stop': {},
+  'people.sync': {},
+  'people.markRead': { ids: req(listOf(isRef(300), 200)) },
+  'people.reply': { messageId: req(isRef(300)), text: opt(isText(4000)), draft: opt(isBool) },
+  'day.end': {
+    spaces: opt(
+      listOf(objectOf({ spaceId: req(isId), action: req(oneOf('keep', 'pause', 'archive')) }), 200),
+    ),
+    next: opt((v: unknown) => v === null || isRef(600)(v)),
+  },
   // Each Send follows its own confirmation in the window.
   'outbox.send': { id: req(isId), again: opt(isBool) },
   'outbox.discard': { id: req(isId) },
@@ -1551,6 +1601,23 @@ const WRITE_SHAPES: Record<BridgeWrite, Shape> = {
  */
 const QUERY_SHAPES: Partial<Record<BridgeQuery, Shape | null>> = {
   'editor.theme': null,
+  'today.view': null,
+  'today.brief': null,
+  'today.items': null,
+  'today.plan': null,
+  'calendar.list': null,
+  'calendar.events': { date: opt(isDay) },
+  'meetings.context': { uid: req(isRef(700)) },
+  'meetings.draft': {
+    uid: req(isRef(700)),
+    draftId: req(isId),
+    title: opt(isText(200)),
+    projectId: opt(isId),
+  },
+  'standup.draft': { format: opt(oneOf('plain', 'markdown', 'chat')) },
+  'focus.status': null,
+  'people.list': null,
+  'day.sheet': null,
   'editor.searchThemes': { query: opt(isTextOrEmpty(100)) },
   'repoConfig.status': { projectId: req(isId) },
   'spaces.listening': { spaceId: req(isId) },
@@ -1884,7 +1951,29 @@ export async function reportPower(state: 'suspend' | 'resume'): Promise<unknown>
 }
 
 /** Runs an allowed write for the renderer, after checking its input. */
+/**
+ * The main process hands the engine what it read from the calendars on this Mac (D36.14). Not
+ * a window call: only the main process, which holds the Calendar permission, sends it.
+ */
+export async function pushMacEvents(input: { events: unknown[]; denied?: string | null }): Promise<unknown> {
+  if (!client || status !== 'connected') throw new Error('Not connected to the engine.');
+  return watched(procedure('calendar.pushMacEvents').mutate(input));
+}
+
+/** Writes that change what Today shows in the menu bar; the main process re-reads after them. */
+const writeListeners = new Set<(path: string) => void>();
+export function onEngineWrite(listener: (path: string) => void): () => void {
+  writeListeners.add(listener);
+  return () => writeListeners.delete(listener);
+}
+
 export async function engineWrite(path: unknown, input: unknown): Promise<unknown> {
+  const out = await engineWriteChecked(path, input);
+  for (const l of writeListeners) l(String(path));
+  return out;
+}
+
+async function engineWriteChecked(path: unknown, input: unknown): Promise<unknown> {
   if (!isBridgeWrite(path)) throw new Error('That action is not available to the app window.');
   const checked = checkWriteInput(path, input);
   if (path === 'presence.beat') {

@@ -4,11 +4,11 @@ import { createNotificationClicks, type ClickableNote } from './notificationClic
 
 /** A stand-in for Electron's Notification: records its listeners and can be clicked. */
 function fakeNote(id: string) {
-  const listeners: Record<string, (() => void)[]> = {};
-  const note: ClickableNote & { click(): void; close(): void; shown: boolean } = {
+  const listeners: Record<string, ((e?: unknown, index?: number) => void)[]> = {};
+  const note: ClickableNote & { click(): void; close(): void; press(index: number): void; shown: boolean } = {
     id,
     shown: false,
-    on(event, listener) {
+    on(event: string, listener: (e?: unknown, index?: number) => void) {
       (listeners[event] ??= []).push(listener);
       return note;
     },
@@ -17,7 +17,8 @@ function fakeNote(id: string) {
     },
     click: () => listeners.click?.forEach((l) => l()),
     close: () => listeners.close?.forEach((l) => l()),
-  };
+    press: (index: number) => listeners.action?.forEach((l) => l(undefined, index)),
+  } as ClickableNote & { click(): void; close(): void; press(index: number): void; shown: boolean };
   return note;
 }
 
@@ -99,5 +100,27 @@ describe('notification clicks (ADR 0023)', () => {
     expect(clicks.held()).toBe(3);
     created[4]!.close();
     expect(clicks.held()).toBe(2);
+  });
+});
+
+describe('a meeting alert', () => {
+  it('runs Join or Prep from its buttons, and a body click still opens its route', () => {
+    const { clicks, created, open } = setup();
+    const joined = vi.fn();
+    const prepped = vi.fn();
+    clicks.show({
+      title: 'A meeting starts in 3 min',
+      route: 'meeting/0123456789abcdef',
+      actions: [
+        { label: 'Join', run: joined },
+        { label: 'Prep', run: prepped },
+      ],
+    });
+    created[0]!.press(0);
+    expect(joined).toHaveBeenCalledTimes(1);
+    created[0]!.press(1);
+    expect(prepped).toHaveBeenCalledTimes(1);
+    created[0]!.click();
+    expect(open).toHaveBeenCalledWith('meeting/0123456789abcdef');
   });
 });

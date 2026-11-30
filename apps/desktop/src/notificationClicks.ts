@@ -16,12 +16,14 @@ import { notificationId, routeFromNotificationId } from '@strukt/shared';
 export interface ClickableNote {
   readonly id: string;
   on(event: 'click' | 'close', listener: () => void): unknown;
+  /** A button on it (macOS), by its index in `actions`. */
+  on(event: 'action', listener: (event: unknown, index: number) => void): unknown;
   show(): void;
 }
 
 export interface NotificationClicksDeps {
   /** A new notification with this identifier (not shown yet). */
-  create(options: { id: string; title: string; body: string }): ClickableNote;
+  create(options: { id: string; title: string; body: string; actions?: string[] }): ClickableNote;
   /** The app's notifications still in Notification Center, each live for clicks. */
   delivered(): Promise<ClickableNote[]>;
   /** Opens the app on a notification's screen, or where it was when the route doesn't read. */
@@ -53,9 +55,25 @@ export function createNotificationClicks(deps: NotificationClicksDeps, limit = H
 
   return {
     /** Shows one notification; a click opens its route. */
-    show(n: { title: string; body?: string; route?: string }) {
-      const note = deps.create({ id: notificationId(n.route), title: n.title, body: n.body ?? '' });
+    show(n: {
+      title: string;
+      body?: string;
+      route?: string;
+      /** Buttons, and what each does when pressed (a meeting's Join and Prep). */
+      actions?: { label: string; run: () => void }[];
+    }) {
+      const note = deps.create({
+        id: notificationId(n.route),
+        title: n.title,
+        body: n.body ?? '',
+        ...(n.actions?.length ? { actions: n.actions.map((a) => a.label) } : {}),
+      });
       hold(note);
+      if (n.actions?.length)
+        note.on('action', (_e: unknown, index: number) => {
+          held.delete(note.id);
+          n.actions![index]?.run();
+        });
       note.show();
       return note.id;
     },

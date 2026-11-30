@@ -159,7 +159,16 @@ const bridge: StruktBridge = {
     return invoke('strukt:permissions');
   },
   openPrivacySettings(pane) {
-    return invoke('strukt:open-privacy', pane === 'notifications' ? 'notifications' : 'screen');
+    return invoke(
+      'strukt:open-privacy',
+      pane === 'notifications' ? 'notifications' : pane === 'calendars' ? 'calendars' : 'screen',
+    );
+  },
+  macCalendars(action) {
+    return invoke(
+      'strukt:mac-calendars',
+      action === 'request' ? 'request' : action === 'sync' ? 'sync' : 'status',
+    );
   },
   openTerminal(what) {
     return invoke(

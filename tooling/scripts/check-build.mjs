@@ -283,6 +283,14 @@ async function checkSignature(app, dmg, runtime, options, report) {
   else if (!/flags=0x[0-9a-f]*\(.*runtime.*\)/.test(details.out))
     report.fail('The app is signed without the hardened runtime.', details.out);
   else report.pass('Signed with a Developer ID and the hardened runtime.');
+  // Today (D36.14): the hardened runtime needs the calendars entitlement for the prompt to show,
+  // and Info.plist says why it asks.
+  const ent = await sh('/usr/bin/codesign', ['-d', '--entitlements', ':-', app]);
+  const why = await plistValue(app, 'NSCalendarsFullAccessUsageDescription');
+  if (!ent.out.includes('com.apple.security.personal-information.calendars'))
+    report.fail('The app is signed without the calendars entitlement.', ent.out);
+  else if (!why.ok || !why.out.trim()) report.fail('Info.plist says nothing about why it reads calendars.');
+  else report.pass('The calendars entitlement and its reason are in place.');
 
   if (!options.notarized) {
     report.skip('Not notarized: the Gatekeeper and stapling checks are skipped.');

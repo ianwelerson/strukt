@@ -448,6 +448,47 @@ async function homeChat(win: Page) {
   );
 }
 
+/**
+ * Today (D36.20): Home's Today in both themes, a meeting's prep, the standup and End the day,
+ * opened the way a person would, with the same checks (no console or page errors, no undefined,
+ * NaN or [object Object]). Nothing is approved, created or sent.
+ */
+async function todaySweep(win: Page) {
+  await step('home › today', async () => {
+    await mainNav(win).getByRole('button', { name: 'Home' }).first().click();
+    const overview = viewOption(win, 'Overview');
+    if (await overview.isVisible().catch(() => false)) await overview.click();
+    await win.getByRole('region', { name: 'Today' }).waitFor({ timeout: 10_000 });
+    await checkText(win);
+    await shot(win, 'home-today');
+    tally('today.views');
+  });
+  for (const [name, button] of [
+    ['standup', 'Standup'],
+    ['end the day', 'End the day'],
+  ] as const) {
+    await step(`today › ${name}`, async () => {
+      await win.getByRole('region', { name: 'Today' }).getByRole('button', { name: button }).first().click();
+      await win.getByRole('dialog').first().waitFor({ timeout: 10_000 });
+      await sleep(800);
+      await checkText(win);
+      await shot(win, `today-${name.replace(/ /g, '-')}`);
+      await win.keyboard.press('Escape');
+      tally('today.dialogs');
+    });
+  }
+  await step('today › meeting prep', async () => {
+    const prep = win.getByRole('button', { name: 'Prep' }).first();
+    if (!(await prep.isVisible().catch(() => false))) return;
+    await prep.click();
+    await win.getByRole('dialog').first().waitFor({ timeout: 10_000 });
+    await checkText(win);
+    await shot(win, 'today-meeting');
+    await win.keyboard.press('Escape');
+    tally('today.dialogs');
+  });
+}
+
 /** Answers the space's open approval cards with Allow once, the way a person would. */
 function answerCards(spaceId: string) {
   const cards = JSON.parse(cli(homeB, ['inbox', 'list', '--space-id', spaceId, '--json'])) as {
@@ -471,6 +512,10 @@ function cliSweep(home: string) {
     ['diagnostics', 'summary', '--since', '30m'],
     ['work', 'board'],
     ['editor', 'theme'],
+    ['today', 'show'],
+    ['calendar', 'list'],
+    ['standup', 'draft'],
+    ['day', 'sheet'],
   ]) {
     where = `cli › ${a.join(' ')}`;
     try {
@@ -495,6 +540,8 @@ async function main() {
   const env = { ...process.env, STRUKT_HOME: homeB, STRUKT_DEMO: '1' };
   cli(homeB, ['settings', 'set', '--key', 'ai.codeMode', '--value', 'all']);
   cli(homeB, ['settings', 'set', '--key', 'diagnostics.record', '--value', 'true']);
+  // Today on, so its screens are in every round (D36.20).
+  cli(homeB, ['features', 'set', '--id', 'today', '--on']);
   let launched: Launched = await launchApp({ home: homeB, env });
   await nameShim(launched.win);
   watch(launched.win);
@@ -544,6 +591,7 @@ async function main() {
     }
     await settingsSweep(win);
     await homeChat(win);
+    await todaySweep(win);
     await spacesSweep(win, open);
     const fresh = await newSpace(win);
     if (fresh) await agentTurn(win, fresh);

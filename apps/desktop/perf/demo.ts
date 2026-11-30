@@ -1644,6 +1644,16 @@ async function main() {
     saveForLater: true,
   });
 
+  step('Today');
+  // Today on, with the demo's calendar (answered in memory by the engine in demo mode).
+  await api.features.set
+    .mutate({ id: 'today', on: true })
+    .catch((e: unknown) => console.warn(`  today: ${String(e)}`));
+  await api.calendar.add
+    .mutate({ name: 'Work', address: 'https://calendar.demo.test/harbor/basic.ics' })
+    .catch((e: unknown) => console.warn(`  calendar: ${String(e)}`));
+  await api.calendar.sync.mutate().catch((e: unknown) => console.warn(`  calendar sync: ${String(e)}`));
+
   step('Talking to the agents');
   const say = async (spaceId: string, text: string) =>
     api.ai.send.mutate({ spaceId, text }).catch((e: unknown) => console.warn(`  message: ${String(e)}`));

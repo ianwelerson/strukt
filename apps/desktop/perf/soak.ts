@@ -13,6 +13,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { DatabaseSync } from 'node:sqlite';
 import {
   editorFrame,
   QUIT_BUDGET_MS,
@@ -110,6 +111,16 @@ const activity: Record<string, number> = {
   apiRefreshesFailed: 0,
   engineChecksDuringFailures: 0,
   engineMissedDuringFailures: 0,
+  // Today (D36.20): views opened, alerts, approved starts and how each ended.
+  todayViews: 0,
+  meetingPreps: 0,
+  standups: 0,
+  focusBlocks: 0,
+  endOfDay: 0,
+  todayAlerts: 0,
+  todayStartsApproved: 0,
+  todayStartsTwice: 0,
+  calendarSyncFailed: 0,
   errors: 0,
 };
 /** The failures injected mid-run, and whether the integrations came back after. */
@@ -460,6 +471,7 @@ async function drive(fx: Fixture, launched: Launched) {
   await startTerminal(launched, fx.spaces[0]!.title).catch((e) => fail('terminal', e));
   const agents = agentLoop(fx, until, stop);
   const integrations = integrationLoop(fx, started, until, stop);
+  const today = todayLoop(fx, started, until, stop);
 
   let i = 0;
   let consecutive = 0;
@@ -483,13 +495,103 @@ async function drive(fx: Fixture, launched: Launched) {
   }
 
   stop.done = true;
-  await Promise.all([agents, sampler, integrations]);
+  await Promise.all([agents, sampler, integrations, today]);
+  // Today: each approved start ran once, and about one alert per meeting while it ran.
+  if (activity.todayStartsTwice) healthy = false;
+  const meetings = Math.floor((until - started) / (20 * 60_000));
+  if (activity.todayAlerts! > meetings + 3) healthy = false;
   // The engine answered through the injected failures, and both integrations came back.
   if (activity.engineMissedDuringFailures) healthy = false;
   if (injected.serverKilledAt !== null && !(injected.recovered.mcp && injected.recovered.api))
     healthy = false;
 
   return report(samples, { minutes, healthy, activity, dir: out, injected });
+}
+
+/**
+ * Today busy the whole run (D36.20): the fake calendar (a meeting every 20 min) synced through
+ * the real reader, a plan approved at the start, Today's views, a meeting's prep and the standup
+ * read in turn, a 25 min focus every 2 hours, End the day at 90%. At 40% the calendar answers
+ * 503, then a broken file, then 6 MB; by 55% it must read again.
+ */
+async function todayLoop(fx: Fixture, started: number, until: number, stop: { done: boolean }) {
+  const api = () => fx.client.api;
+  try {
+    await api().features.set.mutate({ id: 'today', on: true });
+    await api().calendar.add.mutate({ name: 'Soak', address: 'https://calendar.soak.test/soak.ics' });
+    await api().calendar.sync.mutate();
+    const plan = await api().today.approve.mutate({});
+    activity.todayStartsApproved = plan.entries.filter((e: { kind: string }) => e.kind === 'start').length;
+  } catch (error) {
+    fail('today setup', error);
+  }
+  const span = until - started;
+  const failures: [number, string][] = [
+    [0.4, 'fake-calendar-down'],
+    [0.45, 'fake-calendar-broken'],
+    [0.5, 'fake-calendar-huge'],
+  ];
+  let n = 0;
+  let lastFocus = started;
+  let ended = false;
+  while (!stop.done && Date.now() < until) {
+    const at = (Date.now() - started) / span;
+    for (const [when, file] of failures) {
+      const p = path.join(fx.home, file);
+      const on = at >= when && at < when + 0.05;
+      if (on && !existsSync(p)) writeFileSync(p, '');
+      if (!on && existsSync(p)) rmSync(p, { force: true });
+    }
+    try {
+      if (n % 5 === 0) {
+        await api().today.view.query();
+        activity.todayViews!++;
+      }
+      if (n % 7 === 0) {
+        const events = (await api().calendar.events.query({})) as { uid: string }[];
+        if (events[0]) {
+          await api().meetings.context.query({ uid: events[0].uid });
+          activity.meetingPreps!++;
+        }
+      }
+      if (n % 11 === 0) {
+        await api().standup.draft.query({ format: 'plain' });
+        activity.standups!++;
+      }
+      if (Date.now() - lastFocus >= 2 * 3_600_000) {
+        lastFocus = Date.now();
+        await api().focus.start.mutate({ minutes: 25 });
+        activity.focusBlocks!++;
+      }
+      if (!ended && at >= 0.9) {
+        ended = true;
+        await api().day.sheet.query();
+        await api().day.end.mutate({ spaces: [], next: null });
+        activity.endOfDay!++;
+      }
+    } catch (error) {
+      // The calendar failing on purpose shows as its own count, never as the engine failing.
+      if (at >= 0.4 && at < 0.55) activity.calendarSyncFailed!++;
+      else fail('today', error);
+    }
+    n++;
+    await sleep(60_000);
+  }
+  // Counted from the database itself, read only: alerts shown and each queue item's starts.
+  try {
+    const conn = new DatabaseSync(path.join(fx.home, 'strukt.db'), { readOnly: true });
+    try {
+      const one = (sql: string) => Number((conn.prepare(sql).get() as { n?: number } | undefined)?.n ?? 0);
+      activity.todayAlerts = one("SELECT COUNT(*) AS n FROM events WHERE type = 'meeting.alerted'");
+      activity.todayStartsTwice = one(
+        "SELECT COUNT(*) AS n FROM (SELECT subject_id FROM events WHERE type = 'queue.item_started' GROUP BY subject_id HAVING COUNT(*) > 1)",
+      );
+    } finally {
+      conn.close();
+    }
+  } catch (error) {
+    fail('today counts', error);
+  }
 }
 
 /** Checks the samples for leaks and writes summary.json and summary.md next to them. */

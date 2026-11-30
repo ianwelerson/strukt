@@ -16,6 +16,8 @@
   "dependencies": {
     "@strukt/api": "workspace:*",
     "@strukt/editor": "workspace:*",
+    "@strukt/native-darwin": "workspace:*",
+    "@strukt/provider-calendar": "workspace:*",
     "@strukt/shared": "workspace:*"
   },
   "devDependencies": {

@@ -4,6 +4,7 @@ import type { MessageBoxOptions, MessageBoxReturnValue } from 'electron';
 export const PRIVACY_PANES = {
   screen: 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture',
   notifications: 'x-apple.systempreferences:com.apple.Notifications-Settings.extension',
+  calendars: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars',
 } as const;
 
 /** How long quitting waits for the engine to say whether work is running. */
