@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { freeShare, need, swapShare, workspaceOfFolder, type Host } from '../src';
+import { countedShare, freeShare, need, swapShare, workspaceOfFolder, type Host } from '../src';
 
 describe('the host seam', () => {
   it('names the host when a part is missing', () => {
@@ -19,6 +19,11 @@ describe('the host seam', () => {
       pressure: 1,
     };
     expect(freeShare(m)).toBe(0.4);
+    // The kernel's level wins when the host reads it, and a bad value falls back to the count.
+    expect(freeShare({ ...m, available: 67 })).toBe(0.67);
+    expect(freeShare({ ...m, available: -1 })).toBe(0.4);
+    expect(freeShare({ ...m, available: 140 })).toBe(0.4);
+    expect(countedShare({ ...m, available: 67 })).toBe(0.4);
     expect(swapShare(m)).toBe(0.25);
     expect(swapShare({ ...m, swapTotal: 0 })).toBe(0);
   });

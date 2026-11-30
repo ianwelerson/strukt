@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { assert, test } from 'orca/testing';
 import type * as GovernorModule from '../src/worker/governor';
+import type * as MacosModule from '../src/worker/macos';
 
 const GB = 1024 ** 3;
 const MB = 1024 ** 2;
@@ -187,4 +188,20 @@ test('the panel and the settings use the numbers Strukt uses', async () => {
       `${key} default matches Strukt`,
     );
   assert.equal(def('freezeMinMb'), 200);
+});
+
+test("free memory is the kernel's level when it reads, else the page count", async () => {
+  const { parseMemory, freeShare } = (await import('../dist/test/macos.mjs' as string)) as typeof MacosModule;
+  const vm = [
+    'Mach Virtual Memory Statistics: (page size of 16384 bytes)',
+    'Pages free:                               10000.',
+    'Pages inactive:                           20000.',
+    'Pages speculative:                         5000.',
+    'Pages purgeable:                           5000.',
+  ].join('\n');
+  const total = String(100000 * 16384);
+  const swap = 'total = 2048.00M  used = 512.00M  free = 1536.00M  (encrypted)';
+  assert.equal(freeShare(parseMemory(vm, total, swap, '1', '67\n')), 0.67);
+  assert.equal(freeShare(parseMemory(vm, total, swap, '1', '')), 0.4);
+  assert.equal(freeShare(parseMemory(vm, total, swap, '1')), 0.4);
 });

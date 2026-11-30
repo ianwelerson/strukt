@@ -92,6 +92,8 @@ export interface MemoryReading {
   swapTotal: number;
   /** Kernel pressure: 1 normal, 2 warning, 4 critical. */
   pressure: number;
+  /** The kernel's share of memory available, 0 to 100 (kern.memorystatus_level); missing when unread. */
+  available?: number;
 }
 
 /** One process, as the governor's scanner reads it. */
@@ -148,8 +150,15 @@ export function need<K extends keyof Host>(host: Host, part: K): NonNullable<Hos
   return v as NonNullable<Host[K]>;
 }
 
-/** The share of memory the governor calls free (free, inactive, speculative and purgeable). */
+/**
+ * The share of memory the governor calls free: the kernel's own level when the host reads it (what
+ * macOS decides pressure on), else the page count (`countedShare`).
+ */
 export const freeShare = (m: MemoryReading): number =>
+  m.available !== undefined && m.available >= 0 && m.available <= 100 ? m.available / 100 : countedShare(m);
+
+/** Free, inactive, speculative and purgeable pages, as a share of total: the measure before the kernel's. */
+export const countedShare = (m: MemoryReading): number =>
   Math.min(1, (m.free + m.inactive + m.speculative + m.purgeable) / m.total);
 
 /** The share of swap in use. */

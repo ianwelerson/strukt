@@ -70,7 +70,10 @@ describe.runIf(process.platform === 'darwin')('native-darwin', () => {
     expect(m.total).toBe(os.totalmem());
     expect(m.free).toBeGreaterThan(0);
     expect([1, 2, 4]).toContain(m.pressure);
+    expect(m.available).toBeGreaterThanOrEqual(0);
+    expect(m.available).toBeLessThanOrEqual(100);
     const share = freeShare(m);
+    expect(share).toBe(m.available! / 100);
     expect(share).toBeGreaterThan(0);
     expect(share).toBeLessThanOrEqual(1);
   });

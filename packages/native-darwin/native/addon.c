@@ -100,6 +100,12 @@ static napi_value Memory(napi_env env, napi_callback_info info) {
   len = sizeof pressure;
   sysctlbyname("kern.memorystatus_vm_pressure_level", &pressure, &len, NULL, 0);
 
+  // The kernel's own share of memory available (0 to 100), what macOS decides pressure on: it
+  // counts compressed memory and file cache it can reclaim. -1 when it can't be read.
+  int level = -1;
+  len = sizeof level;
+  if (sysctlbyname("kern.memorystatus_level", &level, &len, NULL, 0) != 0) level = -1;
+
   napi_value out;
   CHECK(napi_create_object(env, &out));
   set_double(env, out, "total", (double)total);
@@ -113,6 +119,7 @@ static napi_value Memory(napi_env env, napi_callback_info info) {
   set_double(env, out, "swapUsed", (double)swap.xsu_used);
   set_double(env, out, "swapTotal", (double)swap.xsu_total);
   set_double(env, out, "pressure", (double)pressure);
+  set_double(env, out, "available", (double)level);
   return out;
 }
 

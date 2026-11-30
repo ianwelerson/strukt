@@ -31,8 +31,14 @@ const run: Run = (file, args) =>
 
 const MB = 1024 * 1024;
 
-/** vm_stat's page counts and sysctl's total, swap and pressure. */
-export function parseMemory(vmStat: string, memsize: string, swap: string, pressure: string): MemoryReading {
+/** vm_stat's page counts and sysctl's total, swap, pressure and the kernel's available level. */
+export function parseMemory(
+  vmStat: string,
+  memsize: string,
+  swap: string,
+  pressure: string,
+  available = '',
+): MemoryReading {
   const page = Number(/page size of (\d+) bytes/.exec(vmStat)?.[1] ?? 16384);
   const pages = (label: string) => Number(new RegExp(`${label}:\\s+(\\d+)`).exec(vmStat)?.[1] ?? 0) * page;
   const size = (label: string) => {
@@ -49,6 +55,7 @@ export function parseMemory(vmStat: string, memsize: string, swap: string, press
     swapUsed: size('used'),
     swapTotal: size('total'),
     pressure: Number(pressure.trim()) || 1,
+    ...(/^\d+$/.test(available.trim()) ? { available: Number(available.trim()) } : {}),
   };
 }
 
@@ -136,14 +143,15 @@ export class MacTools implements HostMachine {
   ) {}
 
   async memory(): Promise<MemoryReading> {
-    const [vm, size, swap, pressure] = await Promise.all([
+    const [vm, size, swap, pressure, available] = await Promise.all([
       this.exec('/usr/bin/vm_stat', []),
       this.exec('/usr/sbin/sysctl', ['-n', 'hw.memsize']),
       this.exec('/usr/sbin/sysctl', ['-n', 'vm.swapusage']),
       this.exec('/usr/sbin/sysctl', ['-n', 'kern.memorystatus_vm_pressure_level']).catch(() => '1'),
+      this.exec('/usr/sbin/sysctl', ['-n', 'kern.memorystatus_level']).catch(() => ''),
     ]);
     this.status = 'running';
-    return parseMemory(vm, size, swap, pressure);
+    return parseMemory(vm, size, swap, pressure, available);
   }
 
   /** This user's processes. Others' are never signaled, so they're never read. */

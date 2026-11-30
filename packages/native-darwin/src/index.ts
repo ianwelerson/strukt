@@ -21,6 +21,8 @@ export interface MemoryReading {
   swapTotal: number;
   /** Kernel memory pressure: 1 normal, 2 warning, 4 critical. */
   pressure: number;
+  /** The kernel's share of memory available, 0 to 100 (kern.memorystatus_level); -1 or missing when unread. */
+  available?: number;
 }
 
 /** One of your processes, as the kernel reports it. */
@@ -128,8 +130,19 @@ export const diskUsage = (folder: string): Promise<DiskUsage> => native().diskUs
 /** Lets the Mac idle-sleep again. */
 export const releaseAwake = (id: number): boolean => native().releaseAwake(id);
 
-/** Memory free for new work: free + inactive + speculative + purgeable, as a share of total. */
+/**
+ * Memory free for new work, as a share of total: the kernel's own level when it reads, the one
+ * macOS decides pressure on (it counts compressed memory and file cache it can reclaim), else the
+ * page count (`countedShare`).
+ */
 export function freeShare(m: MemoryReading): number {
+  return m.available !== undefined && m.available >= 0 && m.available <= 100
+    ? m.available / 100
+    : countedShare(m);
+}
+
+/** Free + inactive + speculative + purgeable pages, as a share of total: the measure before the kernel's. */
+export function countedShare(m: MemoryReading): number {
   return Math.min(1, (m.free + m.inactive + m.speculative + m.purgeable) / m.total);
 }
 

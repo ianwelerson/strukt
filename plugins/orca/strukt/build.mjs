@@ -15,7 +15,7 @@ await esbuild.build(
 );
 // Parts of the worker on their own, for their tests (not shipped).
 if (process.env.STRUKT_RELEASE !== '1')
-  for (const name of ['governor', 'triggers', 'retarget', 'trackers'])
+  for (const name of ['governor', 'triggers', 'retarget', 'trackers', 'macos'])
     await esbuild.build(
       workerOptions(join(here, `src/worker/${name}.ts`), join(here, `dist/test/${name}.mjs`), {
         alias: shims,
