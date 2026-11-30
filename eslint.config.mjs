@@ -53,7 +53,12 @@ export default tseslint.config(
         typescript: {
           alwaysTryTypes: true,
           noWarnOnMultipleProjects: true,
-          project: ['packages/*/tsconfig.json', 'apps/*/tsconfig.json', 'plugins/*/*/tsconfig.json'],
+          project: [
+            'packages/*/tsconfig.json',
+            'apps/*/tsconfig.json',
+            'plugins/*/*/tsconfig.json',
+            'skills/*/tsconfig.json',
+          ],
         },
       },
     },
@@ -64,7 +69,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/ui/**/*.{ts,tsx}', 'packages/ui-kit/**/*.{ts,tsx}', 'apps/editor-frame/**/*.{ts,tsx}'],
+    files: [
+      'apps/ui/**/*.{ts,tsx}',
+      'packages/ui-kit/**/*.{ts,tsx}',
+      'apps/editor-frame/**/*.{ts,tsx}',
+      'skills/*/src/page/**/*.{ts,tsx}',
+    ],
     languageOptions: { globals: { ...globals.browser } },
     plugins: { 'react-hooks': reactHooks },
     rules: {

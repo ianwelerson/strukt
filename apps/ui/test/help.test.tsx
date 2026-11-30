@@ -105,9 +105,11 @@ describe('the guide markdown', () => {
 
 describe('the bundled guide', () => {
   it('bundles every page of docs/user/, README first and in its order', () => {
-    // A host-app plugin's guide (docs/user/orca/) belongs to another product (ADR 0071).
-    expect(GUIDE).toHaveLength(mdFiles(DOCS).filter((f) => !f.startsWith(join(DOCS, 'orca/'))).length);
-    expect(GUIDE.some((p) => p.id.startsWith('orca/'))).toBe(false);
+    // The guides of products in a host app (docs/user/orca/, docs/user/skills/) belong to those
+    // products (ADR 0071, 0077).
+    const other = (f: string) => f.startsWith(join(DOCS, 'orca/')) || f.startsWith(join(DOCS, 'skills/'));
+    expect(GUIDE).toHaveLength(mdFiles(DOCS).filter((f) => !other(f)).length);
+    expect(GUIDE.some((p) => p.id.startsWith('orca/') || p.id.startsWith('skills/'))).toBe(false);
     expect(GUIDE.map((p) => p.id).slice(0, 4)).toEqual(['README', 'getting-started', 'concepts', 'screens']);
     expect(GUIDE.map((p) => p.id)).toContain('reference/settings');
     for (const page of GUIDE) expect(page.title, page.id).not.toMatch(/\.md$/);

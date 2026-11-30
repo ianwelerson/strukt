@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "preserveSymlinks": false,
+    "paths": {
+      "@strukt/skills-shared/*": ["./shared/src/*"],
+      "@strukt/ui-kit/dashboard": ["../packages/ui-kit/src/dashboard/index.ts"],
+      "@strukt/ui-kit/*": ["../packages/ui-kit/src/*"],
+      "@strukt/shared/browser": ["../packages/shared/src/browser.ts"],
+      "@strukt/core/*": ["../packages/core/src/*"],
+      "@strukt/shared/*": ["../packages/shared/src/*"]
+    }
+  }
+}

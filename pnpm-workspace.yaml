@@ -3,6 +3,7 @@ packages:
   - 'packages/*'
   - 'infra/*'
   - 'plugins/*/*'
+  - 'skills/*'
 
 # Dependencies allowed to run install scripts (native builds and binaries).
 allowBuilds:

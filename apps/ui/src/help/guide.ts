@@ -5,12 +5,15 @@
  */
 import { parseMarkdown, plain, type Block } from './markdown';
 
-// docs/user/orca/ is the guide for a host-app plugin, not part of the app's Help (ADR 0071).
-const RAW = import.meta.glob(['../../../../docs/user/**/*.md', '!../../../../docs/user/orca/**'], {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>;
+// docs/user/orca/ and docs/user/skills/ are guides for products in a host app, not part of the app's Help (ADR 0071, 0077).
+const RAW = import.meta.glob(
+  ['../../../../docs/user/**/*.md', '!../../../../docs/user/orca/**', '!../../../../docs/user/skills/**'],
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+) as Record<string, string>;
 
 export interface HelpSection {
   /** The heading's anchor; "" for the text before the first subheading. */

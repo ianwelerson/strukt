@@ -138,5 +138,13 @@
   "host": {
     "dir": "packages/host",
     "layer": 0
+  },
+  "skills-shared": {
+    "dir": "skills/shared",
+    "layer": 9
+  },
+  "skills-dashboards": {
+    "dir": "skills/dashboards",
+    "layer": 10
   }
 }

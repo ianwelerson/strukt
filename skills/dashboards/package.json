@@ -1,0 +1,29 @@
+{
+  "name": "@strukt/skills-dashboards",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Strukt Dashboards for Claude: a skill that turns a repo's .strukt/dashboards spec into a live Claude artifact, read through the viewer's connectors.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://strukt.app/skills",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@strukt/core": "workspace:*",
+    "@strukt/shared": "workspace:*",
+    "@strukt/skills-shared": "workspace:*",
+    "@strukt/ui-kit": "workspace:*",
+    "lucide-react": "1.69.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0"
+  }
+}

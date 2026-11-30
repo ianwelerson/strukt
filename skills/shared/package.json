@@ -1,0 +1,23 @@
+{
+  "name": "@strukt/skills-shared",
+  "private": true,
+  "version": "0.0.0",
+  "description": "What Strukt's skills share: the dashboard engine built for a browser page, its pattern runner and the build.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./build": "./build.mjs",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@strukt/core": "workspace:*",
+    "@strukt/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

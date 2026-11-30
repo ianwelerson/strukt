@@ -14,8 +14,9 @@ const pages = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
     d.isDirectory() ? pages(join(dir, d.name)) : d.name.endsWith('.md') ? [join(dir, d.name)] : [],
   );
-/** A host-app plugin's guide is another product's, never in the app's Help (ADR 0071). */
-const ORCA = join(DOCS, 'orca');
+/** The guides of products in a host app are other products', never in the app's Help (ADR 0071, 0077). */
+const OTHER = [join(DOCS, 'orca'), join(DOCS, 'skills')];
+const isOther = (f: string) => OTHER.some((d) => f.startsWith(`${d}/`));
 const out = mkdtempSync(join(tmpdir(), 'strukt-renderer-'));
 afterAll(() => rmSync(out, { recursive: true, force: true }));
 
@@ -30,9 +31,9 @@ describe('the packaged renderer', () => {
       .filter((f) => f.endsWith('.js'))
       .map((f) => readFileSync(join(out, 'assets', f), 'utf8'))
       .join('\n');
-    const files = pages(DOCS).filter((f) => !f.startsWith(`${ORCA}/`));
+    const files = pages(DOCS).filter((f) => !isOther(f));
     expect(files.length).toBeGreaterThan(5);
-    for (const file of pages(ORCA)) {
+    for (const file of OTHER.flatMap(pages)) {
       // A page's first paragraph is its own words: none of them may be in the bundle.
       const first = readFileSync(file, 'utf8')
         .split('\n')

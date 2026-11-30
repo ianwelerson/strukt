@@ -1,0 +1,63 @@
+/* A published dashboard: the page around the app's dashboard header and grid. Colors are the UI
+   kit's tokens, set for the viewer's light or dark setting. */
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+}
+#root {
+  min-height: 100vh;
+}
+.sk-page {
+  min-height: 100vh;
+}
+.sk-desc {
+  margin: 0 0 var(--s-6);
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  max-width: 72ch;
+}
+.sk-stamp {
+  margin: var(--s-8) 0 0;
+  color: var(--muted);
+  font-size: var(--t-label);
+}
+.sk-fix {
+  flex: none;
+  margin-left: auto;
+  padding: 2px var(--s-3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-menu);
+  background: var(--bg);
+  color: var(--fg-hi);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sk-fix:hover {
+  border-color: var(--fg-lo);
+}
+.sk-fatal {
+  margin: 40px auto;
+  max-width: 48ch;
+  color: var(--fg);
+  font-size: var(--t-body);
+  text-align: center;
+}
+/* A phone: a 16 px gutter, the header's actions keep their icons. */
+@media (max-width: 600px) {
+  .sk-page > :first-child,
+  .sk-page [role='group'],
+  .sk-page [role='alert'],
+  .sk-page > :last-child {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-fix {
+    transition: none;
+  }
+}
