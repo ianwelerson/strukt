@@ -1,5 +1,5 @@
 /**
- * One Today scheduler per host (ADR 0076). It holds at most one timer, sleeping until the next
+ * One Today scheduler per host (ADR 0078). It holds at most one timer, sleeping until the next
  * thing due: a meeting alert, a scheduled start, the brief, End the day or a calendar sync. It
  * re-arms after every run and every change. Off, it holds none.
  */

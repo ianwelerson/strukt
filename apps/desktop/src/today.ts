@@ -1,5 +1,5 @@
 /**
- * Today in the app's main process (ADR 0076):
+ * Today in the app's main process (ADR 0078):
  *
  * - **The calendars on this Mac.** The main process holds the Calendar permission (it has
  *   Strukt's bundle identity, so the prompt names Strukt). It reads a week of events with

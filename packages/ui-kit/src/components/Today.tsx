@@ -1,5 +1,5 @@
 /**
- * The standup draft (ADR 0076), as it will be copied. The day page's parts are in TodayDay.
+ * The standup draft (ADR 0078), as it will be copied. The day page's parts are in TodayDay.
  */
 import { Button } from './Button';
 import styles from './Today.module.css';

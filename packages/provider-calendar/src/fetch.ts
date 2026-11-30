@@ -1,5 +1,5 @@
 /**
- * Fetching a calendar address with limits (ADR 0076): 5 MB, 15 s, at most two redirects and only
+ * Fetching a calendar address with limits (ADR 0078): 5 MB, 15 s, at most two redirects and only
  * to the same host, a calendar or text answer. The outbound guard checks the address and every
  * redirect, and the connection goes to the address it checked.
  */

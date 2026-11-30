@@ -1263,7 +1263,7 @@ const WRITE_SHAPES: Record<BridgeWrite, Shape> = {
     key: req(oneOf('travel.suggest', 'memory.keepAwake', 'memory.keepAwakeThroughLimit')),
     value: req(isBool),
   },
-  // Today (ADR 0076).
+  // Today (ADR 0078).
   'today.approve': { date: opt(isDay) },
   'today.change': {
     entryId: req(isRef(700)),

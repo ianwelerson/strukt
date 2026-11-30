@@ -81,7 +81,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
         today?.poke();
       }),
   );
-  /** Today (Strukt's ADR 0076), made once the engine is. Off: no timer, no reads. */
+  /** Today (Strukt's ADR 0078), made once the engine is. Off: no timer, no reads. */
   let today: OrcaToday | null = null;
   const num = (k: string, d: number) => (typeof cached[k] === 'number' ? (cached[k] as number) : d);
   const pct = (k: string, d: number) => num(k, d * 100) / 100;

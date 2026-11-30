@@ -259,7 +259,7 @@ export interface CoreOptions {
     info: () => { source: 'list' | 'bundled'; fetchedAt: number | null };
   };
   /**
-   * Today (ADR 0076): how a calendar source becomes a provider (the API wires provider-calendar
+   * Today (ADR 0078): how a calendar source becomes a provider (the API wires provider-calendar
    * in), the clock (STRUKT_FAKE_NOW by default), and where people's messages come from.
    */
   today?: {
@@ -995,7 +995,7 @@ export function createCore(database: Database, options: CoreOptions = {}) {
       const held = budgets.queueHold(item.projectId);
       return held ? { admit: false, reason: held } : admit(item);
     });
-  // Today (ADR 0076): calendars, the day model, focus and the people inbox.
+  // Today (ADR 0078): calendars, the day model, focus and the people inbox.
   const tickets = createTickets({
     database,
     providers,
@@ -1231,7 +1231,7 @@ export function createCore(database: Database, options: CoreOptions = {}) {
     work,
     /** Create ticket: one flow for filing a new item in a connected tracker. */
     tickets,
-    /** Today (ADR 0076): the day model, calendars, focus and the people inbox. */
+    /** Today (ADR 0078): the day model, calendars, focus and the people inbox. */
     today,
     calendar,
     focus,

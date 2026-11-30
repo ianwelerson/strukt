@@ -33,7 +33,7 @@ export const SettingsSchema = z.object({
   'features.skills': z.boolean().default(true),
   'features.time': z.boolean().default(false),
   'features.travel': z.boolean().default(false),
-  /** Today (ADR 0076): the brief, the plan, meetings and the standup. Off: no sync, no timers. */
+  /** Today (ADR 0078): the brief, the plan, meetings and the standup. Off: no sync, no timers. */
   'features.today': z.boolean().default(false),
   /** The people inbox (D36.18): mentions and messages, replies in the Outbox. */
   'features.people': z.boolean().default(false),

@@ -1,4 +1,4 @@
-/** Today's settings as the day model reads them (ADR 0076). The settings service gives the values. */
+/** Today's settings as the day model reads them (ADR 0078). The settings service gives the values. */
 export interface TodaySettings {
   /** "mon,tue,wed,thu,fri". */
   workDays: string;

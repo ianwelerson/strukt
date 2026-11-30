@@ -1,4 +1,4 @@
-/** Today (ADR 0076): the day model both products read. */
+/** Today (ADR 0078): the day model both products read. */
 export * from './time';
 export * from './config';
 export * from './blocks';

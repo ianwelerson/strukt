@@ -1,4 +1,4 @@
-// The calendars on this Mac, read with EventKit (Strukt's ADR 0076, D36.14). Read only: it never
+// The calendars on this Mac, read with EventKit (Strukt's ADR 0078, D36.14). Read only: it never
 // writes an event. Loaded by the app's main process, which holds Strukt's bundle identity, so the
 // Calendar permission prompt names Strukt. N-API keeps it loadable in Electron and Node alike.
 //

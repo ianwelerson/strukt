@@ -1,5 +1,5 @@
 /**
- * Today (ADR 0076, D36.7): the day, its plan, calendars, meetings, the standup, focus, the
+ * Today (ADR 0078, D36.7): the day, its plan, calendars, meetings, the standup, focus, the
  * people inbox and End the day, as one surface for the app, the CLI, the TUI and Home.
  *
  * Tiers: Home reads freely, asks before it approves a plan, moves an entry, links a meeting,

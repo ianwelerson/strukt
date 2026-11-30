@@ -1,5 +1,5 @@
 /**
- * Home's Overview with Today (ADR 0076): a welcome at the top, then now and next (the meeting
+ * Home's Overview with Today (ADR 0078): a welcome at the top, then now and next (the meeting
  * and First up), today's calendar with the agent starts Strukt suggests, and setup cards for
  * what Today still needs. Everything else on the Overview follows below it. The parts are the
  * UI kit's, shared with the plugin's Today tab; this file reads the engine and passes the actions.

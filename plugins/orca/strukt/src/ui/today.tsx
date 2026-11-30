@@ -1,4 +1,4 @@
-// The Today tab (Strukt's ADR 0076): your day in one place, laid out like Home's Today on the
+// The Today tab (Strukt's ADR 0078): your day in one place, laid out like Home's Today on the
 // Mac with the UI kit's day parts. A welcome, setup cards with Hide, the next meeting, today's
 // calendar with the agent starts to approve, First up, review requests and failing checks, and
 // the Meeting and Standup views. Every answer comes from the worker; nothing here reaches the

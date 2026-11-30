@@ -1,4 +1,4 @@
-/* Today (ADR 0076), shared by the Mac app and the plugins: the welcome, now and next, today's calendar, then
+/* Today (ADR 0078), shared by the Mac app and the plugins: the welcome, now and next, today's calendar, then
    everything else. One column below 1100 px of content width. */
 .page {
   container: today / inline-size;

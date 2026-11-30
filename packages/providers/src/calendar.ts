@@ -1,5 +1,5 @@
 /**
- * Calendars (ADR 0076): a calendar address (ICS) everywhere, the Mac's own calendars in the app.
+ * Calendars (ADR 0078): a calendar address (ICS) everywhere, the Mac's own calendars in the app.
  * Events carry what Today needs and nothing more: never attendee addresses, only how many.
  */
 export type CalendarResponse = 'accepted' | 'tentative' | 'declined' | 'needs_action' | 'organizer';

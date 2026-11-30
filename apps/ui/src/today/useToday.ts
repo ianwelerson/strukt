@@ -1,5 +1,5 @@
 /**
- * Today in the app (ADR 0076): the day as the engine reads it, re-read when the plan, the
+ * Today in the app (ADR 0078): the day as the engine reads it, re-read when the plan, the
  * calendars or focus change. Nothing here acts by itself: Approve, Create, Reply and End the day
  * each follow their own confirm on screen.
  */

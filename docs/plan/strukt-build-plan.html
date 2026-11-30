@@ -852,7 +852,7 @@ export const struktMcp = createSdkMcpServer({ name: 'strukt', version: '1', tool
   <li>CLI link to <code>~/.local/bin/strukt</code> (the launcher in <code>Contents/Resources/runtime/bin</code>, made after a confirm in setup or Settings › Advanced); <code>strukt doctor</code> checks requirements (<code>strukt setup check</code> stays an alias).</li>
 </ul>
 
-<h3 id="s-today">Today (ADR 0076)</h3>
+<h3 id="s-today">Today (ADR 0078)</h3>
 <ul>
   <li><b>One day model:</b> <code>packages/core/src/today/</code> joins calendar events, tracker items, pull requests and checks, Inbox cards, the queue and the event log into one day: the items that need you (one per ticket, pull request or space), the brief, free blocks, a plan, meeting links and notes, and a standup. Written from data, no model. Both Home and the Orca worker read it.</li>
   <li><b>Calendars:</b> <code>CalendarProvider</code> in <code>packages/providers</code>. <code>packages/provider-calendar</code> reads a calendar address (ICS) with its own bounded parser (5 MB, 15 s, two same-host redirects, 1,000 occurrences in range) and, on the Mac, the calendars in the Calendar app (EventKit). The address is a secret. Sync every 10 min, 30 in low bandwidth, none offline. Events kept from yesterday to 7 days ahead.</li>
@@ -1736,9 +1736,9 @@ flowchart LR
 <div class="ask"><button class="copy" data-copy="Build D35.7 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D35.7 from docs/plan/strukt-build-plan.html.</code></div>
 <div class="ask"><button class="copy" data-copy="Build D35.8 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D35.8 from docs/plan/strukt-build-plan.html.</code></div></div>
 <div class="delivery" id="d36"><div class="dh"><span class="id">D36</span><h3>Today</h3><span class="dep">Depends on: D7 Inbox, D9 queue, D12 Home, D16 Outbox, D35 Strukt for Orca</span></div>
-<p>Your day as a plan (ADR 0076, <a href="#s-today">Today</a>). Core first, then the Orca plugin (strukt 0.2.0), then the Mac app.</p>
+<p>Your day as a plan (ADR 0078, <a href="#s-today">Today</a>). Core first, then the Orca plugin (strukt 0.2.0), then the Mac app.</p>
 <ol class="steps">
-<li><span class="sid">D36.0</span><div><b>Decision, plan and spikes:</b> ADR 0076, this delivery, the roadmap lines and the spikes (macOS calendar permission, the ICS parser, Orca notifications and clipboard, Slack MCP tools).</div></li>
+<li><span class="sid">D36.0</span><div><b>Decision, plan and spikes:</b> ADR 0078, this delivery, the roadmap lines and the spikes (macOS calendar permission, the ICS parser, Orca notifications and clipboard, Slack MCP tools).</div></li>
 <li><span class="sid">D36.1</span><div><b>Calendar provider and sync:</b> <code>CalendarProvider</code>, a fake one, <code>packages/provider-calendar</code> (ICS fetch, parse, recurrence inside the range, join links), <code>calendar_sources</code> and <code>calendar_events</code>, sync in <code>core/today/calendar.ts</code>, the address in the Keychain and its host in the outbound guard.</div></li>
 <li><span class="sid">D36.2</span><div><b>Inbox model:</b> <code>core/today/items.ts</code>: one item per ticket, pull request or space, merged by tracker key, then PR URL, then space id. Blocking first. Only snooze and dismiss are stored (<code>today_item_state</code>).</div></li>
 <li><span class="sid">D36.3</span><div><b>Brief builder:</b> <code>core/today/brief.ts</code>: a headline, meetings with linked items, free focus time, the top 7 items, overnight and yesterday&#39;s seed. Home&#39;s morning brief reads it.</div></li>

@@ -666,7 +666,7 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
       ...(demo ? {} : { acp: acpHooks({ secrets, struktHome: paths.home, clientVersion: DAEMON_VERSION }) }),
       // Prices for models other than Claude (D24.4), estimates from a public price list.
       priceTable: { lookup: (model) => priceTable.lookup(model), info: () => priceTable.info() },
-      // Today (ADR 0076): calendars through provider-calendar, Shortcuts through execFile.
+      // Today (ADR 0078): calendars through provider-calendar, Shortcuts through execFile.
       today: {
         // The soak's calendar on the fake agent (STRUKT_FAKE_CALENDAR=1), the demo's in demo mode, else the real reader.
         calendarProvider:
@@ -1270,7 +1270,7 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
       ...(options.editorDefaultLook === false ? { defaultLook: false } : {}),
     });
 
-    // Today (ADR 0076): one scheduler, holding no timer while Today is off.
+    // Today (ADR 0078): one scheduler, holding no timer while Today is off.
     todayEngine = startToday(core, log.child({ part: 'today' }));
 
     // An archived space's folder goes away: its run command and terminals stop with it (R3-4).

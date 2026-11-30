@@ -284,6 +284,9 @@ importers:
       '@strukt/provider-acp':
         specifier: workspace:*
         version: link:../../packages/provider-acp
+      '@strukt/provider-calendar':
+        specifier: workspace:*
+        version: link:../../packages/provider-calendar
       '@strukt/provider-claude':
         specifier: workspace:*
         version: link:../../packages/provider-claude
@@ -333,6 +336,12 @@ importers:
       '@strukt/editor':
         specifier: workspace:*
         version: link:../../packages/editor
+      '@strukt/native-darwin':
+        specifier: workspace:*
+        version: link:../../packages/native-darwin
+      '@strukt/provider-calendar':
+        specifier: workspace:*
+        version: link:../../packages/provider-calendar
       '@strukt/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -760,6 +769,9 @@ importers:
       '@strukt/home':
         specifier: workspace:*
         version: link:../home
+      '@strukt/provider-calendar':
+        specifier: workspace:*
+        version: link:../provider-calendar
       '@strukt/provider-mcp':
         specifier: workspace:*
         version: link:../provider-mcp
@@ -1368,6 +1380,9 @@ importers:
       '@strukt/orca-shared':
         specifier: workspace:*
         version: link:../shared
+      '@strukt/provider-calendar':
+        specifier: workspace:*
+        version: link:../../../packages/provider-calendar
       '@strukt/provider-linear':
         specifier: workspace:*
         version: link:../../../packages/provider-linear

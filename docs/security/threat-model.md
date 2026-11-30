@@ -101,7 +101,7 @@ Strukt runs entirely on one Mac, as the logged-in user. There are no accounts, n
 
 **Residual risk (accepted):** Keychain items written by `security` trust that tool, so any process of your user can read Strukt's items with `security find-generic-password`. Same-user processes are outside this model. Agents and checks can't reach the Keychain service. A stdio MCP server's environment holds its secrets while it runs, and the agent's own tools run as the same user. A session's MCP servers start in the space's folder with the session's environment, so the space's `.npmrc` and `node_modules` can steer an `npx` server: that stays inside the same sandbox. A space's own Claude folder is the agent's to write: a server or trust it plants there reaches only that space's later sessions, which run in the same sandbox. Before this fix, MCP secrets were in the agent's argv: a token used then may have been seen, so the user guide asks you to sign in again.
 
-### Today: calendar sources, messages and meeting notes (ADR 0076)
+### Today: calendar sources, messages and meeting notes (ADR 0078)
 
 Today reads more personal data than anything else in Strukt, and brings outside text (event descriptions, notes, messages, ticket text, check logs) to places an agent can act.
 

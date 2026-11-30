@@ -297,7 +297,7 @@ export function Overview({ chat }: { chat?: ReactNode } = {}) {
   ) : null;
   const people = isFeatureOn(features, 'people') && source === 'engine';
 
-  // Today on: the welcome and the day first, then everything else (ADR 0076).
+  // Today on: the welcome and the day first, then everything else (ADR 0078).
   if (todayOn)
     return (
       <div className={styles.overview}>

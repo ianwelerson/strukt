@@ -157,7 +157,7 @@ export function startTestEngine(
     ) => NonNullable<CoreOptions['experimental']>;
     /** The price table for models other than Claude. */
     priceTable?: CoreOptions['priceTable'];
-    /** Today (ADR 0076): calendars and the clock, fakes in tests. */
+    /** Today (ADR 0078): calendars and the clock, fakes in tests. */
     today?: CoreOptions['today'];
   } = {},
 ): TestEngine {

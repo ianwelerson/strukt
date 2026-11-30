@@ -1,5 +1,5 @@
 /**
- * Today's day page (ADR 0076), shared by the Mac app's Home and the plugin's Today tab: the welcome,
+ * Today's day page (ADR 0078), shared by the Mac app's Home and the plugin's Today tab: the welcome,
  * setup cards, the meeting, today's calendar and First up. These parts only draw: each product
  * reads its own data and passes the actions.
  */

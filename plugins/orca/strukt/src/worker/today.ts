@@ -1,4 +1,4 @@
-// Today in Orca (Strukt's ADR 0076): the core's day model over Orca's sources. Linear through
+// Today in Orca (Strukt's ADR 0078): the core's day model over Orca's sources. Linear through
 // Strukt's provider, GitHub through the gh CLI you are signed in to, a calendar address kept in
 // Orca's encrypted plugin secrets, and this plugin's own queue and workspaces. One scheduler,
 // one timer, nothing at all while Today is off. Nothing sends by itself: a plan starts work

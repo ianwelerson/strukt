@@ -1,5 +1,5 @@
 /**
- * Today (ADR 0076): one service over the day model. It reads what Strukt already holds (cards,
+ * Today (ADR 0078): one service over the day model. It reads what Strukt already holds (cards,
  * spaces, tracker items, the queue, pull requests, review requests, the event log, cached
  * calendar events) and keeps only what can't be computed: snoozes, the day's plan, meeting
  * links and notes, and standups.

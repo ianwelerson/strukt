@@ -1,5 +1,5 @@
 /**
- * A bounded ICS reader (ADR 0076). It reads VEVENTs and nothing else, scans every line by hand
+ * A bounded ICS reader (ADR 0078). It reads VEVENTs and nothing else, scans every line by hand
  * (no regular expression that can backtrack on input), and keeps only what Today needs.
  */
 import { resolveZone, type Wall } from './zone';

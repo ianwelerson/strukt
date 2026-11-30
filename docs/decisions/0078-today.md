@@ -1,4 +1,4 @@
-# 0076: Today, your day as a plan
+# 0078: Today, your day as a plan
 
 Status: proposed on 29 November 2026.
 

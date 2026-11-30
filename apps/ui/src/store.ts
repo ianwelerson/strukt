@@ -80,7 +80,7 @@ export type OpenDialog =
   | { kind: 'uploadEvidence'; spaceId: string }
   /** Create ticket in a connected tracker, prefilled from where you are. */
   | { kind: 'createTicket'; spaceId?: string; projectId?: string; title?: string; description?: string }
-  /** Today (ADR 0076): a meeting's prep and notes, the standup, End the day. */
+  /** Today (ADR 0078): a meeting's prep and notes, the standup, End the day. */
   | { kind: 'meeting'; uid: string }
   | { kind: 'standup' }
   | { kind: 'endDay' };

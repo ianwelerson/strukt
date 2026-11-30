@@ -1613,7 +1613,7 @@ export const homeDashboardChanges = sqliteTable('home_dashboard_changes', {
   updatedAt: integer('updated_at').notNull(),
 });
 
-// Today (ADR 0076) ------------------------------------------------------------------------------
+// Today (ADR 0078) ------------------------------------------------------------------------------
 
 export const CALENDAR_SOURCE_KINDS = ['ics', 'eventkit', 'mcp'] as const;
 

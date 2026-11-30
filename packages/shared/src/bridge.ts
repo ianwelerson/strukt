@@ -176,7 +176,7 @@ export const BRIDGE_QUERIES = [
   'dashboards.repo.status',
   // Strukt as an MCP server (D34.4): who called it lately, for its card in Connections.
   'outside.callers',
-  // Today (ADR 0076): the day, its plan, calendars, meetings, the standup, focus, people, End the day.
+  // Today (ADR 0078): the day, its plan, calendars, meetings, the standup, focus, people, End the day.
   'today.view',
   'today.brief',
   'today.items',
@@ -472,7 +472,7 @@ export const BRIDGE_WRITES = [
   // A source's exact call of a tool not marked read-only, after the card that says so.
   'dashboards.allowUnmarked',
   'dashboards.test',
-  // Today (ADR 0076). Approve, Create, Reply and End the day follow their own confirm in the window.
+  // Today (ADR 0078). Approve, Create, Reply and End the day follow their own confirm in the window.
   'today.approve',
   'today.change',
   'today.snooze',
@@ -542,7 +542,7 @@ export const BRIDGE_EVENTS = [
   'config_space.started',
   'config_space.added',
   'config_space.recognized',
-  // Today (ADR 0076): the window re-reads the day when these happen.
+  // Today (ADR 0078): the window re-reads the day when these happen.
   'today.brief_ready',
   'today.plan_approved',
   'today.plan_stale',

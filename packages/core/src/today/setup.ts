@@ -1,5 +1,5 @@
 /**
- * Setup cards on Today (ADR 0076): what Today needs that isn't set up yet, or stopped working,
+ * Setup cards on Today (ADR 0078): what Today needs that isn't set up yet, or stopped working,
  * each with one step to fix it and a way to hide it. Hidden cards are kept in the settings
  * (`today.hiddenCards`) and come back from Settings › Today. Products add the button: each host
  * has its own way to connect.
