@@ -3,11 +3,19 @@ import { CLAUDE_AGENT_STATE, initBash, sandboxAvailable } from '@strukt/policy';
 import { SAMPLE_AGENT_STATE } from '@strukt/providers/testing';
 import { execFileSync } from 'node:child_process';
 import { createLocalCi } from '@strukt/verify';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { agentSessionSetup, checksSandbox, spaceGuard } from './sandbox';
+import { agentSessionSetup, checksSandbox, prepareSpaceClaudeFolder, spaceGuard } from './sandbox';
 
 const space = { id: 'spc_1', worktreePath: '/w/spaces/feat-x', branch: 'feat-x' } as Space;
 
@@ -171,6 +179,65 @@ describe('agent sandbox setup', () => {
     expect(work).toContain('(deny mach-lookup');
     const main = setup!(space, 'work', { id: 'claude' }).sandbox!.profile;
     expect(main).not.toContain('/h/strukt/agents/claude');
+  });
+
+  it('gives a main-account session a folder of its own per space, never your ~/.claude.json (ADR 0075)', () => {
+    const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'strukt-claude-space-')));
+    try {
+      const home = path.join(root, 'home');
+      const own = path.join(home, '.claude');
+      const worktree = path.join(root, 'w', 'feat-x');
+      const sessions = path.join('projects', worktree.replace(/[^a-zA-Z0-9]/g, '-'));
+      mkdirSync(path.join(own, 'skills', 'tidy'), { recursive: true });
+      mkdirSync(path.join(own, sessions), { recursive: true });
+      writeFileSync(path.join(own, 'CLAUDE.md'), 'Be brief.');
+      writeFileSync(path.join(own, 'skills', 'tidy', 'SKILL.md'), 'tidy');
+      writeFileSync(path.join(own, 'settings.json'), '{"hooks":{}}');
+      writeFileSync(path.join(own, sessions, 's1.jsonl'), '{}');
+      writeFileSync(path.join(home, '.claude.json'), '{"mcpServers":{}}');
+      const spaces = path.join(root, 'strukt', 'agents', 'claude-spaces');
+      const setup = agentSessionSetup({
+        struktHome: path.join(root, 'strukt'),
+        home,
+        enabled: true,
+        env: {},
+        claudeMode: () => 'claude_cli',
+        claudeSpacesDir: spaces,
+      });
+      const s = { ...space, worktreePath: worktree } as Space;
+      const sandbox = setup!(s, 'work', { id: 'claude' }).sandbox!;
+      const folder = path.join(spaces, s.id);
+      expect(sandbox.env?.CLAUDE_CONFIG_DIR).toBe(folder);
+      expect(sandbox.profile).toContain(`(allow file-read* file-write* (subpath "${folder}"))`);
+      expect(sandbox.profile).toMatch(
+        new RegExp(`deny file-read\\* file-write\\*.*${own.replace(/[.]/g, '\\.')}"`),
+      );
+      // Instructions, skills and this worktree's sessions come along. Settings and ~/.claude.json don't.
+      expect(readFileSync(path.join(folder, 'CLAUDE.md'), 'utf8')).toBe('Be brief.');
+      expect(existsSync(path.join(folder, 'skills', 'tidy', 'SKILL.md'))).toBe(true);
+      expect(existsSync(path.join(folder, sessions, 's1.jsonl'))).toBe(true);
+      expect(existsSync(path.join(folder, 'settings.json'))).toBe(false);
+      expect(existsSync(path.join(folder, '.claude.json'))).toBe(false);
+      // A skill you removed is gone at the next start, and nothing goes back to your folder.
+      rmSync(path.join(own, 'skills', 'tidy'), { recursive: true });
+      writeFileSync(path.join(folder, 'CLAUDE.md'), 'changed by an agent');
+      prepareSpaceClaudeFolder(home, folder, worktree);
+      expect(existsSync(path.join(folder, 'skills', 'tidy'))).toBe(false);
+      expect(readFileSync(path.join(own, 'CLAUDE.md'), 'utf8')).toBe('Be brief.');
+      expect(readFileSync(path.join(folder, 'CLAUDE.md'), 'utf8')).toBe('Be brief.');
+      // Another account keeps its own folder.
+      const other = agentSessionSetup({
+        struktHome: '/h/strukt',
+        home,
+        enabled: true,
+        env: {},
+        claudeAccountsDir: '/h/a',
+        claudeSpacesDir: spaces,
+      });
+      expect(other!(s, 'work', { id: 'claude:work' }).sandbox!.env?.CLAUDE_CONFIG_DIR).toBeUndefined();
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('keeps the Keychain service shut in every session, and gives reviews no SSH agent', () => {

@@ -20,6 +20,7 @@ import {
 import type { LocalCiRequest } from '@strukt/verify';
 import type { PermitVerdict, ToolCall } from '@strukt/providers';
 import { claudeAccountOf, type AutonomyLevel, type RequestRule } from '@strukt/shared';
+import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { claudeAuthNow } from './providers';
@@ -48,6 +49,13 @@ export interface AgentSandboxSetup {
    * own folder back from the data folder, never another's, and no Keychain.
    */
   claudeAccountsDir?: string;
+  /**
+   * Where a space's sessions on the main Claude account keep their own Claude Code folder, one per
+   * space (`CLAUDE_CONFIG_DIR`, ADR 0075). Your ~/.claude and ~/.claude.json stay out of a session's
+   * reach, so an agent can't change what your own `claude` runs or trusts. Unset keeps the old
+   * shared folder, with the risky keys of ~/.claude.json put back after each turn.
+   */
+  claudeSpacesDir?: string;
   /**
    * Strukt's folder for package-manager and build caches (docs/security/tool-caches.md). With
    * it, sessions get the caches' variables and may write there. Default: none.
@@ -177,10 +185,20 @@ export function agentSessionSetup(setup: AgentSandboxSetup): AgentRuntimeOptions
     // Your terminal's variables and SSH agent, then Strukt's own on top (ADR 0056).
     // A review is someone else's code: it gets no SSH agent to sign in with as you.
     const terminal = terminalVars(setup.shellEnv, env, !review);
+    // The main account's sessions get a folder of their own for this space (ADR 0075).
+    const spaceFolder =
+      !account && !agent?.agentState && setup.claudeSpacesDir
+        ? prepareSpaceClaudeFolder(home, path.join(setup.claudeSpacesDir, space.id), worktreePath)
+        : null;
     return {
       ...guarded,
       sandbox: {
-        env: { ...terminal, ...caches?.env, ...turboCacheEnv(worktreePath) },
+        env: {
+          ...terminal,
+          ...caches?.env,
+          ...turboCacheEnv(worktreePath),
+          ...(spaceFolder ? { CLAUDE_CONFIG_DIR: spaceFolder } : {}),
+        },
         profile: sandboxProfile({
           spaceRoot: space.worktreePath,
           struktHome: setup.struktHome,
@@ -194,9 +212,11 @@ export function agentSessionSetup(setup: AgentSandboxSetup): AgentRuntimeOptions
           agentState:
             account && setup.claudeAccountsDir
               ? claudeAccountState(home, path.join(setup.claudeAccountsDir, account))
-              : agent?.agentState
-                ? agentStateFor(agent.agentState, home, env)
-                : claudeAgentState(home),
+              : spaceFolder
+                ? claudeAccountState(home, spaceFolder)
+                : agent?.agentState
+                  ? agentStateFor(agent.agentState, home, env)
+                  : claudeAgentState(home),
           ...(setup.referenceCopies && !review
             ? { allowedWrites: [...setup.referenceCopies(space.id)] }
             : {}),
@@ -269,4 +289,39 @@ export function checksSandbox(
       ...(Object.keys(env).length ? { env } : {}),
     };
   };
+}
+
+/** What a space's Claude folder gets from your ~/.claude at each start: instructions and tools, never settings. */
+const COPIED_FROM_HOME = ['CLAUDE.md', 'agents', 'commands', 'skills'] as const;
+
+/**
+ * A space's own Claude Code folder for the main account (ADR 0075). At each session start it gets a
+ * fresh copy of your CLAUDE.md, agents, commands and skills (one way: nothing goes back), and, the
+ * first time, this worktree's earlier sessions, so a space started before keeps resuming. Your
+ * settings, hooks, MCP servers and folder trust aren't copied: Strukt's pinned settings apply.
+ */
+export function prepareSpaceClaudeFolder(home: string, folder: string, worktreePath: string): string {
+  const own = path.join(home, '.claude');
+  mkdirSync(folder, { recursive: true, mode: 0o700 });
+  for (const name of COPIED_FROM_HOME) {
+    const from = path.join(own, name);
+    const to = path.join(folder, name);
+    try {
+      rmSync(to, { recursive: true, force: true });
+      if (existsSync(from)) cpSync(from, to, { recursive: true, dereference: true });
+    } catch {
+      // A file that can't be copied leaves the session without it, never without its folder.
+    }
+  }
+  // Claude Code keeps a folder's sessions under projects/, named after the path with every
+  // character but letters and digits as "-".
+  const sessions = path.join('projects', worktreePath.replace(/[^a-zA-Z0-9]/g, '-'));
+  const earlier = path.join(own, sessions);
+  const here = path.join(folder, sessions);
+  try {
+    if (!existsSync(here) && existsSync(earlier)) cpSync(earlier, here, { recursive: true });
+  } catch {
+    // Earlier sessions are a convenience: a new one starts without them.
+  }
+  return folder;
 }

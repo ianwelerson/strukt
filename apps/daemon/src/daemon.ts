@@ -571,6 +571,7 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
             shellEnv: loginShellVars,
             claudeMode: () => claudeMode(),
             claudeAccountsDir: paths.claudeAccounts,
+            claudeSpacesDir: join(paths.home, 'agents', 'claude-spaces'),
             referenceCopies: (spaceId) => core.referenceSync.copiesFor(core.spaces.get(spaceId)),
             // Read at each call, so Always allow counts from the next command.
             alwaysAllow: (spaceId) =>
