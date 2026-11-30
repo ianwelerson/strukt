@@ -30,3 +30,7 @@ If Orca's directory only reads tags on the default branch, the plugins move thei
 - **The Mac app's first release is `mac-v0.1.0-alpha`.** `v0.1.0-alpha` and the first plugin tags (`v0.1.0` to `v0.1.2`) were renamed on the same commits.
 - **Every release gets a GitHub release** with its changelog section, a pre-release while its version is below 1.0.0 or has a suffix. Plugin releases are never marked Latest, so Latest stays the Mac app's. Nothing on GitHub builds or uploads from them.
 - **`release/orca` is also the Strukt catalog.** Orca installs a plugin from a folder of a repo only through a catalog entry, so `orca-catalog.json` on `release/orca` lists every release, and `pnpm release:orca` adds each new one. Until Orca's own directory lists the plugins, they install with `orca plugin catalog add <owner>/<repo> --ref release/orca` and `orca plugin install <publisher>.<id>`. The plugins publish as `ianwelerson` (`ianwelerson.strukt`, `ianwelerson.strukt-dashboards`, `ianwelerson.strukt-editor`).
+
+## Amended 29 November 2026: skills
+
+- **Each skill tags its own version** `skills-<skill>-v<version>` on `release/skills`, made by `pnpm release:skills <skill> <version>` from `main` (ADR 0077). Its version is in `skills/<skill>/package.json` and its SKILL.md, its changelog in `skills/<skill>/CHANGELOG.md`.

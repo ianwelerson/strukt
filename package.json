@@ -44,6 +44,8 @@
     "orca:test": "node tooling/scripts/orca-test.mjs",
     "orca:types": "node tooling/scripts/orca-types.mjs",
     "release:orca": "node tooling/scripts/release-orca.mjs",
+    "release:skills": "node tooling/scripts/release-skills.mjs",
+    "skills:build": "pnpm --filter \"./skills/*\" --if-present build",
     "repo:rulesets": "node tooling/scripts/rulesets.mjs"
   },
   "devDependencies": {
