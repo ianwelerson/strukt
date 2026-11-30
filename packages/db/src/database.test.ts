@@ -53,7 +53,7 @@ describe('openDatabase', () => {
     const tables = (Object.values(schema) as unknown[]).filter(
       (v): v is SQLiteTable => typeof v === 'object' && v !== null && is(v, SQLiteTable),
     );
-    expect(tables.length).toBe(51);
+    expect(tables.length).toBe(60);
     for (const table of tables) {
       const config = getTableConfig(table);
       const columns = (

@@ -120,6 +120,10 @@ export const OUTBOX_KINDS = [
   'wrap_up_note',
   'status_move',
   'post_review',
+  /** A ticket from a meeting's notes (D36.5). */
+  'create_ticket',
+  /** A reply to a message in the people inbox (D36.18). */
+  'send_message',
 ] as const;
 /**
  * `waiting` for your Send; `sending` right now; `sent`; `failed` (the host refused: send again or
@@ -607,6 +611,8 @@ export const queueItems = sqliteTable(
     spaceId: text('space_id').references(() => spaces.id, { onDelete: 'set null' }),
     /** The scheduled or triggered brief that added it (D34.3), if any. */
     triggerId: text('trigger_id'),
+    /** Starts no sooner than this (epoch ms), set by an approved day plan (D36.4). */
+    notBefore: integer('not_before'),
     ...timestamps,
   },
   (t) => [index('queue_status_position').on(t.status, t.position)],
@@ -1607,6 +1613,130 @@ export const homeDashboardChanges = sqliteTable('home_dashboard_changes', {
   updatedAt: integer('updated_at').notNull(),
 });
 
+// Today (ADR 0076) ------------------------------------------------------------------------------
+
+export const CALENDAR_SOURCE_KINDS = ['ics', 'eventkit', 'mcp'] as const;
+
+/** A calendar Today reads. A calendar address lives in the Keychain under `secretRef`. */
+export const calendarSources = sqliteTable('calendar_sources', {
+  id: text('id').primaryKey(),
+  kind: text('kind', { enum: CALENDAR_SOURCE_KINDS }).notNull(),
+  name: text('name').notNull(),
+  enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+  /** The Keychain entry holding the address. Never the address itself. */
+  secretRef: text('secret_ref'),
+  /** The address's host, for Settings and the outbound guard. */
+  host: text('host'),
+  /** macOS calendars picked (eventkit), as their ids. Empty means all. */
+  calendars: text('calendars', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  lastSyncAt: integer('last_sync_at'),
+  lastError: text('last_error'),
+  /** What the last sync left out, in plain words. */
+  notes: text('notes', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  ...timestamps,
+});
+
+/** One occurrence per row, from yesterday to 7 days ahead. */
+export const calendarEvents = sqliteTable(
+  'calendar_events',
+  {
+    sourceId: text('source_id')
+      .notNull()
+      .references(() => calendarSources.id, { onDelete: 'cascade' }),
+    uid: text('uid').notNull(),
+    seriesUid: text('series_uid'),
+    start: integer('start').notNull(),
+    end: integer('end').notNull(),
+    allDay: integer('all_day', { mode: 'boolean' }).notNull().default(false),
+    title: text('title').notNull(),
+    location: text('location'),
+    description: text('description'),
+    joinUrl: text('join_url'),
+    myResponse: text('my_response').notNull().default('accepted'),
+    busy: integer('busy', { mode: 'boolean' }).notNull().default(true),
+    cancelled: integer('cancelled', { mode: 'boolean' }).notNull().default(false),
+    attendeeCount: integer('attendee_count').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.sourceId, t.uid] }), index('calendar_events_start').on(t.start)],
+);
+
+/** Snoozed or dismissed Today items. Everything else about an item is computed on read. */
+export const todayItemState = sqliteTable('today_item_state', {
+  key: text('key').primaryKey(),
+  snoozedUntil: integer('snoozed_until'),
+  dismissedAt: integer('dismissed_at'),
+  updatedAt: integer('updated_at').notNull().default(now),
+});
+
+/** One plan per local date. */
+export const dayPlans = sqliteTable('day_plans', {
+  date: text('date').primaryKey(),
+  status: text('status', { enum: ['proposed', 'approved', 'stale', 'expired'] }).notNull(),
+  entries: text('entries', { mode: 'json' }).$type<Json[]>().notNull().default([]),
+  basedOn: text('based_on').notNull(),
+  approvedAt: integer('approved_at'),
+  ...timestamps,
+});
+
+/** Links you added to a meeting, kept per series so a weekly meeting remembers them. */
+export const meetingLinks = sqliteTable(
+  'meeting_links',
+  {
+    /** The series uid, or the event uid for a one-off. */
+    meetingKey: text('meeting_key').notNull(),
+    ref: text('ref').notNull(),
+    addedBy: text('added_by', { enum: ['auto', 'you'] })
+      .notNull()
+      .default('you'),
+    createdAt: integer('created_at').notNull().default(now),
+  },
+  (t) => [primaryKey({ columns: [t.meetingKey, t.ref] })],
+);
+
+/** Notes you pasted after a meeting, and the ticket drafts found in them. */
+export const meetingNotes = sqliteTable('meeting_notes', {
+  eventUid: text('event_uid').primaryKey(),
+  text: text('text').notNull().default(''),
+  drafts: text('drafts', { mode: 'json' }).$type<Json[]>().notNull().default([]),
+  ...timestamps,
+});
+
+/** One standup draft per local date, and the item picked for tomorrow. */
+export const standups = sqliteTable('standups', {
+  date: text('date').primaryKey(),
+  text: text('text').notNull(),
+  nextRef: text('next_ref'),
+  ...timestamps,
+});
+
+/** Focus blocks (D36.17): one row each, ended or running. */
+export const focusSessions = sqliteTable('focus_sessions', {
+  id: text('id').primaryKey(),
+  startedAt: integer('started_at').notNull(),
+  endsAt: integer('ends_at').notNull(),
+  endedAt: integer('ended_at'),
+  /** Notifications held while it ran. */
+  held: text('held', { mode: 'json' }).$type<Json[]>().notNull().default([]),
+});
+
+/** Mentions and direct messages in the people inbox (D36.18), kept 7 days on this Mac. */
+export const peopleMessages = sqliteTable(
+  'people_messages',
+  {
+    id: text('id').primaryKey(),
+    provider: text('provider').notNull(),
+    kind: text('kind', { enum: ['mention', 'direct', 'thread'] }).notNull(),
+    author: text('author').notNull(),
+    text: text('text').notNull(),
+    url: text('url'),
+    threadRef: text('thread_ref'),
+    at: integer('at').notNull(),
+    readAt: integer('read_at'),
+    ...timestamps,
+  },
+  (t) => [index('people_messages_at').on(t.at)],
+);
+
 export type Repo = typeof repos.$inferSelect;
 export type Project = typeof projects.$inferSelect;
 export type Environment = typeof environments.$inferSelect;
@@ -1647,6 +1777,13 @@ export type SpaceKind = (typeof SPACE_KINDS)[number];
 export type QueueStatus = (typeof QUEUE_STATUSES)[number];
 export type HeldMessageRow = typeof heldMessages.$inferSelect;
 export type OutboxRow = typeof outbox.$inferSelect;
+export type CalendarSourceRow = typeof calendarSources.$inferSelect;
+export type CalendarEventRow = typeof calendarEvents.$inferSelect;
+export type DayPlanRow = typeof dayPlans.$inferSelect;
+export type MeetingNotesRow = typeof meetingNotes.$inferSelect;
+export type StandupRow = typeof standups.$inferSelect;
+export type FocusSessionRow = typeof focusSessions.$inferSelect;
+export type PeopleMessageRow = typeof peopleMessages.$inferSelect;
 export type OutboxKind = (typeof OUTBOX_KINDS)[number];
 export type OutboxState = (typeof OUTBOX_STATES)[number];
 export type UsageLimitRow = typeof usageLimits.$inferSelect;
