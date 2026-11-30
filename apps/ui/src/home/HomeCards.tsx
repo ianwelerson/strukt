@@ -105,11 +105,13 @@ export function LiveTile({ id, fallback }: { id: string; fallback?: HomeSpaceRef
   const now =
     space.status === 'setup'
       ? `Setting up: ${space.engine?.setupStep ?? 'worktree, dependencies, ports'}…`
-      : space.status === 'blocked'
-        ? `Setup failed${space.engine?.setupError ? `: ${space.engine.setupError}` : ''}`
-        : space.status === 'working'
-          ? `Working${space.engine?.phase ? ` (${space.engine.phase})` : ''}, reading the brief`
-          : stateWordOf(space);
+      : space.status === 'blocked' && space.engine?.sealedReview
+        ? 'Check the branch: it changes sealed files'
+        : space.status === 'blocked'
+          ? `Setup failed${space.engine?.setupError ? `: ${space.engine.setupError}` : ''}`
+          : space.status === 'working'
+            ? `Working${space.engine?.phase ? ` (${space.engine.phase})` : ''}, reading the brief`
+            : stateWordOf(space);
   return (
     <div className={styles.livetile}>
       {project ? <ProjectAvatar project={project} size={24} /> : null}

@@ -69,6 +69,8 @@ From a source checkout, run these as `pnpm strukt …`.
 
 **A space says Setup failed.** Only that space is blocked. Its header shows the error. Fix the cause (often the project's setup command) and click **Retry setup**.
 
+**A space says Check the branch.** Its branch changes files only you may change (editor settings, agent settings or rules). Its Overview lists them. Click **Show changes**, read them, then **Open anyway**, or remove the space. Strukt opens that commit only and asks again if the branch moves.
+
 **A space says Check before opening.** Its branch has commits that change files only you may change: editor tasks and settings, agent settings and hooks, MCP servers or Strukt's rules. Those act outside the agent's sandbox once the space opens. Click **Show changes**, read them, then **Open anyway**. That opens the commit you checked. If the branch moves, Strukt asks again.
 
 **The editor says it couldn't download the editor server.** Release builds ship it, so this happens only in a build without it. The message names the file to download and the folder to put it in (`editor/archives` in Strukt's data folder). Download it on any connection, put it there and open the editor again. Strukt checks the file's checksum before it installs it.

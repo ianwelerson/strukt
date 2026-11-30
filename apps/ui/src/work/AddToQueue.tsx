@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { STATUS_LABEL } from '../data/sample';
+import { statusWordOf } from '../data/sample';
 import { useWorkspace, type Environment } from '../data/workspace';
 import { ProjectAvatar } from '../shell/Avatar';
 import { useUi, type OpenDialog } from '../store';
@@ -219,7 +219,7 @@ function AddToQueueDialog({ dialog }: { dialog: QueueDialog }) {
         title: s.title,
         provider: null,
         projectId: s.projectId,
-        state: STATUS_LABEL[s.status],
+        state: statusWordOf(s),
       }));
     return [...fromBoard, ...fromSpaces];
   }, [board, spaces, item, dialog.itemId]);

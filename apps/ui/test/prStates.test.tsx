@@ -47,6 +47,17 @@ const inReview = (prStatus: PrSummary | null): Pick<Space, 'status' | 'engine'> 
   engine: engine(prStatus),
 });
 
+describe('a blocked space', () => {
+  it('waits for your check when its branch changes sealed files, else its setup failed', () => {
+    const review = { sha: 'abc', base: 'main', files: ['.vscode/settings.json'] };
+    const blocked = { status: 'blocked' as const };
+    expect(spaceState({ ...blocked, engine: { sealedReview: review } as Space['engine'] })).toBe('check');
+    expect(spaceState({ ...blocked, engine: { sealedReview: null } as Space['engine'] })).toBe('failed');
+    expect(STATE_WORD.check).toBe('Check the branch');
+    expect(groupOfState('check')).toBe('needs');
+  });
+});
+
 describe('the PR states', () => {
   it('read the PR: closed or merged, changes requested, a draft, approved, or open', () => {
     expect(prStateOf({ ...PR, draft: true })).toBe('draft');
@@ -157,6 +168,24 @@ describe('a space in review, on screen', () => {
     expect(row().textContent).toContain(line);
     const bar = screen.getByRole('banner');
     expect(bar.textContent).toContain(line);
+    expect(document.body.textContent).not.toContain('undefined');
+  });
+
+  it('says Check the branch for a space waiting on your check of sealed files', () => {
+    const review = { sha: 'abc1234def', base: 'main', files: ['.vscode/settings.json'] };
+    useWorkspace.setState({
+      spaces: spaces.map((s) =>
+        s.id === 'touch'
+          ? { ...s, status: 'blocked', engine: { ...engine(null), status: 'blocked', sealedReview: review } }
+          : s,
+      ),
+    });
+    useUi.setState({ route: { space: 'touch' }, spaceOverview: { touch: true } });
+    render(<App />);
+    expect(mark(row())).toBe('Check the branch');
+    expect(row().textContent).not.toContain('Setup failed');
+    expect(screen.getByRole('banner').textContent).toContain('Check the branch');
+    expect(document.body.textContent).toContain('Check before opening');
     expect(document.body.textContent).not.toContain('undefined');
   });
 

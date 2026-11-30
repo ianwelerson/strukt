@@ -16,6 +16,7 @@ export type SpaceState =
   | 'offline'
   | 'setup'
   | 'failed'
+  | 'check'
   | 'draft'
   | 'pr'
   | 'approved'
@@ -35,6 +36,7 @@ export const STATE_WORD: Record<SpaceState, string> = {
   offline: 'Offline',
   setup: 'Setting up',
   failed: 'Setup failed',
+  check: 'Check the branch',
   draft: 'Draft PR',
   pr: 'PR open',
   approved: 'PR approved',
@@ -61,6 +63,7 @@ export const STATE_TONE_OF: Record<
   offline: 'muted',
   setup: 'cyan',
   failed: 'red',
+  check: 'yellow',
   draft: 'blue',
   pr: 'blue',
   approved: 'green',
@@ -134,7 +137,8 @@ export function spaceState(
   if (engine === 'archived') return 'archived';
   const s: SpaceStatus = space.status;
   if (s === 'setup') return 'setup';
-  if (s === 'blocked') return 'failed';
+  // Blocked on your check of the sealed files the branch changes, not on a failed setup.
+  if (s === 'blocked') return space.engine?.sealedReview ? 'check' : 'failed';
   // A finished space: its PR merged (Strukt never merges, you do on the code host).
   if (s === 'done') return 'merged';
   if (facts.signInFailed) return 'signin';

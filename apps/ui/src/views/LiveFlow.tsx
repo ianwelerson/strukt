@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { duration, every, modelLabel, tokens, type Flow, type ServiceFlow } from '../data/activity';
 import { bytes, percent, pressureWord, type GovernorStatus, type Usage } from '../data/governor';
 import { usePrefs } from '../data/prefs';
-import { STATUS_LABEL, STATUS_ORDER, type Project, type Space } from '../data/sample';
+import { statusWordOf, STATUS_ORDER, type Project, type Space } from '../data/sample';
 import { ProjectAvatar } from '../shell/Avatar';
 import { useUi } from '../store';
 import a from './Activity.module.css';
@@ -250,7 +250,7 @@ export function LiveFlow({
                     [
                       s.priority ? 'priority' : null,
                       projectOf(s.projectId)?.name ?? '',
-                      now ? now.name : waitingSlot.has(s.id) ? 'waiting for a slot' : STATUS_LABEL[s.status],
+                      now ? now.name : waitingSlot.has(s.id) ? 'waiting for a slot' : statusWordOf(s),
                     ]
                       .filter((x) => x !== null)
                       .join(', '),
@@ -428,7 +428,7 @@ function HoverBody({
               <Meta>
                 {project?.name ?? ''}
                 {s.ticket ?? 'no ticket'}
-                {STATUS_LABEL[s.status]}
+                {statusWordOf(s)}
                 {s.priority ? 'priority' : null}
               </Meta>
             </small>
@@ -437,7 +437,7 @@ function HoverBody({
         <Rows
           rows={[
             ['AI', today?.models.length ? today.models.map(modelLabel).join(', ') : 'no calls today'],
-            ['Now', doing?.length ? doing.join(', ') : turn ? 'Thinking' : STATUS_LABEL[s.status]],
+            ['Now', doing?.length ? doing.join(', ') : turn ? 'Thinking' : statusWordOf(s)],
             ['Turns, last 15 min', String(f?.turns ?? 0), true],
             ['Tokens today', tokens(today?.tokens ?? 0), true],
             ...(showCost ? [['Est. cost today', usd(today?.costUsd ?? 0), true] as Row] : []),

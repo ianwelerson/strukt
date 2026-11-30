@@ -17,7 +17,8 @@ function since(space: Space, archived: boolean): string | null {
 
 /** Where the space is on its five steps, in words: the step's name, then "Step 4 of 5". */
 export function stepWords(space: Pick<Space, 'status' | 'engine'>): { now: string; of: string | null } {
-  if (space.status === 'blocked') return { now: 'Setup failed', of: null };
+  if (space.status === 'blocked')
+    return { now: space.engine?.sealedReview ? 'Check the branch' : 'Setup failed', of: null };
   if (space.status === 'setup') return { now: 'Setting up', of: null };
   if (space.status === 'done') return { now: `All ${TRACK_STEPS.length} steps done`, of: null };
   const at = Math.min(trackStep(space), TRACK_STEPS.length - 1);
@@ -52,7 +53,10 @@ export function SpaceRow({
   return (
     <div className={v.srow2} data-area="row" data-testid="space-row">
       <PhaseTicks steps={trackOf(shown)} label={trackLabel(shown)} />
-      <span className={space.status === 'blocked' ? v.srowBad : v.srowNow}>{now}</span>
+      {/* Red for a failed setup only: a branch waiting for your check is not a failure. */}
+      <span className={space.status === 'blocked' && !space.engine?.sealedReview ? v.srowBad : v.srowNow}>
+        {now}
+      </span>
       {of ? <span>{of}</span> : null}
       {space.ticket ? (
         <span className={v.ticketKey}>{space.ticket}</span>

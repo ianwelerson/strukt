@@ -125,6 +125,7 @@ export function WorkflowRequirements({ workflow }: { workflow: WorkflowState }) 
 const HELD_ON: Partial<Record<SpaceState, string>> = {
   setup: 'Its setup',
   failed: 'You',
+  check: 'Your check of the branch',
   memory: 'Free memory',
   paused: 'Free memory',
   usage: 'Your usage limit',

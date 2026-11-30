@@ -16,6 +16,7 @@ import {
   TriangleAlert,
   WifiOff,
   type LucideIcon,
+  ShieldAlert,
 } from 'lucide-react';
 import { STATE_WORD, type SpaceState } from '../data/spaceState';
 import styles from './Shell.module.css';
@@ -35,6 +36,7 @@ export const STATE_ICON: Record<SpaceState, LucideIcon> = {
   signin: KeyRound,
   offline: WifiOff,
   failed: TriangleAlert,
+  check: ShieldAlert,
   draft: GitPullRequestDraft,
   pr: GitPullRequest,
   approved: BadgeCheck,

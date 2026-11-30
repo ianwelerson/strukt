@@ -59,7 +59,10 @@ const CHECKS_STEP = 2;
 /** The track in words, for screen readers: "Step 2 of 5, Build, waits on you". */
 export function trackLabel(space: Pick<Space, 'status' | 'engine'>): string {
   if (space.status === 'done') return 'All 5 steps done';
-  if (space.status === 'blocked') return 'Setup failed before Plan';
+  if (space.status === 'blocked')
+    return space.engine?.sealedReview
+      ? 'Waits for your check of the branch, before Plan'
+      : 'Setup failed before Plan';
   const at = Math.min(trackStep(space), TRACK_STEPS.length - 1);
   const ci =
     space.engine?.ci === 'failing'

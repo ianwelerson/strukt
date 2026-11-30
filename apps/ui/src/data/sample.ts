@@ -224,6 +224,16 @@ export const STATUS_LABEL: Record<SpaceStatus, string> = {
   done: 'Done',
 };
 
+/**
+ * A space's status in a word, where the whole space is at hand: a blocked space that only waits
+ * for your check of the sealed files its branch changes says so, not Setup failed.
+ */
+export function statusWordOf(space: Pick<Space, 'status' | 'engine'>): string {
+  return space.status === 'blocked' && space.engine?.sealedReview
+    ? 'Check the branch'
+    : STATUS_LABEL[space.status];
+}
+
 export const STATUS_TONE: Record<SpaceStatus, 'green' | 'yellow' | 'blue' | 'muted' | 'cyan' | 'red'> = {
   working: 'green',
   needs: 'yellow',

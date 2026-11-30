@@ -8,7 +8,7 @@ import { Button, PanelRow, PhaseTicks, RowText } from '@strukt/ui-kit';
 import { GitPullRequest } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useCodeReview } from '../codereview/useCodeReview';
-import { STATUS_LABEL, type Project, type Space } from '../data/sample';
+import { statusWordOf, type Project, type Space } from '../data/sample';
 import { trackLabel, trackOf } from '../data/track';
 import { needsYouOf } from '../data/workspace';
 import { openProjectSettings } from '../project/useProject';
@@ -148,7 +148,7 @@ export function NeedsYouList({
           meta={
             <>
               <PhaseTicks steps={trackOf(s)} label={trackLabel(s)} />
-              <span>{[p?.name, STATUS_LABEL[s.status]].filter(Boolean).join(', ')}</span>
+              <span>{[p?.name, statusWordOf(s)].filter(Boolean).join(', ')}</span>
             </>
           }
         />
