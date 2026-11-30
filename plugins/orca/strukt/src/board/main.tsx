@@ -35,9 +35,10 @@ import {
 } from '../ui/parts';
 import { Workflows } from './Workflows';
 import { HomeSetup } from '../ui/home';
+import { TodayTab } from '../ui/today';
 import '../ui/frame.css';
 
-const TABS: BoardTab[] = ['now', 'spaces', 'queue', 'workflows', 'memory'];
+const TABS: BoardTab[] = ['today', 'now', 'spaces', 'queue', 'workflows', 'memory'];
 
 function Board() {
   const [view, setView] = useState<BoardView | null>(null);
@@ -164,6 +165,7 @@ function Board() {
             value={tab}
             onChange={setTab}
             options={[
+              ...(view.features.today ? [{ value: 'today' as const, label: 'Today' }] : []),
               {
                 value: 'now',
                 label: (
@@ -206,6 +208,14 @@ function Board() {
       </header>
 
       {note ? <p className="sk-note">{note}</p> : null}
+
+      {tab === 'today' ? (
+        view.features.today ? (
+          <TodayTab />
+        ) : (
+          <p className="sk-note">Today is off. Turn it on in Settings, Plugins, Strukt.</p>
+        )
+      ) : null}
 
       {tab === 'now' ? (
         <div className="sk-stack" id="now-panel">

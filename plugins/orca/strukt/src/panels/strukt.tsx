@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Maximize2 } from 'lucide-react';
 import {
+  Button,
   Count,
   IconButton,
   Panel,
@@ -22,7 +23,7 @@ import {
 import '@strukt/ui-kit/tokens.css';
 import { Head } from '@strukt/orca-shared/Head';
 import '@strukt/orca-shared/frame.css';
-import type { BoardTab, BoardView, SpaceAction } from '../protocol';
+import type { BoardTab, BoardView, SpaceAction, TodayTabView } from '../protocol';
 import { LEVEL, MemoryDetail, Spark, orca, pct, syncTheme } from '../ui/kit';
 import {
   PhasesSource,
@@ -40,6 +41,41 @@ type Tab = 'now' | 'spaces' | 'queue' | 'memory';
 const BOARD: Record<Tab, BoardTab> = { now: 'now', spaces: 'spaces', queue: 'queue', memory: 'memory' };
 
 // ---------------------------------------------------------------------------------- the panel
+
+/** Today in the sidebar: the headline and the next meeting, with the full tab one click away. */
+function TodaySection({ open }: { open: () => void }) {
+  const [v, setV] = useState<TodayTabView | null>(null);
+  useEffect(() => {
+    const read = () =>
+      void orca.plugin
+        .request('today.view')
+        .then(setV)
+        .catch(() => setV(null));
+    read();
+    const sub = orca.plugin.on('engine.changed', read);
+    return () => sub.dispose();
+  }, []);
+  if (!v) return null;
+  const next = v.meetings.find((m) => !m.declined && !m.allDay && m.end > Date.now());
+  return (
+    <Panel
+      title="Today"
+      rows
+      right={
+        <Button size="sm" variant="ghost" onClick={open}>
+          Open Today
+        </Button>
+      }
+    >
+      <PanelRow>
+        <RowText
+          title={v.headline}
+          meta={next ? `Next: ${next.title} at ${next.time}` : 'No more meetings today'}
+        />
+      </PanelRow>
+    </Panel>
+  );
+}
 
 function StruktPanel() {
   const [view, setView] = useState<BoardView | null>(null);
@@ -229,6 +265,8 @@ function StruktPanel() {
               />
             ) : null}
           </Vitals>
+
+          {view.features.today ? <TodaySection open={() => board('today')} /> : null}
 
           <Panel
             title="Needs you"

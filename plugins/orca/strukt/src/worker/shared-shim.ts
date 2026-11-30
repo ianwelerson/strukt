@@ -6,3 +6,10 @@ export { isCallStopped, isInterrupted } from '@strukt/shared/interrupt';
 export { isPlainObject } from '@strukt/shared/plain';
 export { DEFAULT_REVIEW_PROMPT, promptOrDefault } from '@strukt/shared/prompts';
 export * from '@strukt/shared/verify';
+export {
+  guardUrl,
+  systemResolver,
+  NetGuardError,
+  type NetResolver,
+  type PinnedAddress,
+} from '@strukt/shared/netGuard';

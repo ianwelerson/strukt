@@ -13,6 +13,7 @@
       "@strukt/provider-mcp/*": ["../../packages/provider-mcp/src/*"],
       "@strukt/provider-claude/*": ["../../packages/provider-claude/src/*"],
       "@strukt/provider-linear/*": ["../../packages/provider-linear/src/*"],
+      "@strukt/provider-calendar/*": ["../../packages/provider-calendar/src/*"],
       "@strukt/native-darwin/*": ["../../packages/native-darwin/src/*"],
       "@strukt/shared/*": ["../../packages/shared/src/*"]
     }

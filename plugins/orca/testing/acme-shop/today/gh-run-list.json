@@ -1,0 +1,11 @@
+[
+  {
+    "databaseId": 901,
+    "conclusion": "failure",
+    "status": "completed",
+    "name": "CI",
+    "url": "https://github.com/acme/shop/actions/runs/901",
+    "headBranch": "main",
+    "event": "push"
+  }
+]

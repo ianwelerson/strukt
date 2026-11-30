@@ -2,8 +2,17 @@
 
 What changed in each version of the Strukt plugin for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
-## Unreleased
+## 0.2.0
 
+- **Today.** A new first tab on the board, off until you turn it on in Settings, Plugins, Strukt: the day's headline, your meetings with what each is about, what needs you, review requests and failing checks. A short Today section in the sidebar panel shows what's next.
+- **The Today tab, laid out like Home's Today on the Mac.** A welcome, setup cards with Hide, the next meeting, today's calendar and First up.
+- **Your name.** An optional setting. With it, Today greets you by name.
+- **A plan you approve.** Strukt fits what needs you into your free time and offers to start Queued items before meetings of 30 minutes or more. Nothing starts until you press **Approve**, and then each one starts at its time only when memory and a work slot allow. A start that waits says why.
+- **Meetings.** **Prep** shows the tickets, pull requests and workspaces a meeting links to. **Join** opens its link. Paste your notes after it, and action items become ticket drafts that **Create** files in Linear or as a GitHub issue after you confirm.
+- **Meeting alerts.** One plain notification a few minutes before each meeting you accepted.
+- **Reviews and checks.** Review requests and failing checks on your pull requests and default branches, each one click from a Queued brief or, after you confirm, a workspace started now. A failing check's brief quotes the end of its log.
+- **Standup.** Done, In progress, Blocked and Next since your last work day, as plain text, Markdown or chat bullets, to copy. Nothing posts.
+- **Your calendar address** stays in Orca's encrypted plugin secrets.
 - **Every requirement runs.** The code review and the preview check run as check agents: a second agent in the workspace that only reads, in a terminal you can see. What they find goes to the workspace's agent, and they run again on its fix. The preview check opens the preview in Orca's browser at each screen size and compares it with your design reference. The PR's description, its screenshots and the wrap-up note on the ticket are checked too. Set the preview with `verify.previewUrl` in `.strukt/project.json` (ADR 0076).
 - **Open PR moves on once the draft PR is open,** and **Have the agent open it** asks the agent to open it.
 - **Only the workspace's own agent moves its workflow.** A dashboard's Change with AI in a followed workspace no longer asks you to approve a plan.

@@ -201,6 +201,8 @@ export interface EngineDeps {
   settings: () => { checksCommand: string; defaultAgent: string };
   /** Each part can be off (Strukt ADR 0002): off means hidden and idle. */
   features: () => { queue: boolean; phases: boolean; memory: boolean };
+  /** The clock scheduled starts are read against (a fake one in tests). */
+  now?: () => number;
   hooksDir: string;
   /** Where check agents keep their screenshots (the PR's evidence). */
   evidenceDir?: string;
@@ -427,6 +429,7 @@ export function createEngine(deps: EngineDeps) {
     ...(r.estimate !== null ? { estimate: r.estimate } : {}),
     dependsOn: JSON.parse(r.depends_on),
     startOption: r.start_option,
+    ...(r.not_before !== null && r.not_before !== undefined ? { notBefore: r.not_before } : {}),
   });
 
   /** Where each queue item and space stands, as far as dependencies care. */
@@ -603,14 +606,19 @@ export function createEngine(deps: EngineDeps) {
     );
     const open = rows.filter((r) => !full.has(r.project_id));
     const r = await refs();
-    const pick = pickNext(open.map(toLogic), r, (item) => {
-      const a = governor.admit(
-        work,
-        { projectId: item.projectId, ...(item.estimate ? { estimate: item.estimate } : {}) },
-        false, // nothing is mid-setup: Orca sets workspaces up itself
-      );
-      return a.admit ? { admit: true } : { admit: false, reason: a.reason };
-    });
+    const pick = pickNext(
+      open.map(toLogic),
+      r,
+      (item) => {
+        const a = governor.admit(
+          work,
+          { projectId: item.projectId, ...(item.estimate ? { estimate: item.estimate } : {}) },
+          false, // nothing is mid-setup: Orca sets workspaces up itself
+        );
+        return a.admit ? { admit: true } : { admit: false, reason: a.reason };
+      },
+      (deps.now ?? Date.now)(),
+    );
     const readyButFull = rows.find((row) => full.has(row.project_id) && readiness(toLogic(row), r).ready);
     heldBy =
       pick.heldBy ??
@@ -687,7 +695,9 @@ export function createEngine(deps: EngineDeps) {
         }),
         Date.now(),
       );
-      db.prepare("UPDATE queue_items SET status = 'started', workspace_id = ? WHERE id = ?").run(id, row.id);
+      db.prepare(
+        "UPDATE queue_items SET status = 'started', workspace_id = ?, not_before = NULL WHERE id = ?",
+      ).run(id, row.id);
       if (!manual) governor.lastStartAt = Date.now();
       event(db, 'queue.item_started', row.id, { workspaceId: id, manual, stackOn: stackOn ?? null });
       if (ws?.path && deps.features().phases)
@@ -2098,6 +2108,12 @@ fi
       deps.changed();
     },
     /** A size you pick (1, 3 or 5), or null to go back to the guess from the brief. */
+    /** Today: when a queued item may start, set only by an approved plan. Null clears it. */
+    setNotBefore(id: string, at: number | null) {
+      db.prepare("UPDATE queue_items SET not_before = ? WHERE id = ? AND status = 'queued'").run(at, id);
+      deps.changed();
+    },
+    queueRows,
     setEstimate(id: string, estimate: number | null) {
       const row = queueRows(['queued', 'todo']).find((r) => r.id === id);
       if (!row) throw new Error('That item has already started or is gone.');

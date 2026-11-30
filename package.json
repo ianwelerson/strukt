@@ -42,6 +42,7 @@
     "secrets:check": "node tooling/scripts/secrets.mjs",
     "orca:build": "pnpm --filter \"./plugins/orca/*\" --if-present build",
     "orca:test": "node tooling/scripts/orca-test.mjs",
+    "orca:soak": "node tooling/scripts/orca-soak.mjs",
     "orca:types": "node tooling/scripts/orca-types.mjs",
     "release:orca": "node tooling/scripts/release-orca.mjs",
     "release:skills": "node tooling/scripts/release-skills.mjs",

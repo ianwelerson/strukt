@@ -1,0 +1,10 @@
+[
+  {
+    "url": "https://github.com/acme/shop/pull/44",
+    "number": 44,
+    "title": "SHOP-7 Checkout button",
+    "headRefName": "checkout-button",
+    "updatedAt": "2026-12-01T11:00:00Z",
+    "statusCheckRollup": [{ "conclusion": "FAILURE" }, { "conclusion": "SUCCESS" }]
+  }
+]

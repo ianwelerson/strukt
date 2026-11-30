@@ -218,7 +218,133 @@ export interface Features {
   queue: boolean;
   phases: boolean;
   memory: boolean;
+  /** Today: the brief, the plan, meetings and the standup. Off by default. */
+  today: boolean;
 }
+
+// ---------------------------------------------------------------- Today
+
+export type TodayNeed = 'answer' | 'review' | 'fix' | 'start' | 'read';
+
+export interface TodayItemView {
+  key: string;
+  title: string;
+  needs: TodayNeed;
+  blocking: boolean;
+  since: number;
+  /** A review request on someone else's PR. */
+  reviewRequest?: boolean;
+  url?: string;
+  workspaceId?: string;
+  /** Where it came from, in words ("Linear", "GitHub", "Checks failing"). */
+  sources: string[];
+}
+
+export interface TodayLink {
+  ref: string;
+  kind: 'ticket' | 'pr' | 'issue' | 'space';
+  label: string;
+  url?: string;
+  addedBy: 'auto' | 'you';
+}
+
+export interface TodayMeeting {
+  uid: string;
+  title: string;
+  start: number;
+  end: number;
+  time: string;
+  allDay: boolean;
+  declined: boolean;
+  joinUrl?: string;
+  links: TodayLink[];
+  people?: number;
+  place?: string;
+  block?: boolean;
+}
+
+export interface TodayPlanEntry {
+  id: string;
+  kind: 'attend' | 'start';
+  ref: string;
+  title: string;
+  at: number;
+  minutes: number;
+  reason: 'free_block' | 'before_meeting' | 'after_meeting';
+  /** For an approved start that came due and waits: why. */
+  held?: string;
+}
+
+export interface TodayCheck {
+  /** `pr:<url>` or `branch:<repo>:<branch>`. */
+  key: string;
+  title: string;
+  repo: string;
+  url: string;
+  /** On your PR, or the project's default branch. */
+  where: 'pr' | 'default_branch';
+  projectId?: string;
+  runId?: number;
+}
+
+export type TodaySetupId = 'calendar' | 'calendar_error' | 'mentions' | 'github';
+
+export interface TodayTabView {
+  date: string;
+  /** "Good morning, Ian." or "Good morning." */
+  greeting: string;
+  headline: string;
+  dayOff: boolean;
+  focusMinutes: number;
+  meetings: TodayMeeting[];
+  items: TodayItemView[];
+  itemCount: number;
+  plan: {
+    status: 'proposed' | 'approved' | 'stale' | 'expired';
+    entries: TodayPlanEntry[];
+    difference?: string[];
+  } | null;
+  reviews: TodayItemView[];
+  checks: TodayCheck[];
+  /** A short line about GitHub when gh can't be used ("Sign in with gh auth login"). */
+  github?: string;
+  calendar: {
+    connected: boolean;
+    host?: string;
+    name?: string;
+    syncedAt?: number;
+    error?: string;
+    notes: string[];
+  };
+  /** Free time today, for the calendar list. */
+  blocks: { start: number; end: number; minutes: number }[];
+  /** The worker's clock when the view was read. */
+  now: number;
+  /** What Today needs that isn't set up, minus the cards you hid. */
+  setup: { id: TodaySetupId; title: string; body: string }[];
+  seed?: { ref: string; title: string };
+  /** Alerts Orca said it couldn't show. */
+  undelivered: number;
+  ai: boolean;
+}
+
+export interface TodayMeetingView {
+  meeting: TodayMeeting;
+  links: (TodayLink & { title?: string; needs?: TodayNeed })[];
+  notes: string;
+  drafts: {
+    id: string;
+    title: string;
+    body: string;
+    owner?: string;
+    state: 'draft' | 'created' | 'waiting' | 'dropped';
+    created?: { key: string; url?: string };
+  }[];
+  /** Where a ticket can be created. */
+  targets: { id: string; label: string }[];
+}
+
+export type StandupFormatName = 'plain' | 'markdown' | 'chat';
 
 export interface SpaceView {
   workspaceId: string;
@@ -266,7 +392,7 @@ export interface MemorySample {
   level: Level;
 }
 
-export type BoardTab = 'now' | 'spaces' | 'queue' | 'workflows' | 'memory';
+export type BoardTab = 'today' | 'now' | 'spaces' | 'queue' | 'workflows' | 'memory';
 
 /** A workflow whole, as Strukt's workflow screens take it, with the spaces that follow it. */
 export interface WorkflowDetail {
@@ -400,6 +526,33 @@ declare module 'orca' {
       input: { projectId: string; workflowId: string | null };
       output: { ok: true };
     };
+    'today.view': { output: TodayTabView };
+    'today.approve': { output: { ok: true; starts: number } };
+    'today.change': {
+      input: { entryId: string; minutes?: number; at?: number; remove?: boolean };
+      output: { ok: true };
+    };
+    'today.snooze': { input: { key: string; minutes: number }; output: { ok: true } };
+    'today.dismiss': { input: { key: string }; output: { ok: true } };
+    'today.setCalendar': { input: { address: string | null }; output: { ok: true; host?: string } };
+    'today.sync': { output: { ok: true; error?: string } };
+    'today.hide': { input: { id: TodaySetupId; hidden: boolean }; output: { ok: true } };
+    'today.meeting': { input: { uid: string }; output: TodayMeetingView };
+    'today.link': { input: { uid: string; ref: string; remove?: boolean }; output: { ok: true } };
+    'today.saveNotes': {
+      input: { uid: string; text: string };
+      output: { drafts: TodayMeetingView['drafts'] };
+    };
+    'today.createTicket': {
+      input: { uid: string; draftId: string; target: string; title?: string };
+      output: { key: string; url?: string };
+    };
+    'today.openAsWorkspace': {
+      input: { key: string; start: boolean };
+      output: { id: string; workspaceId?: string };
+    };
+    'standup.draft': { input: { format: StandupFormatName }; output: { text: string; date: string } };
+    'standup.pick': { input: { ref: string | null }; output: { ok: true } };
   }
   interface PluginPanelEvents {
     'engine.changed': { at: number };

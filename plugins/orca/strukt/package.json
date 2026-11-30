@@ -1,7 +1,7 @@
 {
   "name": "@strukt/orca-strukt",
   "private": true,
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "The Strukt plugin for Orca: a memory-aware queue, work slots, the memory governor and workflows with phases and requirements.",
   "type": "module",
   "license": "MIT",
@@ -19,6 +19,7 @@
     "@strukt/host": "workspace:*",
     "@strukt/native-darwin": "workspace:*",
     "@strukt/orca-shared": "workspace:*",
+    "@strukt/provider-calendar": "workspace:*",
     "@strukt/provider-linear": "workspace:*",
     "@strukt/providers": "workspace:*",
     "@strukt/shared": "workspace:*",

@@ -26,6 +26,8 @@ export interface QueueItemRow {
   source?: 'github' | 'linear' | null;
   source_key?: string | null;
   source_url?: string | null;
+  /** Starts no sooner than this (epoch ms): an approved day plan set it (Today). */
+  not_before?: number | null;
 }
 
 export interface SpaceRow {
@@ -85,6 +87,12 @@ export function openDb(path: string): DatabaseSync {
     db.exec('ALTER TABLE queue_items ADD COLUMN source TEXT');
     db.exec('ALTER TABLE queue_items ADD COLUMN source_key TEXT');
     db.exec('ALTER TABLE queue_items ADD COLUMN source_url TEXT');
+  } catch {
+    // Already there.
+  }
+  try {
+    // Today: an approved plan's start time for a queued item.
+    db.exec('ALTER TABLE queue_items ADD COLUMN not_before INTEGER');
   } catch {
     // Already there.
   }
