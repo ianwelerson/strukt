@@ -101,6 +101,21 @@ Strukt runs entirely on one Mac, as the logged-in user. There are no accounts, n
 
 **Residual risk (accepted):** Keychain items written by `security` trust that tool, so any process of your user can read Strukt's items with `security find-generic-password`. Same-user processes are outside this model. Agents and checks can't reach the Keychain service. A stdio MCP server's environment holds its secrets while it runs, and the agent's own tools run as the same user. A session's MCP servers start in the space's folder with the session's environment, so the space's `.npmrc` and `node_modules` can steer an `npx` server: that stays inside the same sandbox. A space's own Claude folder is the agent's to write: a server or trust it plants there reaches only that space's later sessions, which run in the same sandbox. Before this fix, MCP secrets were in the agent's argv: a token used then may have been seen, so the user guide asks you to sign in again.
 
+### Today: calendar sources, messages and meeting notes (ADR 0076)
+
+Today reads more personal data than anything else in Strukt, and brings outside text (event descriptions, notes, messages, ticket text, check logs) to places an agent can act.
+
+- **Calendar addresses** hold a private token. They live in the Keychain (for the plugins, their host's encrypted secrets), are read only when a sync needs them, and never appear in the database, events, logs, diagnostics, settings or `.strukt/`. The command line asks for one without echo. Errors name the host only.
+- **A hostile calendar server** gets 5 MB, 15 s and two redirects to the same host. The outbound guard checks the address and every redirect and pins the connection to the address it checked. Recurrence expands only inside the asked range, at most 1,000 occurrences, and the parser scans lines by hand. A fuzz test runs it over 10,000 mutated files.
+- **Meeting links** open only as https to a known meeting host, or a meeting app's own scheme on a short list, and only from a click.
+- **Starts** happen only for entries of a plan you approved, through the queue's own `not_before`, with the governor still deciding. Approve is a `confirm` procedure.
+- **Nothing posts on your behalf.** Tickets from notes, replies and the standup go out only on your click. Offline they wait in the Outbox, where each item is claimed once.
+- **Outside text is data.** Notes, messages and logs reach drafts, briefs and prompts only quoted, with a line that says they are data. An AI polish of the standup is kept only when it adds no ticket or PR number.
+- **Shortcuts** run only when their name is in `shortcuts list`, with `execFile` arguments.
+- **Calendar permission** is read only, asked when you turn on the Mac's calendars and never at launch, from the app's main process. The engine has none.
+- **Messages** come from the services you connected and stay 7 days on this Mac. Sending needs the Outbox and your Send.
+- **Data in the event log** is ids and counts, never event titles, attendee addresses, notes or message text. A meeting alert's notification names no meeting.
+
 ### Packaging and updates
 
 - Fuses: cookie encryption on. `NODE_OPTIONS` and inspect arguments off (inspect only in the e2e build). Embedded ASAR integrity and load-from-ASAR only.

@@ -28,7 +28,7 @@ The first time Strukt opens, **Set up Strukt** walks through the steps below. Ea
 
 ### Welcome
 
-What Strukt is, in a sentence. Click **Get started**.
+What Strukt is, in a sentence, and what Strukt should call you. The name is optional: leave it empty and Strukt greets you without it. Change it later in **Settings › General › Your name**. Click **Get started**.
 
 ### How you build
 

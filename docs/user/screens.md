@@ -44,6 +44,22 @@ Home opens on its Overview. The switch at the header's right moves between **Ove
 
 **Overview**: all projects, spaces, inbox and queue. A row of vitals (what needs you, what is working and in review, free memory, how many of the run slots are running and, with **Show estimated cost** on, AI today), then **Needs you**, **Spaces today**, the **Morning brief** and **Queued**. Spaces today gives each open space a lane across the day, from 9:00 (or the last eight hours once it is late) to 17:00 or later: green while it worked, yellow while it needed you, blue in review and striped orange while paused for memory, with a line at now and its state at the end. A lane opens its space. The Morning brief shows the one Home wrote today, when it wrote it and what waits on you now, with **Ask Home about it**. The vital counts the spaces that need you, the same number as the sidebar and the status bar. Needs you groups its items under **From your spaces**, **Reviews**, **Work** and **Home and projects**, three each with **Show N more**, and each button goes straight to its item. When nothing waits in the queue, **Add to queue** writes a brief. **Create ticket** and **New space** in the header start one by hand. The chat button beside them puts Home's chat in the side column, in place of the brief and the queue, and its corner button opens the full Chat.
 
+### Today
+
+With **Today** on (Settings › Features), Home's Overview opens on your day, top to bottom:
+
+- **The welcome**: the date, a large greeting with your name when you set one, and one line on your day (meetings, time to focus, what needs you). Under it, the item you picked yesterday with **Start it**, what happened overnight, and notes when you're offline or in focus. **Focus for 50 min** and **End the day** sit at its right.
+- **Ready to end the day?**: after **End the day at**, a card with **End the day**.
+- **Setup cards**: what Today still needs, like **Connect your calendar**, **Your calendar isn't syncing** or **See who mentions you**. Each has the step to fix it and **Hide**. Hidden cards come back from Settings › Today.
+- **Next meeting**, or **In a meeting** while one is on: what it's about, **Join**, **Prep notes**, and for a standup **Write my update**, which drafts Yesterday, Today and Needs help to copy.
+- **Today's calendar**: your meetings, blocked time and the free time between them, plus the agent starts Strukt suggests before long meetings. **Approve…** asks before any start, and **Take out** drops one.
+- **First up**: the top five items that need you, with **Snooze** and **Open**.
+- **Queued** and **Mentions**, then **Everything else**: the vitals, Needs you and Spaces today.
+
+At 1,000 px it is one column: the meeting, First up, then the calendar.
+
+[Today](today.md) has the details.
+
 ## Work
 
 **Your queue: briefs you write and items assigned to you.**

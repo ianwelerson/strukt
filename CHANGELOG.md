@@ -4,10 +4,19 @@ What changed in each version of Strukt for Mac, newest first. Every other Strukt
 
 ## Unreleased
 
+- **Today.** Turn it on in Settings › Features. Home opens on your day: meetings with what each is about, free time to focus, what needs you first and what happened overnight. Strukt plans your free time and offers to start queued agents before long meetings, and nothing starts until you approve it. Each start still waits for memory and a work slot, and says why when it waits.
+- **Home's Overview with Today.** A large welcome at the top, then the next meeting, today's calendar with free time and the agent starts to approve, and First up. Everything else follows below. Setup cards say what Today still needs, each with Hide.
+- **Your name.** Setup asks what Strukt should call you, and you can skip it. With a name, Today opens with Good morning and your name, and Home asks what to work on by name. Change it in Settings › General.
+- **Calendars.** A calendar address in iCal format, kept in your Keychain, or the calendars on this Mac after macOS asks once. Events stay on this Mac.
+- **Meetings.** An alert a few minutes before each meeting, with **Join** and **Prep**. Prep shows the tickets, pull requests and spaces it links to. Paste your notes and action items become ticket drafts that **Create** files after you confirm. The menu bar shows what is next.
+- **Standup and End the day.** A standup to copy, written from what moved. End the day pauses or archives spaces, shows what waits in the Outbox and picks tomorrow's first item.
+- **Focus.** Holds notifications and delivers them as one at the end. Approvals an agent waits on still come through. It can run a Shortcut to turn a macOS Focus on and off.
+- **People.** Mentions and messages from GitHub and from messaging MCP servers you map, kept 7 days. A reply waits in the Outbox until you press Send.
 - **Settings.** Saving a project's settings keeps the keys in `.strukt/project.json` that this version doesn't know.
 - **Spaces.** A space whose branch waits for your check of sealed files says **Check the branch** everywhere, not Setup failed.
 - **Sandbox.** Sessions on your main Claude account get a Claude folder of their own per space, with your instructions and skills copied in, so `~/.claude` and `~/.claude.json` stay out of an agent's reach (ADR 0075).
 - **Engine.** Free memory is what macOS counts as available, including compressed memory and file cache it can reclaim (ADR 0074).
+
 - **Dashboards.** Charts space their dates so they don't overlap, and a timeline shows each date once. Build with AI names suggested charts in the tool's own words.
 
 ## 0.1.0-alpha

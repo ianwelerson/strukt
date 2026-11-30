@@ -76,6 +76,12 @@ Every sample (a minute by default) records:
 
 Results go to the output folder: `samples.json` and `samples.csv` (rewritten after every sample, so a run you stop early still has its data), `errors.log`, and at the end `summary.json` and `summary.md`. The summary fits a growth rate per hour to each series after the warm-up (memory that a garbage collector frees in bursts is fitted on the lowest value of each window: 5 samples, 15 for the engine's heap) and flags a leak when the rate and the growth over the run are both above the thresholds in `perf/leaks.ts`. Growth with a known cause is marked **known** instead, with the cause and how much per occurrence, and still counts as a leak when it grows faster than that cause explains. The window's elements and event listeners count only those outside the AI chats (the space, Home and review chats, each marked `data-conversation`): a chat grows with every turn by design and its chapter bounds it. The listeners inside them are counted on each chat's subtree through DevTools. At the end the soak closes the app, and kills it after 20 seconds: with work running the app asks before it quits and nobody answers. `pnpm soak` exits 1 when it flags a leak or the app stops answering (ten failed steps in a row). `pnpm soak --analyze <dir>` checks an earlier run's samples again with the current rules.
 
+### Today in the soak (D36.20)
+
+With `STRUKT_FAKE_CALENDAR=1` on the fake agent, the engine reads a calendar address on `calendar.soak.test` answered in memory, behind the real outbound guard and ICS reader: a meeting every 20 minutes lasting 15, with one moved, one cancelled and one added every 10 minutes. The soak turns Today on, approves the plan, reads Today every fifth minute, a meeting's prep every seventh and the standup every eleventh, starts a 25 min focus every 2 hours and ends the day at 90%. From 40% to 55% the calendar answers 503, then a broken file, then 6 MB. It fails when an approved start ran twice or there were more alerts than meetings.
+
+`pnpm orca:soak --repo <a test repo>` runs the Strukt plugin for 4 hours on a test repo with fixture gh answers and a fixture calendar (development builds only) and samples the worker's memory and the plugin's database every minute.
+
 ## The feature sweep
 
 ```bash

@@ -13,6 +13,7 @@ Strukt is a macOS app for daily coding work with AI agents. Each piece of work g
 - [The `.strukt/` folder](strukt-folder.md): project config in the repo, what stays local, Saved in the repo, the config space.
 - [Services Strukt works with](services.md): which AI agents, code hosts, trackers and MCP servers are tested.
 - [MCP servers](mcp.md): app-wide and project servers, confirming servers from the repo, OAuth and secrets.
+- [Today](today.md): the brief, the plan, calendars, meetings, the standup, focus and End the day.
 - [Dashboards](dashboards.md): the spec, widgets, refresh without AI tokens, confirming calls, links.
 - [Security and privacy](security-and-privacy.md): no telemetry, the Keychain, the sandbox and what always asks first.
 - [Troubleshooting](troubleshooting.md): logs, the daemon and dev preview mode.
