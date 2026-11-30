@@ -4,6 +4,10 @@ What changed in each version of Strukt for Mac, newest first. Every other Strukt
 
 ## Unreleased
 
+- **Settings.** Saving a project's settings keeps the keys in `.strukt/project.json` that this version doesn't know.
+- **Spaces.** A space whose branch waits for your check of sealed files says **Check the branch** everywhere, not Setup failed.
+- **Sandbox.** Sessions on your main Claude account get a Claude folder of their own per space, with your instructions and skills copied in, so `~/.claude` and `~/.claude.json` stay out of an agent's reach (ADR 0075).
+- **Engine.** Free memory is what macOS counts as available, including compressed memory and file cache it can reclaim (ADR 0074).
 - **Dashboards.** Charts space their dates so they don't overlap, and a timeline shows each date once. Build with AI names suggested charts in the tool's own words.
 
 ## 0.1.0-alpha
