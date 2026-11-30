@@ -8,9 +8,12 @@ The build plan (`docs/plan/strukt-build-plan.html`) keeps the detail of what eac
 
 The plugins' first release ships what the [Strukt for Orca guide](user/orca/README.md) describes. After that:
 
+- **Today.** Your day in one tab: the brief, what needs you, free time around meetings, a plan you approve, meeting prep and a standup to copy (build plan, D36).
 - **One host seam for every product.** The queue, workflows, governor and dashboards run in the core through one host interface, so the plugins stop carrying their own glue (build plan, Products and hosts).
 
 ## Strukt for Mac
+
+- **Today on the Mac.** Home opens on your day, with the calendars on your Mac, meeting alerts with Join, focus blocks, a people inbox with replies in the Outbox, and End the day (build plan, D36).
 
 ### Providers
 

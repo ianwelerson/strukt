@@ -852,6 +852,17 @@ export const struktMcp = createSdkMcpServer({ name: 'strukt', version: '1', tool
   <li>CLI link to <code>~/.local/bin/strukt</code> (the launcher in <code>Contents/Resources/runtime/bin</code>, made after a confirm in setup or Settings › Advanced); <code>strukt doctor</code> checks requirements (<code>strukt setup check</code> stays an alias).</li>
 </ul>
 
+<h3 id="s-today">Today (ADR 0076)</h3>
+<ul>
+  <li><b>One day model:</b> <code>packages/core/src/today/</code> joins calendar events, tracker items, pull requests and checks, Inbox cards, the queue and the event log into one day: the items that need you (one per ticket, pull request or space), the brief, free blocks, a plan, meeting links and notes, and a standup. Written from data, no model. Both Home and the Orca worker read it.</li>
+  <li><b>Calendars:</b> <code>CalendarProvider</code> in <code>packages/providers</code>. <code>packages/provider-calendar</code> reads a calendar address (ICS) with its own bounded parser (5 MB, 15 s, two same-host redirects, 1,000 occurrences in range) and, on the Mac, the calendars in the Calendar app (EventKit). The address is a secret. Sync every 10 min, 30 in low bandwidth, none offline. Events kept from yesterday to 7 days ahead.</li>
+  <li><b>The plan:</b> free blocks are work hours minus busy events and a buffer before each meeting, without gaps under <code>today.minBlockMinutes</code>. Items go into blocks by order, a fifth of free time stays free, and before a meeting of 30 min or more the next queued items are set to start. Approve sets <code>not_before</code> on those queue items. The queue skips an item before its time and keeps its place, then the usual checks run. A calendar change marks the plan stale, and it expires at midnight.</li>
+  <li><b>Meetings:</b> links by tracker keys, pull request URLs, <code>owner/repo#123</code> and open space branches in the event's text, plus links you add per series. Notes find action items without a model, and each draft becomes a ticket only on Confirm (offline: <code>create_ticket</code> in the Outbox).</li>
+  <li><b>Standup:</b> Done, In progress, Blocked and Next since the last work day. Copied only.</li>
+  <li><b>Off by default:</b> <code>features.today</code> (Orca: <code>featureToday</code>). Off means no sync, no scheduler and no timers. One scheduler per host sleeps until the next thing due.</li>
+  <li><b>Privacy:</b> calendar, notes and messages stay in <code>STRUKT_HOME</code> or the plugin's storage, never in <code>.strukt/</code>. Events in the log carry ids and counts only.</li>
+</ul>
+
 <h3 id="s-testing">Testing</h3>
 <div class="tbl"><table>
 <thead><tr><th>Layer</th><th>What</th></tr></thead>
@@ -1724,6 +1735,38 @@ flowchart LR
 <div class="ask"><button class="copy" data-copy="Build D35.6 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D35.6 from docs/plan/strukt-build-plan.html.</code></div>
 <div class="ask"><button class="copy" data-copy="Build D35.7 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D35.7 from docs/plan/strukt-build-plan.html.</code></div>
 <div class="ask"><button class="copy" data-copy="Build D35.8 from docs/plan/strukt-build-plan.html.">Copy</button><code>Build D35.8 from docs/plan/strukt-build-plan.html.</code></div></div>
+<div class="delivery" id="d36"><div class="dh"><span class="id">D36</span><h3>Today</h3><span class="dep">Depends on: D7 Inbox, D9 queue, D12 Home, D16 Outbox, D35 Strukt for Orca</span></div>
+<p>Your day as a plan (ADR 0076, <a href="#s-today">Today</a>). Core first, then the Orca plugin (strukt 0.2.0), then the Mac app.</p>
+<ol class="steps">
+<li><span class="sid">D36.0</span><div><b>Decision, plan and spikes:</b> ADR 0076, this delivery, the roadmap lines and the spikes (macOS calendar permission, the ICS parser, Orca notifications and clipboard, Slack MCP tools).</div></li>
+<li><span class="sid">D36.1</span><div><b>Calendar provider and sync:</b> <code>CalendarProvider</code>, a fake one, <code>packages/provider-calendar</code> (ICS fetch, parse, recurrence inside the range, join links), <code>calendar_sources</code> and <code>calendar_events</code>, sync in <code>core/today/calendar.ts</code>, the address in the Keychain and its host in the outbound guard.</div></li>
+<li><span class="sid">D36.2</span><div><b>Inbox model:</b> <code>core/today/items.ts</code>: one item per ticket, pull request or space, merged by tracker key, then PR URL, then space id. Blocking first. Only snooze and dismiss are stored (<code>today_item_state</code>).</div></li>
+<li><span class="sid">D36.3</span><div><b>Brief builder:</b> <code>core/today/brief.ts</code>: a headline, meetings with linked items, free focus time, the top 7 items, overnight and yesterday&#39;s seed. Home&#39;s morning brief reads it.</div></li>
+<li><span class="sid">D36.4</span><div><b>Free blocks, the plan and scheduled starts:</b> <code>blocks.ts</code>, <code>plan.ts</code>, <code>day_plans</code>, <code>queue_items.not_before</code>. Approve sets the times, the queue honours them, a held start says why.</div></li>
+<li><span class="sid">D36.5</span><div><b>Meeting context and notes to tickets:</b> <code>meetings.ts</code>, <code>notes.ts</code>, <code>meeting_links</code>, <code>meeting_notes</code>, the <code>create_ticket</code> Outbox kind.</div></li>
+<li><span class="sid">D36.6</span><div><b>Standup writer:</b> <code>standup.ts</code> in plain, Markdown and chat bullets, <code>standups</code>. An AI pass that adds a fact is rejected.</div></li>
+<li><span class="sid">D36.7</span><div><b>Router, CLI, TUI, settings and docs:</b> The <code>today</code>, <code>calendar</code>, <code>meetings</code> and <code>standup</code> procedures, settings, the feature switch and the user guide.</div></li>
+<li><span class="sid">D36.8</span><div><b>Today tab in Orca:</b> The first board tab, built in the worker from Linear, <code>gh</code>, the calendar address in secrets and the plugin&#39;s queue.</div></li>
+<li><span class="sid">D36.9</span><div><b>Plan to approve in Orca:</b> Approve and Change, the worker&#39;s queue honours <code>not_before</code>, the plan survives a restart.</div></li>
+<li><span class="sid">D36.10</span><div><b>Meeting tab and alerts in Orca:</b> Prep, links, notes and drafts. One plain notification per occurrence. Join from a click.</div></li>
+<li><span class="sid">D36.11</span><div><b>Reviews and incidents in Orca:</b> Review requests and failing checks in Today, each opened as a Queued workspace with the log tail quoted.</div></li>
+<li><span class="sid">D36.12</span><div><b>Standup tab in Orca:</b> The draft with a format picker and Copy, and tomorrow&#39;s first item.</div></li>
+<li><span class="sid">D36.13</span><div><b>Orca hardening and strukt 0.2.0:</b> Security checks, a 4 h soak (<code>pnpm orca:soak</code>), the guide and a release dry run.</div></li>
+<li><span class="sid">D36.14</span><div><b>macOS calendars:</b> EventKit read in the app, Settings &rsaquo; Calendar, the calendars entitlement.</div></li>
+<li><span class="sid">D36.15</span><div><b>Home as Today:</b> Home&#39;s Overview opens with a welcome (the date, a large greeting with your name and the day in a line), then the next meeting, today&#39;s calendar (meetings, blocked time, free time and the agent starts to approve) and First up, then everything else. Setup cards say what Today needs (a calendar, a calendar not syncing, Mentions), each with Hide. <code>today.hiddenCards</code> keeps what you hid, and Settings › Today brings it back. Orca&#39;s Today tab uses the same parts from the UI kit. The first message of the day is the brief.</div></li>
+<li><span class="sid">D36.16</span><div><b>Meeting alerts and the menu bar:</b> A notification with Join and Prep, and what is next in the menu bar.</div></li>
+<li><span class="sid">D36.17</span><div><b>Focus blocks:</b> Notifications held and delivered as one digest, an optional Shortcut at start and end.</div></li>
+<li><span class="sid">D36.18</span><div><b>People inbox and replies in the Outbox:</b> Mentions from GitHub, Linear and Slack&#39;s MCP server, replies as <code>send_message</code> in the Outbox.</div></li>
+<li><span class="sid">D36.19</span><div><b>End the day:</b> A card at <code>today.endDayAt</code>: keep, pause or archive spaces, unsent Outbox items, tomorrow&#39;s first item.</div></li>
+<li><span class="sid">D36.20</span><div><b>Mac hardening, soak and release:</b> Security checks, the soak and the sweep with Today, budgets, a release dry run.</div></li>
+</ol>
+<div class="accept"><b>Acceptance</b><ul>
+<li>No path starts work without an approved plan entry, and the governor still decides each start.</li>
+<li>Nothing posts, creates or sends without your click. Offline, it waits in the Outbox.</li>
+<li>No calendar address, event title, note or message lands in logs, events, diagnostics or <code>.strukt/</code>.</li>
+<li>With Today off, the engine runs the same timers as before D36.</li>
+</ul></div>
+</div>
 
 <div class="delivery" id="d37"><div class="dh"><span class="id">D37</span><h3>Strukt Skills: Dashboards</h3><span class="dep">Depends on: D18 dashboards, D35.5 screens in the kit</span></div>
 <p class="goal">Started 29 November 2026 (ADR 0077). A skill for Claude that publishes <code>.strukt/dashboards/&lt;id&gt;.json</code> as a private artifact: the core's read rules, transforms and templates and the kit's widgets in one page, each source a watched call of the viewer's connector, Install as app in the Claude desktop app. One built folder ships as a Claude Code plugin, through <code>npx skills</code> and as a claude.ai upload. The guide is <code>docs/user/skills/</code>.</p>
