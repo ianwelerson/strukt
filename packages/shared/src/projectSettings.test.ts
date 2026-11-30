@@ -40,6 +40,37 @@ describe('shared project settings', () => {
     expect(() => writeProjectSetting(root, 'workflow.default', 'not ok/')).toThrow();
   });
 
+  it('reads the preview check keys, and only values the check can use', () => {
+    const root = repo({
+      strukt: {
+        'verify.previewUrl': 'https://{slug}.preview.example.com',
+        'verify.sizes': '375×812, 1280x800',
+        'verify.nonUiFiles': '**/*.md, docs/**',
+        'verify.reference': 'design/home.png',
+      },
+    });
+    expect(readProjectSetting(root, 'verify.previewUrl')).toBe('https://{slug}.preview.example.com');
+    expect(readProjectSetting(root, 'verify.sizes')).toBe('375×812, 1280x800');
+    expect(readProjectSetting(root, 'verify.nonUiFiles')).toBe('**/*.md, docs/**');
+    expect(readProjectSetting(root, 'verify.reference')).toBe('design/home.png');
+    const bad = repo({
+      strukt: {
+        'verify.previewUrl': 'file:///etc/passwd',
+        'verify.sizes': 'big',
+        'verify.reference': '../outside.png',
+      },
+    });
+    expect(readProjectSetting(bad, 'verify.previewUrl')).toBeUndefined();
+    expect(readProjectSetting(bad, 'verify.sizes')).toBeUndefined();
+    expect(readProjectSetting(bad, 'verify.reference')).toBeUndefined();
+    expect(
+      readProjectSetting(
+        repo({ strukt: { 'verify.reference': 'https://example.com/home' } }),
+        'verify.reference',
+      ),
+    ).toBe('https://example.com/home');
+  });
+
   it('reads the checks command', () => {
     expect(readChecksCommand(repo({ project: { commands: { checks: '  pnpm test \n' } } }))).toBe(
       'pnpm test',

@@ -87,6 +87,29 @@ describe('the .strukt/ layout', () => {
     expect(core.settings.get({ projectId: web.id })['ai.about']).toBe('Shoes.');
   });
 
+  it('keeps keys it doesn’t know when it writes a setting', () => {
+    const whole = core.projects.create({ repoPath: repo, name: 'harbor', kind: 'monorepo' });
+    mkdirSync(join(repo, '.strukt'), { recursive: true });
+    writeFileSync(
+      join(repo, '.strukt', 'project.json'),
+      JSON.stringify({
+        strukt: { 'verify.previewUrl': 'https://{slug}.example.com', 'ai.about': 'A shop.' },
+      }),
+    );
+    core.settings.set({ key: 'prs.evidence', value: false, scope: { scope: 'project', id: whole.id } });
+    expect(json('project.json')).toEqual({
+      strukt: {
+        'ai.about': 'A shop.',
+        'prs.evidence': false,
+        'verify.previewUrl': 'https://{slug}.example.com',
+      },
+    });
+    core.settings.unset({ key: 'ai.about', scope: { scope: 'project', id: whole.id } });
+    expect(json('project.json')).toEqual({
+      strukt: { 'prs.evidence': false, 'verify.previewUrl': 'https://{slug}.example.com' },
+    });
+  });
+
   it("won't let the repo file raise the approval level or drop your real-data rules", () => {
     const p = core.projects.create({ repoPath: repo, name: 'harbor', kind: 'monorepo' });
     core.settings.set({ key: 'spaces.autonomy', value: 'light', scope: { scope: 'global' } });

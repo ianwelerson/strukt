@@ -9,6 +9,7 @@ import {
   writeProjectConfigSection,
   type ProjectConfigRef,
 } from './struktFolder';
+import { parseScreenSizes } from './verify';
 
 /** The project settings shared across products, with the shape each one holds. */
 export interface SharedProjectSettings {
@@ -18,6 +19,17 @@ export interface SharedProjectSettings {
   'queue.slots.perProject': number;
   /** Sub-agents at once in each of the project's spaces. 0 turns them off. */
   'ai.subAgents': number;
+  /**
+   * The preview a space's change opens at, as a URL template (`{branch}`, `{slug}`, `{sha}`), for
+   * the preview check where a space has no environment of its own (the host-app plugins).
+   */
+  'verify.previewUrl': string;
+  /** The screen sizes the preview check opens it at, like `375×812, 1280×800`. */
+  'verify.sizes': string;
+  /** Files that don't change what the UI looks like, as glob patterns separated by commas. */
+  'verify.nonUiFiles': string;
+  /** What the preview should look like, for the visual match: a page's URL or an image in the repo. */
+  'verify.reference': string;
 }
 export type SharedProjectKey = keyof SharedProjectSettings;
 
@@ -27,7 +39,35 @@ const WORKFLOW_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 const wholeRepo = (root: string): ProjectConfigRef => ({ root, appPath: '.' });
 
+const TEXT_KEYS = new Set<SharedProjectKey>([
+  'verify.previewUrl',
+  'verify.sizes',
+  'verify.nonUiFiles',
+  'verify.reference',
+]);
+const isWebUrl = (v: string) => /^https?:\/\/[^\s]+$/i.test(v);
+/** A file in the repo: relative, inside it, no `..`. */
+const isRepoPath = (v: string) =>
+  !v.startsWith('/') && !v.includes('\\') && !v.split('/').some((p) => p === '..' || p === '');
+
+function validText(key: SharedProjectKey, v: unknown): string | undefined {
+  if (typeof v !== 'string') return undefined;
+  const t = v.trim();
+  if (!t || t.length > 2000) return undefined;
+  if (key === 'verify.previewUrl') return isWebUrl(t) ? t : undefined;
+  if (key === 'verify.reference') return isWebUrl(t) || isRepoPath(t) ? t : undefined;
+  if (key === 'verify.sizes') {
+    try {
+      return parseScreenSizes(t).length ? t : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  return t;
+}
+
 function valid<K extends SharedProjectKey>(key: K, v: unknown): SharedProjectSettings[K] | undefined {
+  if (TEXT_KEYS.has(key)) return validText(key, v) as SharedProjectSettings[K] | undefined;
   if (key === 'workflow.default')
     return (typeof v === 'string' && WORKFLOW_ID.test(v) ? v : undefined) as
       SharedProjectSettings[K] | undefined;

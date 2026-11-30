@@ -105,3 +105,66 @@ export function assignedInstructions(
 export function trackerInstructions(item: Pick<TrackerItem, 'key' | 'url' | 'body'>): string {
   return [`Ticket ${item.key}: ${item.url}`, item.body.trim()].filter(Boolean).join('\n\n');
 }
+
+/** The GitHub CLI: `gh` on your PATH, or the one a test sets. */
+const GH = () => process.env.STRUKT_ORCA_GH || 'gh';
+
+/** A branch's pull request as the GitHub CLI reads it. */
+export interface PrSeen {
+  number: number;
+  url: string;
+  state: 'OPEN' | 'CLOSED' | 'MERGED';
+  isDraft: boolean;
+  body: string;
+}
+
+/**
+ * The branch's pull request, the newest one when there are several. Null when it has none;
+ * throws when the GitHub CLI can't answer (not installed, not signed in, not a GitHub repo).
+ */
+export async function readPr(cwd: string, branch: string): Promise<PrSeen | null> {
+  const { stdout } = await run(
+    GH(),
+    [
+      'pr',
+      'list',
+      '--head',
+      branch,
+      '--state',
+      'all',
+      '--json',
+      'number,url,state,isDraft,body',
+      '--limit',
+      '1',
+    ],
+    { cwd, timeout: 20_000, env: { ...process.env, PATH }, maxBuffer: 4 << 20 },
+  );
+  const list = JSON.parse(stdout) as PrSeen[];
+  return list[0] ?? null;
+}
+
+/** Posts a comment on a ticket: a GitHub issue through the GitHub CLI, a Linear issue through its API. */
+export async function postTicketComment(
+  ticket: { kind: string; key: string; url: string },
+  body: string,
+  o: { cwd: string; linearKey: string | null },
+): Promise<void> {
+  if (ticket.kind === 'github') {
+    await run(GH(), ['issue', 'comment', ticket.url, '--body', body], {
+      cwd: o.cwd,
+      timeout: 30_000,
+      env: { ...process.env, PATH },
+    });
+    return;
+  }
+  if (ticket.kind === 'linear') {
+    if (!o.linearKey) throw new Error('Connect Linear in Assigned to you first.');
+    const key = o.linearKey;
+    const linear = createLinearProvider({
+      secrets: { get: async (name) => (name === LINEAR_KEY ? key : undefined) },
+    });
+    await linear.comment(ticket.key, body);
+    return;
+  }
+  throw new Error(`Strukt can't comment on a ${ticket.kind} ticket.`);
+}

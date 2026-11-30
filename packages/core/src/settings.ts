@@ -601,7 +601,17 @@ export function createSettings(database: Database, options: SettingsOptions = {}
 
   /** Writes a project's own settings to its file in `.strukt/` (sorted, other sections kept). */
   function writeProjectFile(folder: ProjectConfigRef, projectId: string, values: Record<string, unknown>) {
-    writeProjectConfigSection(folder, 'strukt', values);
+    // Keys this Mac doesn't know (another product's, or a newer Strukt's) stay as they are.
+    const current = readProjectConfig(folder).strukt;
+    const kept =
+      current && typeof current === 'object' && !Array.isArray(current)
+        ? Object.fromEntries(
+            Object.entries(current as Record<string, unknown>).filter(
+              ([k]) => !(currentKey(k) in SettingsSchema.shape),
+            ),
+          )
+        : {};
+    writeProjectConfigSection(folder, 'strukt', { ...kept, ...values });
     // Values from before the file existed now live in it (your confirmed level stays on this Mac).
     db.delete(settings)
       .where(

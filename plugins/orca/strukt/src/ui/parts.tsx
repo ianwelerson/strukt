@@ -72,10 +72,53 @@ export const ACTION: Record<SpaceAction, { label: string; help: string }> = {
   },
   open_workspace: {
     label: 'Open the workspace',
-    help: 'Orca lets Strukt write to an agent only in the workspace you have open. Opening it gives the agent its next step.',
+    help: 'Opens the workspace in Orca, where its agent waits for you. Orca lets Strukt write to an agent only in the workspace you have open, so a step Strukt still has to give it goes then.',
+  },
+  run_review: {
+    label: 'Run the review',
+    help: 'Starts the review agent again: a second agent in this workspace that only reads the branch and lists what to fix.',
+  },
+  dismiss_findings: {
+    label: 'Ship with the findings',
+    help: 'The review passes with its findings still open. Use it when they don’t need fixing before the PR.',
+  },
+  run_preview: {
+    label: 'Check the preview',
+    help: 'Starts the preview agent again: it opens the preview at each screen size in Orca’s browser and takes screenshots.',
+  },
+  no_visual_change: {
+    label: 'No visual change',
+    help: 'This commit changes nothing you can see, so the preview check, visual match and evidence pass for it.',
+  },
+  approve_visual: {
+    label: 'The difference is intended',
+    help: 'The preview looks different from the design on purpose. The visual match passes for this commit.',
+  },
+  confirm_evidence: {
+    label: 'I added the screenshots',
+    help: 'GitHub takes images only through its page. Drag the screenshots into the PR description, then confirm here.',
+  },
+  open_check: {
+    label: 'Open the check',
+    help: 'Shows the check agent’s terminal, where it asks you something.',
+  },
+  agent_opens_pr: {
+    label: 'Have the agent open it',
+    help: 'Asks the workspace’s agent to push the branch and open a draft PR with a summary and How to test.',
+  },
+  post_wrap_up: {
+    label: 'Post the note',
+    help: 'Comments on the ticket with the draft PR’s link and a few sentences from its description.',
   },
 };
-export const PRIMARY: SpaceAction[] = ['approve_plan', 'finish_phase', 'open_workspace'];
+export const PRIMARY: SpaceAction[] = [
+  'approve_plan',
+  'finish_phase',
+  'open_workspace',
+  'agent_opens_pr',
+  'post_wrap_up',
+  'open_check',
+];
 
 /** A space's state, the way the panel names and colors it. */
 export type State =
@@ -680,7 +723,16 @@ export function QueueTab({
           <Panel title="Started from the queue" count={started.length} rows>
             {started.map((r) => (
               <PanelRow key={r.id}>
-                <RowText title={r.title} meta={r.projectName} />
+                <RowText
+                  title={r.title}
+                  meta={
+                    r.workspaceId &&
+                    !view.spaces.some((sp) => sp.workspaceId === r.workspaceId) &&
+                    !view.unfollowed.some((u) => u.workspaceId === r.workspaceId)
+                      ? `${r.projectName}, its workspace was removed`
+                      : r.projectName
+                  }
+                />
               </PanelRow>
             ))}
           </Panel>

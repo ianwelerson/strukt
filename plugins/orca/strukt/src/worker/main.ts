@@ -2,6 +2,7 @@
 // a status bar item), samples memory every 3 s, starts queued work when the governor admits it,
 // and moves each followed space through its workflow.
 import { addMcpServer } from '@strukt/orca-shared/agent-launch';
+import { readOnlyCommand } from './inspect';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -185,6 +186,8 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     }),
     features,
     hooksDir: join(DATA, 'hooks'),
+    evidenceDir: join(DATA, 'evidence'),
+    linearKey: () => orca.secrets.get(LINEAR_KEY).catch(() => null),
   });
   engineRef = engine;
 
@@ -276,6 +279,10 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     SOCKET,
     async (req) => {
       const space = engine.canon(req.spaceId) ?? req.spaceId ?? '';
+      // An agent another Strukt plugin started for its own task (a dashboard's Change with AI)
+      // says so from its helpers: its turns aren't the workflow's.
+      if (typeof req.terminal === 'string' && typeof req.task === 'string' && req.task)
+        engine.ignoreTerminal(req.terminal, req.task);
       switch (req.op) {
         // Claude's PreToolUse hook on Task/Agent: may one more sub-agent start? Strukt's rules:
         // the workspace's cap, then memory (one at a time when tight, none at critical).
@@ -395,6 +402,12 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
           log(`strukt-space MCP connected for ${space}`);
           event(db, 'mcp.connected', space);
           return 'ok';
+        case 'tool.strukt_report_check':
+          return engine.reportCheck(
+            space,
+            String(req.checkId ?? ''),
+            (req.args ?? {}) as Record<string, unknown>,
+          );
         case 'tool.strukt_phase': {
           const v = await engine.spaceView(space);
           if (!v?.tracked) return 'Strukt does not follow this space: no phases.';
@@ -483,6 +496,66 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     log,
   );
 
+  const shq = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
+  /**
+   * A check agent's command: its task first (right after the program's name, where a question the
+   * agent asks first can't lose it), Strukt's report tool, read-only flags, and for Claude the
+   * guard that refuses anything but reading. No turn gate: a check is short and Strukt started it.
+   */
+  function checkCommand(
+    agent: string,
+    command: string,
+    space: string,
+    check: { id: string; prompt: string; evidenceDir: string },
+  ): string {
+    const dir = join(DATA, 'launch', `${space.replace(/[^a-zA-Z0-9_-]/g, '_')}-${check.id}`);
+    mkdirSync(dir, { recursive: true });
+    const node = process.execPath;
+    let out = addMcpServer(
+      command,
+      agent,
+      'strukt-space',
+      {
+        command: node,
+        args: [join(ROOT, 'mcp', 'space-mcp.mjs')],
+        env: {
+          ELECTRON_RUN_AS_NODE: '1',
+          STRUKT_ENGINE_SOCKET: SOCKET,
+          STRUKT_SPACE_ID: space,
+          STRUKT_CHECK_ID: check.id,
+        },
+      },
+      dir,
+    );
+    out = readOnlyCommand(out, agent);
+    if (agent === 'claude') {
+      const settings = join(dir, 'settings.json');
+      writeFileSync(
+        settings,
+        JSON.stringify({
+          hooks: {
+            PreToolUse: [
+              {
+                matcher: 'Edit|Write|MultiEdit|NotebookEdit|Bash',
+                hooks: [
+                  {
+                    type: 'command',
+                    command: `ELECTRON_RUN_AS_NODE=1 STRUKT_EVIDENCE_DIR='${check.evidenceDir.replace(/'/g, `'\\''`)}' '${node}' '${join(ROOT, 'mcp', 'check-guard.mjs')}'`,
+                    timeout: 10,
+                  },
+                ],
+              },
+            ],
+          },
+        }),
+      );
+      out = `${out} --settings '${settings}'`;
+    }
+    const m = out.match(/^(\s*\S+)(.*)$/s);
+    const task = shq(check.prompt);
+    return m ? `${m[1]} ${task}${m[2]}` : `${out} ${task}`;
+  }
+
   // ------------------------------------------------------------------ hooks
   /** Every agent Orca launches carries its space's marker; Claude also gets the space tools. */
   orca.hooks.on('agent.launch.before', (e, next) => {
@@ -491,8 +564,26 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     // Strukt or not, so memory and work slots count all of them.
     if (!e.workspaceId) return;
     const space = engine.canon(e.workspaceId) ?? e.workspaceId;
-    const env = { ...e.env, STRUKT_SPACE_ID: space, STRUKT_PROCESS: 'agent', STRUKT_ENGINE_SOCKET: SOCKET };
+    // A check agent Strukt asked Orca for just now (the code review, the preview check).
+    const check = engine.takeCheckLaunch(space, e.agent);
+    const env: Record<string, string> = {
+      ...e.env,
+      STRUKT_SPACE_ID: space,
+      STRUKT_PROCESS: 'agent',
+      STRUKT_ENGINE_SOCKET: SOCKET,
+      ...(check
+        ? { STRUKT_TASK: 'check', STRUKT_CHECK_ID: check.id, STRUKT_EVIDENCE_DIR: check.evidenceDir }
+        : {}),
+    };
+    // Another Strukt plugin's agent for its own task, when its hook ran before this one.
+    if (e.terminalId && e.env.STRUKT_TASK) engine.ignoreTerminal(e.terminalId, e.env.STRUKT_TASK);
     let command = e.command;
+    if (check) {
+      command = checkCommand(e.agent, command, space, check);
+      log(`agent.launch.before ${e.agent} in ${e.workspaceId}: Strukt's ${check.kind} check ${check.id}`);
+      event(db, 'agent.tagged', space, { agent: e.agent, raw: e.workspaceId, check: check.id });
+      return next({ ...e, command, env });
+    }
     if (e.agent === 'claude') {
       const dir = join(DATA, 'launch', space.replace(/[^a-zA-Z0-9_-]/g, '_'));
       mkdirSync(dir, { recursive: true });
@@ -555,6 +646,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
       );
       command = `${command} --settings '${settings}'`;
     }
+    if (!e.env.STRUKT_TASK) engine.noteAgent(space, e.agent);
     log(`agent.launch.before ${e.agent} in ${e.workspaceId} → marker ${space}`);
     event(db, 'agent.tagged', space, { agent: e.agent, raw: e.workspaceId });
     return next({ ...e, command, env });
@@ -1000,10 +1092,13 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
   const triggers = createTriggers(db, {
     addBrief: (t) =>
       engine.addBrief({ ...t, startOption: 'start', runMode: 'normal', estimate: null, dependsOn: [] }),
-    projectName: (id) => engine.nameOf(id) ?? id,
+    projectName: (id) => engine.projectNameOf(id) ?? 'A removed project',
     log,
   });
-  orca.panels.handle('trigger.list', async () => triggers.list());
+  orca.panels.handle('trigger.list', async () => {
+    await engine.projects(); // fills the project names the list shows
+    return triggers.list();
+  });
   orca.panels.handle('trigger.save', async (input) => {
     const id = triggers.save(input);
     changed();

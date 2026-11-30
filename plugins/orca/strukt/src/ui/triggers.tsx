@@ -243,7 +243,9 @@ export function TriggersPanel({ onChanged }: { onChanged: () => Promise<void> })
           </PanelRow>
         ))
       ) : adding ? null : (
-        <p className="sk-note">None yet.</p>
+        <PanelRow>
+          <span className="sk-note">None yet.</span>
+        </PanelRow>
       )}
     </Panel>
   );

@@ -476,6 +476,30 @@ export function createAi(deps: AiDeps) {
     // No sessions kept yet.
   }
 
+  /**
+   * The agent's state, from Orca. Blocked asks for a permission, waiting asks a question (Claude's
+   * own picker): both are yours to answer in its terminal.
+   */
+  const applyAgentState = (s: Session, state: string) => {
+    if (s.status !== 'starting' && s.status !== 'working') return;
+    if (state === 'blocked' || state === 'waiting') return set(s, { needsYou: true });
+    if (s.needsYou) set(s, { needsYou: false });
+  };
+  // Orca reports an agent's state only when it changes: after a restart, ask once for the agents
+  // of the sessions still running, so one already waiting on you says so.
+  queueMicrotask(() => {
+    for (const s of sessions.values()) {
+      if (!s.terminalId || (s.status !== 'starting' && s.status !== 'working')) continue;
+      void orca.host
+        .call('agents.list', { workspaceId: s.workspaceId })
+        .then(({ agents }) => {
+          const agent = agents.find((a) => a.terminalId === s.terminalId);
+          if (agent) applyAgentState(s, agent.state);
+        })
+        .catch(() => undefined);
+    }
+  });
+
   const set = (s: Session, p: Partial<Session>) => {
     Object.assign(s, p);
     save();
@@ -715,7 +739,9 @@ export function createAi(deps: AiDeps) {
   return {
     socket: SOCKET,
     /** The hook: adds the builder's MCP server to agents this plugin starts, and to no other. */
-    onLaunch<E extends { agent: string; workspaceId: string | null; command: string }>(e: E): E | null {
+    onLaunch<
+      E extends { agent: string; workspaceId: string | null; command: string; env?: Record<string, string> },
+    >(e: E): E | null {
       if (!e.workspaceId) return null;
       const pending = pendingFor(e.workspaceId);
       if (!pending || Date.now() - pending.at > 60_000) return null;
@@ -745,6 +771,9 @@ export function createAi(deps: AiDeps) {
       return {
         ...e,
         command: m ? `${m[1]} ${shq(pending.prompt)}${m[2]}` : `${command} ${shq(pending.prompt)}`,
+        // This agent works for the dashboard, not for the workspace's workflow: Strukt's own
+        // hooks read this and leave its turns out of the workflow's phases.
+        env: { ...e.env, STRUKT_TASK: 'dashboards' },
       };
     },
 
@@ -815,15 +844,13 @@ export function createAi(deps: AiDeps) {
     },
 
     /**
-     * The agent's state from Orca. Blocked: it asks you something in its terminal (the first time,
-     * Claude asks to accept the permissions mode Orca starts it in). Nothing is ever typed into the
+     * The agent's state from Orca. Blocked or waiting: it asks you something in its terminal (the
+     * first time, Claude asks to accept the permissions mode Orca starts it in; later, a question). Nothing is ever typed into the
      * agent's terminal: its task came with its command.
      */
     onAgentStatus(p: { terminalId?: string; state: string }) {
       const s = [...sessions.values()].find((x) => x.terminalId && x.terminalId === p.terminalId);
-      if (!s || (s.status !== 'starting' && s.status !== 'working')) return;
-      if (p.state === 'blocked') return set(s, { needsYou: true });
-      if (s.needsYou) set(s, { needsYou: false });
+      if (s) applyAgentState(s, p.state);
     },
     /** Shows the agent's terminal. */
     async focus(id: string) {

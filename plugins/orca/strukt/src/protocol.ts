@@ -4,7 +4,7 @@ export {};
 export type Level = 'ok' | 'tight' | 'critical' | 'emergency';
 
 export interface MemoryView {
-  /** Free share, 0 to 1, the way Strukt counts it (free + inactive + speculative + purgeable). */
+  /** Free share, 0 to 1: macOS's own level of memory available (kern.memorystatus_level). */
   free: number;
   swap: number;
   pressure: number;
@@ -190,7 +190,29 @@ export interface RequirementView {
 }
 
 export type SpaceAction =
-  'approve_plan' | 'finish_phase' | 'run_checks' | 'approve_one_commit' | 'open_workspace';
+  | 'approve_plan'
+  | 'finish_phase'
+  | 'run_checks'
+  | 'approve_one_commit'
+  | 'open_workspace'
+  /** Starts the code review's check agent again. */
+  | 'run_review'
+  /** Ships with the review's open findings. */
+  | 'dismiss_findings'
+  /** Starts the preview check's agent again. */
+  | 'run_preview'
+  /** This commit changes nothing you can see: the preview check, visual match and evidence pass. */
+  | 'no_visual_change'
+  /** The difference from the design is intended. */
+  | 'approve_visual'
+  /** You added the screenshots to the PR. */
+  | 'confirm_evidence'
+  /** Shows the check agent's terminal, where it asks you something. */
+  | 'open_check'
+  /** The workspace's agent opens the draft PR. */
+  | 'agent_opens_pr'
+  /** Posts the wrap-up note on the ticket. */
+  | 'post_wrap_up';
 
 export interface Features {
   queue: boolean;

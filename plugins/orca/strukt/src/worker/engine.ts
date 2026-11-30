@@ -13,7 +13,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { promisify } from 'node:util';
 import type { OrcaWorkerApi } from 'orca/worker';
@@ -46,6 +46,28 @@ import {
   type SharedProjectSettings,
 } from '@strukt/shared/projectSettings';
 import type { Governor } from './governor';
+import { hasEvidence, hasExplanation, wrapUpSummary } from '@strukt/core/workflows/requirement-text';
+import {
+  DEFAULT_NON_UI_FILES,
+  DEFAULT_SCREEN_SIZES,
+  onlyNonUi,
+  parseScreenSizes,
+  previewUrl,
+  type ScreenSize,
+} from '@strukt/shared';
+import {
+  AUTO_RUNS,
+  CHECK_TIMEOUT_MS,
+  applyReport,
+  checkName,
+  findingsText,
+  lookText,
+  lookTask,
+  reviewTask,
+  type CheckKind,
+  type CheckRun,
+} from './inspect';
+import { postTicketComment, readPr, type PrSeen } from './trackers';
 import type {
   DependsOn,
   DependencyWhen,
@@ -152,7 +174,20 @@ interface SpaceData {
    * goes as soon as the workspace is open and the agent is idle.
    */
   tell?: string;
+  /** The latest code review of the branch, by a check agent. */
+  review?: CheckRun;
+  /** The latest preview check (with the visual match), by a check agent. */
+  look?: CheckRun;
+  /** Check agents started on their own in this phase, per check. */
+  autoRuns?: Partial<Record<CheckKind, number>>;
+  /** The PR description Strukt asked the agent to fix, so it asks once per description. */
+  explainAsked?: string;
+  /** The wrap-up note went on the ticket. */
+  wrapUpAt?: number;
 }
+
+/** A requirement as the stepper sees it: what the panel shows, plus what you can do about it. */
+type Gate = RequirementView & { actions?: SpaceAction[]; start?: CheckKind };
 
 export interface EngineDeps {
   db: DatabaseSync;
@@ -167,12 +202,22 @@ export interface EngineDeps {
   /** Each part can be off (Strukt ADR 0002): off means hidden and idle. */
   features: () => { queue: boolean; phases: boolean; memory: boolean };
   hooksDir: string;
+  /** Where check agents keep their screenshots (the PR's evidence). */
+  evidenceDir?: string;
+  /** Linear's API key from Orca's secrets, for the wrap-up note on a Linear ticket. */
+  linearKey?: () => Promise<string | null>;
   /**
    * A workspace built on a branch that just merged: its PR can move onto that branch's base.
    * Asks you first (a card), since it rebases, force-pushes and changes the PR on the code host.
    */
   onBaseMerged?: (child: SpaceRow, parent: SpaceRow, to: string) => void;
 }
+
+/** How long a branch's PR and a workspace's step are reused (tests set them to 0). */
+const PR_CACHE_MS = () => Number(process.env.STRUKT_ORCA_PR_CACHE_MS ?? 60_000);
+const STEP_CACHE_MS = () => Number(process.env.STRUKT_ORCA_STEP_CACHE_MS ?? 2_500);
+/** A check agent idle this long without reporting has stopped. */
+const CHECK_IDLE_MS = 45_000;
 
 const slug = (s: string) =>
   s
@@ -189,7 +234,34 @@ export function createEngine(deps: EngineDeps) {
   const alias = new Map<string, string>();
   /** Workspace names from Orca, for anything that only knows an id. */
   const names = new Map<string, string>();
-  const canon = (id: string | null | undefined) => (id ? (alias.get(id) ?? id) : null);
+  /**
+   * Terminals whose agent isn't the workflow's: another Strukt plugin started it for its own task
+   * (a dashboard's Change with AI), or it's one of Strukt's check agents. Keyed without Orca's
+   * `term_` prefix, since its CLI and its events may name a terminal either way.
+   */
+  const otherAgents = new Map<string, string>();
+  const termKey = (t: string) => t.replace(/^term_/, '');
+  const isOtherAgent = (t: string | null | undefined) => Boolean(t && otherAgents.has(termKey(t)));
+  /** Check agents Strukt asked Orca to start, until the launch hook takes them. */
+  const checkLaunches = new Map<
+    string,
+    { id: string; kind: CheckKind; agent: string; prompt: string; evidenceDir: string; at: number }
+  >();
+  /** A check agent's terminal → its workspace and run. */
+  const checkTerminals = new Map<string, { workspaceId: string; runId: string }>();
+  /** The agent kind each workspace's own agent runs, from its launches. */
+  const agentKinds = new Map<string, string>();
+  /**
+   * The id workspace.list gives a workspace. Orca's hooks and events may name it
+   * `<project>::<path>`: that resolves by its path, which workspace.list also maps.
+   */
+  const canon = (id: string | null | undefined) => {
+    if (!id) return null;
+    const known = alias.get(id);
+    if (known) return known;
+    const at = id.indexOf('::');
+    return (at >= 0 ? alias.get(id.slice(at + 2)) : undefined) ?? id;
+  };
   let starting = false;
   /** Items Start now has claimed, before its first await, so the queue never starts them too. */
   const claimed = new Set<string>();
@@ -259,6 +331,13 @@ export function createEngine(deps: EngineDeps) {
     }
     return out;
   };
+  /** Each project's name, from the last project list. */
+  const projectNames = new Map<string, string>();
+  /** Spaces whose agents were asked of Orca since Strukt started. */
+  const listedAgents = new Set<string>();
+  /** Orca's workspace status, as the agent state Strukt keeps (`active` and `inactive` name no agent). */
+  const ORCA_STATUS: Record<string, AgentState> = { working: 'working', done: 'done', permission: 'waiting' };
+
   const workflowOf = (id: string, projectId?: string | null) =>
     workflows(projectId).find((w) => w.id === id) ?? workflows(projectId)[0]!;
 
@@ -269,9 +348,32 @@ export function createEngine(deps: EngineDeps) {
       alias.set(w.id, w.id);
       alias.set(w.path, w.id);
       names.set(w.id, w.project ? `${w.name} (${w.project})` : w.name);
-      // Orca's own status fills in agents nobody has reported since a restart.
-      if (!agentState.has(w.id) && w.status?.state === 'working')
-        agentState.set(w.id, { state: 'working', at: Date.now() });
+      // Orca's own status fills in agents nobody has reported since a restart: an agent at work,
+      // one that finished its turn, or one waiting for your permission. Without it, a space whose
+      // agent sits idle reads as not started until that agent next changes state.
+      const seen = ORCA_STATUS[w.status?.state ?? ''];
+      if (!agentState.has(w.id) && seen) agentState.set(w.id, { state: seen, at: Date.now() });
+    }
+    // A space's agent that Orca's status doesn't name (an idle one, after Strukt restarted): ask
+    // Orca for that workspace's agents, once per space.
+    for (const row of spaceRows()) {
+      const id = row.workspace_id;
+      if (agentState.has(id) || listedAgents.has(id)) continue;
+      listedAgents.add(id);
+      try {
+        const { agents } = await host.call('agents.list', { workspaceId: id });
+        const own = agents.filter((x) => !isOtherAgent(x.terminalId));
+        const agent = own.find((x) => x.agent) ?? own[0];
+        if (agent?.agent) agentKinds.set(id, agent.agent);
+        if (agent)
+          agentState.set(id, {
+            state: agent.state,
+            ...(agent.terminalId ? { terminalId: agent.terminalId } : {}),
+            at: Date.now(),
+          });
+      } catch {
+        // A workspace Orca no longer has: it's forgotten on the next removal event.
+      }
     }
     return workspaces;
   }
@@ -290,7 +392,10 @@ export function createEngine(deps: EngineDeps) {
 
   async function projects() {
     const { projects } = await host.call('project.list');
-    for (const p of projects) projectPaths.set(p.id, p.path);
+    for (const p of projects) {
+      projectPaths.set(p.id, p.path);
+      projectNames.set(p.id, p.name);
+    }
     return projects.filter((p) => p.kind === 'git' && !p.hidden);
   }
 
@@ -662,66 +767,407 @@ fi
     }
   }
 
-  async function requirements(row: SpaceRow, phase: Phase, d: SpaceData): Promise<RequirementView[]> {
+  // ---------------------------------------------------------------- the PR and the preview
+  /** Each branch's PR as the GitHub CLI last read it, for a minute. */
+  const prCache = new Map<string, { at: number; pr: PrSeen | null; error: string | null }>();
+  async function prOf(row: SpaceRow): Promise<{ pr: PrSeen | null; error: string | null }> {
+    if (!row.branch || !row.path) return { pr: null, error: 'This workspace has no branch.' };
+    const hit = prCache.get(row.workspace_id);
+    if (hit && Date.now() - hit.at < PR_CACHE_MS()) return hit;
+    let out: { pr: PrSeen | null; error: string | null };
+    try {
+      out = { pr: await readPr(row.path, row.branch), error: null };
+    } catch (e) {
+      const msg = String((e as { stderr?: string }).stderr || (e as Error).message).trim();
+      out = {
+        pr: null,
+        error: /ENOENT/.test(msg)
+          ? 'Strukt reads the PR with the GitHub CLI, and gh isn’t installed.'
+          : /auth|log ?in/i.test(msg)
+            ? 'Strukt reads the PR with the GitHub CLI. Sign in with gh auth login.'
+            : `The GitHub CLI couldn’t read the PR: ${msg.split('\n')[0]!.slice(0, 200)}`,
+      };
+    }
+    prCache.set(row.workspace_id, { at: Date.now(), ...out });
+    return out;
+  }
+  const openPr = async (row: SpaceRow) => {
+    const r = await prOf(row);
+    return r.pr && r.pr.state === 'OPEN' ? r.pr : null;
+  };
+
+  /** A shared project setting, from the workspace's own checkout first, then the project's. */
+  function projectSetting<K extends SharedProjectKey>(
+    row: SpaceRow,
+    key: K,
+  ): SharedProjectSettings[K] | undefined {
+    const own = row.path && existsSync(row.path) ? readProjectSetting(row.path, key) : undefined;
+    if (own !== undefined) return own;
+    const root = row.project_id ? projectPaths.get(row.project_id) : undefined;
+    return root ? readProjectSetting(root, key) : undefined;
+  }
+  function sizesOf(row: SpaceRow): readonly ScreenSize[] {
+    const t = projectSetting(row, 'verify.sizes');
+    if (t)
+      try {
+        const sizes = parseScreenSizes(t);
+        if (sizes.length) return sizes;
+      } catch {
+        // Not readable: the defaults.
+      }
+    return DEFAULT_SCREEN_SIZES;
+  }
+  /** The design reference: a page's URL, or an image in the workspace's checkout. */
+  function referenceOf(row: SpaceRow): string | null {
+    const r = projectSetting(row, 'verify.reference');
+    if (!r) return null;
+    if (/^https?:\/\//i.test(r)) return r;
+    return row.path && !isAbsolute(r) ? join(row.path, r) : null;
+  }
+  /** Files the branch changes against its base. */
+  async function changedFiles(row: SpaceRow, git0: NonNullable<Awaited<ReturnType<typeof branchState>>>) {
+    const mb = await git(row.path, 'merge-base', git0.base, git0.head).catch(() => git0.base);
+    return (await git(row.path, 'diff', '--name-only', mb, git0.head).catch(() => ''))
+      .split('\n')
+      .filter(Boolean);
+  }
+  const short = (sha: string) => sha.slice(0, 7);
+  const evidenceDirOf = (row: SpaceRow, sha: string) =>
+    join(
+      deps.evidenceDir ?? join(deps.hooksDir, '..', 'evidence'),
+      row.workspace_id.replace(/[^a-zA-Z0-9_-]/g, '_').slice(-80),
+      short(sha),
+    );
+  /** The ticket the workspace came from: a queue item added from a tracker. */
+  function ticketOf(row: SpaceRow): { kind: string; key: string; url: string } | null {
+    if (!row.queue_item_id) return null;
+    const q = db
+      .prepare('SELECT source, source_key, source_url FROM queue_items WHERE id = ?')
+      .get(row.queue_item_id) as
+      { source: string | null; source_key: string | null; source_url: string | null } | undefined;
+    return q?.source && q.source_key && q.source_url
+      ? { kind: q.source, key: q.source_key, url: q.source_url }
+      : null;
+  }
+  const wrapUpText = (row: SpaceRow, pr: PrSeen) =>
+    [`Draft PR: ${pr.url}`, '', wrapUpSummary(pr.body, row.title)].join('\n');
+
+  /** A check's state on this commit, as the requirement says it. */
+  function checkGate(
+    run: CheckRun | undefined,
+    head: string,
+    kind: CheckKind,
+  ): { status: Gate['status']; reason: string; actions?: SpaceAction[] } | null {
+    if (!run || run.head !== head) return null;
+    const again: SpaceAction = kind === 'review' ? 'run_review' : 'run_preview';
+    if (run.status === 'starting' || run.status === 'running')
+      return {
+        status: 'running',
+        reason:
+          kind === 'review'
+            ? `The review agent is reading ${short(head)}.`
+            : `The preview agent is opening the preview of ${short(head)}.`,
+      };
+    if (run.status === 'asking')
+      return {
+        status: 'waiting',
+        reason: `The ${checkName(kind)} agent asks you something in its terminal.`,
+        actions: ['open_check'],
+      };
+    if (run.status === 'error')
+      return {
+        status: 'failed',
+        reason: `The ${checkName(kind)} didn’t finish: ${run.error ?? ''}`.trim(),
+        actions: [again],
+      };
+    return null;
+  }
+
+  async function requirements(row: SpaceRow, phase: Phase, d: SpaceData): Promise<Gate[]> {
     const git = await branchState(row);
-    const out: RequirementView[] = [];
+    const out: Gate[] = [];
+    // What the preview check, visual match and evidence share: is there something to look at.
+    let subject: { files: string[]; ui: boolean } | null = null;
+    const subjectOf = async () => {
+      if (subject) return subject;
+      const files = git ? await changedFiles(row, git) : [];
+      subject = {
+        files,
+        ui: !onlyNonUi(files, projectSetting(row, 'verify.nonUiFiles') ?? DEFAULT_NON_UI_FILES),
+      };
+      return subject;
+    };
+    const committed = Boolean(git && git.own.length > 0);
     for (const gate of phase.requirements) {
       const base = { requirement: gate, label: REQUIREMENT_LABEL[gate] };
+      const push = (g: Omit<Gate, 'requirement' | 'label'>) => out.push({ ...base, ...g });
       switch (gate) {
         case 'local_checks': {
           const cmd = checksCommandFor(row);
           if (!cmd) {
-            out.push({
-              ...base,
+            push({
               status: 'waiting',
               reason: "No checks set for this project. Push and open the PR yourself when it's ready.",
             });
-          } else if (d.checksRunning) out.push({ ...base, status: 'running', reason: `Running ${cmd}` });
+          } else if (d.checksRunning) push({ status: 'running', reason: `Running ${cmd}` });
           else if (d.checks && git && d.checks.head === git.head)
-            out.push({
-              ...base,
+            push({
               status: d.checks.ok ? 'passed' : 'failed',
-              reason: d.checks.ok ? `Passed on ${git.head.slice(0, 7)}` : `Failed on ${git.head.slice(0, 7)}`,
+              reason: d.checks.ok ? `Passed on ${short(git.head)}` : `Failed on ${short(git.head)}`,
+              ...(d.checks.ok ? {} : { actions: ['run_checks' as const] }),
             });
-          else out.push({ ...base, status: 'pending', reason: 'Not run on this commit yet.' });
+          else push({ status: 'pending', reason: 'Not run on this commit yet.', actions: ['run_checks'] });
           break;
         }
         case 'one_commit': {
           const n = git?.own.length ?? 0;
-          if (n === 1) out.push({ ...base, status: 'passed', reason: 'One commit against the base.' });
-          else if (d.approvals.one_commit)
-            out.push({ ...base, status: 'passed', reason: `You kept ${n} commits.` });
+          if (n === 1) push({ status: 'passed', reason: 'One commit against the base.' });
+          else if (d.approvals.one_commit) push({ status: 'passed', reason: `You kept ${n} commits.` });
           else
-            out.push({
-              ...base,
+            push({
               status: 'waiting',
               reason: n === 0 ? 'No commits yet.' : `${n} commits. Squash them, or keep them.`,
+              ...(n > 1 ? { actions: ['approve_one_commit' as const] } : {}),
             });
           break;
         }
-        case 'review':
-          out.push({ ...base, status: 'skipped', reason: 'The AI review runs in Strukt for Mac.' });
+        case 'review': {
+          if (row.run_mode === 'fast') {
+            push({ status: 'skipped', reason: 'Fast skips the review.' });
+            break;
+          }
+          if (!git || !committed) {
+            push({ status: 'pending', reason: 'Nothing to review yet.' });
+            break;
+          }
+          if (git.dirty.length) {
+            push({ status: 'pending', reason: 'Waits for the changes to be committed.' });
+            break;
+          }
+          const r = d.review;
+          const state = checkGate(r, git.head, 'review');
+          if (state) {
+            push(state);
+            break;
+          }
+          if (r?.status === 'done' && r.head === git.head) {
+            const open = (r.findings ?? []).filter((f) => f.state === 'open');
+            if (!open.length)
+              push({
+                status: 'passed',
+                reason: r.findings?.length
+                  ? `You shipped with the findings. Reviewed ${short(r.head)}.`
+                  : `No open findings. Reviewed ${short(r.head)}.`,
+              });
+            else
+              push({
+                status: 'waiting',
+                reason: `${open.length} open finding${open.length === 1 ? '' : 's'}: ${open
+                  .slice(0, 3)
+                  .map((f) => f.title)
+                  .join(', ')}. ${r.sent ? 'The agent has them to fix.' : 'Fix or dismiss them.'}`,
+                actions: ['dismiss_findings', 'run_review'],
+              });
+            break;
+          }
+          const auto = (d.autoRuns?.review ?? 0) < AUTO_RUNS;
+          push({
+            status: 'pending',
+            reason: r ? `Not reviewed after ${short(git.head)}.` : `Not reviewed yet.`,
+            ...(auto ? { start: 'review' as const } : { actions: ['run_review' as const] }),
+          });
           break;
-        case 'explanation':
-          out.push({ ...base, status: 'skipped', reason: 'Written with the draft PR.' });
+        }
+        case 'explanation': {
+          const { pr, error } = await prOf(row);
+          if (pr && pr.state === 'OPEN') {
+            if (hasExplanation(pr.body))
+              push({
+                status: 'passed',
+                reason: `PR #${pr.number}’s description has a summary and How to test.`,
+              });
+            else
+              push({
+                status: 'failed',
+                reason: `PR #${pr.number}’s description needs a summary and a How to test section. The agent is asked to add them.`,
+              });
+          } else if (error && committed) push({ status: 'waiting', reason: error });
+          else push({ status: 'pending', reason: 'Checked once the draft PR is open.' });
           break;
+        }
         case 'preview':
         case 'visual_match':
-        case 'pr_evidence':
-          out.push({ ...base, status: 'skipped', reason: 'Preview checks run in Strukt for Mac.' });
+        case 'pr_evidence': {
+          if (row.run_mode === 'fast' && gate === 'preview') {
+            push({ status: 'skipped', reason: 'Fast skips the preview check.' });
+            break;
+          }
+          if (!git || !committed) {
+            push({ status: 'pending', reason: 'No commits yet.' });
+            break;
+          }
+          const sub = await subjectOf();
+          if (!sub.ui) {
+            push({
+              status: 'skipped',
+              reason: sub.files.length
+                ? `Not a UI change: only files that aren't UI (${sub.files.length}).`
+                : 'Not a UI change: no files changed.',
+            });
+            break;
+          }
+          if (d.approvals.preview === git.head) {
+            push({ status: 'skipped', reason: `You confirmed ${short(git.head)} has no visual change.` });
+            break;
+          }
+          const template = projectSetting(row, 'verify.previewUrl');
+          const reference = referenceOf(row);
+          const look = d.look;
+          const lookDone = look?.status === 'done' && look.head === git.head ? look : null;
+          if (gate === 'visual_match') {
+            if (d.approvals.visual_match === git.head) {
+              push({
+                status: 'skipped',
+                reason: `You confirmed the difference in ${short(git.head)} is intended.`,
+              });
+              break;
+            }
+            if (!reference) {
+              push({
+                status: 'skipped',
+                reason:
+                  'No visual reference for this project. Add one as verify.reference in .strukt/project.json.',
+              });
+              break;
+            }
+            if (!template) {
+              push({
+                status: 'waiting',
+                reason:
+                  'Needs the preview’s screenshots to compare with the design, and no preview URL is set. Add verify.previewUrl in .strukt/project.json, or confirm it looks right.',
+                actions: ['approve_visual'],
+              });
+              break;
+            }
+            if (!lookDone) {
+              push({ status: 'pending', reason: 'Compared with the design during the preview check.' });
+              break;
+            }
+            if (lookDone.visual?.ok) push({ status: 'passed', reason: 'Looks like the design.' });
+            else
+              push({
+                status: 'failed',
+                reason: `Differs from the design: ${(lookDone.visual?.differences ?? []).slice(0, 2).join(' ')} Fix it, or confirm the difference is intended.`,
+                actions: ['approve_visual', 'run_preview'],
+              });
+            break;
+          }
+          if (!template) {
+            push({
+              status: 'skipped',
+              reason:
+                gate === 'preview'
+                  ? 'No preview is set up for this project, so the preview check is off. Add a preview URL as verify.previewUrl in .strukt/project.json.'
+                  : 'No preview is set up, so there is nothing to screenshot.',
+            });
+            break;
+          }
+          if (gate === 'preview') {
+            const state = checkGate(look, git.head, 'look');
+            if (state) {
+              push(state);
+              break;
+            }
+            if (lookDone) {
+              if (lookDone.preview?.ok)
+                push({
+                  status: 'passed',
+                  reason: `Opens without problems at ${lookDone.preview.screenshots.length || sizesOf(row).length} sizes.`,
+                });
+              else
+                push({
+                  status: 'failed',
+                  reason: `${(lookDone.preview?.problems ?? []).slice(0, 2).join(' ') || 'The preview has problems.'} Fix it, or confirm there is no visual change.`,
+                  actions: ['no_visual_change', 'run_preview'],
+                });
+              break;
+            }
+            // A preview built per branch or commit needs the PR first: that's when it's up.
+            const perBranch = /\{(branch|slug|sha|short|pr)\}/.test(template);
+            if (perBranch && !(await openPr(row))) {
+              push({ status: 'pending', reason: 'Checked once the draft PR is open and its preview is up.' });
+              break;
+            }
+            const auto = (d.autoRuns?.look ?? 0) < AUTO_RUNS;
+            push({
+              status: 'pending',
+              reason: `Not checked on ${short(git.head)} yet.`,
+              ...(auto ? { start: 'look' as const } : { actions: ['run_preview' as const] }),
+            });
+            break;
+          }
+          // PR evidence: the preview's screenshots in the PR description.
+          const pr = await openPr(row);
+          if (!pr) {
+            push({ status: 'pending', reason: 'Added once the draft PR is open.' });
+            break;
+          }
+          if (!lookDone?.preview?.ok) {
+            push({ status: 'pending', reason: 'Added after the preview check passes.' });
+            break;
+          }
+          if (hasEvidence(pr.body)) {
+            push({ status: 'passed', reason: `PR #${pr.number} has the screenshots.` });
+            break;
+          }
+          if (d.approvals.pr_evidence === git.head) {
+            push({ status: 'passed', reason: `You added the screenshots to PR #${pr.number}.` });
+            break;
+          }
+          push({
+            status: 'waiting',
+            reason: `Add the screenshots to PR #${pr.number}: GitHub takes images only through its page. They're in ${evidenceDirOf(row, git.head)}.`,
+            actions: ['confirm_evidence'],
+          });
           break;
-        case 'wrap_up_note':
-          out.push({ ...base, status: 'skipped', reason: 'No ticket.' });
+        }
+        case 'wrap_up_note': {
+          const ticket = ticketOf(row);
+          if (!ticket) {
+            push({ status: 'skipped', reason: 'No ticket.' });
+            break;
+          }
+          if (d.wrapUpAt) {
+            push({ status: 'passed', reason: `Commented on ${ticket.key}.` });
+            break;
+          }
+          const pr = (await prOf(row)).pr;
+          if (!pr) {
+            push({ status: 'waiting', reason: `Needs the draft PR, for the note on ${ticket.key}.` });
+            break;
+          }
+          if (ticket.kind === 'linear' && !(await deps.linearKey?.().catch(() => null)))
+            push({
+              status: 'waiting',
+              reason: `Connect Linear in Assigned to you to comment on ${ticket.key}.`,
+            });
+          else
+            push({
+              status: 'waiting',
+              reason: `Confirm the comment on ${ticket.key}: ${wrapUpText(row, pr).replace(/\n+/g, ' ').slice(0, 300)}`,
+              actions: ['post_wrap_up'],
+            });
           break;
+        }
         default:
-          out.push({ ...base, status: 'pending', reason: 'Not checked yet.' });
+          push({ status: 'pending', reason: 'Not checked yet.' });
       }
     }
     return out;
   }
 
   /** One step of a space's workflow, like core/workflows/engine.ts step(). */
-  type Step = { next: string; actions: SpaceAction[]; requirements: RequirementView[]; done: boolean };
+  type Step = { next: string; actions: SpaceAction[]; requirements: Gate[]; done: boolean };
   /**
    * A workspace's step reads git and files: the tick, the panel and Needs you each ask for it, so
    * one answer serves them for a moment while the row (its phase and data) is unchanged.
@@ -730,7 +1176,7 @@ fi
   function step(row: SpaceRow): Promise<Step> {
     const key = JSON.stringify(row);
     const hit = stepCache.get(row.workspace_id);
-    if (hit && hit.key === key && Date.now() - hit.at < 2_500) return hit.step;
+    if (hit && hit.key === key && Date.now() - hit.at < STEP_CACHE_MS()) return hit.step;
     // A message for the agent that waits for its workspace to open is what needs you first.
     const fresh = computeStep(row).then((s) =>
       dataOf(row).tell && !s.actions.length
@@ -785,6 +1231,17 @@ fi
         const git = await branchState(row);
         if (git && git.own.length > 0 && git.dirty.length === 0 && !busy)
           return { next: 'The work is committed.', actions: [], requirements: g, done: true };
+        // The agent ended a turn in this phase without a commit: it stopped, often to ask you
+        // something. That's yours to read, so it shows in Needs you.
+        if (a && !busy && d.turns > 0 && !d.tell)
+          return {
+            next: git?.dirty.length
+              ? 'The agent stopped with changes not committed. Read what it said in its terminal.'
+              : 'The agent stopped without changes. Read what it said in its terminal and answer it there.',
+            actions: ['open_workspace'],
+            requirements: g,
+            done: false,
+          };
         // Say what's actually happening: no agent yet, the agent at work, or changes not committed.
         const next = !a
           ? 'Not started. Start an agent here to build it.'
@@ -805,36 +1262,54 @@ fi
           done: false,
         };
       default: {
-        const open = g.find((x) => x.status !== 'passed' && x.status !== 'skipped');
-        const actions: SpaceAction[] = [];
-        if (
-          g.some((x) => x.requirement === 'local_checks' && (x.status === 'pending' || x.status === 'failed'))
-        )
-          actions.push('run_checks');
-        if (g.some((x) => x.requirement === 'one_commit' && x.status === 'waiting'))
-          actions.push('approve_one_commit');
-        if (open) return { next: `${open.label}: ${open.reason}`, actions, requirements: g, done: false };
-        if (phase.kind === 'open_pr' && !d.approvals[phase.id])
-          return {
-            next: 'Requirements passed. Open the draft PR yourself, then finish this step.',
-            actions: ['finish_phase'],
-            requirements: g,
-            done: false,
-          };
+        const open = g.filter((x) => x.status !== 'passed' && x.status !== 'skipped');
+        const actions = [...new Set(open.flatMap((x) => x.actions ?? []))];
+        if (phase.kind === 'open_pr' && !d.approvals[phase.id]) {
+          // The PR's own requirements (its description) wait for the PR. The rest must pass first.
+          const before = open.filter((x) => !(x.requirement === 'explanation' && x.status === 'pending'));
+          if (before.length)
+            return {
+              next: `${before[0]!.label}: ${before[0]!.reason}`,
+              actions,
+              requirements: g,
+              done: false,
+            };
+          const pr = await openPr(row);
+          if (!pr)
+            return {
+              next: 'Requirements passed. Open the draft PR, with a summary and How to test, or have the agent open it.',
+              actions: ['agent_opens_pr', 'finish_phase'],
+              requirements: g,
+              done: false,
+            };
+          if (open.length)
+            return { next: `${open[0]!.label}: ${open[0]!.reason}`, actions, requirements: g, done: false };
+          return { next: `Draft PR #${pr.number} is open.`, actions: [], requirements: g, done: true };
+        }
+        if (open.length)
+          return { next: `${open[0]!.label}: ${open[0]!.reason}`, actions, requirements: g, done: false };
         return { next: `${phase.name} passed.`, actions: [], requirements: g, done: true };
       }
     }
   }
 
-  async function enterNext(row: SpaceRow): Promise<void> {
+  async function enterNext(row: SpaceRow, passed?: number): Promise<void> {
     const wf = workflowOf(row.workflow_id, row.project_id);
-    const d = dataOf(row);
+    // As it is now: a check may have reported while the step was computed.
+    const d = dataOf(spaceRow(row.workspace_id) ?? row);
+    // Already moved on from the phase that passed.
+    if (passed !== undefined && d.phase !== passed) return;
     const from = wf.phases[d.phase];
     let next = d.phase + 1;
     while (next < wf.phases.length && skipped(row.run_mode, wf.phases[next]!)) next++;
     d.phase = next;
     d.turns = 0;
-    if (next >= wf.phases.length) d.finishedAt = Date.now();
+    delete d.autoRuns;
+    if (next >= wf.phases.length) {
+      d.finishedAt = Date.now();
+      // A phase's message that never reached the agent is out of date once the workflow is done.
+      delete d.tell;
+    }
     saveData(row.workspace_id, d);
     const entered = wf.phases[next];
     event(db, entered ? 'workflow.phase_entered' : 'workflow.finished', row.workspace_id, {
@@ -907,13 +1382,269 @@ fi
     }
   }
 
-  async function tickSpaces(): Promise<void> {
+  /** One tick at a time: overlapping ones could move a workspace past a phase twice. */
+  let ticking: Promise<void> = Promise.resolve();
+  function tickSpaces(): Promise<void> {
+    const next = ticking.then(tickOnce, tickOnce);
+    ticking = next.catch(() => undefined);
+    return next;
+  }
+  async function tickOnce(): Promise<void> {
     await flushTell();
+    expireChecks();
+    for (const first of spaceRows()) {
+      // Phases already passed move on at once, then the phase it reached starts what it needs.
+      for (let i = 0; i < 12; i++) {
+        const row = spaceRow(first.workspace_id);
+        if (!row) break;
+        const wf = workflowOf(row.workflow_id, row.project_id);
+        if (dataOf(row).phase >= wf.phases.length) break;
+        const s = await step(row);
+        if (s.done) {
+          await enterNext(row, dataOf(row).phase);
+          continue;
+        }
+        await followUp(row, s).catch((e: Error) => log(`${row.title}: ${e.message}`));
+        break;
+      }
+    }
+  }
+
+  /**
+   * What a phase does on its own while its requirements are open: starts a check agent that's
+   * due (only while the workspace's agent isn't working), and asks the agent to fix what a
+   * check or the PR's description needs, once each.
+   */
+  async function followUp(row: SpaceRow, s: Step): Promise<void> {
+    const id = row.workspace_id;
+    const busy = agentState.get(id)?.state === 'working';
+    const due = s.requirements.find((g) => g.start);
+    if (due?.start && !busy && !checkRunning(row)) await startCheck(row, due.start, true);
+    const fresh = () => dataOf(spaceRow(id) ?? row);
+    // The review's findings go to the agent once per review. Each is marked before it's sent,
+    // on the data as it is then, so an overlapping tick never sends it twice.
+    let d = fresh();
+    const r = d.review;
+    if (r?.status === 'done' && !r.sent && (r.findings ?? []).some((f) => f.state === 'open')) {
+      d.review = { ...r, sent: true };
+      saveData(id, d);
+      await sendToAgent(id, findingsText(r.findings ?? []));
+      log(`${row.title}: the review's findings went to its agent`);
+    }
+    // What the preview check found, once per check.
+    d = fresh();
+    const l = d.look;
+    if (l?.status === 'done' && !l.sent && (l.preview?.ok === false || l.visual?.ok === false)) {
+      d.look = { ...l, sent: true };
+      saveData(id, d);
+      await sendToAgent(id, lookText(l));
+    }
+    // The PR's description needs a summary and How to test: the agent fixes it, once per description.
+    const ex = s.requirements.find((g) => g.requirement === 'explanation' && g.status === 'failed');
+    if (ex) {
+      const pr = await openPr(row);
+      const key = pr ? `${pr.number}:${pr.body.length}:${pr.body.slice(0, 64)}` : '';
+      d = fresh();
+      if (pr && d.explainAsked !== key) {
+        d.explainAsked = key;
+        saveData(id, d);
+        await sendToAgent(
+          id,
+          `Strukt: PR #${pr.number}'s description needs a short summary of what changed and a "## How to test" section. Update it with gh pr edit ${pr.number} --body-file, keeping what's there.`,
+        );
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- check agents
+  /** Workspaces a check is being started in, before its run is saved (two ticks can overlap). */
+  const checkStarting = new Set<string>();
+  const checkRunning = (row: SpaceRow) => {
+    if (checkStarting.has(row.workspace_id)) return true;
+    const d = dataOf(spaceRow(row.workspace_id) ?? row);
+    return [d.review, d.look].some(
+      (r) => r && (r.status === 'starting' || r.status === 'running' || r.status === 'asking'),
+    );
+  };
+  /** The agent the workspace's own agent runs: what its brief chose, what Orca listed, else your default. */
+  function agentKindOf(row: SpaceRow): string {
+    const q = row.queue_item_id
+      ? (db.prepare('SELECT agent FROM queue_items WHERE id = ?').get(row.queue_item_id) as
+          { agent: string } | undefined)
+      : undefined;
+    if (q?.agent && q.agent !== 'none') return q.agent;
+    return agentKinds.get(row.workspace_id) ?? (deps.settings().defaultAgent || 'claude');
+  }
+
+  /** Starts a check agent in the workspace, in the background, in a terminal you can see. */
+  async function startCheck(row: SpaceRow, kind: CheckKind, auto: boolean): Promise<string> {
+    // Taken before the first await: a tick running at the same time sees it and starts nothing.
+    if (checkStarting.has(row.workspace_id)) return 'A check agent is starting in this workspace.';
+    checkStarting.add(row.workspace_id);
+    try {
+      return await launchCheck(row, kind, auto);
+    } finally {
+      checkStarting.delete(row.workspace_id);
+    }
+  }
+  async function launchCheck(row: SpaceRow, kind: CheckKind, auto: boolean): Promise<string> {
+    const git0 = await branchState(row);
+    if (!git0 || !git0.own.length) throw new Error('There is nothing to check yet: no commits.');
+    const agent = agentKindOf(row);
+    if (agent !== 'claude' && agent !== 'codex')
+      throw new Error(
+        `The ${checkName(kind)} runs with Claude Code or Codex, and this workspace uses ${agent}.`,
+      );
+    const runId = `chk_${randomUUID().slice(0, 8)}`;
+    const evidenceDir = evidenceDirOf(row, git0.head);
+    let prompt: string;
+    const run: CheckRun = {
+      id: runId,
+      kind,
+      head: git0.head,
+      status: 'starting',
+      agent,
+      startedAt: Date.now(),
+    };
+    if (kind === 'review') {
+      const mb = await git(row.path, 'merge-base', git0.base, git0.head).catch(() => git0.base);
+      prompt = reviewTask({
+        title: row.title,
+        branch: row.branch ?? 'HEAD',
+        base: mb,
+        head: git0.head,
+        files: await changedFiles(row, git0),
+      });
+    } else {
+      const template = projectSetting(row, 'verify.previewUrl');
+      if (!template) throw new Error('No preview URL is set for this project.');
+      const pr = await openPr(row);
+      const url = previewUrl(template, { branch: row.branch ?? '', sha: git0.head, pr: pr?.number ?? null });
+      if (!url) throw new Error('The preview URL needs the PR number, and there is no PR yet.');
+      const reference = referenceOf(row);
+      mkdirSync(evidenceDir, { recursive: true });
+      prompt = lookTask({ title: row.title, url, sizes: sizesOf(row), reference, evidenceDir });
+      run.preview = { ok: false, url, problems: [], screenshots: [] };
+      if (reference) run.visual = { ok: false, reference, differences: [] };
+    }
+    // Read now, after the awaits above: the data may have changed meanwhile.
+    const d = dataOf(spaceRow(row.workspace_id) ?? row);
+    if (kind === 'review') d.review = run;
+    else d.look = run;
+    if (auto) d.autoRuns = { ...d.autoRuns, [kind]: (d.autoRuns?.[kind] ?? 0) + 1 };
+    saveData(row.workspace_id, d);
+    checkLaunches.set(row.workspace_id, { id: runId, kind, agent, prompt, evidenceDir, at: Date.now() });
+    try {
+      const r = await host.call('agent.launch', { workspaceId: row.workspace_id, agent });
+      checkTerminals.set(termKey(r.terminalId), { workspaceId: row.workspace_id, runId });
+      otherAgents.set(termKey(r.terminalId), 'check');
+      patchRun(row.workspace_id, runId, (x) => ({ ...x, terminalId: r.terminalId, status: 'running' }));
+      event(db, 'check.started', row.workspace_id, { kind, runId, head: git0.head, auto });
+      log(`${row.title}: ${checkName(kind)} agent started (${agent}) on ${short(git0.head)}`);
+    } catch (e) {
+      checkLaunches.delete(row.workspace_id);
+      patchRun(row.workspace_id, runId, (x) => ({
+        ...x,
+        status: 'error',
+        endedAt: Date.now(),
+        error: `Orca didn’t start the agent: ${(e as Error).message}`,
+      }));
+    }
+    deps.changed();
+    return `The ${checkName(kind)} agent is starting in the workspace.`;
+  }
+
+  /** Changes one check run in the workspace's data, if it's still the latest of its kind. */
+  function patchRun(workspaceId: string, runId: string, f: (r: CheckRun) => CheckRun): CheckRun | null {
+    const row = spaceRow(workspaceId);
+    if (!row) return null;
+    const d = dataOf(row);
+    for (const k of ['review', 'look'] as const) {
+      const r = d[k];
+      if (r?.id === runId) {
+        d[k] = f(r);
+        saveData(workspaceId, d);
+        return d[k]!;
+      }
+    }
+    return null;
+  }
+
+  /** Closes a check agent's terminal once it's done: Strukt started it. */
+  function closeCheck(run: CheckRun | null) {
+    if (!run?.terminalId) return;
+    checkTerminals.delete(termKey(run.terminalId));
+    void host.call('terminal.close', { terminalId: run.terminalId }).catch(() => undefined);
+  }
+
+  /**
+   * A check agent's state from Orca. Blocked or waiting: it asks you something in its terminal
+   * (Claude asks to accept the permissions mode Orca starts it in, the first time). Its turn
+   * ended without a report: it stopped, and the check failed.
+   */
+  function onCheckStatus(workspaceId: string, runId: string, state: AgentState) {
+    patchRun(workspaceId, runId, (r) => {
+      if (r.status === 'done' || r.status === 'error') return r;
+      if (state === 'blocked' || state === 'waiting') return { ...r, status: 'asking' };
+      const { idleAt: _idle, ...rest } = r;
+      if (state === 'working') return { ...rest, status: 'running' };
+      // Idle without a report: Claude can go idle between steps, so the check fails only if it
+      // stays idle a while and still hasn't reported.
+      const at = Date.now();
+      setTimeout(() => {
+        const after = patchRun(workspaceId, runId, (x) =>
+          x.status === 'done' || x.status === 'error' || x.idleAt !== at
+            ? x
+            : {
+                ...x,
+                status: 'error',
+                endedAt: Date.now(),
+                error: 'the agent stopped without reporting. Read its terminal.',
+              },
+        );
+        if (after?.status === 'error') deps.changed();
+      }, CHECK_IDLE_MS);
+      return { ...rest, status: 'running', idleAt: at };
+    });
+  }
+
+  /** A check that never reported fails after a while, so the phase doesn't wait forever. */
+  function expireChecks() {
+    // A launch the hook never took: Orca started the agent without its task.
+    for (const [id, c] of checkLaunches)
+      if (Date.now() - c.at > 30_000) {
+        checkLaunches.delete(id);
+        const done = patchRun(id, c.id, (x) =>
+          x.status === 'starting' || x.status === 'running'
+            ? {
+                ...x,
+                status: 'error',
+                endedAt: Date.now(),
+                error: 'Orca started the agent without its task. Run it again.',
+              }
+            : x,
+        );
+        if (done?.status === 'error') {
+          closeCheck(done);
+          deps.changed();
+        }
+      }
     for (const row of spaceRows()) {
-      const wf = workflowOf(row.workflow_id, row.project_id);
-      if (dataOf(row).phase >= wf.phases.length) continue;
-      const s = await step(row);
-      if (s.done) await enterNext(row);
+      const d = dataOf(row);
+      for (const r of [d.review, d.look])
+        if (
+          r &&
+          (r.status === 'starting' || r.status === 'running') &&
+          Date.now() - r.startedAt > CHECK_TIMEOUT_MS
+        ) {
+          const done = patchRun(row.workspace_id, r.id, (x) => ({
+            ...x,
+            status: 'error',
+            endedAt: Date.now(),
+            error: `the agent didn’t report within ${Math.round(CHECK_TIMEOUT_MS / 60_000)} minutes.`,
+          }));
+          closeCheck(done);
+        }
     }
   }
 
@@ -1021,7 +1752,8 @@ fi
     const out: NeedsYou[] = [];
     for (const row of spaceRows()) {
       const s = await step(row);
-      if (s.actions.length)
+      // While the agent works on what it was sent (findings, a PR to open), nothing waits on you.
+      if (s.actions.length && agentState.get(row.workspace_id)?.state !== 'working')
         out.push({
           id: `${row.workspace_id}:${s.actions[0]}`,
           workspaceId: row.workspace_id,
@@ -1144,6 +1876,17 @@ fi
   }
 
   // ---------------------------------------------------------------- actions
+  // Check agents from before a restart: their terminals are still theirs, not the workflow's.
+  for (const row of spaceRows()) {
+    const d = dataOf(row);
+    for (const r of [d.review, d.look]) {
+      if (!r?.terminalId) continue;
+      otherAgents.set(termKey(r.terminalId), 'check');
+      if (r.status === 'starting' || r.status === 'running' || r.status === 'asking')
+        checkTerminals.set(termKey(r.terminalId), { workspaceId: row.workspace_id, runId: r.id });
+    }
+  }
+
   return {
     retarget,
     agentState,
@@ -1411,21 +2154,80 @@ fi
       const d = dataOf(row);
       const phase = wf.phases[d.phase];
       // Orca types only into the workspace in focus: opening it lets the next step reach the agent.
-      if (action === 'approve_plan' || action === 'finish_phase' || action === 'open_workspace')
+      if (
+        action === 'approve_plan' ||
+        action === 'finish_phase' ||
+        action === 'open_workspace' ||
+        action === 'agent_opens_pr'
+      )
         await host.call('workspace.open', { workspaceId: row.workspace_id }).catch(() => undefined);
       if (action === 'open_workspace') {
         await flushTell();
         deps.changed();
         return dataOf(spaceRow(row.workspace_id)!).tell ? 'The agent gets it once it is idle.' : 'Done.';
       }
-      if (action === 'approve_plan') d.approvals.plan = new Date().toISOString();
-      else if (action === 'finish_phase' && phase) d.approvals[phase.id] = new Date().toISOString();
-      else if (action === 'approve_one_commit') d.approvals.one_commit = new Date().toISOString();
+      const head = async () => (await branchState(row))?.head ?? '';
+      /** Changes the workspace's data as it is now: a check may have reported during an await. */
+      const patch = (f: (x: SpaceData) => void) => {
+        const now = dataOf(spaceRow(row.workspace_id) ?? row);
+        f(now);
+        saveData(row.workspace_id, now);
+      };
+      const stamp = () => new Date().toISOString();
+      if (action === 'approve_plan') patch((x) => (x.approvals.plan = stamp()));
+      else if (action === 'finish_phase' && phase) patch((x) => (x.approvals[phase.id] = stamp()));
+      else if (action === 'approve_one_commit') patch((x) => (x.approvals.one_commit = stamp()));
       else if (action === 'run_checks') {
         void runChecks(row);
         return 'Running the local checks on the exact commit.';
+      } else if (action === 'run_review' || action === 'run_preview') {
+        if (checkRunning(row)) return 'A check agent already runs in this workspace.';
+        return await startCheck(row, action === 'run_review' ? 'review' : 'look', false);
+      } else if (action === 'dismiss_findings')
+        patch((x) => {
+          if (x.review)
+            x.review = {
+              ...x.review,
+              findings: (x.review.findings ?? []).map((f) => ({ ...f, state: 'dismissed' as const })),
+            };
+        });
+      else if (action === 'no_visual_change') {
+        const h = await head();
+        patch((x) => (x.approvals.preview = h));
+      } else if (action === 'approve_visual') {
+        const h = await head();
+        patch((x) => (x.approvals.visual_match = h));
+      } else if (action === 'confirm_evidence') {
+        const h = await head();
+        patch((x) => (x.approvals.pr_evidence = h));
+        prCache.delete(row.workspace_id);
+      } else if (action === 'open_check') {
+        const t = [d.review, d.look].find((r) => r?.status === 'asking' || r?.status === 'error')?.terminalId;
+        if (!t) return 'No check agent waits for you here.';
+        await host.call('terminal.focus', { terminalId: t }).catch(() => undefined);
+        return 'Done.';
+      } else if (action === 'agent_opens_pr') {
+        const sent = await sendToAgent(
+          row.workspace_id,
+          'Strukt: open a draft PR for this branch now with gh pr create --draft. Its description: a short summary of what changed, then a "## How to test" section. Push the branch first if it isn’t pushed.',
+        );
+        prCache.delete(row.workspace_id);
+        deps.changed();
+        return sent
+          ? 'The agent opens the draft PR.'
+          : 'The workspace is open. Its agent gets it once it is idle.';
+      } else if (action === 'post_wrap_up') {
+        const ticket = ticketOf(row);
+        const pr = (await prOf(row)).pr;
+        if (!ticket || !pr) throw new Error('There is no ticket or PR for the note yet.');
+        await postTicketComment(ticket, wrapUpText(row, pr), {
+          cwd: row.path,
+          linearKey: (await deps.linearKey?.().catch(() => null)) ?? null,
+        });
+        patch((x) => (x.wrapUpAt = Date.now()));
+        event(db, 'wrap_up.posted', row.workspace_id, { ticket: ticket.key });
+        log(`${row.title}: wrap-up note posted on ${ticket.key}`);
       }
-      saveData(row.workspace_id, d);
       await tickSpaces();
       deps.changed();
       return 'Done.';
@@ -1502,6 +2304,15 @@ fi
     }) {
       const id = canon(p.workspaceListId ?? p.workspaceId);
       if (!id) return;
+      // One of Strukt's check agents: its state is the check's, never the workflow's.
+      const check = p.terminalId ? checkTerminals.get(termKey(p.terminalId)) : undefined;
+      if (check) {
+        onCheckStatus(check.workspaceId, check.runId, p.state);
+        deps.changed();
+        return;
+      }
+      // Another Strukt plugin's agent for its own task (a dashboard's Change with AI).
+      if (isOtherAgent(p.terminalId)) return;
       const prev = agentState.get(id);
       agentState.set(id, {
         state: p.state,
@@ -1524,8 +2335,58 @@ fi
       }
       deps.changed();
     },
+    /** An agent another Strukt plugin started for its own task: the workflow doesn't follow it. */
+    ignoreTerminal(terminal: string, task: string) {
+      const k = termKey(terminal);
+      if (otherAgents.has(k)) return;
+      otherAgents.set(k, task);
+      log(`terminal ${terminal} runs another Strukt plugin's agent (${task}): not the workflow's`);
+      for (const [id, a] of agentState)
+        if (a.terminalId && termKey(a.terminalId) === k) {
+          agentState.delete(id);
+          listedAgents.delete(id);
+        }
+    },
+    /** The workspace's own agent is starting: which kind it is, for the check agents. */
+    noteAgent(workspaceId: string, agent: string) {
+      agentKinds.set(canon(workspaceId) ?? workspaceId, agent);
+    },
+    /** The check agent Strukt asked Orca for in this workspace, taken by the launch hook. */
+    takeCheckLaunch(workspaceId: string, agent: string) {
+      const id = canon(workspaceId) ?? workspaceId;
+      const c = checkLaunches.get(id);
+      if (!c || c.agent !== agent || Date.now() - c.at > 60_000) return null;
+      checkLaunches.delete(id);
+      return c;
+    },
+    /** A check agent's report (strukt_report_check). */
+    reportCheck(workspaceId: string, runId: string, args: Record<string, unknown>): string {
+      const id = canon(workspaceId) ?? workspaceId;
+      const row = spaceRow(id);
+      if (!row) throw new Error('Strukt no longer follows this workspace.');
+      const d = dataOf(row);
+      const run = [d.review, d.look].find((r) => r?.id === runId);
+      if (!run) throw new Error('This check was replaced by a newer one. Stop here.');
+      if (run.status === 'done') return 'Strukt already has this report. Stop here.';
+      const done = patchRun(id, runId, (r) => applyReport(r, args));
+      event(db, 'check.reported', id, {
+        kind: run.kind,
+        runId,
+        findings: done?.findings?.length ?? 0,
+        preview: done?.preview?.ok ?? null,
+        visual: done?.visual?.ok ?? null,
+      });
+      log(`${row.title}: ${checkName(run.kind)} reported on ${short(run.head)}`);
+      prCache.delete(id);
+      // Its terminal closes a moment later, once the tool call has its answer.
+      setTimeout(() => closeCheck(done), 3000);
+      deps.changed();
+      void tickSpaces().catch((e: Error) => log(`after a check: ${e.message}`));
+      return 'Strukt has the report. You are done: stop here.';
+    },
     forget,
     nameOf: (id: string) => names.get(canon(id) ?? id) ?? null,
+    projectNameOf: (id: string) => projectNames.get(id) ?? null,
   };
 }
 

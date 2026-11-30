@@ -14,13 +14,14 @@ import {
   linesBetween,
   type FileChange,
 } from '@strukt/git';
-import { DEFAULT_REVIEW_PROMPT, newId, promptOrDefault, StruktError } from '@strukt/shared';
+import { newId, StruktError } from '@strukt/shared';
 import { z } from 'zod';
 import type { AgentRuntime } from '../ai/runtime';
 import type { SettingsService } from '../settings';
 import type { SpacesService } from '../spaces';
 import type { RequirementResult, WorkflowContext, WorkflowsService } from './engine';
 import { decideReview, type ReviewDecision } from './review-rules';
+import { parseReviewAnswer, requirementInstructions } from './requirement-text';
 
 export const ReviewSpaceInput = z
   .object({
@@ -46,46 +47,10 @@ export const ListReviewsInput = z.object({ spaceId: z.string().min(1) }).strict(
 
 export type Review = ReviewRow;
 
-/** Who the requirement's session is and what it may do: built in, whatever the review prompt says. */
-const REQUIREMENT_ROLE = `You review a change on a branch before it ships. Read the diff you are given and the files around it as needed. Never change a file or run a command that changes anything.`;
-
-/** The answer the requirement reads: built in, so a changed review prompt can't break it. */
-const REQUIREMENT_FORMAT = `Answer with one JSON object and nothing else:
-{"summary": "one or two sentences: what holds up", "findings": [{"title": "short", "file": "path", "line": 12, "severity": "high" | "med" | "low", "detail": "what is wrong and what to do"}]}
-Only list as findings what should be fixed before the change ships. Put smaller points in the summary. An empty findings list means the change is good to ship.`;
-
-/**
- * The review requirement's instructions: the role, then the review prompt (yours from Settings ›
- * Code Review, or the built-in one, as Review with AI uses), then the answer's format.
- */
-export function requirementInstructions(prompt?: string): string {
-  return [REQUIREMENT_ROLE, promptOrDefault(prompt, DEFAULT_REVIEW_PROMPT), REQUIREMENT_FORMAT].join('\n\n');
-}
+export { parseReviewAnswer, requirementInstructions } from './requirement-text';
 
 const MAX_DIFF = 150_000;
 const short = (sha: string) => sha.slice(0, 7);
-
-/** Reads the review session's JSON answer; tolerates text around it. */
-export function parseReviewAnswer(text: string): {
-  summary: string;
-  findings: Omit<ReviewFinding, 'id' | 'state'>[];
-} {
-  const start = text.indexOf('{');
-  const end = text.lastIndexOf('}');
-  if (start < 0 || end < start) throw new Error('The review gave no findings list.');
-  const raw = JSON.parse(text.slice(start, end + 1)) as { summary?: unknown; findings?: unknown };
-  const list = Array.isArray(raw.findings) ? raw.findings : [];
-  return {
-    summary: typeof raw.summary === 'string' ? raw.summary.slice(0, 2000) : '',
-    findings: list.slice(0, 50).map((f: Record<string, unknown>) => ({
-      title: String(f.title ?? 'Finding').slice(0, 200),
-      ...(typeof f.file === 'string' && f.file ? { file: f.file.slice(0, 1024) } : {}),
-      ...(Number.isInteger(f.line) ? { line: Number(f.line) } : {}),
-      severity: f.severity === 'high' || f.severity === 'low' ? f.severity : 'med',
-      detail: String(f.detail ?? '').slice(0, 4000),
-    })),
-  };
-}
 
 export interface ReviewsDeps {
   database: Database;

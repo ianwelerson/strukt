@@ -55,6 +55,7 @@ import type { PushesService, PushResult } from '../spaces/push';
 import type { HoldInput, OutboxItem, OutboxService } from '../travel/outbox';
 import { struktCommandText } from '../ai/commands';
 import { commandsOf, type ChecksService } from './checks';
+import { hasExplanation, wrapUpSummary } from './requirement-text';
 import {
   checksFailure,
   checksFailureText,
@@ -243,20 +244,7 @@ export function prDescriptionSystem(s: Pick<Settings, 'prs.descriptionPrompt' | 
   ].join('\n\n');
 }
 
-export function hasExplanation(body: string): boolean {
-  const text = body.replace(/\r/g, '');
-  const how = /^#{1,6}\s*how to test\s*$/im.exec(text);
-  if (!how) return false;
-  const after = text
-    .slice(how.index + how[0].length)
-    .split(/^#{1,6}\s/m)[0]!
-    .trim();
-  const before = text
-    .slice(0, how.index)
-    .replace(/^#{1,6}.*$/gm, '')
-    .trim();
-  return before.length >= 10 && after.length >= 5;
-}
+export { hasExplanation } from './requirement-text';
 
 /** Replaces (or adds) a `## <title>` section of a PR body, keeping the rest (evidence, D14). */
 export function replaceSection(body: string, title: string, content: string): string {
@@ -1688,16 +1676,7 @@ export function createPrs(deps: PrsDeps) {
 
   /** The wrap-up note: PR link, a few sentences, and whether it needs publishing before QA. */
   function wrapUpText(space: Space, pr: PullRequestRow): string {
-    const summary =
-      pr.body
-        .replace(/^#{1,6}.*$/gm, '')
-        .split(/\n\s*\n/)
-        .map((p) => p.trim())
-        .find(Boolean) ?? space.title;
-    const sentences = summary
-      .split(/(?<=[.!?])\s+/)
-      .slice(0, 3)
-      .join(' ');
+    const sentences = wrapUpSummary(pr.body, space.title);
     const env = space.environmentId ? deps.environments.get(space.environmentId) : undefined;
     const decided = deps.decisions?.(space.id) ?? [];
     return [

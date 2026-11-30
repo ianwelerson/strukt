@@ -104,3 +104,41 @@ test('a "when assigned" brief is your trigger’s, with the item as marked conte
     'no empty description block',
   );
 });
+
+test('the wrap-up note goes on the GitHub issue through the GitHub CLI', async () => {
+  const { postTicketComment } = (await import('../dist/test/trackers.mjs' as string)) as {
+    postTicketComment: (
+      t: { kind: string; key: string; url: string },
+      body: string,
+      o: { cwd: string; linearKey: string | null },
+    ) => Promise<void>;
+  };
+  const log = join(base, 'comment.log');
+  const fake = join(bin, 'gh-comment');
+  writeFileSync(fake, `#!/bin/sh\nprintf '%s\\n' "$@" > '${log}'\n`);
+  chmodSync(fake, 0o755);
+  process.env.STRUKT_ORCA_GH = fake;
+  try {
+    const ticket = { kind: 'github', key: 'acme/shop#12', url: 'https://github.com/acme/shop/issues/12' };
+    await postTicketComment(ticket, 'Draft PR: https://github.com/acme/shop/pull/4\n\nUploads resume.', {
+      cwd: repo,
+      linearKey: null,
+    });
+    const { readFileSync } = await import('node:fs');
+    assert.deepEqual(readFileSync(log, 'utf8').trim().split('\n').slice(0, 4), [
+      'issue',
+      'comment',
+      'https://github.com/acme/shop/issues/12',
+      '--body',
+    ]);
+    await assert.rejects(
+      postTicketComment({ kind: 'linear', key: 'ENG-1', url: 'https://linear.app/x/issue/ENG-1' }, 'x', {
+        cwd: repo,
+        linearKey: null,
+      }),
+      /Connect Linear/,
+    );
+  } finally {
+    delete process.env.STRUKT_ORCA_GH;
+  }
+});

@@ -2,6 +2,17 @@
 
 What changed in each version of the Strukt plugin for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
+## Unreleased
+
+- **Every requirement runs.** The code review and the preview check run as check agents: a second agent in the workspace that only reads, in a terminal you can see. What they find goes to the workspace's agent, and they run again on its fix. The preview check opens the preview in Orca's browser at each screen size and compares it with your design reference. The PR's description, its screenshots and the wrap-up note on the ticket are checked too. Set the preview with `verify.previewUrl` in `.strukt/project.json` (ADR 0076).
+- **Open PR moves on once the draft PR is open,** and **Have the agent open it** asks the agent to open it.
+- **Only the workspace's own agent moves its workflow.** A dashboard's Change with AI in a followed workspace no longer asks you to approve a plan.
+- **An agent that stops to ask shows in Needs you.** When it ends a turn in Implement without a commit, Strukt says so and offers **Open the workspace**, instead of waiting quietly.
+- **After Strukt restarts** (an update or Orca restarting), each workspace knows its agent again at once, instead of reading Not started until the agent next changes state.
+- **Adds itself** names the project, not its id.
+- **Started from the queue** says when a brief's workspace was removed.
+- **Free memory is what macOS counts as available,** including compressed memory and file cache it can reclaim. Queued work now starts on its own on Macs where the old count kept memory Tight.
+
 ## 0.1.3
 
 - **The next step reaches the agent.** Orca lets Strukt type only into the workspace you have open. Approve the plan and Finish this phase now open the workspace first. A step that can't go yet waits, shows in Needs you with **Open the workspace**, and goes as soon as you open it.

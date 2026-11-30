@@ -115,17 +115,27 @@ export function TrackersPanel({ onAdded, inQueue }: { onAdded: () => Promise<voi
           </span>
         </div>
       ) : null}
-      {error ? <p className="sk-err">{error}</p> : null}
+      {error ? (
+        <PanelRow>
+          <span className="sk-err">{error}</span>
+        </PanelRow>
+      ) : null}
       {view?.problems.map((p) => (
-        <p key={p} className="sk-err">
-          {p}
-        </p>
+        <PanelRow key={p}>
+          <span className="sk-err">{p}</span>
+        </PanelRow>
       ))}
       {view?.github === 'no_cli' ? (
-        <p className="sk-note">Install the GitHub CLI (gh) and sign in to see your GitHub issues here.</p>
+        <PanelRow>
+          <span className="sk-note">
+            Install the GitHub CLI (gh) and sign in to see your GitHub issues here.
+          </span>
+        </PanelRow>
       ) : null}
       {!view ? (
-        <p className="sk-note">Reading your trackers…</p>
+        <PanelRow>
+          <span className="sk-note">Reading your trackers…</span>
+        </PanelRow>
       ) : open.length ? (
         open.map((i) => (
           <PanelRow key={`${i.source}:${i.key}`}>
@@ -168,7 +178,9 @@ export function TrackersPanel({ onAdded, inQueue }: { onAdded: () => Promise<voi
           </PanelRow>
         ))
       ) : (
-        <p className="sk-note">Nothing assigned to you that isn’t in the queue already.</p>
+        <PanelRow>
+          <span className="sk-note">Nothing assigned to you that isn’t in the queue already.</span>
+        </PanelRow>
       )}
     </Panel>
   );

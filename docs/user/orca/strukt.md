@@ -21,6 +21,8 @@ Every Orca workspace shows, grouped by project. A group closes to one status lin
 
 A status only says what's true: Not started before any agent runs, Working while the agent works, Plan to approve after a scoping turn ends.
 
+Orca lets Strukt type into an agent's terminal only in the workspace you have open. When a phase's next step can't go yet, or the agent ends a turn in Build without a commit (often to ask you something), the workspace waits in **Needs you** with **Open the workspace**. Read what the agent said and answer it there.
+
 ## Queued
 
 The queue is your list of briefs, in your order. A brief starts as a new workspace when memory and a work slot allow.
@@ -57,6 +59,42 @@ New workspaces follow the project's default workflow, and briefs follow the one 
 ![Workflows and their phases on the board.](images/board-workflows.png)
 
 Workflows are the same YAML files Strukt for Mac reads, in the repo's `.strukt/workflows/`. Editing one applies to the workspaces that follow it, and they keep their place by phase number.
+
+### Requirements in Orca
+
+Every requirement a phase lists runs in Orca, as in Strukt for Mac.
+
+| Requirement   | How it runs in Orca                                                                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local checks  | **Run the checks** runs the project's checks command on a clean copy of the exact commit.                                                                                              |
+| One commit    | One commit against the base, or **Keep several commits**.                                                                                                                              |
+| Code review   | A review agent reads the branch and lists what to fix. Its findings go to the workspace's agent, and the review runs again on the fixed commit. **Ship with the findings** skips them. |
+| Explanation   | The draft PR's description has a summary and a How to test section. If it doesn't, the agent is asked once to add them.                                                                |
+| Preview check | A preview agent opens the preview in Orca's browser at each screen size, looks for problems and takes screenshots.                                                                     |
+| Visual match  | The same agent compares the preview with your design reference. **The difference is intended** passes it.                                                                              |
+| PR evidence   | The PR description has the screenshots. GitHub takes images only through its page, so drag them in and press **I added the screenshots**.                                              |
+| Wrap-up note  | For a workspace started from a ticket, **Post the note** comments on it with the PR's link and a few sentences from its description.                                                   |
+
+The review and preview agents are check agents. Strukt starts one in the workspace, with the same agent the workspace uses (Claude Code or Codex), in a terminal you can see. A check agent only reads: Strukt blocks edits and every command that could change something. When it's done it reports to Strukt and its terminal closes. A check starts on its own up to three times per phase, while the workspace's agent isn't working. After that, **Run the review** or **Check the preview** starts it. If a check agent asks you something, the workspace waits in Needs you with **Open the check**.
+
+In Open PR, once the other requirements pass, open the draft PR yourself or press **Have the agent open it**. The phase moves on once the PR is open.
+
+The preview check needs to know where the preview is. Set it in the repo's `.strukt/project.json`:
+
+```json
+{
+  "strukt": {
+    "verify.previewUrl": "https://{slug}.preview.example.com",
+    "verify.sizes": "375x812, 1280x800",
+    "verify.reference": "design/home.png",
+    "verify.nonUiFiles": "**/*.md, docs/**"
+  }
+}
+```
+
+`{branch}`, `{slug}`, `{sha}`, `{short}` and `{pr}` fill in from the workspace. A URL that names the branch is checked once the draft PR is open. A change that touches only files that aren't UI skips the preview check, the visual match and the evidence. The reference is a page's URL or an image in the repo. Without a preview URL these three are skipped, and without a reference the visual match is.
+
+Only the workspace's own agent moves its workflow. An agent another Strukt plugin starts there for its own task, like a dashboard's Change with AI, is left out.
 
 Before an agent pushes, the engine wants the project's checks to have passed on the exact commit (a pre-push hook in each followed worktree). The checks run without your credentials. The repo's own git hooks keep running too. The hook keeps agents to the plan, it isn't a lock: an agent running as you can still go around it.
 

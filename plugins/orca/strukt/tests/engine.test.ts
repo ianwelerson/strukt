@@ -178,6 +178,23 @@ test('The queue starts a workspace, tags its agent and follows its phases', asyn
       'the agent is told',
     );
 
+    // Right after the approval nothing waits on you: the agent hasn't had its Build turn yet.
+    cur = await worker.request('space.current');
+    assert.deepEqual(cur.space?.actions, [], 'no false alarm before the Build turn');
+    // A Build turn that ends with nothing committed: the agent stopped, often to ask you.
+    for (const state of ['working', 'done'] as const)
+      await worker.emit('agent.status.changed', {
+        workspaceId: WS,
+        paneKey: 'p',
+        terminalId: 't-1',
+        state,
+        receivedAt: Date.now(),
+      });
+    cur = await worker.request('space.current');
+    assert.deepEqual(cur.space?.actions, ['open_workspace']);
+    assert.match(cur.space?.next ?? '', /agent stopped without changes/);
+    assert.ok(cur.needsYou.some((n) => n.workspaceId === WS && n.id.endsWith('open_workspace')));
+
     // The space's worktree has Strukt's push gate, and the repo's own hooks still run.
     assert.match(git(wt, 'config', '--worktree', '--get', 'core.hooksPath'), /hooks$/);
     const common = git(wt, 'rev-parse', '--path-format=absolute', '--git-common-dir');

@@ -137,6 +137,11 @@ test('building a dashboard with AI shows a checked plan and saves only what you 
       'the task comes right after the program, before any flag',
     );
     assert.match(command, /acme-ops/);
+    assert.equal(
+      d.kind === 'continue' ? d.event.env.STRUKT_TASK : '',
+      'dashboards',
+      'marked as the dashboard’s agent, so a workflow doesn’t count its turns',
+    );
     const file = command.match(/--mcp-config '([^']+)'/)?.[1] ?? '';
     const server = (
       JSON.parse(readFileSync(file, 'utf8')) as {
@@ -155,6 +160,32 @@ test('building a dashboard with AI shows a checked plan and saves only what you 
       again.kind !== 'continue' || !again.event.command.includes('strukt-dashboards'),
       'a later launch gets nothing',
     );
+
+    // The agent asks you something in its terminal (a question picker reads as waiting): the
+    // page says so, and stops saying it once the agent works again.
+    const needs = async () => (await worker.request('ai.get', { sessionId })).session?.needsYou;
+    for (const [state, want] of [
+      ['working', false],
+      ['waiting', true],
+      ['working', false],
+      ['blocked', true],
+    ] as const) {
+      await worker.emit('agent.status.changed', {
+        workspaceId: 'ws-acme',
+        paneKey: 'p',
+        terminalId: 't-1',
+        state,
+        receivedAt: Date.now(),
+      });
+      assert.equal(await needs(), want, `${state} → needs you ${want}`);
+    }
+    await worker.emit('agent.status.changed', {
+      workspaceId: 'ws-acme',
+      paneKey: 'p',
+      terminalId: 't-1',
+      state: 'working',
+      receivedAt: Date.now(),
+    });
 
     const sock = server.env.STRUKT_DASH_SOCKET!;
     const call = (name: string, args: Record<string, unknown> = {}) =>
