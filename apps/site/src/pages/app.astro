@@ -20,6 +20,16 @@ const tour: Shot[] = [
   { tab: 'Activity', src: '/shots/activity.webp', alt: "Activity shows this Mac's memory, work slots and engine, and what each space calls.", caption: 'See what runs, what it calls and how much memory it takes.' },
 ];
 
+// One morning planned around meetings (Today, ADR 0076): what the plan shows before Approve.
+type DayRow = { at: string; what: string; kind: 'meeting' | 'focus' | 'agent' | 'review' };
+const day: DayRow[] = [
+  { at: '9:30', what: 'Standup', kind: 'meeting' },
+  { at: '9:45', what: 'Review ENG-41, 30 min', kind: 'focus' },
+  { at: '10:55', what: 'Rate limits and CSV export start', kind: 'agent' },
+  { at: '11:00', what: 'Planning, an hour', kind: 'meeting' },
+  { at: '12:00', what: 'Review what 2 agents made', kind: 'review' },
+];
+
 // One afternoon on one Mac, drawn as lanes. Widths are percentages of the track.
 type Seg = { w: number; label?: string; kind: 'run' | 'pause' | 'wait' | 'gap' };
 const lanes: { name: string; segs: Seg[] }[] = [
@@ -89,18 +99,30 @@ const lanes: { name: string; segs: Seg[] }[] = [
         <div class="s-frame"><img src="/shots/home.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="Home answering What needs me today." /></div>
       </div>
       <div class="s-feat flip">
+        <div class="s-feat-copy"><h3>Your day, planned around meetings</h3><p>Today opens Home on your day: meetings with the tickets and pull requests each is about, free time to focus, what needs you first and what happened overnight. Strukt fits your work into the gaps and starts queued agents before a long meeting, so they work while you're in it. After a meeting, paste your notes and the action items become ticket drafts.</p><p class="s-note">Nothing starts until you approve the plan, and your calendar stays on your Mac.</p></div>
+        <figure class="s-day" aria-label="A morning plan: standup at 9:30, a review in the free block, two agents starting at 10:55 before an hour of planning, then a block to review what they made.">
+          {day.map((d) => (
+            <div class={`s-day-row ${d.kind}`} aria-hidden="true">
+              <span class="t">{d.at}</span>
+              <span class="w">{d.what}</span>
+            </div>
+          ))}
+          <figcaption>A plan before you approve it. Agents start only when memory and a work slot allow.</figcaption>
+        </figure>
+      </div>
+      <div class="s-feat">
         <div class="s-feat-copy"><h3>Or queue it up</h3><p>Already know the task? Write a brief and add it to Queued, no ticket needed. It starts on its own once there is memory free and anything it depends on is done. Connect a tracker, and items assigned to you join the same queue.</p><p class="s-note">Each queued item shows what it waits on.</p></div>
         <div class="s-frame"><img src="/shots/work.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="The Work board with Todo, Queued, In progress, In review and Done." /></div>
       </div>
-      <div class="s-feat">
+      <div class="s-feat flip">
         <div class="s-feat-copy"><h3>Every task gets its own space</h3><p>A space is a new branch in its own git worktree, with separate ports, environment variables, terminals, editor tabs and AI session. Jump between spaces with <kbd>⌘</kbd><kbd>K</kbd>. Spaces don't share files or ports, so several run side by side.</p><p class="s-note">The sidebar shows which spaces are working, waiting for you or in review.</p></div>
         <div class="s-frame"><img src="/shots/space.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="A space in AI mode with the agent explaining a fix." /></div>
       </div>
-      <div class="s-feat flip">
+      <div class="s-feat">
         <div class="s-feat-copy"><h3>A full code editor in every space</h3><p>Every space opens in a full editor built on VS Code's workbench, with extensions from Open VSX, terminals and source control. Write the code yourself, hand a task to the agent, or switch between the two with one click.</p><p class="s-note">{BUILT_IN_LINE}</p></div>
         <div class="s-frame"><img src="/shots/editor.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="A space in Editor mode with the AI panel beside the code." /></div>
       </div>
-      <div class="s-feat">
+      <div class="s-feat flip">
         <div class="s-feat-copy"><h3>Your Mac keeps up</h3><p>A background engine decides what runs by how much memory is free. It starts the next task when there is room, puts idle editors to sleep and pauses a heavy test run before swapping slows your Mac down. The paused run resumes once memory frees up.</p></div>
         <figure class="s-lanes" aria-label="Four tasks over one afternoon. Three run side by side, one pauses its tests for 22 seconds then resumes, and the fourth waits until 2 GB of memory is free.">
           {lanes.map((l) => (
@@ -116,18 +138,18 @@ const lanes: { name: string; segs: Seg[] }[] = [
           <figcaption>One afternoon on one Mac. Solid is running, dashed is paused, dotted is waiting for memory.</figcaption>
         </figure>
       </div>
-      <div class="s-feat flip">
+      <div class="s-feat">
         <div class="s-feat-copy"><h3>Production, next to the code</h3><p>Dashboards show live data from your MCP servers, or straight from an API you connect: deploys, error rates, signups, uptime. Keep one per project or a few across all of them in Home. Build one by asking or by hand.</p><p class="s-note">They refresh without spending AI tokens, and only make the calls you approved.</p></div>
         <div class="s-pair">
           <figure><div class="s-frame"><img src="/shots/project-dash.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="A project Production dashboard." /></div><figcaption>In a project</figcaption></figure>
           <figure><div class="s-frame"><img src="/shots/home-dash.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="Home dashboard across the business." /></div><figcaption>In Home</figcaption></figure>
         </div>
       </div>
-      <div class="s-feat">
+      <div class="s-feat flip">
         <div class="s-feat-copy"><h3>Every project has a page</h3><p>See a project's spaces, AI usage and cost by model and by space, its environments and workflow, and whether the config it keeps in the repo is up to date. Each project also has its own chat for questions about its code.</p><p class="s-note">Usage and cost are estimated at list prices.</p></div>
         <div class="s-frame"><img src="/shots/project.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="A project page with spaces, cost and workflow." /></div>
       </div>
-      <div class="s-feat flip">
+      <div class="s-feat">
         <div class="s-feat-copy"><h3>Review pull requests with Claude</h3><p>Code Review lists the PRs waiting for you. Claude checks out the branch in its own folder, runs the tests when you allow it and writes up what it finds. You choose whether to comment, request changes or approve.</p><p class="s-note">You decide what gets posted.</p></div>
         <div class="s-frame"><img src="/shots/review.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="Code Review with pull requests waiting." /></div>
       </div>
@@ -159,7 +181,7 @@ const lanes: { name: string; segs: Seg[] }[] = [
         <li><b>Start a space</b><span>Ask Home in a sentence, or write a brief. The agent works on its own branch.</span></li>
       </ol>
       <div class="s-grid3">
-        <div><h3>Only the features you use</h3><p>Home, Work, Code Review, Activity, Skills, Time sheet and Travel mode each turn on or off. Off means hidden and idle.</p></div>
+        <div><h3>Only the features you use</h3><p>Home, Work, Code Review, Activity, Skills, Time sheet, Travel mode, Today and People each turn on or off. Off means hidden and idle.</p></div>
         <div><h3>Skills for your stack</h3><p>Strukt reads each project's files and suggests skills that fit. Install one for a project or for every project.</p></div>
         <div><h3>From the terminal too</h3><p>The <code>strukt</code> command and a terminal dashboard run the same actions as the app.</p></div>
       </div>

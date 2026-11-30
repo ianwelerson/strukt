@@ -894,6 +894,54 @@ a.s-card:hover {
   background: repeating-linear-gradient(90deg, var(--lo) 0 3px, transparent 3px 8px);
 }
 
+/* Today: a morning plan, one row per entry */
+.s-day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raise);
+}
+.s-day-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.s-day-row .t {
+  font: 12px/1 var(--mono);
+  color: var(--lo);
+}
+.s-day-row .w {
+  font-size: 14px;
+  color: var(--hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s-day-row.meeting {
+  border-style: solid;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+.s-day-row.agent {
+  border-color: var(--amber);
+}
+.s-day-row.review {
+  border-style: dashed;
+}
+.s-day figcaption {
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: var(--lo);
+}
+
 /* Services: four cards with one shape */
 .s-svcs {
   display: grid;

@@ -88,26 +88,36 @@ const shared = [
   <section class="s-sec">
     <div class="s-wrap">
       <div class="s-feat">
+        <div class="s-feat-copy"><h3>Today, as the first tab</h3><p>Your meetings with what each is about, free time to focus, review requests and failing checks, in one tab. Approve the day's plan and Queued items start before a long meeting, when memory and a work slot allow. Paste meeting notes to get ticket drafts, and copy a standup written from what moved.</p><p class="s-note">Off until you turn it on. Your calendar address stays in Orca's encrypted plugin secrets.</p></div>
+        <figure class="s-day" aria-label="Today in Orca: standup, a review, two Queued items starting before planning, then a review of what they made.">
+          <div class="s-day-row meeting" aria-hidden="true"><span class="t">9:30</span><span class="w">Standup</span></div>
+          <div class="s-day-row focus" aria-hidden="true"><span class="t">9:45</span><span class="w">Review acme/shop#41</span></div>
+          <div class="s-day-row agent" aria-hidden="true"><span class="t">10:55</span><span class="w">2 Queued workspaces start</span></div>
+          <div class="s-day-row meeting" aria-hidden="true"><span class="t">11:00</span><span class="w">Planning</span></div>
+          <figcaption>Nothing starts until you press Approve.</figcaption>
+        </figure>
+      </div>
+      <div class="s-feat flip">
         <div class="s-feat-copy"><h3>A queue that watches memory</h3><p>Add briefs to Queued and they start their own workspace when there is room. An item can wait for another item or workspace to be ready for review, done or merged, and work in the same project builds on the branch it waits for.</p><p class="s-note">A brief without a size gets a guess from its words. Large takes two work slots.</p></div>
         <div class="s-frame"><img src={o('board-queue')} width="1315" height="924" loading="lazy" decoding="async" alt="Queued as steps: three briefs, each waiting for the one before." /></div>
       </div>
-      <div class="s-feat flip">
+      <div class="s-feat">
         <div class="s-feat-copy"><h3>Phases and gates, from the repo</h3><p>New workspaces follow the project's default workflow. Change workflow keeps the phase when the new one has the same name. Fast mode skips Plan and Review, and the push gate runs the checks before anything leaves your Mac.</p></div>
         <div class="s-frame"><img src={o('board-workflows')} width="1320" height="820" loading="lazy" decoding="async" alt="The Workflows and phases tab of the Strukt board." /></div>
       </div>
-      <div class="s-feat">
+      <div class="s-feat flip">
         <div class="s-feat-copy"><h3>How many run at once</h3><p>Choose how many workspaces run: let memory decide up to a number, wait while memory is low, or ignore memory. Each project can have its own limit, and a project at its limit waits without holding up the others.</p><p class="s-note">You choose when Strukt acts on memory pressure, since it signals processes on your Mac.</p></div>
         <div class="s-frame"><img src={o('board-memory')} width="1315" height="924" loading="lazy" decoding="async" alt="The Memory and slots tab with per-project limits and memory levels." /></div>
       </div>
-      <div class="s-feat flip">
+      <div class="s-feat">
         <div class="s-feat-copy"><h3>Every workspace, by project</h3><p>The board lists every Orca workspace, and Follow adds any of them to Strukt. Agents in every workspace count for memory and work slots, and show under Working.</p></div>
         <div class="s-frame"><img src={o('board-spaces')} width="1320" height="820" loading="lazy" decoding="async" alt="The Workspaces tab with every Orca workspace grouped by project." /></div>
       </div>
-      <div class="s-feat">
+      <div class="s-feat flip">
         <div class="s-feat-copy"><h3>Production, in a tab</h3><p>Dashboards live in <code>.strukt/dashboards</code> and open in Orca's editor area. They pull from MCP servers or HTTP APIs with Strukt's safety rules. Read-only calls run on their own, any other call waits for you to allow it, and destructive tools stay blocked.</p></div>
         <div class="s-frame"><img src={o('dashboard-editor')} width="1320" height="820" loading="lazy" decoding="async" alt="The Production dashboard: services, deploys, error budget, incidents and charts." /></div>
       </div>
-      <div class="s-feat flip">
+      <div class="s-feat">
         <div class="s-feat-copy"><h3>Build a dashboard by asking</h3><p>Say what you want to see. The agent surveys your connections and samples read-only calls, then shows the dashboard drawn on real rows with its exact calls per hour. Build it, ask for changes, or cancel and nothing is saved.</p><p class="s-note">Works with the agent Orca starts.</p></div>
         <div class="s-pair">
           <figure><div class="s-frame"><img src={o('ai-building')} width="1440" height="820" loading="lazy" decoding="async" alt="Build with AI while it builds." /></div><figcaption>While it builds</figcaption></figure>
