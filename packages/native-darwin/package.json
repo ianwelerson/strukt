@@ -2,10 +2,11 @@
   "name": "@strukt/native-darwin",
   "private": true,
   "version": "0.0.0",
-  "description": "macOS native addon: memory pressure, process footprints, clonefile, power assertions.",
+  "description": "macOS native addons: memory pressure, process footprints, clonefile, power assertions, and the calendars on this Mac.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./calendar": "./src/calendar.ts"
   },
   "scripts": {
     "install": "node scripts/install.mjs",
