@@ -32,6 +32,9 @@ afterEach(async () => {
 describe('every Settings section on the engine', () => {
   it('shows its title, finishes loading and has no broken values', { timeout: 30_000 }, async () => {
     engine = startTestEngine();
+    // Every feature on in the engine too: the window takes the engine's switches when it connects.
+    for (const id of Object.keys(allOn))
+      engine.core.settings.set({ key: `features.${id}`, value: true } as never);
     render(<App />);
     const nav = await screen.findByRole('navigation', { name: 'Settings sections' }, { timeout: 4000 });
     for (const s of SETTINGS_SECTIONS) {

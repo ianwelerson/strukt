@@ -351,6 +351,8 @@ describe('Code Review', () => {
 
   it('is gone when the Code Review feature is off', async () => {
     engine = startTestEngine({});
+    // The engine keeps which features are on; the window takes them when it connects.
+    engine.core.settings.set({ key: 'features.reviews', value: false });
     useUi.setState({ features: { ...DEFAULT_FEATURES, reviews: false } });
     render(<App />);
     await waitFor(() => expect(useWorkspace.getState().source).toBe('engine'), slow);

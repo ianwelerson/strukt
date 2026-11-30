@@ -157,6 +157,8 @@ export function startTestEngine(
     ) => NonNullable<CoreOptions['experimental']>;
     /** The price table for models other than Claude. */
     priceTable?: CoreOptions['priceTable'];
+    /** Today (ADR 0076): calendars and the clock, fakes in tests. */
+    today?: CoreOptions['today'];
   } = {},
 ): TestEngine {
   const database = openDatabase({ file: ':memory:' });
@@ -212,6 +214,7 @@ export function startTestEngine(
       : {}),
     ...(options.checksRunner ? { checksRunner: options.checksRunner } : {}),
     ...(options.probe ? { connectivityProbe: options.probe } : {}),
+    ...(options.today ? { today: options.today } : {}),
     ai: { registry, runtime: { idleCloseMs: 0, ...(guard ? { sessionSetup: () => ({ guard }) } : {}) } },
     ...(options.spacesRoot
       ? { spaces: { root: options.spacesRoot, clone: clonefile, runCommand: async () => {} } }
@@ -586,6 +589,7 @@ export function startTestEngine(
     inspectRepo: async (path) => call('projects.inspect', { path }),
     permissions: async () => ({ screen: 'granted' }),
     openPrivacySettings: async () => {},
+    macCalendars: async () => ({ authorization: 'not_determined' as const, calendars: [], available: true }),
     openTerminal: async () => {},
     openJobTerminal: async (jobId: string) => void terminals.push(jobId),
     useSuggestedFolder: async () => null,

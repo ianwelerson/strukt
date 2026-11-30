@@ -545,6 +545,17 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.restCols {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 1180px) {
+  .restCols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .stack {
   display: flex;
   flex-direction: column;

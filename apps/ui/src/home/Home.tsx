@@ -40,6 +40,7 @@ import aiStyles from '../ai/Ai.module.css';
 import shell from '../shell/Shell.module.css';
 import { useWorkspace } from '../data/workspace';
 import { AppDashboards } from '../project/dashboards/Dashboards';
+import { usePrefs } from '../data/prefs';
 import { useUi } from '../store';
 import { DashboardChangeCard, DashboardPlanCard } from './DashboardCards';
 import { AddServerCard, ChoiceCard, SecretCard, SetupCard } from './SetupCards';
@@ -719,6 +720,7 @@ export function Chat({ scope }: { scope?: ChatScope } = {}) {
     if (el) el.scrollTop = el.scrollHeight;
   }, [count, t?.streaming]);
   const fresh = t && !t.messages.some((m) => m.kind === 'user');
+  const you = usePrefs((s) => s.name);
   return (
     <div className={styles.body}>
       <div className={styles.chatcol}>
@@ -745,7 +747,13 @@ export function Chat({ scope }: { scope?: ChatScope } = {}) {
                 <span className={styles.appicon} aria-hidden="true">
                   <img src={markUrl} width={34} height={34} alt="" />
                 </span>
-                <h2>{scope ? `Ask about ${scope.name}` : 'What should we work on?'}</h2>
+                <h2>
+                  {scope
+                    ? `Ask about ${scope.name}`
+                    : you
+                      ? `What should we work on, ${you}?`
+                      : 'What should we work on?'}
+                </h2>
                 <p>
                   {t.chapter ? `Chapter ${t.chapter.seq}. ` : ''}
                   {scope

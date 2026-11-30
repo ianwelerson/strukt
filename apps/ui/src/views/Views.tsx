@@ -18,6 +18,7 @@ import {
   Cpu,
   Info,
   Wrench,
+  CalendarDays,
 } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { WorkIcon } from '../shell/icons';
@@ -57,6 +58,7 @@ import { AppearanceSettings } from '../settings/Appearance';
 import { CatalogSection } from '../settings/CatalogForm';
 import { ProjectsSettings } from '../settings/ProjectConfig';
 import { MacSettings, TravelSettings } from '../travel/TravelSettings';
+import { TodaySettings } from '../today/TodaySettings';
 import { TopBar } from '../shell/TopBar';
 
 /** Settings sections, in the mock's order. */
@@ -86,6 +88,13 @@ export const SETTINGS_SECTIONS: {
   { id: 'memory', label: 'Memory', icon: <Cpu /> },
   { id: 'time', label: 'Time sheet', icon: <Clock />, feature: 'time' },
   { id: 'travel', label: 'Travel', icon: <Plane />, feature: 'travel' },
+  {
+    id: 'today',
+    label: 'Today',
+    icon: <CalendarDays />,
+    feature: 'today',
+    terms: 'calendar, calendar address, meetings, focus, standup, end the day',
+  },
   { id: 'prompts', label: 'Prompts', icon: <PenLine /> },
   { id: 'appearance', label: 'Appearance', icon: <Palette />, terms: 'theme' },
   {
@@ -154,6 +163,13 @@ function SectionBody({ id }: { id: string }) {
         <>
           <TravelSettings />
           <CatalogSection section="travel" />
+        </>
+      );
+    case 'today':
+      return (
+        <>
+          <TodaySettings />
+          <CatalogSection section="today" />
         </>
       );
     case 'prompts':

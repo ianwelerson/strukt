@@ -12,18 +12,22 @@ export interface Prefs {
   mode: ExperienceMode;
   /** Settings › General › Code complexity: how plain the code the AI writes is. */
   complexity: ComplexityLevel;
+  /** Settings › General › Your name: what Today and Home call you. Empty leaves it out. */
+  name: string;
 }
 
 const KEYS: Record<string, keyof Prefs> = {
   'ai.showCost': 'showCost',
   'experience.mode': 'mode',
   'experience.complexity': 'complexity',
+  'you.name': 'name',
 };
 
 export const usePrefs = create<Prefs>(() => ({
   showCost: true,
   mode: 'developer',
   complexity: 'standard',
+  name: '',
 }));
 
 /** Whether the person builds as a Vibe coder: no editor, terminal or file review, and terms explained. */
@@ -38,6 +42,7 @@ export function applyPrefs(values: Record<string, unknown>): void {
     if (name === 'mode' && (value === 'developer' || value === 'vibe')) next.mode = value;
     if (name === 'complexity' && (COMPLEXITY_LEVELS as readonly unknown[]).includes(value))
       next.complexity = value as ComplexityLevel;
+    if (name === 'name' && typeof value === 'string') next.name = value.trim().slice(0, 40);
   }
   if (Object.keys(next).length) usePrefs.setState(next);
 }

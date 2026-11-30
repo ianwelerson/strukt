@@ -1,4 +1,11 @@
-import { isFeatureOn, matchShortcut, matchSpaceJump, type AppCommand } from '@strukt/shared/browser';
+import { TodayDialogs } from './today/TodayDialogs';
+import {
+  FEATURES,
+  isFeatureOn,
+  matchShortcut,
+  matchSpaceJump,
+  type AppCommand,
+} from '@strukt/shared/browser';
 import { TooltipProvider } from '@strukt/ui-kit';
 import { clsx } from 'clsx';
 import { useEffect } from 'react';
@@ -82,6 +89,13 @@ function useDesktopBridge() {
   // A clicked notification opens its screen: now, or the one Strukt was opened on (ADR 0018).
   useEffect(() => {
     const open = (route: string | null) => {
+      // A meeting alert's Prep (and a click on it) opens the meeting over Home.
+      const meeting = route?.startsWith('meeting/') ? route.slice('meeting/'.length) : null;
+      if (meeting) {
+        useUi.getState().go({ view: 'home' });
+        useUi.getState().openDialog({ kind: 'meeting', uid: meeting });
+        return;
+      }
       const to = route ? routeFromNotification(route) : null;
       if (to) useUi.getState().go(to);
     };
@@ -109,6 +123,7 @@ function useDesktopBridge() {
       .then((values) => {
         applyAppearance(values);
         applyPrefs(values);
+        applyFeatures(values);
       })
       .catch(() => {});
     void window.strukt
@@ -225,6 +240,7 @@ export function App() {
           <AddProject />
           <CreateProject />
           <NewSpace />
+          <TodayDialogs />
           <ImportVsCode />
           <AddToQueue />
           <PrDialogs />
@@ -250,4 +266,22 @@ function useNarrowWindow() {
     window.addEventListener('resize', on);
     return () => window.removeEventListener('resize', on);
   }, [setNarrow]);
+}
+
+/**
+ * The engine keeps which features are on. A switch set elsewhere (the CLI, the terminal
+ * dashboard, another window) reaches this window when it connects.
+ */
+function applyFeatures(values: Record<string, unknown>) {
+  const current = useUi.getState().features;
+  const next = { ...current };
+  let changed = false;
+  for (const f of FEATURES) {
+    const v = values[`features.${f.id}`];
+    if (typeof v === 'boolean' && next[f.id] !== v) {
+      next[f.id] = v;
+      changed = true;
+    }
+  }
+  if (changed) useUi.setState({ features: next });
 }

@@ -79,7 +79,11 @@ export type OpenDialog =
   | { kind: 'whatsNew'; version: string; notes: string | null }
   | { kind: 'uploadEvidence'; spaceId: string }
   /** Create ticket in a connected tracker, prefilled from where you are. */
-  | { kind: 'createTicket'; spaceId?: string; projectId?: string; title?: string; description?: string };
+  | { kind: 'createTicket'; spaceId?: string; projectId?: string; title?: string; description?: string }
+  /** Today (ADR 0076): a meeting's prep and notes, the standup, End the day. */
+  | { kind: 'meeting'; uid: string }
+  | { kind: 'standup' }
+  | { kind: 'endDay' };
 
 /** Strukt's own panel beside a space: what it is, or its review and PR. */
 

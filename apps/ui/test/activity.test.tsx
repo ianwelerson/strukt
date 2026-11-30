@@ -258,6 +258,7 @@ describe('Activity', () => {
 
   it('shows the time sheet with the Time sheet feature on, and copies it', async () => {
     const user = userEvent.setup();
+    engine.core.settings.set({ key: 'features.time', value: true });
     useUi.setState({ features: { ...DEFAULT_FEATURES, time: true } });
     // Midday, so the 90 recorded minutes are all in today's past whatever the real clock says.
     // Only Date is faked; timers stay real for the screen.

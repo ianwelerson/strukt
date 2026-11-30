@@ -44,6 +44,15 @@
   margin: 0;
   color: var(--fg-lo);
 }
+.nameField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 320px;
+  margin-top: var(--s-3);
+  text-align: left;
+}
 .appIcon {
   width: 72px;
   height: 72px;

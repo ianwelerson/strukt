@@ -2,6 +2,7 @@ import { PaneSwap } from '@strukt/ui-kit';
 import {
   AppWindow,
   BookOpen,
+  CalendarDays,
   Cable,
   CircleHelp,
   FileText,
@@ -34,6 +35,7 @@ export const TOPIC_ICONS: Record<string, ReactNode> = {
   concepts: <Lightbulb />,
   screens: <AppWindow />,
   dashboards: <LayoutDashboard />,
+  today: <CalendarDays />,
   mcp: <Plug />,
   services: <Cable />,
   'strukt-folder': <FolderCog />,

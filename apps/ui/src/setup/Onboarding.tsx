@@ -330,6 +330,8 @@ function OnboardingWizard() {
   const editorImport = useEditorImport(() => setImported((progress.imported = true)));
   const features = useUi((st) => st.features);
   const mode = usePrefs((st) => st.mode);
+  const savedName = usePrefs((st) => st.name);
+  const [name, setName] = useState(savedName);
   const steps = setupSteps(features, mode);
   const index = steps.findIndex((x) => x.id === step);
   const last = step === 'done';
@@ -480,6 +482,17 @@ function OnboardingWizard() {
           Spaces for every piece of work, an engine that respects your Mac&apos;s memory, and a Home chat that
           runs it all. Setup takes about five minutes, and you can change everything later.
         </p>
+        <div className={s.nameField}>
+          <Label>What should Strukt call you?</Label>
+          <Input
+            aria-label="What should Strukt call you?"
+            value={name}
+            maxLength={40}
+            autoComplete="given-name"
+            placeholder="Your first name, optional"
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
       </div>
     ),
     folder: (
@@ -652,6 +665,13 @@ function OnboardingWizard() {
   async function next() {
     if (last) return void finish();
     setError(undefined);
+    if (step === 'welcome' && name.trim() !== savedName) {
+      const value = name.trim().slice(0, 40);
+      applyPrefs({ 'you.name': value });
+      void window.strukt
+        ?.write('settings.set', { key: 'you.name', value, scope: { scope: 'global' } })
+        .catch(() => {});
+    }
     if (step === 'ai' && aiRef.run.current) {
       setBusy(true);
       const ok = await aiRef.run.current().finally(() => setBusy(false));
