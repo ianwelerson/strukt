@@ -9,6 +9,7 @@ Open-source tooling for developers who code with AI agents. One core (`packages/
 
 - **Strukt for Mac** (`apps/`): the macOS app, in development. Details below.
 - **Strukt for Orca** (`plugins/orca/`): three plugins for Orca (Strukt, Dashboards, Editor), coming soon. They run the core's queue, governor, workflows and dashboards on Orca's workspaces. See `plugins/orca/shared/README.md`.
+- **Strukt Skills** (`skills/`): skills for Claude. The first, Strukt Dashboards, publishes a repo's dashboard spec as a live Claude artifact that reads the viewer's connectors (ADR 0077). See `skills/README.md`.
 
 The core never imports a product. A product reaches the core through workspace imports and, for anything that depends on where it runs, through a host seam.
 
@@ -32,7 +33,7 @@ Status: alpha. The Mac app (0.1.0-alpha), the engine, the CLI and the terminal d
 
 | What          | Where                              | Notes                                                                                                                                                |
 | ------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build plan    | `docs/plan/strukt-build-plan.html` | Stack, architecture, subsystems, UI kit, screens, settings, deliveries **D0–D35** with step IDs like `D3.2`.                                         |
+| Build plan    | `docs/plan/strukt-build-plan.html` | Stack, architecture, subsystems, UI kit, screens, settings, deliveries **D0–D37** with step IDs like `D3.2`.                                         |
 | UI            | `apps/ui`, `packages/ui-kit`       | The app is the visual reference for every screen (ADR 0030).                                                                                         |
 | Brand         | `packages/brand/`                  | Logo mark, app icon, mono mark.                                                                                                                      |
 | Decisions     | `docs/decisions/`                  | Short ADRs. Add one when a decision changes the plan.                                                                                                |
@@ -48,7 +49,7 @@ Strukt is built from scratch. The rules are in `docs/original-work.md`.
 - Never copy code, prompts, schemas or file layouts from another product unless its license allows it, and then keep the license and list it in `THIRD_PARTY_NOTICES.md`.
 - Nothing company-specific: every external service goes behind a provider interface.
 - Don't name or compare Strukt with other products (editors, agent tools, IDEs) in the repo, the site, docs or commit messages. Describe what Strukt does on its own terms.
-- One exception, for host apps (ADR 0071): an app Strukt runs inside may be named where Strukt runs in it, and only there: its folder `plugins/<app>/`, its user guide (`docs/user/<app>/`), the README's products table and section, its site page and its card and button on the site's home page, and the ADRs and plan sections about it. Never compared, never in `packages/`, never in the Mac app or its Help.
+- One exception, for host apps (ADR 0071): an app Strukt runs inside may be named where Strukt runs in it, and only there: its folder `plugins/<app>/`, its user guide (`docs/user/<app>/`), the README's products table and section, its site page and its card and button on the site's home page, and the ADRs and plan sections about it. Strukt Skills name Claude the same way, in `skills/`, `docs/user/skills/` and the other places ADR 0077 lists. Never compared, never in `packages/`, never in the Mac app or its Help.
 - If unsure whether something crosses the line, stop and ask.
 
 ## Repository map
@@ -56,6 +57,9 @@ Strukt is built from scratch. The rules are in `docs/original-work.md`.
 ```
 plugins/
   orca/           Strukt for Orca: strukt/, dashboards/, editor/ (one Orca plugin each), shared/ (build, header, theme bridge, socket and launch helpers), testing/ (a mock project for tests)
+skills/
+  shared/         the dashboard engine built for a browser page, its pattern runner, the skills' build
+  dashboards/     Strukt Dashboards: SKILL.md and references (skill/), the page (src/page), its scripts (src/scripts)
 apps/
   desktop/        the Electron app (main, preload, packaging, perf harnesses)
   ui/             the React renderer
@@ -159,6 +163,8 @@ pnpm docs:generate    # regenerate docs/user/reference/ (settings, CLI, TUI keys
 pnpm release:local 0.1.1-alpha.1 --dry-run   # release the Mac app from this Mac: checks, the arm64 build, tag mac-v…, GitHub release, R2 (docs/releasing.md, ADR 0037)
 pnpm orca:build       # build the Orca plugins into plugins/orca/<plugin>/dist
 pnpm orca:test        # build, test (orca plugin test), validate and typecheck each plugin; needs Orca installed
+pnpm skills:build     # build each skill into skills/<skill>/dist/<skill>
+pnpm release:skills dashboards 0.1.0 --dry-run   # release one skill: checks, the built folder on release/skills, tag skills-dashboards-v0.1.0 (ADR 0077)
 pnpm release:orca strukt 0.1.1 --dry-run     # release one plugin: checks, built files and the Strukt catalog on release/orca, tag orca-strukt-v0.1.1 (docs/releasing.md, ADR 0072)
 pnpm repo:rulesets --dry-run  # the branch and tag rulesets in .github/rulesets, applied once the repo is public (ADR 0073)
 ```

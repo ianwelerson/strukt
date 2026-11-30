@@ -1,6 +1,6 @@
 # 0071: Host apps under plugins/<app>/
 
-Status: accepted on 25 November 2026. Widens the naming rule in AGENTS.md and `docs/original-work.md` for host apps only.
+Status: accepted on 25 November 2026. Widens the naming rule in AGENTS.md and `docs/original-work.md` for host apps only. ADR 0077 applies the same rule to Strukt Skills in `skills/`.
 
 ## Decision
 

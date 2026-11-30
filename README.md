@@ -36,6 +36,7 @@ Strukt is one open-source core with more than one place to run it. Every product
 | Product             | What it is                                                                                      | State                                                                |
 | ------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | **Strukt for Orca** | Three plugins that bring Strukt's engine, dashboards and editor into Orca workspaces            | Coming soon                                                          |
+| **Strukt Skills**   | Skills for Claude: publish a repo's dashboard as a live artifact that reads your connectors     | Coming soon                                                          |
 | **Strukt for Mac**  | The full app: a code editor built on VS Code's workbench where every task runs in its own space | In development, run it from source                                   |
 | **Next**            | The core runs through one host layer, so Strukt can live in more of the tools you use           | [Suggest a place](https://github.com/ianwelerson/strukt/discussions) |
 
@@ -46,6 +47,12 @@ Strukt is one open-source core with more than one place to run it. Every product
 - **Strukt Editor:** VS Code for the workspace in focus, in an Orca tab, with extensions from Open VSX.
 
 The plugins live in [`plugins/orca/`](plugins/orca). The [Strukt for Orca guide](docs/user/orca/README.md) covers installing and using them.
+
+### Strukt Skills
+
+- **Strukt Dashboards:** publishes a dashboard from `.strukt/dashboards/` as a private Claude artifact. It runs Strukt's own dashboard engine and widgets, reads each source through the viewer's connectors while it's open, and installs as an app in the Claude desktop app.
+
+The skills live in [`skills/`](skills). The [Strukt Skills guide](docs/user/skills/README.md) covers installing and using them.
 
 ### Strukt for Mac
 
@@ -85,6 +92,7 @@ Workflows, dashboards and connections are plain files you commit in `.strukt/`. 
 packages/        the core: engine, queue, workflows, dashboards, providers, UI kit, shared code
 plugins/
   orca/          Strukt for Orca: strukt, dashboards, editor and what they share
+skills/          Strukt Skills: dashboards and what the skills share
 apps/
   desktop/       Strukt for Mac (Electron)
   ui/            the Mac app's React screens
@@ -95,7 +103,7 @@ apps/
 docs/
   plan/          the build plan
   decisions/     architecture decision records
-  user/          the user guides: the Mac app, and orca/ for the plugins
+  user/          the user guides: the Mac app, orca/ for the plugins and skills/ for the skills
 ```
 
 [AGENTS.md](AGENTS.md) has the full map.
@@ -110,6 +118,7 @@ pnpm dev                          # Strukt for Mac, with hot reload
 STRUKT_DEMO=1 pnpm dev            # the same, on sample projects
 pnpm orca:build                   # the Orca plugins, into plugins/orca/<plugin>/dist
 pnpm orca:test                    # build, test and check each plugin (needs Orca installed)
+pnpm skills:build                 # each skill, into skills/<skill>/dist/<skill>
 pnpm lint && pnpm typecheck && pnpm test
 pnpm --filter @strukt/site dev    # strukt.app at http://localhost:4200
 ```
