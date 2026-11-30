@@ -233,6 +233,8 @@
           "features.skills",
           "features.time",
           "features.travel",
+          "features.today",
+          "features.people",
           "queue.slots.mode",
           "queue.slots.ceiling",
           "queue.slots.fixed",
@@ -254,6 +256,21 @@
           "travel.suggest",
           "memory.swapAt",
           "travel.probeUrl",
+          "today.workDays",
+          "today.workStart",
+          "today.workEnd",
+          "today.minBlockMinutes",
+          "today.bufferMinutes",
+          "today.briefAt",
+          "today.meetingAlertMinutes",
+          "today.agentsBeforeMeetings",
+          "today.endDayAt",
+          "today.ai",
+          "today.notesKeepDays",
+          "today.menuBarNext",
+          "today.hiddenCards",
+          "focus.letBlockingThrough",
+          "focus.shortcut",
           "spaces.runMode",
           "spaces.archiveDone",
           "ai.stagedCommits",
@@ -350,6 +367,7 @@
           "editor.mode",
           "experience.mode",
           "experience.complexity",
+          "you.name",
           "advanced.devPreview",
           "advanced.mcpServer",
           "diagnostics.record",
@@ -417,6 +435,8 @@
           "features.skills",
           "features.time",
           "features.travel",
+          "features.today",
+          "features.people",
           "queue.slots.mode",
           "queue.slots.ceiling",
           "queue.slots.fixed",
@@ -438,6 +458,21 @@
           "travel.suggest",
           "memory.swapAt",
           "travel.probeUrl",
+          "today.workDays",
+          "today.workStart",
+          "today.workEnd",
+          "today.minBlockMinutes",
+          "today.bufferMinutes",
+          "today.briefAt",
+          "today.meetingAlertMinutes",
+          "today.agentsBeforeMeetings",
+          "today.endDayAt",
+          "today.ai",
+          "today.notesKeepDays",
+          "today.menuBarNext",
+          "today.hiddenCards",
+          "focus.letBlockingThrough",
+          "focus.shortcut",
           "spaces.runMode",
           "spaces.archiveDone",
           "ai.stagedCommits",
@@ -534,6 +569,7 @@
           "editor.mode",
           "experience.mode",
           "experience.complexity",
+          "you.name",
           "advanced.devPreview",
           "advanced.mcpServer",
           "diagnostics.record",
@@ -575,6 +611,8 @@
           "features.skills",
           "features.time",
           "features.travel",
+          "features.today",
+          "features.people",
           "queue.slots.mode",
           "queue.slots.ceiling",
           "queue.slots.fixed",
@@ -596,6 +634,21 @@
           "travel.suggest",
           "memory.swapAt",
           "travel.probeUrl",
+          "today.workDays",
+          "today.workStart",
+          "today.workEnd",
+          "today.minBlockMinutes",
+          "today.bufferMinutes",
+          "today.briefAt",
+          "today.meetingAlertMinutes",
+          "today.agentsBeforeMeetings",
+          "today.endDayAt",
+          "today.ai",
+          "today.notesKeepDays",
+          "today.menuBarNext",
+          "today.hiddenCards",
+          "focus.letBlockingThrough",
+          "focus.shortcut",
           "spaces.runMode",
           "spaces.archiveDone",
           "ai.stagedCommits",
@@ -692,6 +745,7 @@
           "editor.mode",
           "experience.mode",
           "experience.complexity",
+          "you.name",
           "advanced.devPreview",
           "advanced.mcpServer",
           "diagnostics.record",
@@ -7326,6 +7380,533 @@
     ]
   },
   {
+    "path": "today.view",
+    "kind": "query",
+    "tier": "read",
+    "title": "Today",
+    "description": "Shows your day: the brief, the plan, free blocks and the next meeting.",
+    "ui": "home/today",
+    "cli": "today show",
+    "fields": []
+  },
+  {
+    "path": "today.brief",
+    "kind": "query",
+    "tier": "read",
+    "title": "The brief",
+    "description": "Shows the brief for today: meetings, free focus time, the top items and what happened overnight.",
+    "ui": "home/today",
+    "cli": "today brief",
+    "fields": []
+  },
+  {
+    "path": "today.items",
+    "kind": "query",
+    "tier": "read",
+    "title": "What needs you",
+    "description": "Lists every item that needs you today, one per ticket, pull request or space, in order.",
+    "ui": "home/today",
+    "cli": "today items",
+    "fields": []
+  },
+  {
+    "path": "today.plan",
+    "kind": "query",
+    "tier": "read",
+    "title": "Today’s plan",
+    "description": "Shows today’s plan: what goes in each free block and which agents start before meetings. Nothing starts until you approve it.",
+    "ui": "home/today",
+    "cli": "today plan",
+    "fields": []
+  },
+  {
+    "path": "today.approve",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "Approve the plan",
+    "description": "Approves today’s plan. Its agents start at their times, when memory and slots allow.",
+    "ui": "home/today",
+    "cli": "today approve",
+    "fields": [
+      {
+        "key": "date",
+        "kind": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "path": "today.change",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "Change the plan",
+    "description": "Moves one entry in today’s plan, changes its length or takes it out.",
+    "ui": "home/today",
+    "cli": "today move",
+    "fields": [
+      {
+        "key": "entryId",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "at",
+        "kind": "number",
+        "required": false
+      },
+      {
+        "key": "minutes",
+        "kind": "number",
+        "required": false
+      },
+      {
+        "key": "remove",
+        "kind": "boolean",
+        "required": false
+      }
+    ]
+  },
+  {
+    "path": "today.snooze",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "Snooze an item",
+    "description": "Hides an item from Today until a time, an hour by default.",
+    "ui": "home/today",
+    "cli": "today snooze",
+    "fields": [
+      {
+        "key": "key",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "until",
+        "kind": "number",
+        "required": false
+      },
+      {
+        "key": "minutes",
+        "kind": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "path": "today.dismiss",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "Dismiss an item",
+    "description": "Hides an item from Today until something new happens to it.",
+    "ui": "home/today",
+    "cli": "today dismiss",
+    "fields": [
+      {
+        "key": "key",
+        "kind": "text",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "today.pick",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "Pick tomorrow’s first item",
+    "description": "Picks the item to start with tomorrow. It shows in tomorrow’s brief.",
+    "ui": "home/today",
+    "cli": "today pick",
+    "fields": [
+      {
+        "key": "ref",
+        "kind": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "path": "calendar.list",
+    "kind": "query",
+    "tier": "read",
+    "title": "Calendars",
+    "description": "Lists the calendars Today reads, with when each last synced. Never their addresses.",
+    "ui": "settings/today",
+    "cli": "calendar list",
+    "fields": []
+  },
+  {
+    "path": "calendar.events",
+    "kind": "query",
+    "tier": "read",
+    "title": "Calendar events",
+    "description": "Lists a day’s events from the calendars Today reads, today by default.",
+    "ui": "home/today",
+    "cli": "calendar events",
+    "fields": [
+      {
+        "key": "date",
+        "kind": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "path": "calendar.add",
+    "kind": "mutation",
+    "tier": "never",
+    "title": "Add a calendar address",
+    "description": "Adds a calendar by its secret address in iCal format. The address is kept in your Keychain.",
+    "ui": "settings/today",
+    "cli": "calendar add",
+    "fields": [
+      {
+        "key": "name",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "me",
+        "kind": "list",
+        "required": false
+      }
+    ]
+  },
+  {
+    "path": "calendar.addMac",
+    "kind": "mutation",
+    "tier": "never",
+    "title": "Use calendars on this Mac",
+    "description": "Reads the calendars in the Calendar app, after macOS asks you once.",
+    "ui": "settings/today",
+    "cli": "calendar add-mac",
+    "fields": [
+      {
+        "key": "calendars",
+        "kind": "list",
+        "required": false
+      }
+    ]
+  },
+  {
+    "path": "calendar.remove",
+    "kind": "mutation",
+    "tier": "never",
+    "title": "Remove a calendar",
+    "description": "Removes a calendar, its events and its address from the Keychain.",
+    "ui": "settings/today",
+    "cli": "calendar remove",
+    "fields": [
+      {
+        "key": "id",
+        "kind": "text",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "calendar.sync",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "Sync calendars",
+    "description": "Reads every calendar again now. Offline, nothing is read.",
+    "ui": "settings/today",
+    "cli": "calendar sync",
+    "fields": []
+  },
+  {
+    "path": "calendar.pushMacEvents",
+    "kind": "mutation",
+    "tier": "never",
+    "title": "Hand over the Mac’s calendars",
+    "description": "The app hands the engine the events it read from the calendars on this Mac.",
+    "ui": "settings/today",
+    "cli": "calendar push-mac",
+    "fields": [
+      {
+        "key": "events",
+        "kind": "json",
+        "required": true
+      },
+      {
+        "key": "denied",
+        "kind": "choice",
+        "required": false,
+        "choices": ["denied", "restricted", "not_determined"]
+      }
+    ]
+  },
+  {
+    "path": "meetings.context",
+    "kind": "query",
+    "tier": "read",
+    "title": "Meeting prep",
+    "description": "Shows a meeting with what it links to, what changed since it last met and its notes.",
+    "ui": "home/meeting",
+    "cli": "meeting show",
+    "fields": [
+      {
+        "key": "uid",
+        "kind": "text",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "meetings.link",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "Link to a meeting",
+    "description": "Links a ticket, pull request or space to a meeting, or removes the link. A weekly meeting keeps it.",
+    "ui": "home/meeting",
+    "cli": "meeting link",
+    "fields": [
+      {
+        "key": "uid",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "ref",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "remove",
+        "kind": "boolean",
+        "required": false
+      }
+    ]
+  },
+  {
+    "path": "meetings.notes",
+    "kind": "mutation",
+    "tier": "never",
+    "title": "Save meeting notes",
+    "description": "Saves your notes for a meeting and finds ticket drafts in them. Notes stay on this Mac.",
+    "ui": "home/meeting",
+    "cli": "meeting notes",
+    "fields": [
+      {
+        "key": "uid",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "text",
+        "kind": "text",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "meetings.draft",
+    "kind": "query",
+    "tier": "read",
+    "title": "A ticket draft",
+    "description": "Shows one ticket draft from a meeting’s notes, as it would be created.",
+    "ui": "home/meeting",
+    "cli": "meeting draft",
+    "fields": [
+      {
+        "key": "uid",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "draftId",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "title",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "projectId",
+        "kind": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "path": "meetings.createTicket",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "Create a ticket from notes",
+    "description": "Creates one ticket from a meeting’s notes in your tracker. Offline it waits in the Outbox.",
+    "ui": "home/meeting",
+    "cli": "meeting create-ticket",
+    "fields": [
+      {
+        "key": "uid",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "draftId",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "title",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "projectId",
+        "kind": "text",
+        "required": false
+      }
+    ]
+  },
+  {
+    "path": "standup.draft",
+    "kind": "query",
+    "tier": "read",
+    "title": "Standup",
+    "description": "Writes the standup since the last work day: Done, In progress, Blocked and Next. Nothing posts.",
+    "ui": "home/standup",
+    "cli": "standup draft",
+    "fields": [
+      {
+        "key": "format",
+        "kind": "choice",
+        "required": false,
+        "choices": ["plain", "markdown", "chat"]
+      }
+    ]
+  },
+  {
+    "path": "focus.status",
+    "kind": "query",
+    "tier": "read",
+    "title": "Focus",
+    "description": "Shows whether focus is on, until when, and how many notifications it holds.",
+    "ui": "home/today",
+    "cli": "focus status",
+    "fields": []
+  },
+  {
+    "path": "focus.start",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "Start focus",
+    "description": "Holds Strukt’s notifications for a while and delivers them as one digest at the end.",
+    "ui": "home/today",
+    "cli": "focus start",
+    "fields": [
+      {
+        "key": "minutes",
+        "kind": "number",
+        "required": false
+      }
+    ]
+  },
+  {
+    "path": "focus.stop",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "End focus",
+    "description": "Ends focus now and delivers what it held as one digest.",
+    "ui": "home/today",
+    "cli": "focus stop",
+    "fields": []
+  },
+  {
+    "path": "people.list",
+    "kind": "query",
+    "tier": "read",
+    "title": "People",
+    "description": "Lists mentions and messages from the services you connected, newest first.",
+    "ui": "inbox/people",
+    "cli": "people list",
+    "fields": []
+  },
+  {
+    "path": "people.sync",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "Read new messages",
+    "description": "Reads new mentions and messages now. Offline, nothing is read.",
+    "ui": "inbox/people",
+    "cli": "people sync",
+    "fields": []
+  },
+  {
+    "path": "people.markRead",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "Mark messages read",
+    "description": "Marks messages in the people inbox as read.",
+    "ui": "inbox/people",
+    "cli": "people read",
+    "fields": [
+      {
+        "key": "ids",
+        "kind": "list",
+        "required": true
+      }
+    ]
+  },
+  {
+    "path": "people.reply",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "Reply",
+    "description": "Puts a reply in the Outbox. It leaves only when you press Send there.",
+    "ui": "inbox/people",
+    "cli": "people reply",
+    "fields": [
+      {
+        "key": "messageId",
+        "kind": "text",
+        "required": true
+      },
+      {
+        "key": "text",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "draft",
+        "kind": "boolean",
+        "required": false
+      }
+    ]
+  },
+  {
+    "path": "day.sheet",
+    "kind": "query",
+    "tier": "read",
+    "title": "End the day",
+    "description": "Shows what End the day offers: open spaces, what waits in the Outbox, tomorrow’s first item and the standup.",
+    "ui": "home/end-day",
+    "cli": "day sheet",
+    "fields": []
+  },
+  {
+    "path": "day.end",
+    "kind": "mutation",
+    "tier": "confirm",
+    "title": "End the day",
+    "description": "Pauses or archives the spaces you chose and picks tomorrow’s first item. Nothing leaves this Mac.",
+    "ui": "home/end-day",
+    "cli": "day end",
+    "fields": [
+      {
+        "key": "spaces",
+        "kind": "json",
+        "required": false
+      },
+      {
+        "key": "next",
+        "kind": "text",
+        "required": false
+      }
+    ]
+  },
+  {
     "path": "outbox.list",
     "kind": "query",
     "tier": "read",
@@ -9117,7 +9698,7 @@
         "key": "id",
         "kind": "choice",
         "required": true,
-        "choices": ["home", "work", "reviews", "activity", "skills", "time", "travel"]
+        "choices": ["home", "work", "reviews", "activity", "skills", "time", "travel", "today", "people"]
       },
       {
         "key": "on",

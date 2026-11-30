@@ -17,6 +17,7 @@ export type SettingsSectionId =
   | 'memory'
   | 'time'
   | 'travel'
+  | 'today'
   | 'prompts'
   | 'appearance'
   | 'editor'
@@ -63,7 +64,7 @@ export interface SettingEntry {
   /** A project can set its own value (and a space, through the project's). */
   project?: ProjectTabId;
   /** The feature that has to be on for the setting to show. */
-  feature?: 'home' | 'work' | 'reviews' | 'activity' | 'skills' | 'time' | 'travel';
+  feature?: 'home' | 'work' | 'reviews' | 'activity' | 'skills' | 'time' | 'travel' | 'today' | 'people';
   /** A toggle that asks before it turns off, and says what changes. */
   confirmOff?: { title: string; body: string; action: string };
   /** A choice that asks before it's picked (Don't ask, for approvals), and says what it means. */
@@ -102,6 +103,14 @@ const num = (min: number, max: number, unit?: string, step?: number): SettingCon
 
 export const SETTINGS_CATALOG: readonly SettingEntry[] = [
   // General
+  {
+    key: 'you.name',
+    section: 'general',
+    group: 'You',
+    label: 'Your name',
+    hint: 'Optional. Today and Home greet you by it. Leave it empty to skip the name.',
+    control: { kind: 'text', placeholder: 'Your first name' },
+  },
   {
     key: 'experience.mode',
     section: 'general',
@@ -887,6 +896,129 @@ export const SETTINGS_CATALOG: readonly SettingEntry[] = [
     label: 'Breaks counted as work',
     control: num(0, 120, 'min'),
     feature: 'time',
+  },
+  // Today: its page adds the calendars and focus.
+  {
+    key: 'today.workDays',
+    section: 'today',
+    group: 'Your day',
+    label: 'Work days',
+    hint: 'Days the plan and the standup count, like mon,tue,wed,thu,fri.',
+    control: { kind: 'text', mono: true, placeholder: 'mon,tue,wed,thu,fri' },
+    feature: 'today',
+  },
+  {
+    key: 'today.workStart',
+    section: 'today',
+    group: 'Your day',
+    label: 'Day starts',
+    hint: 'Free time is planned inside your work hours only.',
+    control: { kind: 'text', mono: true, placeholder: '09:00' },
+    feature: 'today',
+  },
+  {
+    key: 'today.workEnd',
+    section: 'today',
+    group: 'Your day',
+    label: 'Day ends',
+    control: { kind: 'text', mono: true, placeholder: '18:00' },
+    feature: 'today',
+  },
+  {
+    key: 'today.briefAt',
+    section: 'today',
+    group: 'Your day',
+    label: 'Brief ready at',
+    hint: 'Home posts it then, or when you first open Strukt that day.',
+    control: { kind: 'text', mono: true, placeholder: '08:30' },
+    feature: 'today',
+  },
+  {
+    key: 'today.endDayAt',
+    section: 'today',
+    group: 'Your day',
+    label: 'Offer End the day at',
+    control: { kind: 'text', mono: true, placeholder: '17:30' },
+    feature: 'today',
+  },
+  {
+    key: 'today.minBlockMinutes',
+    section: 'today',
+    group: 'The plan',
+    label: 'Shortest block planned',
+    hint: 'Free gaps shorter than this stay free.',
+    control: num(10, 120, 'min'),
+    feature: 'today',
+  },
+  {
+    key: 'today.bufferMinutes',
+    section: 'today',
+    group: 'The plan',
+    label: 'Free before each meeting',
+    control: num(0, 30, 'min'),
+    feature: 'today',
+  },
+  {
+    key: 'today.agentsBeforeMeetings',
+    section: 'today',
+    group: 'The plan',
+    label: 'Start agents before long meetings',
+    hint: 'The plan starts your next queued items before meetings of 30 min or more, once you approve it.',
+    control: { kind: 'toggle' },
+    feature: 'today',
+  },
+  {
+    key: 'today.meetingAlertMinutes',
+    section: 'today',
+    group: 'Meetings',
+    label: 'Alert before a meeting',
+    hint: '0 turns meeting alerts off.',
+    control: num(0, 30, 'min'),
+    feature: 'today',
+  },
+  {
+    key: 'today.notesKeepDays',
+    section: 'today',
+    group: 'Meetings',
+    label: 'Keep meeting notes for',
+    hint: 'Notes stay on this Mac and are deleted after this.',
+    control: num(1, 365, 'days'),
+    feature: 'today',
+  },
+  {
+    key: 'today.menuBarNext',
+    section: 'today',
+    group: 'Meetings',
+    label: 'Show what’s next in the menu bar',
+    control: { kind: 'toggle' },
+    feature: 'today',
+  },
+  {
+    key: 'today.ai',
+    section: 'today',
+    group: 'Write with AI',
+    label: 'Write with AI',
+    hint: 'Polishes the standup, finds action items in notes and drafts replies. It sends that text to a small model, within your budgets.',
+    control: { kind: 'toggle' },
+    feature: 'today',
+  },
+  {
+    key: 'focus.letBlockingThrough',
+    section: 'today',
+    group: 'Focus',
+    label: 'Let approvals through',
+    hint: 'Approvals an agent waits on still notify while you focus.',
+    control: { kind: 'toggle' },
+    feature: 'today',
+  },
+  {
+    key: 'focus.shortcut',
+    section: 'today',
+    group: 'Focus',
+    label: 'Shortcut to run',
+    hint: 'Runs when focus starts and ends, to turn a macOS Focus on and off. Its exact name.',
+    control: { kind: 'text', placeholder: 'Deep work' },
+    feature: 'today',
   },
   // Travel: its page (TravelSettings) adds the switch, Prepare and the Outbox.
   {

@@ -176,6 +176,19 @@ export const BRIDGE_QUERIES = [
   'dashboards.repo.status',
   // Strukt as an MCP server (D34.4): who called it lately, for its card in Connections.
   'outside.callers',
+  // Today (ADR 0076): the day, its plan, calendars, meetings, the standup, focus, people, End the day.
+  'today.view',
+  'today.brief',
+  'today.items',
+  'today.plan',
+  'calendar.list',
+  'calendar.events',
+  'meetings.context',
+  'meetings.draft',
+  'standup.draft',
+  'focus.status',
+  'people.list',
+  'day.sheet',
 ] as const;
 export type BridgeQuery = (typeof BRIDGE_QUERIES)[number];
 
@@ -459,6 +472,25 @@ export const BRIDGE_WRITES = [
   // A source's exact call of a tool not marked read-only, after the card that says so.
   'dashboards.allowUnmarked',
   'dashboards.test',
+  // Today (ADR 0076). Approve, Create, Reply and End the day follow their own confirm in the window.
+  'today.approve',
+  'today.change',
+  'today.snooze',
+  'today.dismiss',
+  'today.pick',
+  'calendar.add',
+  'calendar.addMac',
+  'calendar.remove',
+  'calendar.sync',
+  'meetings.link',
+  'meetings.notes',
+  'meetings.createTicket',
+  'focus.start',
+  'focus.stop',
+  'people.sync',
+  'people.markRead',
+  'people.reply',
+  'day.end',
 ] as const;
 export type BridgeWrite = (typeof BRIDGE_WRITES)[number];
 
@@ -510,6 +542,17 @@ export const BRIDGE_EVENTS = [
   'config_space.started',
   'config_space.added',
   'config_space.recognized',
+  // Today (ADR 0076): the window re-reads the day when these happen.
+  'today.brief_ready',
+  'today.plan_approved',
+  'today.plan_stale',
+  'today.start_held',
+  'today.end_day_offered',
+  'calendar.synced',
+  'calendar.sync_failed',
+  'focus.started',
+  'focus.ended',
+  'people.synced',
 ] as const;
 export type BridgeEventType = (typeof BRIDGE_EVENTS)[number];
 
@@ -634,7 +677,16 @@ export interface StruktBridge {
   /** macOS permissions setup checks: Screen Recording for full-resolution evidence. */
   permissions(): Promise<{ screen: 'granted' | 'denied' | 'not-determined' | 'restricted' | 'unknown' }>;
   /** Opens the Privacy pane in System Settings for one permission. */
-  openPrivacySettings(pane: 'screen' | 'notifications'): Promise<void>;
+  openPrivacySettings(pane: 'screen' | 'notifications' | 'calendars'): Promise<void>;
+  /**
+   * The calendars on this Mac (Today, D36.14): their permission, asking for it (your click on
+   * Use calendars on this Mac), the calendars to pick from, and reading them now.
+   */
+  macCalendars(action: 'status' | 'request' | 'sync'): Promise<{
+    authorization: 'authorized' | 'denied' | 'restricted' | 'not_determined' | 'write_only';
+    calendars: { id: string; title: string; source?: string; color?: string }[];
+    available: boolean;
+  }>;
   /** Opens Terminal on a fixed command you finish there: signing in to or installing the GitHub CLI. */
   openTerminal(
     what:

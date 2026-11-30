@@ -53,3 +53,4 @@ export {
 } from './engineLink';
 export { listProcedures, routerCall, type ProcedureInfo, type ProcedureKind } from './procedures';
 export { processVitals, type ProcessVitals } from './vitals';
+export { calendarProviderFor, calendarHostOf } from './today';

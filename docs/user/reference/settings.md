@@ -73,7 +73,33 @@ Low-bandwidth behavior on hotspots and planes.
 - Key: `features.travel`
 - Default: Off
 
+### Today
+
+Your day as a plan: the brief, free time around meetings, meeting prep and a standup.
+
+- Key: `features.today`
+- Default: Off
+
+### People
+
+Mentions and messages in the Inbox, with replies that wait in the Outbox.
+
+- Key: `features.people`
+- Default: Off
+
 ## General
+
+### You
+
+#### Your name
+
+Optional. Today and Home greet you by it. Leave it empty to skip the name.
+
+Asked on the first page of setup, and you can skip it. With a name, Today opens with Good morning and your name, and Home asks what to work on by name. Empty, the greeting has no name. It stays on this Mac.
+
+- Key: `you.name`
+- Default: Empty
+- Text, like `Your first name`
 
 ### How you build
 
@@ -1138,6 +1164,162 @@ Strukt checks every 30 seconds whether this Mac is online. Use an https address 
 - Text, like `https://example.com/health`
 - Shows when Travel mode is on
 
+## Today
+
+### Your day
+
+#### Work days
+
+Days the plan and the standup count, like mon,tue,wed,thu,fri.
+
+Days off get no plan, no meeting start entries and no standup. The brief says it is a day off.
+
+- Key: `today.workDays`
+- Default: `mon,tue,wed,thu,fri`
+- Text, like `mon,tue,wed,thu,fri`
+- Shows when Today is on
+
+#### Day starts
+
+Free time is planned inside your work hours only.
+
+Free blocks start here. Use 24-hour time, like 09:00.
+
+- Key: `today.workStart`
+- Default: `09:00`
+- Text, like `09:00`
+- Shows when Today is on
+
+#### Day ends
+
+Free blocks end here, and nothing is planned after it.
+
+- Key: `today.workEnd`
+- Default: `18:00`
+- Text, like `18:00`
+- Shows when Today is on
+
+#### Brief ready at
+
+Home posts it then, or when you first open Strukt that day.
+
+The brief is built from your calendar, trackers, pull requests and what happened overnight. It is ready from this time, or the first time you open Strukt that day.
+
+- Key: `today.briefAt`
+- Default: `08:30`
+- Text, like `08:30`
+- Shows when Today is on
+
+#### Offer End the day at
+
+A card offers End the day from this time until midnight. It is never a pop-up.
+
+- Key: `today.endDayAt`
+- Default: `17:30`
+- Text, like `17:30`
+- Shows when Today is on
+
+### The plan
+
+#### Shortest block planned
+
+Free gaps shorter than this stay free.
+
+A gap shorter than this between meetings is left alone.
+
+- Key: `today.minBlockMinutes`
+- Default: 25 min
+- A number from 10 to 120 (min)
+- Shows when Today is on
+
+#### Free before each meeting
+
+This much time before each meeting stays free, so you join on time.
+
+- Key: `today.bufferMinutes`
+- Default: 5 min
+- A number from 0 to 30 (min)
+- Shows when Today is on
+
+#### Start agents before long meetings
+
+The plan starts your next queued items before meetings of 30 min or more, once you approve it.
+
+Once you approve the plan, the next queued items start a few minutes before a meeting of 30 minutes or more, when memory and slots allow. A block after the meeting is kept to review what they made.
+
+- Key: `today.agentsBeforeMeetings`
+- Default: On
+- On or off
+- Shows when Today is on
+
+### Meetings
+
+#### Alert before a meeting
+
+0 turns meeting alerts off.
+
+One alert per meeting, never for one you declined, one that was cancelled, a free one or one that already started.
+
+- Key: `today.meetingAlertMinutes`
+- Default: 3 min
+- A number from 0 to 30 (min)
+- Shows when Today is on
+
+#### Keep meeting notes for
+
+Notes stay on this Mac and are deleted after this.
+
+Meeting notes and their ticket drafts stay in Strukt’s data folder on this Mac, never in the repo.
+
+- Key: `today.notesKeepDays`
+- Default: 30 days
+- A number from 1 to 365 (days)
+- Shows when Today is on
+
+#### Show what’s next in the menu bar
+
+The menu bar shows the next meeting or plan entry, like Standup in 12 min.
+
+- Key: `today.menuBarNext`
+- Default: On
+- On or off
+- Shows when Today is on
+
+### Write with AI
+
+Polishes the standup, finds action items in notes and drafts replies. It sends that text to a small model, within your budgets.
+
+Off, Today is written from your data with no model. On, a small model polishes the standup (it may not add a ticket or PR), proposes action items from notes and drafts replies. Each call is within your AI budgets.
+
+- Key: `today.ai`
+- Default: Off
+- On or off
+- Shows when Today is on
+
+### Focus
+
+#### Let approvals through
+
+Approvals an agent waits on still notify while you focus.
+
+An approval an agent is waiting on still shows while you focus, so its work doesn’t stall.
+
+- Key: `focus.letBlockingThrough`
+- Default: On
+- On or off
+- Shows when Today is on
+
+#### Shortcut to run
+
+Runs when focus starts and ends, to turn a macOS Focus on and off. Its exact name.
+
+The exact name of one of your Shortcuts. Strukt runs it only when it is in your Shortcuts list.
+
+- Key: `focus.shortcut`
+- Default: Empty
+- Text, like `Deep work`
+- Shows when Today is on
+
 ## Prompts
 
 Added to the built-in instructions. Hard limits and requirements always win over them. Projects can add their own in their AI tab.
@@ -1381,6 +1563,7 @@ These keys are set from other screens, or kept by Strukt itself. They show in `s
 - `home.briefAt`: When the morning brief is written, local time (HH:MM). 09:00 by default. Set with `strukt settings set-home`.
 - `home.digestMinutes`: Home batches what happened into one digest this often, in minutes; 60 by default, 0 turns digests off. Set with `strukt settings set-home`.
 - `setup.completedAt`: When first-run setup finished. Strukt keeps it; 0 means setup opens on the next start.
+- `today.hiddenCards`: The setup cards you hid on Today, like Connect your calendar. Settings › Today lists them with Show again. Kept on this Mac.
 - `setup.codeFolder`: Where your code lives, and where new clones and new projects go unless you choose another folder. Setup looks for git repos here and leaves them as they are.
 - `setup.projectFolders`: More folders Strukt looks for git repos in, besides the default folder. Empty means only the default folder. Set in Settings › Setup and health, or with `strukt setup add-folder` and `strukt setup remove-folder`. Nothing in them changes.
 - `telemetry.enabled`: Always off. Strukt sends no telemetry, and this key can’t be turned on.

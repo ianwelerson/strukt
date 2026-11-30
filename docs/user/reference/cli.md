@@ -137,7 +137,7 @@ Changes one setting, for everything or for one project or space.
 
 Home asks you first.
 
-- `--key <value>`: required. one of `features.home`, `features.work`, `features.reviews`, `features.activity`, `features.skills`, `features.time`, `features.travel`, `queue.slots.mode`, `queue.slots.ceiling`, `queue.slots.fixed`, `queue.paused`, `queue.slots.perProject`, `memory.pacing`, `memory.startAt`, `memory.tightBelow`, `memory.criticalBelow`, `memory.emergencyBelow`, `memory.warmEditors`, `memory.heavyGroupMb`, `memory.terminalWarn`, `memory.terminalPercent`, `memory.terminalTightPercent`, `memory.keepAwake`, `memory.keepAwakeThroughLimit`, `travel.lowBandwidth`, `travel.suggest`, `memory.swapAt`, `travel.probeUrl`, `spaces.runMode`, `spaces.archiveDone`, `ai.stagedCommits`, `spaces.decideMode`, `spaces.autonomy`, `spaces.defaultMode`, `ai.provider`, `experimental.integrations`, `experimental.providers`, `experimental.acpAgents`, `ai.claudeAccounts`, `ai.smallCalls`, `ai.generators`, `ai.claudeAuth`, `ai.autoModel`, `ai.model`, `ai.effort`, `ai.effortLarge`, `ai.monthlyBudget`, `ai.projectBudget`, `ai.budgetAlertAt`, `ai.budgetReached`, `ai.showCost`, `ai.planFirst`, `ai.accountConnectors`, `ai.promptSuggestions`, `ai.coAuthor`, `ai.codeMode`, `ai.subAgents`, `ai.about`, `ai.suggestChapterAt`, `ai.saveTokens`, `ai.compactAt`, `workflow.default`, `requirements.review`, `requirements.wrapUpNote`, `ai.explain`, `prs.openDraft`, `prs.oneCommit`, `prs.fixConflicts`, `prs.keepUpToDate`, `prs.watch`, `prs.runCiOnce`, `checks.timeoutMinutes`, `checks.quietMinutes`, `prs.ciWaitMinutes`, `prs.descriptionPrompt`, `prs.evidence`, `verify.preview`, `verify.sizes`, `verify.tolerance`, `verify.paths`, `verify.nonUiFiles`, `verify.waitFor`, `verify.flow`, `verify.commitHeader`, `verify.testEmail`, `verify.realDataRequests`, `verify.cmsTokenParam`, `review.sync`, `review.syncOff`, `skills.suggest`, `policy.alwaysAllow`, `skills.hiddenSuggestions`, `review.preReview`, `review.model`, `review.effort`, `review.runTests`, `review.prompt`, `review.checkoutRoot`, `time.workingDay`, `time.hours`, `time.breakMinutes`, `home.dailyChapter`, `home.suggestChapter`, `home.autoChapter`, `home.morningBrief`, `home.briefAt`, `home.digestMinutes`, `work.moveStarted`, `work.suggestMoves`, `work.pollMinutes`, `work.triggers`, `work.triggersPerDay`, `prompts.space`, `prompts.review`, `prompts.pr`, `prompts.commits`, `prompts.wrapUp`, `prompts.explanation`, `appearance.density`, `appearance.reducedMotion`, `editor.explorerRoot`, `editor.mode`, `experience.mode`, `experience.complexity`, `advanced.devPreview`, `advanced.mcpServer`, `diagnostics.record`, `diagnostics.intervalSeconds`, `diagnostics.maxMb`, `diagnostics.keepDays`, `setup.completedAt`, `setup.codeFolder`, `setup.projectFolders`, `notifications.enabled`, `telemetry.enabled`
+- `--key <value>`: required. one of `features.home`, `features.work`, `features.reviews`, `features.activity`, `features.skills`, `features.time`, `features.travel`, `features.today`, `features.people`, `queue.slots.mode`, `queue.slots.ceiling`, `queue.slots.fixed`, `queue.paused`, `queue.slots.perProject`, `memory.pacing`, `memory.startAt`, `memory.tightBelow`, `memory.criticalBelow`, `memory.emergencyBelow`, `memory.warmEditors`, `memory.heavyGroupMb`, `memory.terminalWarn`, `memory.terminalPercent`, `memory.terminalTightPercent`, `memory.keepAwake`, `memory.keepAwakeThroughLimit`, `travel.lowBandwidth`, `travel.suggest`, `memory.swapAt`, `travel.probeUrl`, `today.workDays`, `today.workStart`, `today.workEnd`, `today.minBlockMinutes`, `today.bufferMinutes`, `today.briefAt`, `today.meetingAlertMinutes`, `today.agentsBeforeMeetings`, `today.endDayAt`, `today.ai`, `today.notesKeepDays`, `today.menuBarNext`, `today.hiddenCards`, `focus.letBlockingThrough`, `focus.shortcut`, `spaces.runMode`, `spaces.archiveDone`, `ai.stagedCommits`, `spaces.decideMode`, `spaces.autonomy`, `spaces.defaultMode`, `ai.provider`, `experimental.integrations`, `experimental.providers`, `experimental.acpAgents`, `ai.claudeAccounts`, `ai.smallCalls`, `ai.generators`, `ai.claudeAuth`, `ai.autoModel`, `ai.model`, `ai.effort`, `ai.effortLarge`, `ai.monthlyBudget`, `ai.projectBudget`, `ai.budgetAlertAt`, `ai.budgetReached`, `ai.showCost`, `ai.planFirst`, `ai.accountConnectors`, `ai.promptSuggestions`, `ai.coAuthor`, `ai.codeMode`, `ai.subAgents`, `ai.about`, `ai.suggestChapterAt`, `ai.saveTokens`, `ai.compactAt`, `workflow.default`, `requirements.review`, `requirements.wrapUpNote`, `ai.explain`, `prs.openDraft`, `prs.oneCommit`, `prs.fixConflicts`, `prs.keepUpToDate`, `prs.watch`, `prs.runCiOnce`, `checks.timeoutMinutes`, `checks.quietMinutes`, `prs.ciWaitMinutes`, `prs.descriptionPrompt`, `prs.evidence`, `verify.preview`, `verify.sizes`, `verify.tolerance`, `verify.paths`, `verify.nonUiFiles`, `verify.waitFor`, `verify.flow`, `verify.commitHeader`, `verify.testEmail`, `verify.realDataRequests`, `verify.cmsTokenParam`, `review.sync`, `review.syncOff`, `skills.suggest`, `policy.alwaysAllow`, `skills.hiddenSuggestions`, `review.preReview`, `review.model`, `review.effort`, `review.runTests`, `review.prompt`, `review.checkoutRoot`, `time.workingDay`, `time.hours`, `time.breakMinutes`, `home.dailyChapter`, `home.suggestChapter`, `home.autoChapter`, `home.morningBrief`, `home.briefAt`, `home.digestMinutes`, `work.moveStarted`, `work.suggestMoves`, `work.pollMinutes`, `work.triggers`, `work.triggersPerDay`, `prompts.space`, `prompts.review`, `prompts.pr`, `prompts.commits`, `prompts.wrapUp`, `prompts.explanation`, `appearance.density`, `appearance.reducedMotion`, `editor.explorerRoot`, `editor.mode`, `experience.mode`, `experience.complexity`, `you.name`, `advanced.devPreview`, `advanced.mcpServer`, `diagnostics.record`, `diagnostics.intervalSeconds`, `diagnostics.maxMb`, `diagnostics.keepDays`, `setup.completedAt`, `setup.codeFolder`, `setup.projectFolders`, `notifications.enabled`, `telemetry.enabled`
 - `--value <value>`: required. JSON or text
 - `--scope <json>`: JSON
 
@@ -156,7 +156,7 @@ Clears a project's or space's own value (or an app value), so the level above or
 
 Home asks you first.
 
-- `--key <value>`: required. one of `features.home`, `features.work`, `features.reviews`, `features.activity`, `features.skills`, `features.time`, `features.travel`, `queue.slots.mode`, `queue.slots.ceiling`, `queue.slots.fixed`, `queue.paused`, `queue.slots.perProject`, `memory.pacing`, `memory.startAt`, `memory.tightBelow`, `memory.criticalBelow`, `memory.emergencyBelow`, `memory.warmEditors`, `memory.heavyGroupMb`, `memory.terminalWarn`, `memory.terminalPercent`, `memory.terminalTightPercent`, `memory.keepAwake`, `memory.keepAwakeThroughLimit`, `travel.lowBandwidth`, `travel.suggest`, `memory.swapAt`, `travel.probeUrl`, `spaces.runMode`, `spaces.archiveDone`, `ai.stagedCommits`, `spaces.decideMode`, `spaces.autonomy`, `spaces.defaultMode`, `ai.provider`, `experimental.integrations`, `experimental.providers`, `experimental.acpAgents`, `ai.claudeAccounts`, `ai.smallCalls`, `ai.generators`, `ai.claudeAuth`, `ai.autoModel`, `ai.model`, `ai.effort`, `ai.effortLarge`, `ai.monthlyBudget`, `ai.projectBudget`, `ai.budgetAlertAt`, `ai.budgetReached`, `ai.showCost`, `ai.planFirst`, `ai.accountConnectors`, `ai.promptSuggestions`, `ai.coAuthor`, `ai.codeMode`, `ai.subAgents`, `ai.about`, `ai.suggestChapterAt`, `ai.saveTokens`, `ai.compactAt`, `workflow.default`, `requirements.review`, `requirements.wrapUpNote`, `ai.explain`, `prs.openDraft`, `prs.oneCommit`, `prs.fixConflicts`, `prs.keepUpToDate`, `prs.watch`, `prs.runCiOnce`, `checks.timeoutMinutes`, `checks.quietMinutes`, `prs.ciWaitMinutes`, `prs.descriptionPrompt`, `prs.evidence`, `verify.preview`, `verify.sizes`, `verify.tolerance`, `verify.paths`, `verify.nonUiFiles`, `verify.waitFor`, `verify.flow`, `verify.commitHeader`, `verify.testEmail`, `verify.realDataRequests`, `verify.cmsTokenParam`, `review.sync`, `review.syncOff`, `skills.suggest`, `policy.alwaysAllow`, `skills.hiddenSuggestions`, `review.preReview`, `review.model`, `review.effort`, `review.runTests`, `review.prompt`, `review.checkoutRoot`, `time.workingDay`, `time.hours`, `time.breakMinutes`, `home.dailyChapter`, `home.suggestChapter`, `home.autoChapter`, `home.morningBrief`, `home.briefAt`, `home.digestMinutes`, `work.moveStarted`, `work.suggestMoves`, `work.pollMinutes`, `work.triggers`, `work.triggersPerDay`, `prompts.space`, `prompts.review`, `prompts.pr`, `prompts.commits`, `prompts.wrapUp`, `prompts.explanation`, `appearance.density`, `appearance.reducedMotion`, `editor.explorerRoot`, `editor.mode`, `experience.mode`, `experience.complexity`, `advanced.devPreview`, `advanced.mcpServer`, `diagnostics.record`, `diagnostics.intervalSeconds`, `diagnostics.maxMb`, `diagnostics.keepDays`, `setup.completedAt`, `setup.codeFolder`, `setup.projectFolders`, `notifications.enabled`, `telemetry.enabled`
+- `--key <value>`: required. one of `features.home`, `features.work`, `features.reviews`, `features.activity`, `features.skills`, `features.time`, `features.travel`, `features.today`, `features.people`, `queue.slots.mode`, `queue.slots.ceiling`, `queue.slots.fixed`, `queue.paused`, `queue.slots.perProject`, `memory.pacing`, `memory.startAt`, `memory.tightBelow`, `memory.criticalBelow`, `memory.emergencyBelow`, `memory.warmEditors`, `memory.heavyGroupMb`, `memory.terminalWarn`, `memory.terminalPercent`, `memory.terminalTightPercent`, `memory.keepAwake`, `memory.keepAwakeThroughLimit`, `travel.lowBandwidth`, `travel.suggest`, `memory.swapAt`, `travel.probeUrl`, `today.workDays`, `today.workStart`, `today.workEnd`, `today.minBlockMinutes`, `today.bufferMinutes`, `today.briefAt`, `today.meetingAlertMinutes`, `today.agentsBeforeMeetings`, `today.endDayAt`, `today.ai`, `today.notesKeepDays`, `today.menuBarNext`, `today.hiddenCards`, `focus.letBlockingThrough`, `focus.shortcut`, `spaces.runMode`, `spaces.archiveDone`, `ai.stagedCommits`, `spaces.decideMode`, `spaces.autonomy`, `spaces.defaultMode`, `ai.provider`, `experimental.integrations`, `experimental.providers`, `experimental.acpAgents`, `ai.claudeAccounts`, `ai.smallCalls`, `ai.generators`, `ai.claudeAuth`, `ai.autoModel`, `ai.model`, `ai.effort`, `ai.effortLarge`, `ai.monthlyBudget`, `ai.projectBudget`, `ai.budgetAlertAt`, `ai.budgetReached`, `ai.showCost`, `ai.planFirst`, `ai.accountConnectors`, `ai.promptSuggestions`, `ai.coAuthor`, `ai.codeMode`, `ai.subAgents`, `ai.about`, `ai.suggestChapterAt`, `ai.saveTokens`, `ai.compactAt`, `workflow.default`, `requirements.review`, `requirements.wrapUpNote`, `ai.explain`, `prs.openDraft`, `prs.oneCommit`, `prs.fixConflicts`, `prs.keepUpToDate`, `prs.watch`, `prs.runCiOnce`, `checks.timeoutMinutes`, `checks.quietMinutes`, `prs.ciWaitMinutes`, `prs.descriptionPrompt`, `prs.evidence`, `verify.preview`, `verify.sizes`, `verify.tolerance`, `verify.paths`, `verify.nonUiFiles`, `verify.waitFor`, `verify.flow`, `verify.commitHeader`, `verify.testEmail`, `verify.realDataRequests`, `verify.cmsTokenParam`, `review.sync`, `review.syncOff`, `skills.suggest`, `policy.alwaysAllow`, `skills.hiddenSuggestions`, `review.preReview`, `review.model`, `review.effort`, `review.runTests`, `review.prompt`, `review.checkoutRoot`, `time.workingDay`, `time.hours`, `time.breakMinutes`, `home.dailyChapter`, `home.suggestChapter`, `home.autoChapter`, `home.morningBrief`, `home.briefAt`, `home.digestMinutes`, `work.moveStarted`, `work.suggestMoves`, `work.pollMinutes`, `work.triggers`, `work.triggersPerDay`, `prompts.space`, `prompts.review`, `prompts.pr`, `prompts.commits`, `prompts.wrapUp`, `prompts.explanation`, `appearance.density`, `appearance.reducedMotion`, `editor.explorerRoot`, `editor.mode`, `experience.mode`, `experience.complexity`, `you.name`, `advanced.devPreview`, `advanced.mcpServer`, `diagnostics.record`, `diagnostics.intervalSeconds`, `diagnostics.maxMb`, `diagnostics.keepDays`, `setup.completedAt`, `setup.codeFolder`, `setup.projectFolders`, `notifications.enabled`, `telemetry.enabled`
 - `--scope <json>`: required. JSON
 
 ### strukt settings promote
@@ -165,7 +165,7 @@ Makes a space's value its project's or the app's, or a project's value the app's
 
 Home asks you first.
 
-- `--key <value>`: required. one of `features.home`, `features.work`, `features.reviews`, `features.activity`, `features.skills`, `features.time`, `features.travel`, `queue.slots.mode`, `queue.slots.ceiling`, `queue.slots.fixed`, `queue.paused`, `queue.slots.perProject`, `memory.pacing`, `memory.startAt`, `memory.tightBelow`, `memory.criticalBelow`, `memory.emergencyBelow`, `memory.warmEditors`, `memory.heavyGroupMb`, `memory.terminalWarn`, `memory.terminalPercent`, `memory.terminalTightPercent`, `memory.keepAwake`, `memory.keepAwakeThroughLimit`, `travel.lowBandwidth`, `travel.suggest`, `memory.swapAt`, `travel.probeUrl`, `spaces.runMode`, `spaces.archiveDone`, `ai.stagedCommits`, `spaces.decideMode`, `spaces.autonomy`, `spaces.defaultMode`, `ai.provider`, `experimental.integrations`, `experimental.providers`, `experimental.acpAgents`, `ai.claudeAccounts`, `ai.smallCalls`, `ai.generators`, `ai.claudeAuth`, `ai.autoModel`, `ai.model`, `ai.effort`, `ai.effortLarge`, `ai.monthlyBudget`, `ai.projectBudget`, `ai.budgetAlertAt`, `ai.budgetReached`, `ai.showCost`, `ai.planFirst`, `ai.accountConnectors`, `ai.promptSuggestions`, `ai.coAuthor`, `ai.codeMode`, `ai.subAgents`, `ai.about`, `ai.suggestChapterAt`, `ai.saveTokens`, `ai.compactAt`, `workflow.default`, `requirements.review`, `requirements.wrapUpNote`, `ai.explain`, `prs.openDraft`, `prs.oneCommit`, `prs.fixConflicts`, `prs.keepUpToDate`, `prs.watch`, `prs.runCiOnce`, `checks.timeoutMinutes`, `checks.quietMinutes`, `prs.ciWaitMinutes`, `prs.descriptionPrompt`, `prs.evidence`, `verify.preview`, `verify.sizes`, `verify.tolerance`, `verify.paths`, `verify.nonUiFiles`, `verify.waitFor`, `verify.flow`, `verify.commitHeader`, `verify.testEmail`, `verify.realDataRequests`, `verify.cmsTokenParam`, `review.sync`, `review.syncOff`, `skills.suggest`, `policy.alwaysAllow`, `skills.hiddenSuggestions`, `review.preReview`, `review.model`, `review.effort`, `review.runTests`, `review.prompt`, `review.checkoutRoot`, `time.workingDay`, `time.hours`, `time.breakMinutes`, `home.dailyChapter`, `home.suggestChapter`, `home.autoChapter`, `home.morningBrief`, `home.briefAt`, `home.digestMinutes`, `work.moveStarted`, `work.suggestMoves`, `work.pollMinutes`, `work.triggers`, `work.triggersPerDay`, `prompts.space`, `prompts.review`, `prompts.pr`, `prompts.commits`, `prompts.wrapUp`, `prompts.explanation`, `appearance.density`, `appearance.reducedMotion`, `editor.explorerRoot`, `editor.mode`, `experience.mode`, `experience.complexity`, `advanced.devPreview`, `advanced.mcpServer`, `diagnostics.record`, `diagnostics.intervalSeconds`, `diagnostics.maxMb`, `diagnostics.keepDays`, `setup.completedAt`, `setup.codeFolder`, `setup.projectFolders`, `notifications.enabled`, `telemetry.enabled`
+- `--key <value>`: required. one of `features.home`, `features.work`, `features.reviews`, `features.activity`, `features.skills`, `features.time`, `features.travel`, `features.today`, `features.people`, `queue.slots.mode`, `queue.slots.ceiling`, `queue.slots.fixed`, `queue.paused`, `queue.slots.perProject`, `memory.pacing`, `memory.startAt`, `memory.tightBelow`, `memory.criticalBelow`, `memory.emergencyBelow`, `memory.warmEditors`, `memory.heavyGroupMb`, `memory.terminalWarn`, `memory.terminalPercent`, `memory.terminalTightPercent`, `memory.keepAwake`, `memory.keepAwakeThroughLimit`, `travel.lowBandwidth`, `travel.suggest`, `memory.swapAt`, `travel.probeUrl`, `today.workDays`, `today.workStart`, `today.workEnd`, `today.minBlockMinutes`, `today.bufferMinutes`, `today.briefAt`, `today.meetingAlertMinutes`, `today.agentsBeforeMeetings`, `today.endDayAt`, `today.ai`, `today.notesKeepDays`, `today.menuBarNext`, `today.hiddenCards`, `focus.letBlockingThrough`, `focus.shortcut`, `spaces.runMode`, `spaces.archiveDone`, `ai.stagedCommits`, `spaces.decideMode`, `spaces.autonomy`, `spaces.defaultMode`, `ai.provider`, `experimental.integrations`, `experimental.providers`, `experimental.acpAgents`, `ai.claudeAccounts`, `ai.smallCalls`, `ai.generators`, `ai.claudeAuth`, `ai.autoModel`, `ai.model`, `ai.effort`, `ai.effortLarge`, `ai.monthlyBudget`, `ai.projectBudget`, `ai.budgetAlertAt`, `ai.budgetReached`, `ai.showCost`, `ai.planFirst`, `ai.accountConnectors`, `ai.promptSuggestions`, `ai.coAuthor`, `ai.codeMode`, `ai.subAgents`, `ai.about`, `ai.suggestChapterAt`, `ai.saveTokens`, `ai.compactAt`, `workflow.default`, `requirements.review`, `requirements.wrapUpNote`, `ai.explain`, `prs.openDraft`, `prs.oneCommit`, `prs.fixConflicts`, `prs.keepUpToDate`, `prs.watch`, `prs.runCiOnce`, `checks.timeoutMinutes`, `checks.quietMinutes`, `prs.ciWaitMinutes`, `prs.descriptionPrompt`, `prs.evidence`, `verify.preview`, `verify.sizes`, `verify.tolerance`, `verify.paths`, `verify.nonUiFiles`, `verify.waitFor`, `verify.flow`, `verify.commitHeader`, `verify.testEmail`, `verify.realDataRequests`, `verify.cmsTokenParam`, `review.sync`, `review.syncOff`, `skills.suggest`, `policy.alwaysAllow`, `skills.hiddenSuggestions`, `review.preReview`, `review.model`, `review.effort`, `review.runTests`, `review.prompt`, `review.checkoutRoot`, `time.workingDay`, `time.hours`, `time.breakMinutes`, `home.dailyChapter`, `home.suggestChapter`, `home.autoChapter`, `home.morningBrief`, `home.briefAt`, `home.digestMinutes`, `work.moveStarted`, `work.suggestMoves`, `work.pollMinutes`, `work.triggers`, `work.triggersPerDay`, `prompts.space`, `prompts.review`, `prompts.pr`, `prompts.commits`, `prompts.wrapUp`, `prompts.explanation`, `appearance.density`, `appearance.reducedMotion`, `editor.explorerRoot`, `editor.mode`, `experience.mode`, `experience.complexity`, `you.name`, `advanced.devPreview`, `advanced.mcpServer`, `diagnostics.record`, `diagnostics.intervalSeconds`, `diagnostics.maxMb`, `diagnostics.keepDays`, `setup.completedAt`, `setup.codeFolder`, `setup.projectFolders`, `notifications.enabled`, `telemetry.enabled`
 - `--from <json>`: required. JSON
 - `--to <value>`: required. one of `project`, `app`
 
@@ -3124,6 +3124,286 @@ Home asks you first.
 - `--value`: required: --value or --no-value
 - `--no-value`: sets value to false
 
+## strukt today
+
+Your day: the brief, what needs you and the plan.
+
+### strukt today show
+
+Shows your day: the brief, the plan, free blocks and the next meeting.
+
+Home can run it.
+
+### strukt today brief
+
+Shows the brief for today: meetings, free focus time, the top items and what happened overnight.
+
+Home can run it.
+
+### strukt today items
+
+Lists every item that needs you today, one per ticket, pull request or space, in order.
+
+Home can run it.
+
+### strukt today plan
+
+Shows today’s plan: what goes in each free block and which agents start before meetings. Nothing starts until you approve it.
+
+Home can run it.
+
+### strukt today approve
+
+Approves today’s plan. Its agents start at their times, when memory and slots allow.
+
+Home asks you first.
+
+- `--date <text>`
+
+### strukt today move
+
+Moves one entry in today’s plan, changes its length or takes it out.
+
+Home asks you first.
+
+- `--entry-id <text>`: required
+- `--at <number>`
+- `--minutes <number>`
+- `--remove`
+- `--no-remove`: sets remove to false
+
+### strukt today snooze
+
+Hides an item from Today until a time, an hour by default.
+
+Home asks you first.
+
+- `--key <text>`: required
+- `--until <number>`
+- `--minutes <number>`
+
+### strukt today dismiss
+
+Hides an item from Today until something new happens to it.
+
+Home asks you first.
+
+- `--key <text>`: required
+
+### strukt today pick
+
+Picks the item to start with tomorrow. It shows in tomorrow’s brief.
+
+Home asks you first.
+
+- `--ref <text>`
+- `--no-ref`: sets ref to none
+
+## strukt calendar
+
+Calendars Today reads: add, sync and remove them.
+
+### strukt calendar list
+
+Lists the calendars Today reads, with when each last synced. Never their addresses.
+
+Home can run it.
+
+### strukt calendar events
+
+Lists a day’s events from the calendars Today reads, today by default.
+
+Home can run it.
+
+- `--date <text>`
+
+### strukt calendar add
+
+Adds a calendar by its secret address in iCal format. The address is kept in your Keychain.
+
+Only you: Home never runs it.
+
+- `--name <text>`: required
+- `--me <values...>`
+- `--ask-address`: ask for the address without showing it as you type
+
+### strukt calendar add-mac
+
+Reads the calendars in the Calendar app, after macOS asks you once.
+
+Only you: Home never runs it.
+
+- `--calendars <values...>`
+
+### strukt calendar remove
+
+Removes a calendar, its events and its address from the Keychain.
+
+Only you: Home never runs it.
+
+- `--id <text>`: required
+
+### strukt calendar sync
+
+Reads every calendar again now. Offline, nothing is read.
+
+Home asks you first.
+
+### strukt calendar push-mac
+
+The app hands the engine the events it read from the calendars on this Mac.
+
+Only you: Home never runs it.
+
+- `--events <json>`: required. a JSON array
+- `--denied <value>`: one of `denied`, `restricted`, `not_determined`
+- `--no-denied`: sets denied to none
+
+## strukt meeting
+
+Meeting prep, links, notes and tickets from them.
+
+### strukt meeting show
+
+Shows a meeting with what it links to, what changed since it last met and its notes.
+
+Home can run it.
+
+- `--uid <text>`: required
+
+### strukt meeting link
+
+Links a ticket, pull request or space to a meeting, or removes the link. A weekly meeting keeps it.
+
+Home asks you first.
+
+- `--uid <text>`: required
+- `--ref <text>`: required
+- `--remove`
+- `--no-remove`: sets remove to false
+
+### strukt meeting notes
+
+Saves your notes for a meeting and finds ticket drafts in them. Notes stay on this Mac.
+
+Only you: Home never runs it.
+
+- `--uid <text>`: required
+- `--text <text>`: required
+
+### strukt meeting draft
+
+Shows one ticket draft from a meeting’s notes, as it would be created.
+
+Home can run it.
+
+- `--uid <text>`: required
+- `--draft-id <text>`: required
+- `--title <text>`
+- `--project-id <text>`
+
+### strukt meeting create-ticket
+
+Creates one ticket from a meeting’s notes in your tracker. Offline it waits in the Outbox.
+
+Home asks you first.
+
+- `--uid <text>`: required
+- `--draft-id <text>`: required
+- `--title <text>`
+- `--project-id <text>`
+
+## strukt standup
+
+A standup to copy, written from what moved.
+
+### strukt standup draft
+
+Writes the standup since the last work day: Done, In progress, Blocked and Next. Nothing posts.
+
+Home can run it.
+
+- `--format <value>`: one of `plain`, `markdown`, `chat`
+
+## strukt focus
+
+Focus blocks that hold notifications until they end.
+
+### strukt focus status
+
+Shows whether focus is on, until when, and how many notifications it holds.
+
+Home can run it.
+
+### strukt focus start
+
+Holds Strukt’s notifications for a while and delivers them as one digest at the end.
+
+Home asks you first.
+
+- `--minutes <number>`
+
+### strukt focus stop
+
+Ends focus now and delivers what it held as one digest.
+
+Home asks you first.
+
+## strukt people
+
+Mentions and messages, with replies in the Outbox.
+
+### strukt people list
+
+Lists mentions and messages from the services you connected, newest first.
+
+Home can run it.
+
+### strukt people sync
+
+Reads new mentions and messages now. Offline, nothing is read.
+
+Home asks you first.
+
+### strukt people read
+
+Marks messages in the people inbox as read.
+
+Home asks you first.
+
+- `--ids <values...>`: required
+
+### strukt people reply
+
+Puts a reply in the Outbox. It leaves only when you press Send there.
+
+Home asks you first.
+
+- `--message-id <text>`: required
+- `--text <text>`
+- `--draft`
+- `--no-draft`: sets draft to false
+
+## strukt day
+
+End the day: close spaces and pick tomorrow’s first item.
+
+### strukt day sheet
+
+Shows what End the day offers: open spaces, what waits in the Outbox, tomorrow’s first item and the standup.
+
+Home can run it.
+
+### strukt day end
+
+Pauses or archives the spaces you chose and picks tomorrow’s first item. Nothing leaves this Mac.
+
+Home asks you first.
+
+- `--spaces <json>`: a JSON array
+- `--next <text>`
+- `--no-next`: sets next to none
+
 ## strukt outbox
 
 Actions waiting for a connection.
@@ -3902,7 +4182,7 @@ Turns a feature on or off. Off hides it and stops its background work.
 
 Home asks you first.
 
-- `--id <value>`: required. one of `home`, `work`, `reviews`, `activity`, `skills`, `time`, `travel`
+- `--id <value>`: required. one of `home`, `work`, `reviews`, `activity`, `skills`, `time`, `travel`, `today`, `people`
 - `--on`: required: --on or --no-on
 - `--no-on`: sets on to false
 

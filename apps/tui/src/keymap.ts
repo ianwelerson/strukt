@@ -43,7 +43,14 @@ export const VIEWS: ViewDef[] = [
     id: 'home',
     key: '1',
     title: 'Home',
-    groups: { m: 'Memory', p: 'Project chat', g: 'Dashboards', D: 'Dashboard builder' },
+    groups: {
+      m: 'Memory',
+      p: 'Project chat',
+      g: 'Dashboards',
+      D: 'Dashboard builder',
+      t: 'Today',
+      C: 'Calendars',
+    },
     bindings: [
       b('i', 'home.send'),
       b('S', 'home.stop'),
@@ -95,6 +102,21 @@ export const VIEWS: ViewDef[] = [
       b('g f', 'dashboards.repo.fetch'),
       b('g p', 'dashboards.repo.share'),
       b('g o', 'dashboards.repo.resolve'),
+      b('t a', 'today.approve'),
+      b('t m', 'today.change'),
+      b('t z', 'today.snooze'),
+      b('t x', 'today.dismiss'),
+      b('t n', 'today.pick'),
+      b('t l', 'meetings.link'),
+      b('t o', 'meetings.notes'),
+      b('t c', 'meetings.createTicket'),
+      b('t f', 'focus.start'),
+      b('t F', 'focus.stop'),
+      b('t e', 'day.end'),
+      b('C a', 'calendar.add'),
+      b('C m', 'calendar.addMac'),
+      b('C x', 'calendar.remove'),
+      b('C s', 'calendar.sync'),
     ],
   },
   {
@@ -214,7 +236,15 @@ export const VIEWS: ViewDef[] = [
     id: 'inbox',
     key: '4',
     title: 'Needs you',
-    bindings: [b('a', 'inbox.answer'), b('x', 'inbox.dismiss'), b('f', 'inbox.forgetAlwaysAllowed')],
+    groups: { P: 'People' },
+    bindings: [
+      b('a', 'inbox.answer'),
+      b('x', 'inbox.dismiss'),
+      b('f', 'inbox.forgetAlwaysAllowed'),
+      b('P s', 'people.sync'),
+      b('P r', 'people.markRead'),
+      b('P a', 'people.reply'),
+    ],
   },
   {
     id: 'reviews',
@@ -399,6 +429,7 @@ export const VIEWS: ViewDef[] = [
  * editor frame can use them.
  */
 export const AUTOMATIC: Record<string, string> = {
+  'calendar.pushMacEvents': 'The app hands over the calendars it read on this Mac.',
   'presence.active': 'The dashboard sends it when it opens.',
   'outside.callTool': 'strukt mcp-server serve sends it for an outside agent.',
   'presence.beat': 'The dashboard sends it while you press keys.',

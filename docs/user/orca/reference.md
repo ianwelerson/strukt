@@ -6,29 +6,38 @@ Every setting, command, shortcut and access of the three plugins, as each manife
 
 ## Strukt
 
-Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces. Version 0.1.3.
+Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces. Version 0.2.0.
 
 ### Settings
 
-| Setting                                   | Default                                   | What it does                                                                                                          |
-| ----------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Queued                                    | `true`                                    | Your queue of briefs, started as workspaces when memory and a work slot allow. Off: hidden and idle.                  |
-| Workflows                                 | `true`                                    | Workspaces follow their project's workflow: scope, build, inspect, open a PR, confirm, wrap up. Off: hidden and idle. |
-| Memory governor                           | `true`                                    | Start queued work only when memory has room, and act under pressure. Off: work slots alone set the pace.              |
-| Base the next one on (% free)             | `40`                                      | Auto starts more work only while at least this much memory is free.                                                   |
-| Tight under (% free)                      | `25`                                      | New work waits, sub-agents take turns and idle VS Code servers go to sleep.                                           |
-| Critical under (% free)                   | `12`                                      | A turn in the heaviest workspace stops and the heaviest tool runs pause.                                              |
-| Emergency under (% free)                  | `6`                                       | Still this low 25 s later: paused runs are stopped.                                                                   |
-| Swap matters from (% used)                | `80`                                      | Swap this high on top of critical pressure means an emergency.                                                        |
-| Pace work by memory                       | `true`                                    | Strukt holds, pauses and stops work when memory runs low. Off, it only watches, and work slots set the pace.          |
-| Running workspaces                        | `Auto: sizes by memory, up to the number` |                                                                                                                       |
-| Auto ceiling                              | `4`                                       |                                                                                                                       |
-| Fixed count                               | `4`                                       |                                                                                                                       |
-| Smallest process group worth pausing (MB) | `200`                                     | Under critical memory, smaller test runs and builds keep running.                                                     |
-| Local checks command                      | none                                      | Runs on the exact commit before an agent may push. Empty means you push and open the PR yourself.                     |
-| Default agent                             | `Claude Code`                             |                                                                                                                       |
-| Sub-agents at once                        | `3`                                       | In each workspace, for Claude Code. Fewer when memory is tight. 0 turns them off.                                     |
-| Mark heavy terminals                      | `true`                                    | A workspace whose terminals use more than 10% of memory (4% when tight) is marked. Terminals are never paused.        |
+| Setting                                   | Default                                   | What it does                                                                                                                                         |
+| ----------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Queued                                    | `true`                                    | Your queue of briefs, started as workspaces when memory and a work slot allow. Off: hidden and idle.                                                 |
+| Workflows                                 | `true`                                    | Workspaces follow their project's workflow: scope, build, inspect, open a PR, confirm, wrap up. Off: hidden and idle.                                |
+| Memory governor                           | `true`                                    | Start queued work only when memory has room, and act under pressure. Off: work slots alone set the pace.                                             |
+| Today                                     | `false`                                   | Your day as a plan: the brief, free time around meetings, meeting prep, review requests, failing checks and a standup to copy. Off: hidden and idle. |
+| Your name                                 | none                                      | Optional. Today greets you by it. Leave it empty to skip the name.                                                                                   |
+| Today: hidden cards                       | none                                      | Setup cards you hid on the Today tab, like calendar or github. Empty shows them all again.                                                           |
+| Today: day starts                         | `09:00`                                   | Free time is planned inside your work hours only. 24-hour time, like 09:00.                                                                          |
+| Today: day ends                           | `18:00`                                   |                                                                                                                                                      |
+| Today: work days                          | `mon,tue,wed,thu,fri`                     | Days the plan and the standup count, like mon,tue,wed,thu,fri.                                                                                       |
+| Today: alert before a meeting (min)       | `3`                                       | 0 turns meeting alerts off.                                                                                                                          |
+| Today: start agents before long meetings  | `true`                                    | Once you approve the plan, your next Queued items start before meetings of 30 min or more, when memory and a work slot allow.                        |
+| Today: write with AI                      | `false`                                   | Finds action items in meeting notes with the Claude CLI you are signed in to. Off by default.                                                        |
+| Base the next one on (% free)             | `40`                                      | Auto starts more work only while at least this much memory is free.                                                                                  |
+| Tight under (% free)                      | `25`                                      | New work waits, sub-agents take turns and idle VS Code servers go to sleep.                                                                          |
+| Critical under (% free)                   | `12`                                      | A turn in the heaviest workspace stops and the heaviest tool runs pause.                                                                             |
+| Emergency under (% free)                  | `6`                                       | Still this low 25 s later: paused runs are stopped.                                                                                                  |
+| Swap matters from (% used)                | `80`                                      | Swap this high on top of critical pressure means an emergency.                                                                                       |
+| Pace work by memory                       | `true`                                    | Strukt holds, pauses and stops work when memory runs low. Off, it only watches, and work slots set the pace.                                         |
+| Running workspaces                        | `Auto: sizes by memory, up to the number` |                                                                                                                                                      |
+| Auto ceiling                              | `4`                                       |                                                                                                                                                      |
+| Fixed count                               | `4`                                       |                                                                                                                                                      |
+| Smallest process group worth pausing (MB) | `200`                                     | Under critical memory, smaller test runs and builds keep running.                                                                                    |
+| Local checks command                      | none                                      | Runs on the exact commit before an agent may push. Empty means you push and open the PR yourself.                                                    |
+| Default agent                             | `Claude Code`                             |                                                                                                                                                      |
+| Sub-agents at once                        | `3`                                       | In each workspace, for Claude Code. Fewer when memory is tight. 0 turns them off.                                                                    |
+| Mark heavy terminals                      | `true`                                    | A workspace whose terminals use more than 10% of memory (4% when tight) is marked. Terminals are never paused.                                       |
 
 ### Commands
 

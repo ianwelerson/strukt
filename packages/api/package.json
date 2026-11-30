@@ -20,6 +20,7 @@
     "@strukt/editor": "workspace:*",
     "@strukt/governor": "workspace:*",
     "@strukt/home": "workspace:*",
+    "@strukt/provider-calendar": "workspace:*",
     "@strukt/provider-mcp": "workspace:*",
     "@strukt/shared": "workspace:*",
     "@strukt/skills": "workspace:*",

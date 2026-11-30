@@ -40,6 +40,18 @@ export const FEATURES = [
     description: 'Low-bandwidth behavior on hotspots and planes.',
     default: false,
   },
+  {
+    id: 'today',
+    label: 'Today',
+    description: 'Your day as a plan: the brief, free time around meetings, meeting prep and a standup.',
+    default: false,
+  },
+  {
+    id: 'people',
+    label: 'People',
+    description: 'Mentions and messages in the Inbox, with replies that wait in the Outbox.',
+    default: false,
+  },
 ] as const;
 
 export type FeatureId = (typeof FEATURES)[number]['id'];

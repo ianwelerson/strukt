@@ -1,3 +1,4 @@
+import { calendarHostOf, calendarProviderFor } from './today';
 import { createCore, type Core, type CoreOptions } from '@strukt/core';
 import { openDatabase, type Database } from '@strukt/db';
 import { createLogger, newToken } from '@strukt/shared';
@@ -39,7 +40,11 @@ export async function startTestDaemon(
   const socketPath = join(dir, 'daemon.sock');
   const token = newToken();
   const database = openDatabase({ file: ':memory:' });
-  const core = createCore(database, { checksRunner: createLocalCi(), ...options });
+  const core = createCore(database, {
+    checksRunner: createLocalCi(),
+    today: { calendarProvider: calendarProviderFor, hostOf: calendarHostOf },
+    ...options,
+  });
   const stops: string[] = [];
   const terminalStops: { spaceId: string; folder: string | null }[] = [];
   const clients: DaemonClient[] = [];

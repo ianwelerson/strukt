@@ -19,6 +19,8 @@ export const CATALOG_NOTES: Record<string, string> = {
   'ai.stagedCommits':
     'The agent still commits as it works. Strukt turns those commits back into staged changes in the space, so you read and commit them yourself.',
   // AI
+  'you.name':
+    'Asked on the first page of setup, and you can skip it. With a name, Today opens with Good morning and your name, and Home asks what to work on by name. Empty, the greeting has no name. It stays on this Mac.',
   'experience.mode':
     'Asked in setup and changeable here. Developer is everything: the editor, files, Code Review and the terminal. Vibe coder keeps a space to its conversation and Overview, hides the editor and the terminal, explains words like repository and branch where they show, asks the AI to talk in plain words and suggest a security check, and puts Explain what changed under each reply that changed files. Nothing is removed: switch back and it all returns.',
   'experience.complexity':
@@ -158,6 +160,29 @@ export const CATALOG_NOTES: Record<string, string> = {
     'Counted uses the time you were at the Mac. Fixed spreads your day over a set number of hours.',
   'time.hours': 'The length of a fixed working day.',
   'time.breakMinutes': 'A break shorter than this still counts as working time.',
+  // Today
+  'today.workDays':
+    'Days off get no plan, no meeting start entries and no standup. The brief says it is a day off.',
+  'today.workStart': 'Free blocks start here. Use 24-hour time, like 09:00.',
+  'today.workEnd': 'Free blocks end here, and nothing is planned after it.',
+  'today.briefAt':
+    'The brief is built from your calendar, trackers, pull requests and what happened overnight. It is ready from this time, or the first time you open Strukt that day.',
+  'today.endDayAt': 'A card offers End the day from this time until midnight. It is never a pop-up.',
+  'today.minBlockMinutes': 'A gap shorter than this between meetings is left alone.',
+  'today.bufferMinutes': 'This much time before each meeting stays free, so you join on time.',
+  'today.agentsBeforeMeetings':
+    'Once you approve the plan, the next queued items start a few minutes before a meeting of 30 minutes or more, when memory and slots allow. A block after the meeting is kept to review what they made.',
+  'today.meetingAlertMinutes':
+    'One alert per meeting, never for one you declined, one that was cancelled, a free one or one that already started.',
+  'today.notesKeepDays':
+    'Meeting notes and their ticket drafts stay in Strukt’s data folder on this Mac, never in the repo.',
+  'today.menuBarNext': 'The menu bar shows the next meeting or plan entry, like Standup in 12 min.',
+  'today.ai':
+    'Off, Today is written from your data with no model. On, a small model polishes the standup (it may not add a ticket or PR), proposes action items from notes and drafts replies. Each call is within your AI budgets.',
+  'focus.letBlockingThrough':
+    'An approval an agent is waiting on still shows while you focus, so its work doesn’t stall.',
+  'focus.shortcut':
+    'The exact name of one of your Shortcuts. Strukt runs it only when it is in your Shortcuts list.',
   // Travel
   'travel.probeUrl':
     'Strukt checks every 30 seconds whether this Mac is online. Use an https address you trust if the default is blocked where you work.',
@@ -368,6 +393,10 @@ export const OTHER_SETTINGS: Record<
   'setup.completedAt': {
     label: 'Setup finished',
     text: 'When first-run setup finished. Strukt keeps it; 0 means setup opens on the next start.',
+  },
+  'today.hiddenCards': {
+    label: 'Hidden on Today',
+    text: 'The setup cards you hid on Today, like Connect your calendar. Settings › Today lists them with Show again. Kept on this Mac.',
   },
   'setup.codeFolder': {
     label: 'Default folder for new projects',

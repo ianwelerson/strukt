@@ -22,7 +22,7 @@ Keys are one character, or a group key and then a key: `p o` means press `p`, th
 
 ## 1 Home
 
-Groups: `m` Memory, `p` Project chat, `g` Dashboards, `D` Dashboard builder.
+Groups: `m` Memory, `p` Project chat, `g` Dashboards, `D` Dashboard builder, `t` Today, `C` Calendars.
 
 | Keys  | Action                                                | Command                              |
 | ----- | ----------------------------------------------------- | ------------------------------------ |
@@ -76,6 +76,21 @@ Groups: `m` Memory, `p` Project chat, `g` Dashboards, `D` Dashboard builder.
 | `g f` | Fetch the repo for Home dashboards                    | `strukt dashboards repo fetch`       |
 | `g p` | Share a Home dashboard change                         | `strukt dashboards repo share`       |
 | `g o` | Settle a Home dashboard conflict                      | `strukt dashboards repo resolve`     |
+| `t a` | Approve the plan                                      | `strukt today approve`               |
+| `t m` | Change the plan                                       | `strukt today move`                  |
+| `t z` | Snooze an item                                        | `strukt today snooze`                |
+| `t x` | Dismiss an item                                       | `strukt today dismiss`               |
+| `t n` | Pick tomorrow’s first item                            | `strukt today pick`                  |
+| `t l` | Link to a meeting                                     | `strukt meeting link`                |
+| `t o` | Save meeting notes (only you)                         | `strukt meeting notes`               |
+| `t c` | Create a ticket from notes                            | `strukt meeting create-ticket`       |
+| `t f` | Start focus                                           | `strukt focus start`                 |
+| `t F` | End focus                                             | `strukt focus stop`                  |
+| `t e` | End the day                                           | `strukt day end`                     |
+| `C a` | Add a calendar address (only you)                     | `strukt calendar add`                |
+| `C m` | Use calendars on this Mac (only you)                  | `strukt calendar add-mac`            |
+| `C x` | Remove a calendar (only you)                          | `strukt calendar remove`             |
+| `C s` | Sync calendars                                        | `strukt calendar sync`               |
 
 ## 2 Work
 
@@ -180,11 +195,16 @@ Groups: `c` Agent, `h` Chapters, `d` Changes, `w` Workflow, `g` Checks, `i` AI r
 
 ## 4 Needs you
 
-| Keys | Action                     | Command                       |
-| ---- | -------------------------- | ----------------------------- |
-| `a`  | Answer a card (only you)   | `strukt inbox answer`         |
-| `x`  | Dismiss a card (only you)  | `strukt inbox dismiss`        |
-| `f`  | Ask again before a command | `strukt inbox forget-allowed` |
+Groups: `P` People.
+
+| Keys  | Action                     | Command                       |
+| ----- | -------------------------- | ----------------------------- |
+| `a`   | Answer a card (only you)   | `strukt inbox answer`         |
+| `x`   | Dismiss a card (only you)  | `strukt inbox dismiss`        |
+| `f`   | Ask again before a command | `strukt inbox forget-allowed` |
+| `P s` | Read new messages          | `strukt people sync`          |
+| `P r` | Mark messages read         | `strukt people read`          |
+| `P a` | Reply                      | `strukt people reply`         |
 
 ## 5 Code Review
 
@@ -351,6 +371,7 @@ Groups: `p` Projects, `e` Environments, `w` Workflows, `b` References, `c` Conne
 
 The dashboard sends these by itself, or only the app’s window can use them.
 
+- Hand over the Mac’s calendars: The app hands over the calendars it read on this Mac.
 - Report activity: The dashboard sends it when it opens.
 - Call a tool as an outside agent: strukt mcp-server serve sends it for an outside agent.
 - Report presence: The dashboard sends it while you press keys.

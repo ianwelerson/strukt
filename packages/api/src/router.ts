@@ -176,6 +176,15 @@ import { diagnosticsRouter } from './diagnostics';
 import { skillsRouter } from './skills';
 import { budgetsRouter, limitsRouter, outboxRouter, travelRouter } from './travel';
 import {
+  calendarRouter,
+  dayRouter,
+  focusRouter,
+  meetingsRouter,
+  peopleRouter,
+  standupRouter,
+  todayRouter,
+} from './today';
+import {
   procedure,
   router,
   type ApiContext,
@@ -3059,6 +3068,13 @@ export const appRouter = router({
   dashboards: dashboardsRouter,
   skills: skillsRouter,
   travel: travelRouter,
+  today: todayRouter,
+  calendar: calendarRouter,
+  meetings: meetingsRouter,
+  standup: standupRouter,
+  focus: focusRouter,
+  people: peopleRouter,
+  day: dayRouter,
   outbox: outboxRouter,
   limits: limitsRouter,
   budgets: budgetsRouter,

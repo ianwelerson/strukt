@@ -39,6 +39,8 @@ export interface DaemonControl {
   lastTickAgeMs(): number | null;
   /** Asks the daemon to shut down cleanly after this call answers. */
   requestStop(reason: string): void;
+  /** Today's plan, calendars or focus changed: the Today scheduler re-arms (ADR 0076). */
+  todayChanged?(): void;
   /** Someone is at a window: housekeeping runs at full speed. */
   markUserActive(): void;
   /** Open subscription connections (windows, CLI watchers). */

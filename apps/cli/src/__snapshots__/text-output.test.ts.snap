@@ -181,6 +181,12 @@ budgets  none
 "
 `;
 
+exports[`text output of every command group > calendar prints words and tables, never JSON 1`] = `
+"$ strukt calendar list
+Nothing to show.
+"
+`;
+
 exports[`text output of every command group > chapters prints words and tables, never JSON 1`] = `
 "$ strukt chapters list
 Nothing to show.
@@ -256,6 +262,8 @@ fetchError
 changes     none
 "
 `;
+
+exports[`text output of every command group > day prints words and tables, never JSON 1`] = `""`;
 
 exports[`text output of every command group > diagnostics prints words and tables, never JSON 1`] = `""`;
 
@@ -341,6 +349,13 @@ Nothing to show.
 "
 `;
 
+exports[`text output of every command group > focus prints words and tables, never JSON 1`] = `
+"$ strukt focus status
+current
+byDay    none
+"
+`;
+
 exports[`text output of every command group > generators prints words and tables, never JSON 1`] = `
 "$ strukt generators list
 Small calls use: the default agent, now nothing.
@@ -396,11 +411,15 @@ No outside agent has called yet.
 "
 `;
 
+exports[`text output of every command group > meeting prints words and tables, never JSON 1`] = `""`;
+
 exports[`text output of every command group > outbox prints words and tables, never JSON 1`] = `
 "$ strukt outbox list
 Nothing to show.
 "
 `;
+
+exports[`text output of every command group > people prints words and tables, never JSON 1`] = `""`;
 
 exports[`text output of every command group > project-chat prints words and tables, never JSON 1`] = `""`;
 
@@ -675,6 +694,8 @@ features.activity             true
 features.skills               true
 features.time                 false
 features.travel               false
+features.today                false
+features.people               false
 queue.slots.mode              auto
 queue.slots.ceiling           N
 queue.slots.fixed             N
@@ -696,6 +717,21 @@ travel.lowBandwidth           false
 travel.suggest                true
 memory.swapAt                 N
 travel.probeUrl
+today.workDays                mon,tue,wed,thu,fri
+today.workStart               N:N
+today.workEnd                 N:N
+today.minBlockMinutes         N
+today.bufferMinutes           N
+today.briefAt                 N:N
+today.meetingAlertMinutes     N
+today.agentsBeforeMeetings    true
+today.endDayAt                N:N
+today.ai                      false
+today.notesKeepDays           N
+today.menuBarNext             true
+today.hiddenCards             none
+focus.letBlockingThrough      true
+focus.shortcut
 spaces.runMode                normal
 spaces.archiveDone            false
 ai.stagedCommits              false
@@ -792,6 +828,7 @@ editor.explorerRoot           project
 editor.mode                   auto
 experience.mode               developer
 experience.complexity         standard
+you.name
 advanced.devPreview           false
 advanced.mcpServer            false
 diagnostics.record            false
@@ -813,6 +850,8 @@ features.activity             true                                              
 features.skills               true                                              default
 features.time                 false                                             default
 features.travel               false                                             default
+features.today                false                                             default
+features.people               false                                             default
 queue.slots.mode              auto                                              default
 queue.slots.ceiling           N                                                 default
 queue.slots.fixed             N                                                 default
@@ -834,6 +873,21 @@ travel.lowBandwidth           false                                             
 travel.suggest                true                                              default
 memory.swapAt                 N                                                default
 travel.probeUrl                                                                 default
+today.workDays                mon,tue,wed,thu,fri                               default
+today.workStart               N:N                                             default
+today.workEnd                 N:N                                             default
+today.minBlockMinutes         N                                                default
+today.bufferMinutes           N                                                 default
+today.briefAt                 N:N                                             default
+today.meetingAlertMinutes     N                                                 default
+today.agentsBeforeMeetings    true                                              default
+today.endDayAt                N:N                                             default
+today.ai                      false                                             default
+today.notesKeepDays           N                                                default
+today.menuBarNext             true                                              default
+today.hiddenCards             none                                              default
+focus.letBlockingThrough      true                                              default
+focus.shortcut                                                                  default
 spaces.runMode                normal                                            default
 spaces.archiveDone            false                                             default
 ai.stagedCommits              false                                             default
@@ -930,6 +984,7 @@ editor.explorerRoot           project                                           
 editor.mode                   auto                                              default
 experience.mode               developer                                         default
 experience.complexity         standard                                          default
+you.name                                                                        default
 advanced.devPreview           false                                             default
 advanced.mcpServer            false                                             default
 diagnostics.record            false                                             default
@@ -1002,6 +1057,8 @@ Nothing to show.
 "
 `;
 
+exports[`text output of every command group > standup prints words and tables, never JSON 1`] = `""`;
+
 exports[`text output of every command group > status prints words and tables, never JSON 1`] = `""`;
 
 exports[`text output of every command group > terminals prints words and tables, never JSON 1`] = `
@@ -1016,6 +1073,8 @@ trackers      none
 cannotCreate  none
 "
 `;
+
+exports[`text output of every command group > today prints words and tables, never JSON 1`] = `""`;
 
 exports[`text output of every command group > travel prints words and tables, never JSON 1`] = `
 "$ strukt travel status
