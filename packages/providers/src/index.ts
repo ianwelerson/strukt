@@ -8,6 +8,7 @@ export * from './tracker';
 export * from './code-host';
 export * from './cms';
 export * from './notifications';
+export * from './calendar';
 export * from './secrets';
 export * from './http';
 export * from './registry';

@@ -1,0 +1,26 @@
+{
+  "name": "@strukt/provider-calendar",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Calendars: a calendar address (ICS) read with a bounded parser, and the Mac's own calendars.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ics": "./src/ics.ts",
+    "./joinLink": "./src/joinLink.ts",
+    "./fetch": "./src/fetch.ts",
+    "./recurrence": "./src/recurrence.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@strukt/shared": "workspace:*",
+    "@strukt/providers": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}

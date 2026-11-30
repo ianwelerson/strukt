@@ -2,6 +2,7 @@
 export * from './fake-agent';
 export * from './fake-experimental';
 export * from './fake-tracker';
+export * from './fake-calendar';
 export * from './demo-data';
 export * from './fake-server';
 export { createLatch } from './async-queue';
