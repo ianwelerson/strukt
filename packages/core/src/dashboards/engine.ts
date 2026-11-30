@@ -58,6 +58,7 @@ import {
 import { z } from 'zod';
 import type { MemoryLevel } from '../memory';
 import type { DashboardModelReader } from './model';
+import { vmPatternRunner } from './pattern';
 import { MAX_SOURCE_ROWS, readResult, shapeRows, type RawResult } from './read';
 import type { DashboardEntry, DashboardSpecSource } from './specs';
 import { expandArgs, stableJson, TemplateError, type TemplateEnv } from './templates';
@@ -765,7 +766,7 @@ export function createDashboards(deps: DashboardsDeps) {
     const what = p.source.tool ?? 'The resource';
     const rule = p.source.read;
     if (rule.from !== 'model') {
-      const read = readResult(rule, result, what);
+      const read = readResult(rule, result, what, vmPatternRunner);
       if (!read.ok) return read;
       return { ok: true, rows: shapeRows(p.source, read.rows), truncated: read.truncated, rawHash: null };
     }

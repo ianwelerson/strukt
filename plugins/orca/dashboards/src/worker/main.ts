@@ -24,6 +24,7 @@ import {
   type SourceProblem,
   type WidgetResult,
 } from '@strukt/shared';
+import { vmPatternRunner } from '@strukt/core/dashboards/pattern';
 import { readResult, shapeRows } from '@strukt/core/dashboards/read';
 import { transform } from '@strukt/core/dashboards/transforms';
 import { expandArgs } from '@strukt/core/dashboards/templates';
@@ -264,6 +265,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
       s.read,
       { text: result.text, ...(result.structured !== undefined ? { structured: result.structured } : {}) },
       s.tool ?? s.resource ?? 'source',
+      vmPatternRunner,
     );
     if (!read.ok) throw Object.assign(new Error(read.error), { invalid: true });
     return { rows: shapeRows(s, read.rows), truncated: read.truncated };
@@ -854,7 +856,12 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
               error: result.text.slice(0, 200) || 'The call failed.',
               ...(raw ? { raw: rawResult } : {}),
             };
-          const read = readResult(source.read, rawResult, source.tool ?? source.resource ?? 'source');
+          const read = readResult(
+            source.read,
+            rawResult,
+            source.tool ?? source.resource ?? 'source',
+            vmPatternRunner,
+          );
           if (!read.ok)
             return { rows: [], truncated: false, error: read.error, ...(raw ? { raw: rawResult } : {}) };
           return {

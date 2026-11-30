@@ -2,7 +2,6 @@
  * Reading a tool's result into rows (spec v1 `read`), then each source's renames and links.
  * No model runs here: the engine reads `model` sources with its model reader (ADR 0017).
  */
-import vm from 'node:vm';
 import {
   ROW_LINK_FIELD,
   safeLink,
@@ -131,7 +130,16 @@ function parseText(text: string): { ok: true; value: unknown } | { ok: false } {
   return { ok: false };
 }
 
-const PATTERN_SCRIPT = new vm.Script(`
+/**
+ * Runs a named-group pattern over a result's text, multiline, with a time cap: each match is a row
+ * of its groups, at most `max` rows. Node runs it in a `vm` context (`vmPatternRunner` in
+ * ./pattern), a browser page in a Web Worker it can stop. Either way the matches go through
+ * `patternRows`, so both read alike.
+ */
+export type PatternRunner = (text: string, pattern: string) => ReadOutcome;
+
+/** The JavaScript a runner evaluates over `text`, `pattern` and `max`, filling `out` and `more`. */
+export const PATTERN_SOURCE = `
   out = [];
   more = false;
   for (const m of text.matchAll(new RegExp(pattern, 'gmu'))) {
@@ -139,38 +147,31 @@ const PATTERN_SCRIPT = new vm.Script(`
     if (out.length >= max) { more = true; break; }
     out.push(Object.assign({}, m.groups));
   }
-`);
+`;
 
-/**
- * Runs a named-group pattern over the text, multiline; each match is a row of its groups. The
- * spec allows no backreferences or lookarounds; the matcher runs with a time cap and over at
- * most `MAX_TEXT_CHARS`, so a pattern that would take too long is stopped, not waited for.
- */
-export function matchPattern(text: string, pattern: string, timeoutMs = PATTERN_TIMEOUT_MS): ReadOutcome {
-  const sandbox = vm.createContext({
-    text: text.slice(0, MAX_TEXT_CHARS),
-    pattern,
-    max: MAX_SOURCE_ROWS,
-    out: [] as unknown[],
-    more: false,
-  });
-  try {
-    PATTERN_SCRIPT.runInContext(sandbox, { timeout: timeoutMs });
-  } catch (error) {
-    const code = (error as { code?: string }).code;
-    if (code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') return fail('The pattern took too long over the result.');
-    return fail('The pattern could not run over the result.');
-  }
-  // Copy out of the other context into plain rows of strings.
-  const rows = (JSON.parse(JSON.stringify(sandbox.out)) as Record<string, unknown>[]).map((r) =>
+/** The runner's words when the pattern is stopped or can't run. */
+export const PATTERN_TIMEOUT_TEXT = 'The pattern took too long over the result.';
+export const PATTERN_FAILED_TEXT = 'The pattern could not run over the result.';
+
+/** A runner's matches as rows of strings, or the reason there are none. */
+export function patternRows(out: unknown, more: unknown): ReadOutcome {
+  const rows = (JSON.parse(JSON.stringify(out ?? [])) as Record<string, unknown>[]).map((r) =>
     Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined && v !== null)),
   );
   if (rows.length === 0) return fail('The result no longer matches the pattern.');
-  return { ok: true, rows, truncated: sandbox.more === true };
+  return { ok: true, rows, truncated: more === true };
 }
 
-/** Reads a result by the source's rule. */
-export function readResult(rule: ReadRule, result: RawResult, what: string): ReadOutcome {
+/**
+ * Reads a result by the source's rule. A `text-pattern` rule needs a runner: Node passes
+ * `vmPatternRunner`, a page its worker's outcome.
+ */
+export function readResult(
+  rule: ReadRule,
+  result: RawResult,
+  what: string,
+  runPattern?: PatternRunner,
+): ReadOutcome {
   switch (rule.from) {
     case 'structured':
       if (result.structured === undefined || result.structured === null)
@@ -182,7 +183,9 @@ export function readResult(rule: ReadRule, result: RawResult, what: string): Rea
       return rowsAt(parsed.value, rule.path);
     }
     case 'text-pattern':
-      return matchPattern(result.text, rule.pattern);
+      if (!runPattern)
+        return fail('This source reads its result with a pattern, which needs a pattern runner.');
+      return runPattern(result.text.slice(0, MAX_TEXT_CHARS), rule.pattern);
     case 'model':
       return fail('This source reads its result with AI, which only the dashboard engine does.');
   }

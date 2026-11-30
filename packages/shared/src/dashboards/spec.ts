@@ -1,6 +1,36 @@
 import { z } from 'zod';
 import { safeLink } from './links';
 import { FieldSchema, WIDGET_KINDS, WIDGET_PROPS, isStaticWidgetKind, type WidgetKind } from './widgets';
+import {
+  DASHBOARD_SPEC_VERSION,
+  DEFAULT_REFRESH,
+  GRID_COLUMNS,
+  MAX_REFRESH_MS,
+  MAX_SOURCES,
+  MAX_WIDGET_HEIGHT,
+  MAX_WIDGETS,
+  MIN_REFRESH_MS,
+  VAR_REF,
+  controlAllows,
+  refreshMs,
+} from './basics';
+
+export {
+  DASHBOARD_SPEC_VERSION,
+  GRID_COLUMNS,
+  MAX_WIDGET_HEIGHT,
+  MAX_SOURCES,
+  MAX_WIDGETS,
+  DEFAULT_REFRESH,
+  MIN_REFRESH_MS,
+  MAX_REFRESH_MS,
+  refreshMs,
+  VAR_REF,
+  durationMs,
+  controlAllows,
+  effectiveVars,
+  bindDataVars,
+} from './basics';
 
 /**
  * The dashboard spec, version 1: what lives in `.strukt/dashboards/<id>.json` and is meant to
@@ -8,16 +38,6 @@ import { FieldSchema, WIDGET_KINDS, WIDGET_PROPS, isStaticWidgetKind, type Widge
  * read, a small fixed set of transforms, and widgets on a 12-column grid. Nothing in it runs
  * as code, and it never holds secrets or fetched data (those stay on the Mac).
  */
-
-export const DASHBOARD_SPEC_VERSION = 1;
-export const GRID_COLUMNS = 12;
-export const MAX_WIDGET_HEIGHT = 8;
-export const MAX_SOURCES = 12;
-export const MAX_WIDGETS = 48;
-/** The default refresh, and the fastest any source may refresh. */
-export const DEFAULT_REFRESH = '5m';
-export const MIN_REFRESH_MS = 60_000;
-export const MAX_REFRESH_MS = 24 * 60 * 60_000;
 
 const Id = z
   .string()
@@ -39,12 +59,6 @@ export const RefreshSchema = z
     return ms >= MIN_REFRESH_MS && ms <= MAX_REFRESH_MS;
   }, 'Refresh between 1m and 24h')
   .describe('How often the daemon refreshes: 1m to 24h, like 5m or 1h.');
-
-export function refreshMs(value: string): number {
-  const m = /^(\d+)(m|h)$/.exec(value);
-  if (!m) return NaN;
-  return Number(m[1]) * (m[2] === 'h' ? 3_600_000 : 60_000);
-}
 
 // ---------- arguments and templates ----------
 
@@ -243,8 +257,6 @@ export type DashboardSource = z.infer<typeof SourceSchema>;
 // ---------- transforms ----------
 
 const Scalar = z.union([z.string().max(200), z.number(), z.boolean(), z.null()]);
-/** A filter value bound to a var: `"{{var.status}}"`. An empty value keeps every row. */
-export const VAR_REF = /^\{\{\s*var\.([A-Za-z_][\w-]{0,47})\s*\}\}$/;
 const FilterCondition = z.union([
   Scalar,
   z.strictObject({ in: z.array(Scalar).min(1).max(50) }),
@@ -398,59 +410,6 @@ export const ControlSchema = z.discriminatedUnion('kind', [
   }),
 ]);
 export type DashboardControl = z.infer<typeof ControlSchema>;
-
-/** A span like `7d` in ms. */
-export function durationMs(value: string): number {
-  const m = /^(\d+)([mhdw])$/.exec(value);
-  if (!m) return NaN;
-  return Number(m[1]) * { m: 60_000, h: 3_600_000, d: 86_400_000, w: 7 * 86_400_000 }[m[2] as 'm'];
-}
-
-/** True when a value is one a control offers for its var. */
-export function controlAllows(control: DashboardControl, value: unknown): boolean {
-  if (typeof value !== 'string') return false;
-  if (control.kind === 'range') return control.options.includes(value);
-  return value === '' || control.options.some((o) => o.value === value);
-}
-
-/**
- * The vars a dashboard runs with for one viewer: the spec's defaults, with the viewer's choices
- * for vars a control offers, when the control still offers them.
- */
-export function effectiveVars(
-  spec: Pick<DashboardSpec, 'vars' | 'controls'>,
-  chosen: Readonly<Record<string, unknown>> | null | undefined,
-): Record<string, string | number | boolean> {
-  const out = { ...spec.vars };
-  for (const c of spec.controls ?? [])
-    if (chosen && Object.hasOwn(chosen, c.var) && controlAllows(c, chosen[c.var]))
-      out[c.var] = chosen[c.var] as string;
-  return out;
-}
-
-/** A widget's data with filter values bound to vars filled in; an empty value drops that filter. */
-export function bindDataVars<D extends { filter?: Record<string, unknown> }>(
-  data: D,
-  vars: Readonly<Record<string, string | number | boolean>>,
-): D {
-  if (!data.filter) return data;
-  let changed = false;
-  const filter: Record<string, unknown> = {};
-  for (const [field, cond] of Object.entries(data.filter)) {
-    const ref = typeof cond === 'string' ? VAR_REF.exec(cond) : null;
-    if (!ref) {
-      filter[field] = cond;
-      continue;
-    }
-    changed = true;
-    const value = vars[ref[1]!];
-    if (value === undefined || value === '') continue;
-    filter[field] = value;
-  }
-  if (!changed) return data;
-  const { filter: _old, ...rest } = data;
-  return (Object.keys(filter).length ? { ...rest, filter } : rest) as D;
-}
 
 // ---------- the spec ----------
 

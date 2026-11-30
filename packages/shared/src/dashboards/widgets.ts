@@ -1,6 +1,18 @@
 import { z } from 'zod';
 import { safeLink } from './links';
 import type { SourceProblem } from './problems';
+import { MAX_SERIES, ROW_LINK_FIELD, ROW_SOURCE_FIELD, type WidgetKind } from './basics';
+
+export {
+  WIDGET_KINDS,
+  type WidgetKind,
+  STATIC_WIDGET_KINDS,
+  isStaticWidgetKind,
+  ROW_LINK_FIELD,
+  ROW_SOURCE_FIELD,
+  ROW_AT_FIELD,
+  MAX_SERIES,
+} from './basics';
 
 /**
  * The dashboard component library's props: one strict zod schema per widget kind. The same
@@ -8,37 +20,6 @@ import type { SourceProblem } from './problems';
  * catalog, tell the AI builder what each prop means. Props name fields of the rows a widget is
  * given (already fetched and transformed by the engine); they never hold fetched data.
  */
-
-export const WIDGET_KINDS = [
-  'stat',
-  'line',
-  'bar',
-  'sparkline',
-  'table',
-  'list',
-  'status',
-  'progress',
-  'timeline',
-  'text',
-  'section',
-] as const;
-export type WidgetKind = (typeof WIDGET_KINDS)[number];
-
-/** Kinds that draw only what the spec says; they take no `data`. */
-export const STATIC_WIDGET_KINDS = ['text', 'section'] as const satisfies readonly WidgetKind[];
-export const isStaticWidgetKind = (kind: WidgetKind) =>
-  (STATIC_WIDGET_KINDS as readonly WidgetKind[]).includes(kind);
-
-/**
- * Row fields the engine fills in: the item's link (from the source's `link`), its source id
- * (merged rows), and for sources that `keep` their values, when the refresh fetched it.
- */
-export const ROW_LINK_FIELD = '_link';
-export const ROW_SOURCE_FIELD = '_source';
-export const ROW_AT_FIELD = '_at';
-
-/** At most four series: the theme has four series colors, and color follows the series. */
-export const MAX_SERIES = 4;
 
 /** A field of a row: `state`, or a dotted path into it (`meta.branch`). */
 export const FieldSchema = z

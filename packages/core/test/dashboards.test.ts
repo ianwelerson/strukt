@@ -13,6 +13,7 @@ import {
   expandArgs,
   folderSpecSource,
   matchPattern,
+  vmPatternRunner,
   memorySpecSource,
   readResult,
   refusalOf,
@@ -141,7 +142,12 @@ describe('reading rules', () => {
   it('text-pattern: each match is a row of its named groups', () => {
     const text = '- delivered: 1204\n- bounced: 12\nnoise\n- opened: 640';
     expect(
-      readResult({ from: 'text-pattern', pattern: '^- (?<metric>\\w+): (?<value>[\\d.]+)$' }, { text }, 't'),
+      readResult(
+        { from: 'text-pattern', pattern: '^- (?<metric>\\w+): (?<value>[\\d.]+)$' },
+        { text },
+        't',
+        vmPatternRunner,
+      ),
     ).toEqual({
       ok: true,
       rows: [
