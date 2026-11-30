@@ -15,6 +15,8 @@ export * from './components/Cards';
 export * from './components/Wizard';
 export * from './components/Gauges';
 export * from './components/Workflow';
+export * from './components/Today';
+export * from './components/TodayDay';
 export * from './components/Meta';
 export * from './components/Integrations';
 export * from './components/ServiceLogo';
