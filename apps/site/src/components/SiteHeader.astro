@@ -5,7 +5,7 @@ import Mark from './Mark.astro';
 import { LINKS } from '../links';
 
 interface Props {
-  active?: 'home' | 'orca' | 'app';
+  active?: 'home' | 'orca' | 'app' | 'skills';
 }
 const { active = 'home' } = Astro.props;
 const on = (key: Props['active']) => (active === key ? 'on' : undefined);
@@ -16,6 +16,7 @@ const on = (key: Props['active']) => (active === key ? 'on' : undefined);
     <nav class="s-nav" aria-label="Site">
       <a class={on('orca')} href="/orca/" aria-current={active === 'orca' ? 'page' : undefined}>Orca plugins</a>
       <a class={on('app')} href="/app/" aria-current={active === 'app' ? 'page' : undefined}>Mac app</a>
+      <a class={on('skills')} href="/skills/" aria-current={active === 'skills' ? 'page' : undefined}>Skills</a>
       <Gh href={LINKS.docs}>Docs</Gh>
       <Gh href={LINKS.releases}>Changelog</Gh>
     </nav>

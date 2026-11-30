@@ -1,0 +1,182 @@
+---
+import Gh from '../components/Gh.astro';
+import Tour, { type Shot } from '../components/Tour.astro';
+import Site from '../layouts/Site.astro';
+import { LINKS, REPO } from '../links';
+
+const s = (name: string) => `/shots/skills/${name}.png`;
+/** `owner/repo`, as the install commands take it. */
+const slug = REPO.replace('https://github.com/', '');
+
+/** One entry per skill. The hero shows one tab each, and the catalog one card each. */
+const skills = [
+  {
+    name: 'Strukt Dashboards', id: 'strukt-dashboards', tab: 'Dashboards', shot: 'ops-dark',
+    alt: 'A Production dashboard published as a Claude artifact: services, deploys, the error budget, incidents and charts.',
+    caption: 'A dashboard of your connectors, as a private Claude artifact that refreshes while it’s open.',
+    p: 'Ask for a dashboard of the services you already connect to Claude, like Linear, GitHub or Sentry. You get a private artifact that refreshes while it’s open and installs as a desktop app.',
+    ask: '“Make a dashboard of my Linear issues: open by state and done per week.”',
+  },
+];
+
+const tour: Shot[] = skills.map((x) => ({
+  tab: x.tab, src: s(x.shot), width: 1320, height: 820, alt: x.alt, caption: x.caption,
+}));
+
+const firstRun = [
+  ['Ask for it', 'Open Claude Code in your repo and say what you want to see. Any repo works, with or without Strukt.'],
+  ['Agree to a plan', 'Claude learns each source from one read-only call, then shows each source and widget. Nothing is written until you say yes.'],
+  ['Open the link', 'Claude publishes a private artifact and gives you the link. Allow each connector once, and it keeps itself up to date while it’s open.'],
+] as const;
+
+const shared = [
+  ['The dashboard', '.strukt/dashboards/<id>.json', 'Committed. Strukt for Mac and Strukt for Orca open it as it is.'],
+  ['The services it reads', '.strukt/mcp.json', 'Committed, after you say yes. A URL only, each person signs in.'],
+  ['Your connector choices and links', '.strukt/local/', 'Stays on your computer. The skill keeps it out of git.'],
+] as const;
+
+const faq = [
+  ['Do I need Strukt for Mac or Strukt for Orca?', 'No. A skill works on its own in Claude Code and the Claude apps. If you add either one later, it opens the dashboards your skill made, and you can change them there.'],
+  ['What does it cost?', 'Nothing. The skills are free and MIT licensed. A source read with AI uses the viewer’s Claude plan, and Claude asks before adding one.'],
+  ['Where does my data go?', 'The page reads your services through your own connectors, as you. It never holds a token, and nothing it fetches is written to your repo.'],
+  ['Can I share a dashboard?', 'Yes, like any artifact. Each person who opens it sees their own data, through their own connectors.'],
+  ['What can a dashboard read?', 'Any connector you have in Claude whose tools read: issue trackers, code hosts, error trackers, analytics. It never calls a tool that changes anything.'],
+] as const;
+---
+<Site
+  title="Strukt Skills: Strukt's features as skills for Claude"
+  description="Skills for Claude Code and the Claude apps that bring Strukt to any repo, starting with live dashboards of your connectors. No app or plugin needed. Coming soon."
+  path="/skills/"
+  active="skills"
+>
+  <section class="s-hero">
+    <div class="s-wrap s-hero-in">
+      <div class="s-crumbs"><a href="/">Products</a><span aria-hidden="true">/</span><span>Strukt Skills</span><span class="s-pill soon">Coming soon</span></div>
+      <h1>Strukt, as skills for <span class="s-route">Claude.</span></h1>
+      <p class="s-lede">Install a skill in Claude Code or the Claude apps, then ask for what you want. It works in any repo and needs nothing else from Strukt. What it makes is ready for Strukt for Mac and Strukt for Orca if you add them later.</p>
+      <div class="s-btn-row">
+        <a class="s-btn amber" href="#install">How to install</a>
+        <Gh class="s-btn primary" href={LINKS.repo} pill>Follow on GitHub</Gh>
+      </div>
+      <div class="s-meta"><span>Free and MIT licensed</span></div>
+    </div>
+    <Tour label="Skills" shots={tour} />
+  </section>
+
+  <section class="s-sec">
+    <div class="s-wrap">
+      <div class="s-head">
+        <h2>The skills</h2>
+        <p class="s-lede">Each skill is released on its own. Dashboards come first.</p>
+      </div>
+      <div class="s-plugins">
+        {skills.map((x) => (
+          <article class="s-plugin">
+            <div class="s-card-top"><div class="s-grow"><h3>{x.name}</h3><span class="s-path">{x.id}</span></div></div>
+            <div class="s-shot wide"><img src={s(x.shot)} width="1320" height="820" loading="lazy" decoding="async" alt={x.alt} /></div>
+            <p>{x.p}</p>
+            <dl><div><dt>Try asking</dt><dd>{x.ask}</dd></div></dl>
+          </article>
+        ))}
+        <article class="s-plugin s-plugin-next">
+          <div class="s-card-top"><div class="s-grow"><h3>More skills</h3><span class="s-path">one at a time</span></div></div>
+          <p>More of Strukt follows as skills. Each one installs the same way and uses the same <code>.strukt</code> folder.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec" id="install">
+    <div class="s-wrap">
+      <div class="s-dev">
+        <div class="s-dev-copy">
+          <h2>Install in Claude Code</h2>
+          <p class="s-lede">The best place to start, since Claude Code has your repo. Run these two commands in it. The <code>strukt</code> plugin brings every Strukt skill, and <code>/plugin update strukt</code> gets new ones.</p>
+          <dl class="s-facts">
+            <div><dt>You need</dt><dd>Node 20 or newer, for the skill’s scripts</dd></div>
+            <div><dt>And</dt><dd>The connectors a dashboard reads, in claude.ai Settings, Connectors</dd></div>
+            <div><dt>For Install as app</dt><dd>The Claude desktop app, on Mac or Windows</dd></div>
+          </dl>
+        </div>
+        <div class="s-term">
+          <div class="s-term-bar" aria-hidden="true"><i></i><i></i><i></i><span>claude</span></div>
+          <div class="s-code wrap">
+            <div class="ln"><span class="p">&gt;</span><span class="k"> /plugin marketplace add {slug}@release/skills</span></div>
+            <div class="ln"><span class="g">✓</span><span class="c"> Added the strukt marketplace</span></div>
+            <div class="ln"><span class="p">&gt;</span><span class="k"> /plugin install strukt@strukt</span></div>
+            <div class="ln"><span class="g">✓</span><span class="c"> Installed strukt</span></div>
+            <div class="ln"><span class="p">&gt;</span><span class="k"> Make a dashboard of my Linear issues</span></div>
+            <div class="ln"><span class="c">▲ Claude shows a plan, then publishes it</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="s-plugins two">
+        <article class="s-plugin">
+          <div class="s-card-top"><div class="s-grow"><h3>npx skills</h3><span class="s-path">one skill per project</span></div></div>
+          <p>Adds the skill to the project you run it in, and pins its version in <code>skills-lock.json</code>.</p>
+          <div class="s-term"><div class="s-code wrap"><div class="ln"><span class="p">$</span><span class="k"> npx skills add {slug}#release/skills@strukt-dashboards</span></div></div></div>
+        </article>
+        <article class="s-plugin">
+          <div class="s-card-top"><div class="s-grow"><h3>claude.ai</h3><span class="s-path">in the browser or the apps</span></div></div>
+          <p>Download the skill’s zip from its GitHub release, then upload it in Settings, Capabilities, Skills. A chat has no repo, so paste a dashboard or let Claude write one there.</p>
+        </article>
+      </div>
+      <p class="s-note s-after">The commands work once the first release is out.</p>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <div class="s-wrap">
+      <div class="s-head">
+        <h2>Your first dashboard</h2>
+        <p class="s-lede">Three steps. Claude asks before anything is written to your repo.</p>
+      </div>
+      <ol class="s-steps">
+        {firstRun.map(([h, p]) => (
+          <li><b>{h}</b><span>{p}</span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <div class="s-wrap">
+      <div class="s-head">
+        <h2>Start here, add the rest of Strukt later</h2>
+        <p class="s-lede">The skill writes the same files Strukt for Mac and Strukt for Orca read. Commit them, and a teammate on either one sees the same dashboard.</p>
+      </div>
+      <div class="s-tbl" tabindex="0" role="region" aria-label="What the skill writes in your repo">
+        <table>
+          <thead><tr><th scope="col">What</th><th scope="col">Where, in the repo</th><th scope="col">What happens to it</th></tr></thead>
+          <tbody>
+            {shared.map(([what, where, how]) => (
+              <tr><td>{what}</td><td><code>{where}</code></td><td>{how}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <div class="s-wrap">
+      <div class="s-head center"><h2>Questions</h2></div>
+      <div class="s-faq">
+        {faq.map(([q, a], i) => (
+          <details open={i === 0}><summary>{q}</summary><div class="s-ans">{a}</div></details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="s-closing">
+    <div class="s-wrap s-closing-in">
+      <h2>Strukt Skills are coming soon</h2>
+      <p class="s-lede">Start with a skill, and keep what it makes when you add the rest of Strukt.</p>
+      <div class="s-btn-row">
+        <Gh class="s-btn primary" href={LINKS.repo} pill>Follow on GitHub</Gh>
+        <a class="s-btn" href="/orca/">See Strukt for Orca</a>
+      </div>
+    </div>
+  </section>
+</Site>

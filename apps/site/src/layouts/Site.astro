@@ -11,7 +11,7 @@ interface Props {
   description: string;
   /** The page's path, for the canonical and share URLs. */
   path: string;
-  active?: 'home' | 'orca' | 'app';
+  active?: 'home' | 'orca' | 'app' | 'skills';
 }
 const { title, description, path, active } = Astro.props;
 const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
