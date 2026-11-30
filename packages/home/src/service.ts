@@ -1164,6 +1164,10 @@ function createChat(deps: ChatDeps) {
       DASHBOARD_SUGGESTION_RULES,
       // How the person builds: a Vibe coder gets plain words and a security check suggested.
       experienceInstructions(settings()['experience.mode'], settings()['experience.complexity']),
+      // The name they gave in setup, if any. Plain text, capped at 40 characters by the setting.
+      settings()['you.name'].trim()
+        ? `The person you work with is called ${JSON.stringify(settings()['you.name'].trim())}. Use the name now and then, never in every reply.`
+        : '',
       memoryBlock(store.memory()),
       deps.mcpInstructions?.(projectId ?? undefined) ?? '',
       chapter.handover && !chapter.agentSessionId
@@ -1993,6 +1997,15 @@ function createChat(deps: ChatDeps) {
 
   // Brief and digests -----------------------------------------------------------------------
 
+  /** Today's brief as one message, or null when it can't be read (no calendar is no reason). */
+  function safeTodayBrief(): string | null {
+    try {
+      return core.today.briefText();
+    } catch {
+      return null;
+    }
+  }
+
   /** The morning brief, once a day after `home.briefAt`. */
   function morningBrief(force = false) {
     const s = settings();
@@ -2005,10 +2018,13 @@ function createChat(deps: ChatDeps) {
     const d = digestSince(core, Math.min(since, digestCursor), n);
     const text = d.text ?? quietNight(n);
     digestCursor = d.untilSeq;
+    // With Today on, the first message of the day is the day's brief (D36.15): meetings, free
+    // time, what needs you first and what happened overnight, written from data.
+    const today = s['features.today'] ? safeTodayBrief() : null;
     return store.append(
       openChapter().id,
       'brief',
-      `Since you last looked: ${text[0]!.toLowerCase()}${text.slice(1)}`,
+      today ?? `Since you last looked: ${text[0]!.toLowerCase()}${text.slice(1)}`,
       {
         spaceIds: d.spaceIds,
         untilSeq: d.untilSeq,

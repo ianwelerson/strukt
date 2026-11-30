@@ -33,6 +33,10 @@ export const SettingsSchema = z.object({
   'features.skills': z.boolean().default(true),
   'features.time': z.boolean().default(false),
   'features.travel': z.boolean().default(false),
+  /** Today (ADR 0076): the brief, the plan, meetings and the standup. Off: no sync, no timers. */
+  'features.today': z.boolean().default(false),
+  /** The people inbox (D36.18): mentions and messages, replies in the Outbox. */
+  'features.people': z.boolean().default(false),
   'queue.slots.mode': z.enum(['auto', 'fixed']).default('auto'),
   /** Auto mode adds work up to this many slots when memory has room. */
   'queue.slots.ceiling': z.number().int().min(1).max(16).default(4),
@@ -85,6 +89,56 @@ export const SettingsSchema = z.object({
     .max(500)
     .refine((u) => u === '' || /^https:\/\/[^\s/]+(\/\S*)?$/.test(u), 'Give an https address.')
     .default(''),
+  /** Days the plan and standup count, as "mon,tue,wed,thu,fri". */
+  'today.workDays': z
+    .string()
+    .max(40)
+    .regex(
+      /^(?:(?:sun|mon|tue|wed|thu|fri|sat),)*(?:sun|mon|tue|wed|thu|fri|sat)$/,
+      'List days like mon,tue,wed.',
+    )
+    .default('mon,tue,wed,thu,fri'),
+  'today.workStart': z
+    .string()
+    .regex(/^([01]\\d|2[0-3]):[0-5]\\d$/, 'Use a time like 09:30.')
+    .default('09:00'),
+  'today.workEnd': z
+    .string()
+    .regex(/^([01]\\d|2[0-3]):[0-5]\\d$/, 'Use a time like 09:30.')
+    .default('18:00'),
+  /** Shorter free gaps are not planned. */
+  'today.minBlockMinutes': z.number().int().min(10).max(120).default(25),
+  /** Kept free before each meeting. */
+  'today.bufferMinutes': z.number().int().min(0).max(30).default(5),
+  /** When the brief is ready and Home posts it. */
+  'today.briefAt': z
+    .string()
+    .regex(/^([01]\\d|2[0-3]):[0-5]\\d$/, 'Use a time like 09:30.')
+    .default('08:30'),
+  /** Minutes before a meeting to alert. 0 turns alerts off. */
+  'today.meetingAlertMinutes': z.number().int().min(0).max(30).default(3),
+  /** The plan starts queued items before meetings of 30 min or more. */
+  'today.agentsBeforeMeetings': z.boolean().default(true),
+  /** When End the day is offered. */
+  'today.endDayAt': z
+    .string()
+    .regex(/^([01]\\d|2[0-3]):[0-5]\\d$/, 'Use a time like 09:30.')
+    .default('17:30'),
+  /** Write with AI: standup polish, action items from notes and reply drafts. */
+  'today.ai': z.boolean().default(false),
+  /** Meeting notes are deleted after this many days. */
+  'today.notesKeepDays': z.number().int().min(1).max(365).default(30),
+  /** The menu bar shows what is next. */
+  'today.menuBarNext': z.boolean().default(true),
+  /** Setup cards you hid on Today (`calendar`, `calendar_error`, `mentions`). Settings › Today brings them back. */
+  'today.hiddenCards': z
+    .array(z.enum(['calendar', 'calendar_error', 'mentions', 'github']))
+    .max(8)
+    .default([]),
+  /** Approvals an agent waits on still notify during focus. */
+  'focus.letBlockingThrough': z.boolean().default(true),
+  /** A Shortcut to run when focus starts and ends (its exact name). */
+  'focus.shortcut': z.string().max(120).default(''),
   'spaces.runMode': z.enum(['normal', 'fast']).default('normal'),
   /** Remove a done space's folder a week after its merge or close; branch and notes are kept. */
   'spaces.archiveDone': z.boolean().default(false),
@@ -345,6 +399,8 @@ export const SettingsSchema = z.object({
   'experience.mode': z.enum(['developer', 'vibe']).default('developer'),
   /** How complex the code the AI writes may be: simple for learners, standard, or advanced. */
   'experience.complexity': z.enum(['simple', 'standard', 'advanced']).default('standard'),
+  /** What Strukt calls you, in Today's greeting and on Home. Optional, asked in setup. */
+  'you.name': z.string().trim().max(40).default(''),
   /** Dev preview mode: a development build works with a copy of your data, without the engine or agents. */
   'advanced.devPreview': z.boolean().default(false),
   /** Agents outside Strukt can list, read and message spaces through `strukt mcp-server serve` (D34.4). */

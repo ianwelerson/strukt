@@ -568,6 +568,7 @@ export function createWork(database: Database, deps: WorkDeps) {
       ...(estimate ? { estimate } : {}),
       dependsOn: q.dependsOn.map((d) => ({ ref: d.itemId, when: d.policy })),
       startOption: q.startOption,
+      ...(q.notBefore !== null && q.notBefore !== undefined ? { notBefore: q.notBefore } : {}),
     };
   }
 

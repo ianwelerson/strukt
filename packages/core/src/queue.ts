@@ -428,7 +428,21 @@ export function createQueue(
     },
 
     markStarted(id: string, spaceId: string): QueueItem {
-      return setStatus(id, 'started', { spaceId });
+      return setStatus(id, 'started', { spaceId, notBefore: null });
+    },
+
+    /**
+     * Sets or clears when a queued item may start (D36.4). Only an approved day plan sets it, and
+     * the queue still runs its usual checks at that time.
+     */
+    setNotBefore(id: string, at: number | null): QueueItem {
+      const item = get(id);
+      return db
+        .update(queueItems)
+        .set({ notBefore: at, updatedAt: Date.now() })
+        .where(eq(queueItems.id, item.id))
+        .returning()
+        .get();
     },
 
     countQueued(): number {
@@ -469,6 +483,8 @@ export interface QueueRunnerDeps {
   startedSpace: (spaceId: string) => Space;
   /** Work is turned on (ADR 0002): off starts nothing from the queue. */
   workOn: () => boolean;
+  /** The clock scheduled starts are read against (a fake one in tests). */
+  now?: () => number;
 }
 
 /** Comments a space's first message carries from its ticket: the newest few, clipped. */
@@ -613,7 +629,7 @@ export function createQueueRunner(deps: QueueRunnerDeps) {
       const ctx = context();
       if (ctx.paused) return { itemId: null, heldBy: 'The queue is paused', stackOn: null };
       const { logic } = queued();
-      const pick = pickNext(logic, deps.work.refs(), (i) => admit(i, ctx));
+      const pick = pickNext(logic, deps.work.refs(), (i) => admit(i, ctx), (deps.now ?? Date.now)());
       return { itemId: pick.item?.id ?? null, heldBy: pick.heldBy ?? null, stackOn: pick.stackOn ?? null };
     },
 
@@ -634,7 +650,7 @@ export function createQueueRunner(deps: QueueRunnerDeps) {
       const rows = all.rows.filter((r) => !claimed.has(r.id));
       const logic = all.logic.filter((l) => !claimed.has(l.id));
       if (!rows.length) return {};
-      const pick = pickNext(logic, deps.work.refs(), (i) => check(i));
+      const pick = pickNext(logic, deps.work.refs(), (i) => check(i), (deps.now ?? Date.now)());
       const row = pick.item && rows.find((r) => r.id === pick.item!.id);
       if (!row) return pick.heldBy ? { heldBy: pick.heldBy } : {};
       const run = start(row, pick.stackOnSpace, false);

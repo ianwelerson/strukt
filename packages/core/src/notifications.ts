@@ -13,7 +13,7 @@ import type { SettingsService } from './settings';
  */
 export interface Notifier {
   /** Sends it when notifications are on. Resolves true when it went out. */
-  send(notification: Notification): Promise<boolean>;
+  send(notification: Notification & { blocking?: boolean }): Promise<boolean>;
 }
 
 export function createNotifier(deps: {
@@ -23,10 +23,16 @@ export function createNotifier(deps: {
   /** The apps connected now that show notifications themselves (ADR 0018). */
   clients?: NotificationClients;
   onError?: (error: unknown, context: string) => void;
+  /**
+   * Focus (D36.17): true holds it for the digest at the end of focus instead of sending it now.
+   * `blocking` marks an approval an agent waits on.
+   */
+  hold?: (notification: Notification & { blocking?: boolean }) => boolean;
 }): Notifier {
   return {
     async send(notification) {
       if (!deps.settings.get()['notifications.enabled']) return false;
+      if (deps.hold?.(notification)) return false;
       const n: Notification = {
         title: notification.title.slice(0, 200),
         ...(notification.body ? { body: notification.body.slice(0, 500) } : {}),

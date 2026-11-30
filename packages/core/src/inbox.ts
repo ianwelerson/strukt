@@ -115,6 +115,8 @@ export interface NewCard {
 export interface InboxNotice {
   spaceIds: string[];
   cards: number;
+  /** One of them is an approval or question an agent waits on (focus lets these through). */
+  blocking?: boolean;
 }
 
 export interface InboxOptions {
@@ -254,20 +256,27 @@ export function createInbox(database: Database, options: InboxOptions = {}) {
   const { db, events } = database;
   const waiters = new Map<string, (answer: CardAnswer | null) => void>();
   const coalesceMs = options.coalesceMs ?? 150;
-  let pending: { spaceIds: Set<string>; cards: number; timer: ReturnType<typeof setTimeout> } | null = null;
+  let pending: {
+    spaceIds: Set<string>;
+    cards: number;
+    blocking: boolean;
+    timer: ReturnType<typeof setTimeout>;
+  } | null = null;
 
-  function announce(spaceIds: (string | null)[], cards: number) {
+  function announce(spaceIds: (string | null)[], cards: number, blocking = false) {
     if (!cards || !options.notify) return;
     if (!pending) {
       pending = {
         spaceIds: new Set(),
         cards: 0,
+        blocking: false,
         timer: setTimeout(flush, coalesceMs),
       };
       pending.timer.unref?.();
     }
     for (const s of spaceIds) if (s) pending.spaceIds.add(s);
     pending.cards += cards;
+    if (blocking) pending.blocking = true;
   }
 
   /** Sends the pending notification now. */
@@ -276,7 +285,11 @@ export function createInbox(database: Database, options: InboxOptions = {}) {
     if (!p) return;
     clearTimeout(p.timer);
     pending = null;
-    options.notify?.({ spaceIds: [...p.spaceIds], cards: p.cards });
+    options.notify?.({
+      spaceIds: [...p.spaceIds],
+      cards: p.cards,
+      ...(p.blocking ? { blocking: true } : {}),
+    });
   }
 
   function row(id: string): InboxItem {
@@ -371,7 +384,7 @@ export function createInbox(database: Database, options: InboxOptions = {}) {
       // Decide for me: routine questions with a recommendation answer themselves.
       if (autoMayAnswer(card) && decideModeOf(card.spaceId) === 'auto')
         return settle(id, 'answered', { choice: card.recommended! }, { autoDecided: true });
-      if (!held) announce([card.spaceId], 1);
+      if (!held) announce([card.spaceId], 1, blocking);
       return toCard(row(id));
     },
 

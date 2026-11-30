@@ -221,7 +221,7 @@ describe('permission bridge', () => {
     });
     expect(core.ai.timeline({ spaceId: space.id }).live.status).toBe('working');
     await settle();
-    expect(notices).toEqual([{ spaceIds: [space.id], cards: 1 }]);
+    expect(notices).toEqual([{ spaceIds: [space.id], cards: 1, blocking: true }]);
     core.inbox.answer({ cardId: card.id, allow: true });
     await idle(space.id);
     expect(result(space.id)).toMatchObject({ text: 'ran', data: { ok: true } });

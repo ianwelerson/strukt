@@ -34,6 +34,22 @@ describe('summarize', () => {
     );
   });
 
+  it('counts instead of naming in the short form Today shows', () => {
+    const events = [
+      ev('space.created', 'a'),
+      ev('space.created', 'b'),
+      ev('pr.opened', 'c'),
+      ev('pr.opened', 'a'),
+      ev('pr.opened', 'b'),
+    ];
+    const { text } = summarize(events, titleOf, undefined, { short: true });
+    expect(text).toBe('Draft PRs opened for 3 spaces.');
+    const one = summarize([ev('space.created', 'a'), ev('space.created', 'b')], titleOf, undefined, {
+      short: true,
+    }).text;
+    expect(one).toBe('2 new spaces started.');
+  });
+
   it('writes one sentence per part, never with semicolons', () => {
     const events = [
       ev('space.status_changed', 'a', { to: 'in_review' }),

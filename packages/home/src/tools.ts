@@ -40,6 +40,13 @@ const FEATURE_OF_GROUP: Record<string, FeatureId> = {
   activity: 'activity',
   skills: 'skills',
   travel: 'travel',
+  today: 'today',
+  calendar: 'today',
+  meetings: 'today',
+  standup: 'today',
+  focus: 'today',
+  day: 'today',
+  people: 'people',
 };
 /** Paths of a feature's group that work with the feature off: offline is always detected. */
 const ALWAYS_ON = new Set(['travel.status']);

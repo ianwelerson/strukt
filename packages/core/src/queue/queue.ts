@@ -14,6 +14,8 @@ export interface QueueItem {
   estimate?: number;
   dependsOn: { ref: string; when: DependencyPolicy }[];
   startOption: 'start' | 'set_up_and_wait';
+  /** Starts no sooner than this (epoch ms): an approved day plan set it (D36.4). */
+  notBefore?: number;
 }
 
 /** Where each queued item or space stands, as far as dependencies care. */
@@ -115,15 +117,19 @@ export interface NextPick {
  * a dependency are skipped (and use no slot); the first ready one is offered to the admission check.
  * An item whose project is at its own limit is skipped too, so one busy project never holds up
  * another project's work. Any other refusal (memory, slots, cooldown) holds the whole line.
+ * An item with a `notBefore` still ahead is skipped the same way: it keeps its place.
  */
 export function pickNext(
   queue: readonly QueueItem[],
   refs: ReadonlyMap<string, WorkRef>,
   admit: AdmitFn,
+  now: number = Date.now(),
 ): NextPick {
   const ordered = [...queue].sort((a, b) => a.order - b.order);
   let projectHeld: string | undefined;
   for (const item of ordered) {
+    // Scheduled for later: skipped, keeping its place, and it holds nothing up.
+    if (item.notBefore !== undefined && item.notBefore > now) continue;
     const r = readiness(item, refs);
     if (!r.ready) continue;
     const a = admit(item);
