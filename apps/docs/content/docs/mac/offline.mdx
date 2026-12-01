@@ -1,0 +1,16 @@
+---
+title: 'Offline, travel and budgets'
+description: 'The Outbox, low-bandwidth mode, usage limits and monthly AI budgets.'
+---
+
+**Offline** is detected: Strukt checks a secure address every 30 seconds, through your proxy when one is set. A call to a provider that gets through also counts as online. Offline, agents keep doing local work, messages to agents wait and go by themselves when you're back (or now, with **Send anyway**), and anything that leaves your Mac waits in the **Outbox**: pushes, PRs, mark ready, comments, status moves, posted reviews, re-requests. Once you're online, Strukt asks about each item. Nothing goes out on its own.
+
+**Sleep and dropped connections.** When the Mac goes to sleep or the connection drops, calls in flight (MCP servers, trackers, dashboards) stop at once instead of failing minutes later, and each tries once more when you're back online. They show as interrupted in Activity, not as failures, and the server keeps its state. Every MCP call gives up after 60 seconds (30 for a dashboard). **Check again** answers at once and the connection's state updates when the check is done.
+
+**Low-bandwidth mode** is your switch, for hotspots and planes (it needs the Travel mode feature). Agents do local work, one space at a time. Visual checks, recordings and CI waits are skipped, trackers pause and PRs are read every 15 minutes. Requirements stay closed rather than skipped. Strukt offers it when calls start timing out, and only you turn it on.
+
+**Get ready to travel** saves each active space's ticket with comments and relations, checks dependencies, fetches bases and refreshes reference copies, and reports what's done.
+
+**Usage limits**: when a provider's limit is reached, work waits for the reset with a card, or you **carry on now**. A provider billed per use, such as an API key, only meets short rate limits: Strukt tries again after 1, 2, 5, then 10 minutes, without a card. When your Claude account has extra usage turned on, a used-up limit doesn't pause work: Claude carries on and the limit shows as used up.
+
+**Budgets**: set a monthly AI budget in Settings › AI (across all projects) or in a project's AI tab (just that project). Strukt notifies you at 80% and when it is reached. By default, new turns then wait with a card in the space: **Raise it** a quarter, **Carry on once**, or **Wait until next month**. You can choose to only be notified, or to pause the queue instead. Costs are estimates at API list prices. Signed in through the Claude CLI, your plan isn't billed per call, so the figures show what the same work would cost on the API ("≈ $26.82 at API prices"). The usage dialog (the Claude tile in Activity) shows this month against the budget. To hide the amounts on spaces, tiles and the status bar, turn off **Show estimated cost** in Settings › AI. They then show tokens, and the usage dialog still shows the estimates.

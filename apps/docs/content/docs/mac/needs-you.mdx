@@ -1,0 +1,10 @@
+---
+title: 'Needs you'
+description: 'One inbox for every decision your spaces wait on.'
+---
+
+The Inbox. When a space needs a decision, a card asks for it: a question (with a recommended option, never pre-selected), a plan to approve, a login to type, a to-do for you, a comment or failed check on a PR, a reference that changed, a message one space proposes to another, or a Home action to confirm.
+
+- Cards from one turn arrive together, with one notification. Notifications show in macOS whether the app is open or closed: while it is closed the engine posts them (only one of the two ever posts). Clicking one opens Strukt on its screen: the space, Home's Needs you, Code Review or Activity. That works on the banner and later in Notification Center, whether Strukt is open, in the background or closed. **Settings › General › Send notifications** turns every one of them off. A daemon run from the sources posts through `osascript`, which macOS shows as Script Editor's.
+- The count on the sidebar, the Dock and the menu bar is spaces asking, not cards.
+- With **Choose for me**, routine questions take the recommendation and are listed in the wrap-up. Publishing, deleting, merging, logins and money always ask.

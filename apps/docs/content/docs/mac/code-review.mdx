@@ -1,0 +1,14 @@
+---
+title: 'Code Review'
+description: 'Pull requests waiting for your review, each in its own checkout, reviewed with AI.'
+---
+
+Code Review lists the pull requests that wait for your review on each code host you connect, and looks every 4 minutes.
+
+![Code Review: pull requests waiting for you, and the draft review with what gets posted.](/images/mac/review.webp)
+
+- Each PR gets its own checkout (a detached worktree), counted toward memory and removed when the PR closes or you hide it.
+- **Review with AI** writes a report: its overall call, what is solid, findings numbered F1, F2… with file and line, small notes, and what it checked. It becomes a draft review you can edit.
+- **Files** shows each file's diff, the host's threads and your own line comments.
+- The review **Chat** reads the whole repo and runs read-only commands. It runs tests in the checkout only when you allow it on that PR.
+- **Post** approves, requests changes or comments as you, once you confirm. That click is always yours.

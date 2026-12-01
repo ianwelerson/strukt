@@ -1,0 +1,20 @@
+{
+  "title": "Strukt for Orca",
+  "description": "Plugins for Orca",
+  "root": true,
+  "icon": "Puzzle",
+  "pages": [
+    "index",
+    "install",
+    "---Plugins---",
+    "strukt",
+    "workflows",
+    "today",
+    "dashboards",
+    "editor",
+    "---Reference---",
+    "shared-files",
+    "reference",
+    "troubleshooting"
+  ]
+}

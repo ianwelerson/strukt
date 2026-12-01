@@ -1,0 +1,18 @@
+# docs.strukt.app: the built docs served from Cloudflare static assets, with no Worker code.
+# Build first (`pnpm --filter @strukt/docs build`), then deploy from this folder:
+#   preview:    npx wrangler@4.158.0 deploy                  (strukt-docs-preview on workers.dev)
+#   production: npx wrangler@4.158.0 deploy --env production (docs.strukt.app)
+name = "strukt-docs-preview"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./out"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+
+[env.production]
+name = "strukt-docs"
+workers_dev = false
+routes = [{ pattern = "docs.strukt.app", custom_domain = true }]

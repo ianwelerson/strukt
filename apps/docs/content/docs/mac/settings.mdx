@@ -1,0 +1,19 @@
+---
+title: 'Settings and features'
+description: 'Optional features, and settings layered by app, project and space.'
+---
+
+## Optional features
+
+Home, Work and queue, Code Review, Activity, Skills, Time sheet and Travel mode can each be turned off in setup or in **Settings › Features**. Off means hidden and idle: gone from the sidebar, the switcher, the status bar and Home's context, with its polling and background jobs stopped. Its data is kept and comes back when you turn it on. Time sheet and Travel mode are off by default. Spaces, the editor and Settings are always on.
+
+## Layered settings
+
+Settings have three levels, lowest first: **app**, **project**, **space**. A space uses its own value, else its project's, else the app's, else the default. This holds for Strukt's settings and for editor settings (settings and keybindings).
+
+- A row set below the app shows a badge: **this project** or **this space** for its own value, **from app** or **from project** otherwise.
+- **Make it the project's** and **Make it the app's** move a value up and clear it where it was. **Use the app's** (or the project's) clears it.
+- A project's level lives in the repo's `.strukt/` folder, so it can be committed and shared. A space's level stays on your Mac.
+- In a space's editor, what you change stays with that space until you move it up.
+
+The [settings reference](/mac/reference/settings) says which settings a project can set.

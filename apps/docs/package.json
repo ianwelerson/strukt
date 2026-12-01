@@ -1,0 +1,30 @@
+{
+  "name": "@strukt/docs",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "docs.strukt.app, the documentation for every Strukt product.",
+  "scripts": {
+    "dev": "node scripts/sync-reference.mjs && next dev --port 4300",
+    "build": "node scripts/sync-reference.mjs && next build",
+    "postinstall": "fumadocs-mdx",
+    "typecheck": "fumadocs-mdx && tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "fumadocs-core": "16.19.3",
+    "fumadocs-mdx": "15.6.2",
+    "fumadocs-ui": "16.19.3",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "1.69.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/mdx": "2.0.14",
+    "@types/react": "19.3.0",
+    "postcss": "8.5.33",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  }
+}

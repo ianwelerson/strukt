@@ -1,0 +1,65 @@
+---
+title: Build from source
+description: Build Strukt for Mac on your own Apple silicon Mac and run it.
+---
+
+<Callout title="No published build yet">
+  Strukt for Mac is in development and has no released download. To use it, build it from the repository as
+  described here. It's the full app, the same code a release is built from.
+</Callout>
+
+## What you need
+
+- A Mac with Apple silicon, on macOS 13.5 or later.
+- Xcode Command Line Tools, for Strukt's native module: `xcode-select --install`.
+- git.
+- Node 26 and pnpm 12. With Corepack: `corepack enable`.
+- An AI provider: an Anthropic API key, or the Claude CLI signed in to your account.
+
+## Get the code
+
+```bash
+git clone https://github.com/ianwelerson/strukt.git
+cd strukt
+pnpm install
+```
+
+`pnpm install` also builds the native module and downloads the editor server Strukt runs inside each space (VSCodium's server, pinned to one version).
+
+## Run it
+
+<Tabs items={['Packaged app', 'Development mode']}>
+<Tab value="Packaged app">
+
+Build the app once and open it like any other:
+
+```bash
+pnpm --filter @strukt/desktop package
+open apps/desktop/out/Strukt-darwin-arm64/Strukt.app
+```
+
+Move `Strukt.app` into **Applications** to keep it. A build from your own Mac opens without a security prompt. To update, pull and run the same two commands again.
+
+</Tab>
+<Tab value="Development mode">
+
+Run Strukt from the sources, with hot reload:
+
+```bash
+pnpm dev
+```
+
+`STRUKT_DEMO=1 pnpm dev` opens it on sample projects instead of your own.
+
+</Tab>
+</Tabs>
+
+## What happens the first time
+
+Strukt starts its engine, a background process that keeps running when you close the window, so queued work carries on. The status bar says **Engine** once it's connected. Then **Set up Strukt** walks you through your AI provider, features, connections and first project. See [Set up](/mac/set-up).
+
+Your data lives in `~/Library/Application Support/strukt`, outside the app, so a new build keeps your projects, spaces and settings. Keys and tokens live in your Keychain.
+
+## The command line
+
+The packaged app includes the `strukt` command. Turn it on in **Settings › Advanced › strukt command**, or from the sources run `pnpm strukt <command>`. Every action in the app has a command. See [Command line](/mac/reference/cli).

@@ -28,11 +28,14 @@ export default tseslint.config(
       '**/coverage/**',
       '**/storybook-static/**',
       'apps/site/**',
+      'apps/docs/**',
       'packages/brand/**',
       // Language fixtures hold errors on purpose.
       'apps/desktop/e2e/fixtures/**',
       'docs/**',
       '.private/**',
+      // Local notes and test homes (git-ignored).
+      '.work/**',
       '.impeccable/**',
       '.claude/worktrees/**',
       '.claude/skills/security-audit/**',

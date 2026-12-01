@@ -1,0 +1,31 @@
+---
+title: Strukt Skills
+description: Skills for Claude that bring Strukt's features to Claude Code and the Claude apps.
+---
+
+<Callout title="Coming soon">
+  Strukt Skills are coming soon. Today you build them from the repository and add them to Claude Code. See
+  [Install](/skills/install).
+</Callout>
+
+Strukt Skills need nothing else from Strukt. Each one reads and writes the same [`.strukt/` folder](/strukt-folder) in your repo as Strukt for Mac and Strukt for Orca, so what you make with a skill is there when you open the repo in either one.
+
+| Skill                                   | What it does                                                                                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [Strukt Dashboards](/skills/dashboards) | Publishes a dashboard from `.strukt/dashboards/` as a private Claude artifact that reads your connectors live, and installs as an app |
+
+## Try it
+
+In a repo, ask Claude:
+
+```text
+Make a dashboard of my Linear issues: open by state, done per week, and what I closed lately.
+```
+
+Claude writes the spec with you, checks that every call only reads, and publishes the page. You get a private link that refreshes while it's open.
+
+## What stays yours
+
+- A dashboard page reads your data through your own connectors. It never holds a token, and the skill never writes fetched data into your repo.
+- Pages publish private. Sharing one is your call, and each person who opens it sees their own data.
+- Which connector reads each server, and the links your dashboards were published to, stay in `.strukt/local/`, which is never committed.

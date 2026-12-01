@@ -22,3 +22,9 @@ docs/design/
 # Orca's plugin typings, written by `orca plugin types`.
 plugins/orca/shared/orca-types/
 **/.orca/
+# The docs site's generated files.
+apps/docs/.next/
+apps/docs/.source/
+apps/docs/next-env.d.ts
+apps/docs/content/docs/mac/reference/
+apps/docs/content/docs/orca/reference.mdx

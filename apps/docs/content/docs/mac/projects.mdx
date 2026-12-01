@@ -1,0 +1,29 @@
+---
+title: 'Projects'
+description: 'A repo, or one app of a monorepo, with its commands, environments and settings.'
+---
+
+A project is a whole repo, or one app of a monorepo. When you add a repo, Strukt reads it: its remote and default branch, its apps (from `pnpm-workspace.yaml`, `package.json` workspaces, `turbo.json` or `nx.json`), its commands and an icon. In a monorepo you choose which apps become projects. The whole repo is always offered too. Add a project shows the whole repo first and the apps under it. Each item you check becomes its own project in the sidebar, with its own spaces and settings: the whole repo for work that crosses apps, each app for work inside it. An app with an empty setup command uses the whole repo's. An app runs with its `dev`, `start`, `serve` or `storybook` script, or one with a prefix like `api:dev`. A folder with none of these is listed under **Left out** with why, and you can check it to add it anyway (`strukt projects inspect` lists them too).
+
+The last step of Add a project asks where to save the project settings:
+
+- **Only on this Mac**: just for you. Add them to the config space later from Project config › Saved in the repo.
+- **In the repo**: Strukt writes each project's name, commands and environments to `.strukt/` and adds them to the repo's [config space](/strukt-folder), starting it when there is none (**Project config**, on `strukt/config`), with those files copied in and left for you to commit. Nothing is committed or pushed for you. When someone else adds the repo, Strukt uses them: Add a project, `strukt projects add` and Home all get the same names, commands and environments. An app gets the whole repo's environments unless its own file lists some.
+
+A project holds what every space in it needs: commands (setup, run, checks), environments, a workflow, AI settings, references and notes for agents. Its configuration can live in the repo, in `.strukt/`, so everyone who opens the repo gets the same setup. See [The `.strukt/` folder](/strukt-folder).
+
+Clicking a project in the sidebar opens its [project page](/mac/screens). The gear there opens its [project config](/mac/screens).
+
+## New projects
+
+Add a project also starts from a repo that isn't on your Mac yet, or from nothing.
+
+- **From GitHub.** Once GitHub is connected (your GitHub CLI login or a token), Add a project lists your repos there. Search them, or paste any repo's link or `owner/name`, like an open-source project. **Clone and continue** clones it into the folder in **Where**, your code folder unless you pick another, then reads it as usual: apps, commands, environments and its `.strukt/`. **Where** offers your other project folders, and **Choose a folder…** takes any folder. With no code folder yet, Add a project asks for one right there. A repo already in one of your project folders, or already a project, opens as it is. If the clone fails, Strukt says why and shows the command to run yourself. Then pick the folder with **Choose a folder…**.
+- **Create a new project.** Pick a starter (Vite, Next.js, Astro, SvelteKit, Vue, React Router, Expo, Hono) or type any name `npm create` takes. The starter's questions show as fields. Strukt runs it with your answers as flags in the folder in **Where** (your code folder unless you pick another), so nothing waits for a terminal, and shows its output. Then it makes the folder a git repo with a first commit, when the starter didn't. A starter Strukt doesn't know runs with its defaults. If a starter stops or waits for an answer, **Finish in Terminal** runs the same command there. When it's done, **Continue** picks up the folder. **Back** changes the answers and runs the starter again. The first commit needs your name and email in git (`git config --global user.name` and `user.email`).
+- **It becomes a project**, with commands read from `package.json` that you can change before adding it.
+- **Connect it to GitHub.** Create a repo (for you or one of your organizations, private or public) or use an existing empty one. Strukt checks the repo has no commits, sets it as `origin` and pushes the default branch. Nothing happens until you press **Continue**, which says what it does (**Create repo and push…** or **Push to repo…**) with a line above it naming the repo. It then asks once more, naming the repo, whether it is private or public and the branch it pushes, and goes ahead only when you confirm. If it fails, the step stays, says why, and Continue tries again. **Not now** keeps the project on this Mac and leaves Repo settings out.
+- **Repo settings**, optional. Answer a few questions (who works on it, how changes land, who can see it, who to add) and click **Propose settings**. The AI proposes branch protection, a description and topics, merge options, visibility, labels and access. Without an AI, or when it can't answer, the proposal comes from your answers. Each change is made on GitHub only after you confirm it, and you can undo it in the repo's settings there.
+
+## Environments
+
+Every project has **Main**. Add others for staging or long-lived branches: each can set its own base branch, URL, preview URL template, workflow, references and notes. When a long-lived branch is merged or deleted, Strukt asks once whether to remove its environment or keep it.

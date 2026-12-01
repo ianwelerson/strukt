@@ -1,0 +1,1570 @@
+---
+title: "Settings reference"
+description: "Every setting in Strukt for Mac, with its default, its key and who can set it."
+---
+
+Every setting Strukt has, section by section, as Settings shows them. Changes are saved as you go.
+Open Settings with ⌘, or from the gear at the bottom of the sidebar. Search settings finds a setting by its name or hint.
+
+Some settings can be set per project, and through the project per space. Those say **A project can set its own**, with the project tab that shows them. A row set at a lower level shows a badge: this project, this space, from app or from project. See [Layered settings](/mac/settings#layered-settings).
+
+Every setting has a key. The command line and the terminal dashboard use it:
+
+```sh
+strukt settings get
+strukt settings set --key ai.effort --value high
+strukt settings set --key ai.effort --value high --scope '{"scope":"project","id":"<project id>"}'
+strukt settings explain --project-id <project id>
+```
+
+## Setup and health
+
+Runs first-run setup again and shows what this Mac has: git, the Xcode Command Line Tools, Node, the GitHub CLI, free disk and the AI provider. See [Getting started](/mac/set-up).
+
+## Features
+
+Turn off what you don’t use. A feature that is off disappears from the sidebar, the switcher and the status bar, and runs nothing in the background. Its data is kept, and comes back when you turn it on. Spaces, the editor and Settings are always on. To keep a feature running but out of the sidebar, hide it in Appearance.
+
+### Home
+
+The long-running chat that knows every project and space.
+
+- Key: `features.home`
+- Default: On
+
+### Work and queue
+
+Your queue: briefs you write and items from connected trackers.
+
+- Key: `features.work`
+- Default: On
+
+### Code Review
+
+Pull requests waiting for you, with AI findings.
+
+- Key: `features.reviews`
+- Default: On
+
+### Activity
+
+Live flow, memory timeline, processes and usage.
+
+- Key: `features.activity`
+- Default: On
+
+### Skills
+
+Find and install skills per project.
+
+- Key: `features.skills`
+- Default: On
+
+### Time sheet
+
+Hours per day and project, counted while you are at the Mac.
+
+- Key: `features.time`
+- Default: Off
+
+### Travel mode
+
+Low-bandwidth behavior on hotspots and planes.
+
+- Key: `features.travel`
+- Default: Off
+
+### Today
+
+Your day as a plan: the brief, free time around meetings, meeting prep and a standup.
+
+- Key: `features.today`
+- Default: Off
+
+### People
+
+Mentions and messages in the Inbox, with replies that wait in the Outbox.
+
+- Key: `features.people`
+- Default: Off
+
+## General
+
+### You
+
+#### Your name
+
+Optional. Today and Home greet you by it. Leave it empty to skip the name.
+
+Asked on the first page of setup, and you can skip it. With a name, Today opens with Good morning and your name, and Home asks what to work on by name. Empty, the greeting has no name. It stays on this Mac.
+
+- Key: `you.name`
+- Default: Empty
+- Text, like `Your first name`
+
+### How you build
+
+#### Mode
+
+Developer shows the editor, files, review and the terminal. Vibe coder keeps to the conversation, explains as it goes and hides the code parts.
+
+Asked in setup and changeable here. Developer is everything: the editor, files, Code Review and the terminal. Vibe coder keeps a space to its conversation and Overview, hides the editor and the terminal, explains words like repository and branch where they show, asks the AI to talk in plain words and suggest a security check, and puts Explain what changed under each reply that changed files. Nothing is removed: switch back and it all returns.
+
+- Key: `experience.mode`
+- Default: Developer
+- One of: Developer, Vibe coder
+
+#### Code complexity
+
+How complex the code the AI writes should be.
+
+How complex the code the AI writes may be, in either mode. Simple asks for plain code a learner can follow, with comments that teach. Standard follows the project. Advanced allows whatever the problem calls for. A project can set its own in .strukt/project.json.
+
+- Key: `experience.complexity`
+- Default: Standard
+- One of: Simple, Standard, Advanced
+- A project can set its own (project tab: AI)
+
+### Spaces
+
+#### Default mode for new spaces
+
+Editor shows code first with the AI on the side. AI makes the conversation the main view.
+
+Each space remembers its own mode after you switch it with ⌃⌘A or the switch in its header. This picks the mode a new space opens in.
+
+- Key: `spaces.defaultMode`
+- Default: Editor
+- One of: Editor, AI
+- A project can set its own (project tab: Each space)
+
+#### Clean up merged spaces after 7 days
+
+Seven days after its PR merges or closes, the folder of the space goes. Its branch and notes stay.
+
+A week after a space’s PR merges or closes, Strukt archives it: the folder goes, the branch, a checkpoint and its notes stay, and Restore brings it back.
+
+- Key: `spaces.archiveDone`
+- Default: Off
+- On or off
+
+#### Show the AI's commits as staged changes
+
+You review and commit them yourself.
+
+The agent still commits as it works. Strukt turns those commits back into staged changes in the space, so you read and commit them yourself.
+
+- Key: `ai.stagedCommits`
+- Default: Off
+- On or off
+- A project can set its own (project tab: Each space)
+
+### Skills
+
+#### Recommend skills for your projects
+
+Read from each repo’s files on this Mac. Nothing installs on its own.
+
+Skills reads each project’s manifests, test and lint configs, CI workflows, Makefile and scripts on this Mac, and recommends a search for what it finds, with the reason (“harbor uses vitest”). Nothing is sent anywhere and nothing installs until you choose a skill and a scope. Off hides the recommendations. You can also hide them one by one in Skills.
+
+- Key: `skills.suggest`
+- Default: On
+- On or off
+- Shows when Skills is on
+
+### Notifications
+
+#### Send notifications
+
+When something needs you and when a pre-review finishes.
+
+Cards that need you (a batch from one turn arrives as one) and finished pre-reviews show as macOS notifications while the app is open. Off sends none. macOS’s own notification settings for Strukt apply too.
+
+- Key: `notifications.enabled`
+- Default: On
+- On or off
+
+### Mac
+
+#### Keep the Mac awake while work runs
+
+Keeps the Mac from idle sleep while an AI turn runs. It sleeps as usual when nothing runs.
+
+- Key: `memory.keepAwake`
+- Default: On
+
+#### Stay awake while a usage limit resets
+
+So work carries on when the limit resets overnight.
+
+- Key: `memory.keepAwakeThroughLimit`
+- Default: Off
+
+## AI
+
+### Provider
+
+#### Default AI provider
+
+Claude when it’s connected. Without Claude, Strukt suggests an agent you connected and asks. Experimental ones show here once turned on.
+
+The agent that runs in new spaces and chapters. Claude is the main one. An experimental agent shows here, marked (experimental), only while its switch is on. Spaces, Home and reviews use it only where it is safe, and Claude everywhere else. Small calls (handovers, titles, PR descriptions) follow it, unless you choose a text generator under Small calls.
+
+- Key: `ai.provider`
+- Default: Claude
+- One of: Claude
+- A project can set its own (project tab: AI)
+
+#### How Strukt signs in to Claude
+
+Your API key, or the Claude CLI you are signed in to.
+
+Anthropic API key bills each token to your Console account. My Claude CLI login runs your own claude command with no key, so work counts against your Claude plan and waits when the plan’s limit is reached. Set it in setup’s AI provider step, which checks that the CLI is signed in.
+
+- Key: `ai.claudeAuth`
+- Default: Anthropic API key
+- One of: Anthropic API key, My Claude CLI login
+
+#### Choose the model for each kind of work
+
+Where you haven’t picked a model, spaces, chats, reviews, sub-agents and small calls each start on the model and effort that fits the work.
+
+On, Strukt picks the model and effort for each kind of work from what it needs. Spaces start on the frontier model at medium effort. Items estimated 2 or less and chats and reviews start on the balanced model. Items estimated 5 or more and refactors start on the flagship model when your account has one. Sub-agents that only search and read, and small calls like titles, use the small model. Models are placed by tier, so a newer model of a tier is used once your account lists it. A model or effort you pick still wins: below, for a project, a space or a chat. Off, work without a picked model uses the provider’s default. See Choosing models in the guide.
+
+- Key: `ai.autoModel`
+- Default: On
+- On or off
+- A project can set its own (project tab: AI)
+
+#### Model
+
+The model new sessions and chats use. Automatic leaves it to automatic model choice. With that off, it means the provider’s default, Opus 5.5 for Claude. You can still change a running space’s model from its composer.
+
+- Key: `ai.model`
+- Default: Provider's default
+- One of: Provider's default, Opus 5.5, Sonnet 5.5, Haiku 5.5
+- A project can set its own (project tab: AI)
+
+#### Effort
+
+How hard the model thinks. Model’s default leaves it to automatic model choice, or to the model (medium for Opus 5.5). Higher effort is slower and spends more tokens.
+
+- Key: `ai.effort`
+- Default: Model's default
+- One of: Model's default, low, medium, high, xhigh, max
+- A project can set its own (project tab: AI)
+
+#### Effort for large items
+
+Estimate 5 or more.
+
+Used instead of Effort for queue items with an estimate of 5 or more, when automatic choice is off. Model’s default uses Effort.
+
+- Key: `ai.effortLarge`
+- Default: Model's default
+- One of: Model's default, low, medium, high, xhigh, max
+- A project can set its own (project tab: AI)
+
+### Approvals
+
+#### What a space’s agent asks about
+
+New spaces and queued items start with this. Each space can change it. Ask for risky runs everyday dev work and asks before big deletes, history rewrites and anything outside the space.
+
+What a space’s agent runs without asking. Ask often runs reads, project scripts, commits and edits in the space, and asks for the rest. Ask for risky also runs installs, other languages’ tools, scripts in the space, new branches, rebases and merges of unpushed commits, GET requests, Docker reads and local databases. It still asks before big deletes, force and history rewrites of pushed commits, sending data to other hosts and anything outside the space. Don’t ask runs every command in the space. At every level the sandbox and Strukt’s refusals hold, and pushes, pull requests, starting the Run, MCP tools and sudo, open, ssh and Docker containers ask. A new space or queue item takes this level, and each space can change its own.
+
+- Key: `spaces.autonomy`
+- Default: Ask for risky
+- One of: Ask often, Ask for risky, Don’t ask
+- A project can set its own (project tab: AI)
+
+### Small calls
+
+#### Small calls use
+
+Titles, summaries and handovers. A text generator shows here once you turn it on in Connections.
+
+Small calls are the short jobs Strukt does itself: chapter titles, handovers, PR descriptions, summaries and tracker mapping. The default agent means Claude’s small model while Claude is the default, else that agent’s own small model, else a text generator you turned on. A text generator is an experimental integration: turn it on in Settings › Connections › Experimental integrations, then choose it here and pick its model. Models on this Mac (Ollama, LM Studio) cost nothing. Others are priced from a public price list and marked estimated. When it fails, the call goes to Claude while Claude is connected, and Activity shows both calls.
+
+- Key: `ai.smallCalls`
+- Default: The default agent
+- One of: The default agent
+
+### Cost
+
+#### Monthly budget
+
+Across all projects, this calendar month. Estimates use API list prices. 0 means none.
+
+Strukt adds up this calendar month’s estimated AI cost across every project, spaces and chats, at list prices. You get a notification at the alert share and another when the budget is reached. What happens next is the setting below. 0 means no budget.
+
+- Key: `ai.monthlyBudget`
+- Default: 0 USD
+- A number from 0 to 100000 (USD)
+
+#### Monthly budget for this project
+
+This project's spaces and chat, this calendar month. 0 means none.
+
+The same for one project: its spaces and its project chat this calendar month. The project page’s usage card shows how much of it is used. 0 means none.
+
+- Key: `ai.projectBudget`
+- Default: 0 USD
+- A number from 0 to 100000 (USD)
+- A project can set its own (project tab: AI)
+
+#### Alert at
+
+A notification once a month when a budget passes this share.
+
+One notification a month when a budget passes this share of its limit.
+
+- Key: `ai.budgetAlertAt`
+- Default: 80 %
+- A number from 50 to 100 (%)
+
+#### When the budget is reached
+
+Pausing the queue stops new starts. Running work finishes.
+
+Notify only lets everything go on. Pausing the queue keeps queued work from starting. Running work finishes. Holding new turns also keeps each space’s next turn waiting with a card: raise the budget a quarter, carry on once (what waits goes as one turn), or wait until next month. A project can set its own for its budget.
+
+- Key: `ai.budgetReached`
+- Default: Notify and hold new turns
+- One of: Notify only, Notify and pause the queue, Notify and hold new turns
+- A project can set its own (project tab: AI)
+
+#### Show estimated cost
+
+On spaces, tiles and the status bar.
+
+Off hides the estimated cost on spaces, tiles, hover cards and the status bar, which show tokens instead. The usage dialog always shows the estimates and this month’s budget.
+
+- Key: `ai.showCost`
+- Default: On
+- On or off
+
+### Behavior
+
+#### Outline before building
+
+Wait for your approval on a plan before writing code.
+
+The agent writes a plan and stops. A card asks you to approve it, and only then does it write code.
+
+- Key: `ai.planFirst`
+- Default: Off
+- On or off
+- A project can set its own (project tab: AI)
+
+#### Explain what changed and how to try it
+
+When the work is done, the agent writes what it changed and how to test it. The explanation requirement checks it, and it goes into the PR description.
+
+- Key: `ai.explain`
+- Default: On
+- On or off
+- A project can set its own (project tab: AI)
+
+#### Use your AI account's connectors
+
+Agents can use the connectors set up in your provider account.
+
+Lets agents use the connectors set up in your AI provider account, besides the MCP servers you added in Strukt.
+
+- Key: `ai.accountConnectors`
+- Default: On
+- On or off
+
+#### Suggest a next message
+
+Above the message box after a turn. A click puts it in the box. Nothing sends by itself.
+
+After a turn, Claude may guess your next message. It shows above the message box while the box is empty. A click puts it in the box for you to change or send. Nothing sends by itself, and no suggestion comes after the first turn, an error or a plan.
+
+- Key: `ai.promptSuggestions`
+- Default: On
+- On or off
+- A project can set its own (project tab: AI)
+
+#### Add the AI as co-author of its commits
+
+Off: commits and PR descriptions get no Co-Authored-By line or AI credit.
+
+Off, Claude never adds itself as a co-author to commits or PRs in your spaces, and other agents are told not to. On, the agent’s own setting decides. Save it in the repo’s .strukt/project.json to share it with the team.
+
+- Key: `ai.coAuthor`
+- Default: Off
+- On or off
+- A project can set its own (project tab: AI)
+
+#### Reach MCP tools through code
+
+Experimental. The AI writes short code that calls several tools in a sandbox with no network or files. Tools that change things still ask first.
+
+Experimental. The AI reaches MCP tools by writing short JavaScript that calls several tools at once, in a sandbox with no network, files or other programs. It reads only the tools it uses, and only what the code returns reaches its context. Strukt makes each call itself, so keys never reach the code. Tools that change things still ask first. Home and chats: Home and project chats. Everywhere: spaces too.
+
+- Key: `ai.codeMode`
+- Default: Off
+- One of: Off, Home and chats, Everywhere
+
+#### Sub-agents at once
+
+In each space or chat. Fewer when memory is tight. 0 turns them off.
+
+The most sub-agents one space or chat may run at once. 0 turns them off. When memory is tight, only one runs at a time. When it is critical, none.
+
+- Key: `ai.subAgents`
+- Default: 3
+- A number from 0 to 16
+- A project can set its own (project tab: AI)
+
+### Chapters and context
+
+#### Suggest a new chapter above
+
+Share of the context window in use.
+
+When a space’s context passes this share, a bar above the composer suggests a new chapter.
+
+- Key: `ai.suggestChapterAt`
+- Default: 70 %
+- A number from 30 to 95 (%)
+
+#### Use fewer tokens
+
+Compact a resumed session first when its context is large.
+
+When you come back to a space whose session is large, Strukt compacts it before the next turn, so the turn costs less.
+
+- Key: `ai.saveTokens`
+- Default: Off
+- On or off
+
+#### Shorten the conversation at
+
+Tokens. Half after an hour idle.
+
+With Save tokens on, a resumed session above this many tokens is compacted first. After an hour idle, half this number counts.
+
+- Key: `ai.compactAt`
+- Default: 250000 tokens
+- A number from 10000 to 2000000 (tokens)
+
+#### New Home chapter at the end of each day
+
+Home closes its chapter at the end of the day and starts a new one, carrying memory and open to-dos.
+
+- Key: `home.dailyChapter`
+- Default: On
+- On or off
+- Shows when Home is on
+
+### Project
+
+#### Project notes for the AI
+
+Short description given to every space.
+
+One sentence every agent in the project reads first. Set it in the project’s AI tab.
+
+- Key: `ai.about`
+- Default: Empty
+- Text, like `What the project is, in a sentence`
+- A project can set its own (project tab: AI)
+
+#### Running spaces for this project
+
+Up to the app’s limit. 0 means no limit beyond the app’s.
+
+Caps how many of this project’s spaces work at once, on top of the app’s Run at once. Only a project sets it.
+
+- Key: `queue.slots.perProject`
+- Default: 0
+- A number from 0 to 16
+- A project can set its own (project tab: AI)
+
+### Runs without asking
+
+Commands and MCP tools you chose Always allow for on an approval card, by project. They skip the card in that project only, never a rule that refuses them. Listed in each project’s AI tab, and for Home in Settings › AI, each with Remove. Kept on this Mac, never in the repo.
+
+- Key: `policy.alwaysAllow`
+- Default: None
+
+### Provider
+
+#### Other Claude accounts
+
+Each with a name, its own sign-in in the Keychain and its own Claude Code folder in Strukt’s data folder. Added and removed in Settings › Connections › Claude accounts. Pick one like any provider, for the app, a project or a space.
+
+- Key: `ai.claudeAccounts`
+- Default: None
+
+### Small calls
+
+#### Each text generator
+
+Each text generator’s address and model, set under Small calls when you choose one. Its key is in the Keychain, never here.
+
+- Key: `ai.generators`
+- Default: Their own addresses, no model
+
+## Work and queue
+
+### Run at once
+
+#### Running spaces
+
+How many spaces may work at the same time.
+
+How many queued items may work at the same time. Spaces you start yourself never wait for a slot. Big items (estimated at 5 or more) use two slots.
+
+- Key: `queue.slots.mode`
+- Default: Auto
+- One of: Auto, Fixed
+- Shows when Work and queue is on
+- Also in Memory › Pacing, as Work slots
+
+#### Auto ceiling
+
+Auto runs up to this many at once.
+
+The most spaces Auto mode runs at once.
+
+- Key: `queue.slots.ceiling`
+- Default: 4
+- A number from 1 to 16
+- Shows when Work and queue is on
+- Also in Memory › Pacing, as Auto ceiling
+
+#### Fixed count
+
+Fixed runs exactly this many at once.
+
+How many spaces Fixed mode runs, as long as memory allows.
+
+- Key: `queue.slots.fixed`
+- Default: 2
+- A number from 1 to 16
+- Shows when Work and queue is on
+- Also in Memory › Pacing, as Fixed count
+
+### New items
+
+#### How new items run
+
+What Add to queue starts with. Each item can still pick.
+
+The How choice Add to queue starts with, and what an item added from Home or the CLI gets when it doesn’t say. Fast skips the plan, review, preview and explanation, and asks at wrap-up.
+
+- Key: `spaces.runMode`
+- Default: Normal
+- One of: Normal, Fast
+- Shows when Work and queue is on
+
+#### Decisions for new items
+
+Decide for me takes the recommendation on routine questions and lists them at wrap-up. Never publishing, deleting, merging or logins.
+
+The Decisions choice Add to queue starts with, and what an item added from Home or the CLI gets when it doesn’t say. Decide for me answers routine questions with the recommendation and lists its decisions in the wrap-up. It never answers publishing, deleting, merging, logins or money.
+
+- Key: `spaces.decideMode`
+- Default: Ask me
+- One of: Ask me, Choose for me
+- Shows when Work and queue is on
+
+### Trackers
+
+#### Move items to "started" when a space starts
+
+The one status move Strukt makes without asking.
+
+When a space for a tracker item starts, Strukt moves the item to the tracker’s “started” status. Every other move asks you.
+
+- Key: `work.moveStarted`
+- Default: On
+- On or off
+- Shows when Work and queue is on
+
+#### Suggest other status moves
+
+Merged, ready for review. You confirm each one.
+
+A suggested move shows on the item: merged, or ready for review. Strukt never moves an item backwards and makes a move only after you confirm it.
+
+- Key: `work.suggestMoves`
+- Default: On
+- On or off
+- Shows when Work and queue is on
+
+#### Check assigned items every
+
+Slower when you are away.
+
+How often Strukt reads your assigned items from each connected tracker. Refresh on Work reads them at once.
+
+- Key: `work.pollMinutes`
+- Default: 4 min
+- A number from 1 to 120 (min)
+- Shows when Work and queue is on
+
+### Scheduled briefs
+
+#### Add scheduled and triggered briefs to the queue
+
+On their schedule, or when a PR or tracker event they wait for happens.
+
+Scheduled and triggered briefs add themselves to the queue on their schedule or event. Off, none of them adds anything, and what happened meanwhile adds none when it comes back on.
+
+- Key: `work.triggers`
+- Default: On
+- On or off
+- Shows when Work and queue is on
+
+#### Most briefs one adds in a day
+
+Keeps a busy event from filling the queue.
+
+The most briefs one scheduled or triggered brief adds in a day. Run now ignores it.
+
+- Key: `work.triggersPerDay`
+- Default: 10
+- A number from 1 to 100
+- Shows when Work and queue is on
+
+## Pull requests
+
+The workflow, requirement and pull request settings for every project. A project changes them in its Workflow and Pull request and checks tabs. Marking a PR ready is always yours.
+
+### Workflow
+
+#### Default workflow
+
+Environments and spaces can pick another.
+
+The workflow id new spaces follow. Free-form has no phases. Ship as draft PR runs Scope, Build, Inspect, Open PR, Confirm and Wrap up.
+
+- Key: `workflow.default`
+- Default: `free-form`
+- Text
+- A project can set its own (project tab: Workflow)
+
+### Requirements
+
+#### Code review requirement
+
+A step moves on only after an AI review of the last commit has no open findings.
+
+Before the PR opens, a review sub-agent must have covered the newest commit and left nothing open. A review that still holds after a rebase isn’t repeated.
+
+- Key: `requirements.review`
+- Default: On
+- On or off
+- A project can set its own (project tab: Workflow)
+
+#### Wrap-up note on the ticket
+
+A space with a ticket leaves one comment on it with the PR link before it hands off.
+
+At wrap-up, one comment goes on the ticket: the PR link, one to three sentences and the evidence. Spaces without a ticket skip it.
+
+- Key: `requirements.wrapUpNote`
+- Default: On
+- On or off
+- A project can set its own (project tab: Workflow)
+
+### Pull requests
+
+#### Open a draft PR when done
+
+Marking it ready is always yours.
+
+When the work is done, the space opens a draft PR after you confirm it.
+
+- Key: `prs.openDraft`
+- Default: On
+- On or off
+- A project can set its own (project tab: Pull request and checks)
+
+#### Single commit per PR
+
+The PR must be one commit against its base. Strukt can squash it for you, or you approve keeping several.
+
+- Key: `prs.oneCommit`
+- Default: On
+- On or off
+- A project can set its own (project tab: Pull request and checks)
+
+#### Evidence on every PR
+
+Screenshots and recordings in the description.
+
+Screenshots, and a GIF and video for behavior, go into the PR description. On hosts without image upload, a to-do asks you to add them.
+
+- Key: `prs.evidence`
+- Default: On
+- On or off
+- A project can set its own (project tab: Pull request and checks)
+
+#### Let the AI resolve conflicts
+
+Merge conflicts on an open PR go straight to the space’s agent to fix.
+
+- Key: `prs.fixConflicts`
+- Default: On
+- On or off
+- A project can set its own (project tab: Pull request and checks)
+
+#### Rebase PRs when the base moves
+
+When the base moves ahead, the space rebases and force-pushes safely by itself. Off, a bar offers Update branch.
+
+- Key: `prs.keepUpToDate`
+- Default: Off
+- On or off
+- A project can set its own (project tab: Pull request and checks)
+
+#### After the PR is open, tell me about
+
+What reaches Needs you once a PR is open: comments from people, failed checks, conflicts, behind base. Bots and your own comments never count.
+
+- Key: `prs.watch`
+- Default: Only merge blockers
+- One of: Only merge blockers, Everything, Nothing
+- A project can set its own (project tab: Pull request and checks)
+
+#### Single CI run
+
+Interim commits skip CI. Only where previews do not need it.
+
+Interim pushes skip CI, so CI runs once on the final commit. Use it only where previews don’t depend on CI.
+
+- Key: `prs.runCiOnce`
+- Default: Off
+- On or off
+- A project can set its own (project tab: Pull request and checks)
+
+### Checks
+
+#### Wait for CI up to
+
+How long a space waits for the PR’s CI before it says CI is slow. It keeps checking.
+
+- Key: `prs.ciWaitMinutes`
+- Default: 25 min
+- A number from 1 to 120 (min)
+- A project can set its own (project tab: Pull request and checks)
+
+#### Stop a check after
+
+Each command of the local checks, with everything it started.
+
+The local checks run each command on the space’s exact commit, in its own process group. One still running after this long is stopped, with everything it started, and the run counts as timed out. A project can set its own.
+
+- Key: `checks.timeoutMinutes`
+- Default: 30 min
+- A number from 1 to 240 (min)
+- A project can set its own (project tab: Pull request and checks)
+
+#### Stop a check that prints nothing for
+
+A check command that prints nothing for this long is taken as stuck and stopped the same way. Raise it for a step that works quietly for a long time.
+
+- Key: `checks.quietMinutes`
+- Default: 5 min
+- A number from 1 to 60 (min)
+- A project can set its own (project tab: Pull request and checks)
+
+#### Preview check
+
+On the commit's preview.
+
+The preview check opens the commit’s own preview at each screen size and takes screenshots. It fails on a preview older than the commit.
+
+- Key: `verify.preview`
+- Default: On
+- On or off
+- A project can set its own (project tab: Pull request and checks)
+
+#### Screen sizes
+
+Empty: the design reference's, else 375, 820 and 1280 wide.
+
+The sizes the checks browser opens pages at, as width×height.
+
+- Key: `verify.sizes`
+- Default: Empty
+- Text, like `375×812, 1280×800`
+- A project can set its own (project tab: Pull request and checks)
+
+#### Allowed difference
+
+The share of pixels that may differ from the design reference before the visual match fails.
+
+- Key: `verify.tolerance`
+- Default: 0.2 %
+- A number from 0 to 100 (%)
+- A project can set its own (project tab: Pull request and checks)
+
+#### Pages the checks open
+
+The pages the preview check and the visual match open, as paths.
+
+- Key: `verify.paths`
+- Default: `/`
+- Text, like `/, /pricing`
+- A project can set its own (project tab: Pull request and checks)
+
+#### Files that are not UI
+
+Changes only here skip visual checks.
+
+Patterns of files that are not UI. A change only in these files skips the visual checks.
+
+- Key: `verify.nonUiFiles`
+- Default: `**/*.test.*, **/*.spec.*, **/*.md, docs/**, **/__tests__/**`
+- Text
+- A project can set its own (project tab: Pull request and checks)
+
+#### Ready when it shows
+
+A selector or text that means a page is ready.
+
+The checks wait for this before they take a screenshot.
+
+- Key: `verify.waitFor`
+- Default: Empty
+- Text
+- A project can set its own (project tab: Pull request and checks)
+
+#### Steps that show the change
+
+One per line. Recorded as a GIF and a video.
+
+Plain steps like “click Pricing, toggle Yearly”. The checks browser walks them and records the change.
+
+- Key: `verify.flow`
+- Default: Empty
+- Text, several lines
+- A project can set its own (project tab: Pull request and checks)
+
+#### Commit header on previews
+
+A response header that names the preview’s commit.
+
+Lets the preview check tell which commit a preview runs, when the code host doesn’t say.
+
+- Key: `verify.commitHeader`
+- Default: Empty
+- Text, like `x-commit-sha`
+- A project can set its own (project tab: Pull request and checks)
+
+#### Email for test sign-ups
+
+The email the checks type into forms.
+
+Use an obvious test address. Production always asks first.
+
+- Key: `verify.testEmail`
+- Default: Empty
+- Text
+- A project can set its own (project tab: Pull request and checks)
+
+#### Calls that write real data
+
+One per line. Faked during checks, never sent.
+
+Requests like `POST /api/billing/*`. During checks they get a fake success. An agent can never send them.
+
+- Key: `verify.realDataRequests`
+- Default: Empty
+- Text, several lines
+- A project can set its own (project tab: Pull request and checks)
+
+### PR description
+
+#### How the description is written
+
+The instructions Strukt drafts a PR description with. It starts as the built-in prompt, and Reset to default brings that back after a confirm. The description always has What changed and How to test, whatever the prompt says, and falls back to a plain one when the draft has neither. Your Pull requests addition in Prompts is added after it. Markdown, in the prompt editor with a preview.
+
+- Key: `prs.descriptionPrompt`
+- Default: The built-in prompt
+
+## Code Review
+
+Approving and posting a review are always yours, after a confirm.
+
+### Code Review
+
+#### Sync PRs waiting for my review
+
+Strukt looks every 4 minutes, on each code host you connect.
+
+- Key: `review.sync`
+- Default: On
+
+#### Sync, per code host
+
+One switch per connected code host, under Sync PRs waiting for my review.
+
+- Key: `review.syncOff`
+- Default: Every host on
+
+#### Pre-review automatically
+
+A short first opinion on each new PR, with a notification. One runs at a time, only when memory allows, on the small model.
+
+- Key: `review.preReview`
+- Default: Off
+
+#### Review model
+
+The model Review with AI and the review chat use. Empty means the provider’s default.
+
+- Key: `review.model`
+- Default: Provider’s default
+
+#### Effort
+
+The review session’s effort.
+
+- Key: `review.effort`
+- Default: Model’s default
+
+#### Run tests in review checkouts
+
+Ask lets the review chat run tests in a PR’s checkout once you allow it on that PR. Never keeps every review read-only.
+
+- Key: `review.runTests`
+- Default: Ask
+
+### Review prompt
+
+#### What a review looks for
+
+What to look for, used by both Review with AI and the review requirement in spaces. It starts as the built-in prompt, and Reset to default brings that back after a confirm. Staying read-only and the report’s format are always built in, so a changed prompt can’t make a review post, push or break its answer. Your Review brief in Prompts is added after it. Markdown, in the prompt editor with a preview.
+
+- Key: `review.prompt`
+- Default: The built-in prompt
+
+### Code Review
+
+#### Checkout location
+
+Each PR gets its own detached worktree, removed when it closes. Empty puts them in Strukt’s data folder.
+
+- Key: `review.checkoutRoot`
+- Default: In Strukt’s data folder
+
+## Memory
+
+When queued work may start and what Strukt does as free memory runs low, in percent of free memory. The levels must stay in order. See [The engine and the governor](/mac/engine).
+
+### Pacing
+
+#### Pace work by memory
+
+Strukt holds, pauses and stops work when memory runs low. Off, it only watches, and work slots set the pace.
+
+On, Strukt holds queued work, pauses heavy tool runs, stops a turn and puts editors to sleep when memory runs low, as the levels below say. Off, it still watches memory and records it in Activity, but acts on nothing: work slots alone set how much runs at once. A space you start opens at once, and its agent waits for a free slot, priority spaces first. Turning it off asks first. Turning it back on applies from the next check and stops nothing on the spot.
+
+- Key: `memory.pacing`
+- Default: On
+- On or off
+
+#### Work slots
+
+How many spaces work at once. With pacing off, the slots alone set the pace.
+
+- Key: `queue.slots.mode`
+- The same setting as Work and queue › Run at once › Running spaces
+
+#### Auto ceiling
+
+Auto runs up to this many at once.
+
+- Key: `queue.slots.ceiling`
+- The same setting as Work and queue › Run at once › Auto ceiling
+
+#### Fixed count
+
+Fixed runs exactly this many at once.
+
+- Key: `queue.slots.fixed`
+- The same setting as Work and queue › Run at once › Fixed count
+
+### Levels (must stay in order)
+
+#### Base the next one on
+
+Auto starts more work only while at least this much memory is free.
+
+Queued work starts only while at least this much memory is free. Spaces you start yourself start anyway.
+
+- Key: `memory.startAt`
+- Default: 40 %
+- A number from 2 to 95 (%)
+
+#### Tight under
+
+New work waits, sub-agents take turns and idle editors go to sleep.
+
+Below this, new work waits, sub-agents take turns and idle editors go to sleep.
+
+- Key: `memory.tightBelow`
+- Default: 25 %
+- A number from 2 to 95 (%)
+
+#### Critical under
+
+A turn in the heaviest space stops and the heaviest tools pause.
+
+Below this, Strukt stops the newest turn in the space that uses the most memory (its session is kept) and the heaviest tool runs are paused.
+
+- Key: `memory.criticalBelow`
+- Default: 12 %
+- A number from 2 to 95 (%)
+
+#### Emergency under
+
+Still bad 20 s later: paused runs are stopped.
+
+Below this for 20 seconds, paused tool runs are stopped. The agents themselves, MCP servers, the editor server and your own terminals are never touched.
+
+- Key: `memory.emergencyBelow`
+- Default: 6 %
+- A number from 1 to 95 (%)
+
+#### Swap matters from
+
+Swap this high on top of critical pressure means an emergency.
+
+Critical memory pressure together with this much swap in use counts as an emergency too.
+
+- Key: `memory.swapAt`
+- Default: 80 %
+- A number from 10 to 100 (%)
+
+### Editors
+
+#### Warm editors
+
+Spaces that keep their language servers running besides the active one.
+
+Switching to a warm editor is instant. An older one sleeps and takes a few seconds to wake. Each warm editor keeps its language servers running, so fewer saves memory. A change applies within a few seconds, and tight memory still puts every editor but yours to sleep.
+
+- Key: `memory.warmEditors`
+- Default: 2
+- A number from 0 to 8
+
+#### Smallest process group worth pausing
+
+Under critical memory, smaller test runs and builds keep running.
+
+When memory is critical, Strukt pauses the heaviest test run, build or dev server first. A group smaller than this frees too little to be worth pausing, so it keeps running.
+
+- Key: `memory.heavyGroupMb`
+- Default: 200 MB
+- A number from 50 to 4096 (MB)
+
+### Terminals
+
+#### Mark heavy terminals
+
+A space whose terminals use a lot of memory gets a mark in the sidebar. They keep running.
+
+A space’s terminals keep running after you leave it, for up to 8 hours while its editor sleeps, and Strukt never pauses them. When they and what runs in them (a dev server, a watcher) use more than the share below, the space gets a mark in the sidebar, its details list what runs, and the memory item in the status bar says so. Open the terminal from there, or stop its terminals after a confirm. Off shows no marks.
+
+- Key: `memory.terminalWarn`
+- Default: On
+- On or off
+
+#### Heavy from
+
+Share of this Mac’s memory one space’s terminals may use.
+
+Of this Mac’s total memory, never under 256 MB: 10% is 1.6 GB on a 16 GB Mac. The mark comes after two samples (10 seconds) over the line and goes once the terminals use under 80% of it for as long, so a dev server near the line doesn’t make it blink.
+
+- Key: `memory.terminalPercent`
+- Default: 10 %
+- A number from 2 to 50 (%)
+
+#### Heavy from when memory is tight
+
+Lower, so a terminal left running shows sooner.
+
+Used while memory is tight or worse, when the higher line is above it. A terminal holding memory matters more then.
+
+- Key: `memory.terminalTightPercent`
+- Default: 4 %
+- A number from 1 to 50 (%)
+
+## Time sheet
+
+### Time sheet
+
+#### Hours you work
+
+Counted from when you are at the Mac, or a fixed number of hours.
+
+Counted uses the time you were at the Mac. Fixed spreads your day over a set number of hours.
+
+- Key: `time.workingDay`
+- Default: Counted
+- One of: Counted, Fixed
+- Shows when Time sheet is on
+
+#### Hours
+
+The length of a fixed working day.
+
+- Key: `time.hours`
+- Default: 8 h
+- A number from 1 to 16 (h)
+- Shows when Time sheet is on
+
+#### Breaks counted as work
+
+A break shorter than this still counts as working time.
+
+- Key: `time.breakMinutes`
+- Default: 15 min
+- A number from 0 to 120 (min)
+- Shows when Time sheet is on
+
+## Travel
+
+Low-bandwidth mode, Get ready to travel, the Outbox and Catch up live on this page. See [Travel mode](/mac/offline).
+
+### Travel mode
+
+#### Low-bandwidth mode
+
+Local-only work, one space at a time, trackers paused. Requirements are never skipped. Only you can switch it.
+
+- Key: `travel.lowBandwidth`
+- Default: Off
+
+#### Offer it when the connection is slow
+
+When calls start timing out, Strukt offers low-bandwidth mode. Only you turn it on.
+
+- Key: `travel.suggest`
+- Default: On
+
+### Connection check
+
+#### Address to check
+
+Strukt calls it to tell whether this Mac is online. Empty uses the default.
+
+Strukt checks every 30 seconds whether this Mac is online. Use an https address you trust if the default is blocked where you work.
+
+- Key: `travel.probeUrl`
+- Default: Empty
+- Text, like `https://example.com/health`
+- Shows when Travel mode is on
+
+## Today
+
+### Your day
+
+#### Work days
+
+Days the plan and the standup count, like mon,tue,wed,thu,fri.
+
+Days off get no plan, no meeting start entries and no standup. The brief says it is a day off.
+
+- Key: `today.workDays`
+- Default: `mon,tue,wed,thu,fri`
+- Text, like `mon,tue,wed,thu,fri`
+- Shows when Today is on
+
+#### Day starts
+
+Free time is planned inside your work hours only.
+
+Free blocks start here. Use 24-hour time, like 09:00.
+
+- Key: `today.workStart`
+- Default: `09:00`
+- Text, like `09:00`
+- Shows when Today is on
+
+#### Day ends
+
+Free blocks end here, and nothing is planned after it.
+
+- Key: `today.workEnd`
+- Default: `18:00`
+- Text, like `18:00`
+- Shows when Today is on
+
+#### Brief ready at
+
+Home posts it then, or when you first open Strukt that day.
+
+The brief is built from your calendar, trackers, pull requests and what happened overnight. It is ready from this time, or the first time you open Strukt that day.
+
+- Key: `today.briefAt`
+- Default: `08:30`
+- Text, like `08:30`
+- Shows when Today is on
+
+#### Offer End the day at
+
+A card offers End the day from this time until midnight. It is never a pop-up.
+
+- Key: `today.endDayAt`
+- Default: `17:30`
+- Text, like `17:30`
+- Shows when Today is on
+
+### The plan
+
+#### Shortest block planned
+
+Free gaps shorter than this stay free.
+
+A gap shorter than this between meetings is left alone.
+
+- Key: `today.minBlockMinutes`
+- Default: 25 min
+- A number from 10 to 120 (min)
+- Shows when Today is on
+
+#### Free before each meeting
+
+This much time before each meeting stays free, so you join on time.
+
+- Key: `today.bufferMinutes`
+- Default: 5 min
+- A number from 0 to 30 (min)
+- Shows when Today is on
+
+#### Start agents before long meetings
+
+The plan starts your next queued items before meetings of 30 min or more, once you approve it.
+
+Once you approve the plan, the next queued items start a few minutes before a meeting of 30 minutes or more, when memory and slots allow. A block after the meeting is kept to review what they made.
+
+- Key: `today.agentsBeforeMeetings`
+- Default: On
+- On or off
+- Shows when Today is on
+
+### Meetings
+
+#### Alert before a meeting
+
+0 turns meeting alerts off.
+
+One alert per meeting, never for one you declined, one that was cancelled, a free one or one that already started.
+
+- Key: `today.meetingAlertMinutes`
+- Default: 3 min
+- A number from 0 to 30 (min)
+- Shows when Today is on
+
+#### Keep meeting notes for
+
+Notes stay on this Mac and are deleted after this.
+
+Meeting notes and their ticket drafts stay in Strukt’s data folder on this Mac, never in the repo.
+
+- Key: `today.notesKeepDays`
+- Default: 30 days
+- A number from 1 to 365 (days)
+- Shows when Today is on
+
+#### Show what’s next in the menu bar
+
+The menu bar shows the next meeting or plan entry, like Standup in 12 min.
+
+- Key: `today.menuBarNext`
+- Default: On
+- On or off
+- Shows when Today is on
+
+### Write with AI
+
+Polishes the standup, finds action items in notes and drafts replies. It sends that text to a small model, within your budgets.
+
+Off, Today is written from your data with no model. On, a small model polishes the standup (it may not add a ticket or PR), proposes action items from notes and drafts replies. Each call is within your AI budgets.
+
+- Key: `today.ai`
+- Default: Off
+- On or off
+- Shows when Today is on
+
+### Focus
+
+#### Let approvals through
+
+Approvals an agent waits on still notify while you focus.
+
+An approval an agent is waiting on still shows while you focus, so its work doesn’t stall.
+
+- Key: `focus.letBlockingThrough`
+- Default: On
+- On or off
+- Shows when Today is on
+
+#### Shortcut to run
+
+Runs when focus starts and ends, to turn a macOS Focus on and off. Its exact name.
+
+The exact name of one of your Shortcuts. Strukt runs it only when it is in your Shortcuts list.
+
+- Key: `focus.shortcut`
+- Default: Empty
+- Text, like `Deep work`
+- Shows when Today is on
+
+## Prompts
+
+Added to the built-in instructions. Hard limits and requirements always win over them. Projects can add their own in their AI tab.
+
+### Your additions
+
+#### Every space
+
+Added to the instructions of every space.
+
+Rules for every space, like the test command to run or a library to prefer.
+
+- Key: `prompts.space`
+- Default: Empty
+- Markdown, in the prompt editor with a preview
+- A project can set its own (project tab: AI)
+
+#### Review brief
+
+Added to every review: the review requirement and Code Review.
+
+What every review should also check. It is added after the review prompt in Settings › Code Review, in Review with AI and in the review requirement.
+
+- Key: `prompts.review`
+- Default: Empty
+- Markdown, in the prompt editor with a preview
+- A project can set its own (project tab: AI)
+
+#### Pull requests
+
+Added when the PR title and description are written.
+
+It reaches the space’s instructions and the PR description Strukt drafts, after the PR description prompt in Settings › Pull requests.
+
+- Key: `prompts.pr`
+- Default: Empty
+- Markdown, in the prompt editor with a preview
+- A project can set its own (project tab: AI)
+
+#### Commits
+
+Added when commit messages are written.
+
+How commit messages should read, like a prefix or a ticket key.
+
+- Key: `prompts.commits`
+- Default: Empty
+- Markdown, in the prompt editor with a preview
+- A project can set its own (project tab: AI)
+
+#### Wrap-up note
+
+Added when the wrap-up note on the ticket is written.
+
+What the wrap-up note on the ticket should include.
+
+- Key: `prompts.wrapUp`
+- Default: Empty
+- Markdown, in the prompt editor with a preview
+- A project can set its own (project tab: AI)
+
+#### Explanation
+
+Added when the explanation of what changed and how to try it is written.
+
+What the summary and How to test in the PR description should cover.
+
+- Key: `prompts.explanation`
+- Default: Empty
+- Markdown, in the prompt editor with a preview
+- A project can set its own (project tab: AI)
+
+## Appearance
+
+Theme sets one theme for the app and every space’s editor. Change… lists the installed themes and searches Open VSX for more. Installing one asks first. Pick a theme in any editor and it changes everywhere too. Strukt’s default is One Dark Pro Night Flat. On first run Strukt offers the theme your VS Code uses and changes nothing in VS Code. A theme you choose stays when you import from VS Code later. See [Screens: Settings](/mac/screens#settings). Sidebar order puts spaces under their project (By project) or under their state (By state). Show hides a view from the sidebar: it keeps running and still opens from the switcher, its shortcut and links. A view whose feature is off in Features shows as off, and the sidebar keeps at least one view. This Mac keeps these choices.
+
+### Appearance
+
+#### Density
+
+Compact tightens rows and padding across the app.
+
+- Key: `appearance.density`
+- Default: Comfortable
+- One of: Comfortable, Compact
+
+#### Reduce motion
+
+Follows macOS by default.
+
+On turns off the app’s animations. System follows macOS.
+
+- Key: `appearance.reducedMotion`
+- Default: System
+- One of: System, On, Off
+
+## Editor
+
+Import from VS Code brings your settings, keybindings, snippets and extensions over, with a preview first. Your editor settings layer the same way as Strukt’s: app, then project, then space. See [Screens: Settings](/mac/screens#settings).
+
+### Editor
+
+#### Use the editor
+
+Off opens spaces in AI mode and starts no editor. Auto suggests Off when the editor has no tooling for the project's languages.
+
+Whether spaces get the editor. Auto keeps it on and suggests Off when none of the project’s languages has editor tooling. Off opens spaces in AI mode and starts no editor server or frame for them (ADR 0035).
+
+- Key: `editor.mode`
+- Default: Auto
+- One of: Auto, On, Off
+- A project can set its own (project tab: Editor)
+
+#### Open the explorer at
+
+For monorepo apps.
+
+For a project that is one app of a monorepo: the explorer opens at the app’s folder, or at the repo root.
+
+- Key: `editor.explorerRoot`
+- Default: Project folder
+- One of: Project folder, Repo root
+- A project can set its own (project tab: Each space)
+
+## Connections
+
+Trackers, code hosts and MCP servers. See [MCP servers](/mac/mcp) and [Concepts: providers](/mac/providers).
+
+## Projects
+
+Your projects. Each one opens its project config. See [Screens: Project config](/mac/screens#project-config).
+
+## Advanced
+
+The engine’s status, moving to another Mac, dev preview mode and reset. Export settings writes settings, project overrides, workflows, editor settings and MCP servers, without any key or token. Import settings shows each difference before applying. Lists are merged, not replaced. Reset settings puts every app setting back to its default. Projects, spaces and keys are kept.
+
+### Experimental
+
+#### Experimental integrations
+
+Early integrations, off by default and not checked on release. Turn each one on in Connections.
+
+Lets experimental integrations run. Each one also has its own switch in Settings › Connections › Experimental integrations, and turning one on asks you first and names what isn’t checked. Off turns every one off: nothing is registered, checked or started. See [Services](/mac/providers#experimental).
+
+- Key: `experimental.integrations`
+- Default: Off
+- On or off
+
+### Outside agents
+
+#### Strukt as an MCP server
+
+Agents outside Strukt can list, read and message your spaces through strukt mcp-server serve. A message asks you first.
+
+Off by default. When on, an agent outside Strukt that runs strukt mcp-server serve can list spaces, read their timeline, conversation and ports, and propose a message, which waits for you in Needs you.
+
+- Key: `advanced.mcpServer`
+- Default: Off
+- On or off
+
+### Developer
+
+#### Dev preview mode
+
+A development build works with a copy of your data and never starts the engine or agents.
+
+For people building Strukt. A development build copies your data next to the real folder and runs on the copy, named Strukt Preview with its own badge. It starts no work and no agents. A packaged app ignores it.
+
+- Key: `advanced.devPreview`
+- Default: Off
+- On or off
+
+### Diagnostics
+
+#### Record diagnostics
+
+Samples memory, CPU, timings and warnings into the data folder. Nothing leaves this Mac.
+
+The engine samples memory and CPU per process, event loop lag, procedure and call timings, the window’s long tasks and switches, governor decisions and its own warning and error log lines, into `diagnostics/` in the data folder. No keys, prompts, file contents or chat text are recorded, and nothing is sent anywhere. Sampling pauses while memory is critical. Same as `strukt diagnostics start` and `stop`. See [Troubleshooting](/mac/troubleshooting#local-diagnostics).
+
+- Key: `diagnostics.record`
+- Default: Off
+- On or off
+
+#### Sample every
+
+How often the recorder takes a sample while it is on. Shorter catches more, and costs a little more.
+
+- Key: `diagnostics.intervalSeconds`
+- Default: 60 s
+- A number from 15 to 600 (s)
+
+#### Keep at most
+
+The oldest samples go first.
+
+When the samples take more than this, the oldest hours are removed.
+
+- Key: `diagnostics.maxMb`
+- Default: 64 MB
+- A number from 8 to 1024 (MB)
+
+#### Keep for
+
+Samples older than this are removed, whatever their size.
+
+- Key: `diagnostics.keepDays`
+- Default: 7 days
+- A number from 1 to 30 (days)
+
+### Experimental
+
+#### Each experimental integration
+
+One switch per experimental integration, on its card in Settings › Connections › Experimental integrations. Turning one on confirms first and also turns on Experimental integrations.
+
+- Key: `experimental.providers`
+- Default: Every one off
+
+#### Local ACP agents
+
+Agents you installed that speak the Agent Client Protocol, each with its program, arguments, name and state folder. Add, check and remove them in Settings › Connections › Experimental integrations, or with strukt connections add-acp-agent. Each starts off and turns on like any experimental integration. Keys stay in the Keychain. `settings set` can’t change it.
+
+- Key: `experimental.acpAgents`
+- Default: None
+
+## About
+
+Strukt’s version, who made it, the website, What’s new for this version, the MIT License and the third-party notices. The license and the notices come with the app and open here, without the internet.
+
+## Settings without a row
+
+These keys are set from other screens, or kept by Strukt itself. They show in `strukt settings get`.
+
+- `skills.hiddenSuggestions`: The recommendations you dismissed in Skills, by project and search word. Dismissed in one project, a word still shows for the others. Bring them back from Skills’ dismissed list.
+- `queue.paused`: Set by Pause queue in Work’s Run at once control and Start queued work in Activity. Off holds new starts. Running work continues.
+- `verify.cmsTokenParam`: The query parameter a preview reads a CMS preview token from. Empty sends none. Set with the CLI.
+- `home.suggestChapter`: In Home’s Memory panel: Home suggests a new chapter when its context passes Suggest a new chapter above.
+- `home.autoChapter`: In Home’s Memory panel: Home starts the new chapter itself.
+- `home.morningBrief`: Home writes a brief of what happened since you last looked. On by default. Set with `strukt settings set-home`.
+- `home.briefAt`: When the morning brief is written, local time (HH:MM). 09:00 by default. Set with `strukt settings set-home`.
+- `home.digestMinutes`: Home batches what happened into one digest this often, in minutes; 60 by default, 0 turns digests off. Set with `strukt settings set-home`.
+- `setup.completedAt`: When first-run setup finished. Strukt keeps it; 0 means setup opens on the next start.
+- `today.hiddenCards`: The setup cards you hid on Today, like Connect your calendar. Settings › Today lists them with Show again. Kept on this Mac.
+- `setup.codeFolder`: Where your code lives, and where new clones and new projects go unless you choose another folder. Setup looks for git repos here and leaves them as they are.
+- `setup.projectFolders`: More folders Strukt looks for git repos in, besides the default folder. Empty means only the default folder. Set in Settings › Setup and health, or with `strukt setup add-folder` and `strukt setup remove-folder`. Nothing in them changes.
+- `telemetry.enabled`: Always off. Strukt sends no telemetry, and this key can’t be turned on.

@@ -1,0 +1,46 @@
+---
+title: 'The engine and memory'
+description: 'The background engine, the memory governor, work slots and priority spaces.'
+---
+
+The engine is a background daemon. It owns all of Strukt's state. The app, the command line, the terminal dashboard and Home all talk to it. It keeps running when you close the window, survives restarts, and works offline.
+
+![Activity: free memory, work slots, the engine, and what each space calls.](/images/mac/activity.webp)
+
+The **memory governor** keeps your Mac responsive. Memory is never a question for you:
+
+| Free memory          | What happens                                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 40% or more          | Queued work may start (one at a time, with a short cooldown)                                                 |
+| Below 25% (tight)    | New work waits, sub-agents take turns, idle editors go to sleep                                              |
+| Below 12% (critical) | A turn stops, the newest in the space using the most memory (its session is kept), and heavy tool runs pause |
+| Below 6% (emergency) | Still this bad 25 seconds later: paused tool runs are stopped                                                |
+
+The levels are settings (Settings › Memory). A level starts the moment free memory crosses its line. It ends only once memory is back past the line by a margin: 5 points for tight, 3 for the others. Tight lasts at least 2 minutes. Editors that woke stay awake at least 5 minutes unless memory turns critical, and editors put to sleep stay asleep at least 3 minutes. So memory hovering at 30% doesn't put editors to sleep and wake them over and over. Critical and emergency are never delayed. The governor never touches the agents themselves, MCP servers, the editor server, Strukt's own processes, or your own terminals and Run panel.
+
+**Slots** decide how many queued items work at once: **Auto** (up to a ceiling of 4, only while memory has room) or **Fixed** (1 to 16, still memory-gated). Items with an estimate of 5 or more take two slots. A space waiting on you frees its slot.
+
+**Spaces you start yourself start at once.** Under pressure the governor makes room elsewhere and tells you, with **Queue it instead** as an option. It never blocks you.
+
+## Pace work by memory
+
+**Settings › Memory › Pace work by memory** is on by default. Turn it off when you would rather set the pace yourself. Strukt asks first and says what changes. With it off:
+
+- Strukt still watches: the levels, each space's memory, Activity, the memory timeline and diagnostics all carry on.
+- It acts on nothing: no queued start waits for memory, nothing is paused or stopped, no turn is stopped at critical and editors don't sleep for pressure. Thread and sub-agent limits and paused refreshes stand down too.
+- **Work slots alone set the pace.** A space you start opens at once, but its agent waits for a free slot when all are in use. Its panel says **Waiting for a work slot** with its place in line, and it starts by itself when one frees. **Send now** starts it anyway. With 5 slots and 6 spaces started, the 6th waits. With 6 items in the queue, 5 start and the 6th waits.
+- Spaces waiting for a slot go before Queued.
+- The status bar says **Slots 3 of 5, pacing off**. When memory gets critical, a note says **Memory is low. Strukt isn't pacing work, so things may slow down.**, with **Turn pacing back on**.
+
+Hung commands and processes left by archived spaces are still stopped, and editors still keep the warm pool you set. Turning pacing back on stops nothing at once: the usual rules apply from the next check.
+
+## Priority spaces
+
+Mark a space as **priority** from its **More** menu, or with `strukt spaces set-priority`. A small flag shows in the sidebar and the space header, and clicking the header's flag removes it. A priority space:
+
+- gets a free work slot before other spaces and before Queued,
+- with pacing on, is the last to have its tool runs paused or its turn stopped when memory is low, and keeps its editor loaded longest. If it is the only thing left to act on at critical, it is still handled.
+
+Strukt keeps the Mac awake while a turn runs, and optionally through a usage limit so work carries on overnight.
+
+When you quit with work running, Strukt asks: **Keep working** (the window closes and the engine carries on), **Pause everything** (running turns stop and the queue pauses until you resume) or **Cancel**. Work running means a space setting up or working, a turn or review in progress, or a start waiting in the queue. Spaces that only wait for you (needs you, idle after a turn, in review, PR open or approved, paused) don't count, so with only those Strukt quits without asking.

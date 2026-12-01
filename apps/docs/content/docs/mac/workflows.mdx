@@ -1,0 +1,52 @@
+---
+title: 'Workflows and pull requests'
+description: 'Phases, the requirements the engine checks, and how Strukt opens and updates pull requests.'
+---
+
+## Workflows and requirements
+
+A workflow is a list of phases and the requirements that must pass. **Free-form** (no phases) is the default. **Ship as draft PR** runs Scope, Build, Inspect, Open PR, Confirm and Wrap up. Environments pick one, and a space can switch.
+
+The app has one workflow every project follows (**Settings › Pull requests**). A project can customize it from its **Workflow** tab: the editor starts from a copy of the app's, checks every change and saves it as YAML in the repo's `.strukt/workflows/` when the project keeps its settings there, otherwise in Strukt on this Mac.
+
+Requirements are checked by the engine, not asked of the agent, and they are never waived:
+
+| Requirement       | Passes when                                                                                                                                                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Code review       | The newest commit was reviewed and nothing it found is still open                                                                                                                                                                               |
+| Local checks      | The project's checks pass on the exact commit, before any push. When they fail, the message names the command and shows its last lines. With **Single CI run** on, they run once on the final commit, after the phase's other requirements pass |
+| Preview check     | The commit's own preview was checked, with screenshots newer than the commit                                                                                                                                                                    |
+| Visual match      | Every screen size is within tolerance of the design reference                                                                                                                                                                                   |
+| One commit per PR | The PR is one commit against its base, or you approved keeping several at its latest commit (a new commit asks again)                                                                                                                           |
+| Wrap-up note      | One comment on the ticket: the PR link, a short summary, evidence                                                                                                                                                                               |
+| PR evidence       | The PR has a evidence section with screenshots (and a GIF and video for behavior)                                                                                                                                                               |
+| Explanation       | The work has a summary and How to test                                                                                                                                                                                                          |
+
+A requirement passes without running only for a listed reason, such as a change that isn't UI, or your confirmation. A project with no checks never passes the local checks requirement. It waits for you to push and open the PR, then stands aside with that reason. Reviews don't repeat: after a rebase with the same changes, the earlier review still holds. Small follow-ups get a small check.
+
+## Pull requests
+
+- Strukt opens **draft** PRs only, after you confirm. **Marking a PR ready is always yours.**
+- Pushes go through Strukt, which checks the target branch and that checks passed on that exact commit. Protected branches are refused.
+- **A project with no checks** is pushed only by you. Strukt never pushes its spaces or opens their PRs on its own, for an agent or a workflow step. The space's **Overview** says so in its Pull request card, with **Set up checks** (the project's **Each space** settings). **Push** and **Open draft PR** stay there for you, and each asks first. When the work is ready, a **Ready to push** card in Needs you tells you. Agents that ask to push are told to hand it to you. Projects with checks work as before: the checks run and are never skipped.
+- Once a PR is open, Strukt watches it. **After the PR is open, tell me about** sets what you hear about: merge blockers only, everything, or nothing.
+- **Update branch** rebases on the base and force-pushes safely. Never the host's merge button.
+- When changes are requested, the space works on them, then offers **Re-request review** once checks are green.
+
+### New iterations
+
+A space keeps its work after its PR merges. When more comes up, like a ticket moved back from QA, **Start a new PR** starts the space's next iteration. It is in the space's Overview, under **Pull request**, and in the header as **New PR**. Starting a tracker item that came back in Work does the same.
+
+- **After a merge**, the space moves to a new branch from its updated base, named after the old one (`feat-x` becomes `feat-x-2`). Commits made after the merge come along. The merged ones don't, so the next PR holds only the new work. The merged branch stays as it was.
+- **With the PR still open**, the new iteration's work goes on that PR, on the same branch.
+- The workflow goes back to building. An approved plan holds.
+- **What's left to do** is optional. It goes to the AI as the iteration starts.
+- Uncommitted changes stop it. Commit or discard them first.
+- The **Pull requests** card lists the space's earlier PRs with their iteration and state. The timeline shows each merge and each iteration.
+- A merged PR can't be opened again from the same branch. Start a new PR instead.
+
+## Verification and evidence
+
+Strukt has its own headless browser, separate from yours, with an empty profile. It opens the commit's preview (from GitHub deployments, or the environment's preview URL template) at exact screen sizes, walks the steps you list, compares against the design reference, and records screenshots, a GIF and a video. Evidence go into the PR through the code host, never into a branch. Requests that create real data are faked during checks, and an agent can never send them.
+
+**Reference repos** are read-only sources of truth, like a design prototype. Each space gets a copy. When a reference changes, one card asks you to double-check.

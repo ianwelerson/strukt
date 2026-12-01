@@ -37,7 +37,7 @@ Status: alpha. The Mac app (0.1.0-alpha), the engine, the CLI and the terminal d
 | UI            | `apps/ui`, `packages/ui-kit`       | The app is the visual reference for every screen (ADR 0030).                                                                                         |
 | Brand         | `packages/brand/`                  | Logo mark, app icon, mono mark.                                                                                                                      |
 | Decisions     | `docs/decisions/`                  | Short ADRs. Add one when a decision changes the plan.                                                                                                |
-| User docs     | `docs/user/`                       | The user guide. `docs/user/reference/` is generated (`pnpm docs:generate`). A test fails when it is out of date or a setting or screen has no entry. |
+| User docs     | `docs/user/`, `apps/docs/`         | The user guide. `docs/user/reference/` is generated (`pnpm docs:generate`). A test fails when it is out of date or a setting or screen has no entry. |
 | Original work | `docs/original-work.md`            | **Read before writing any product code.**                                                                                                            |
 
 When the plan and the app disagree: the plan wins on behavior, the app wins on look. If you change behavior, update the plan in the same change.
@@ -68,6 +68,7 @@ apps/
   tui/            the terminal dashboard (Ink): `strukt tui`, one key per router action
   editor-frame/   the VS Code workbench inside a space
   site/           the landing page (Astro)
+  docs/           docs.strukt.app, the hosted docs (Fumadocs, static)
 packages/
   shared/         paths (STRUKT_HOME), zod config, settings catalog, redacting logger, ids
   host/           the host seam: what the core needs from where it runs (workspaces, agents, storage, settings, the machine)

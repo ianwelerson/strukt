@@ -1,0 +1,7 @@
+{
+  "title": "Strukt Skills",
+  "description": "Skills for Claude",
+  "root": true,
+  "icon": "Sparkles",
+  "pages": ["index", "install", "---Skills---", "dashboards"]
+}

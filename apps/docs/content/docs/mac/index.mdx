@@ -1,0 +1,40 @@
+---
+title: Strukt for Mac
+description: A macOS app for daily coding work with AI agents, where every task runs in its own space.
+---
+
+<Callout title="Coming soon">
+  Strukt for Mac has no published build yet. You run it today by [building it from
+  source](/mac/build-from-source) on an Apple silicon Mac.
+</Callout>
+
+Each piece of work gets a **space**: a git worktree on its own branch, with its own ports, notes, terminals, editor and AI session. A background **engine** starts queued work only when memory allows, so your Mac stays responsive with several agents at once.
+
+## What you work with
+
+- **[Spaces](/mac/spaces).** One task each, set up in seconds. Editor mode gives you the full VS Code workbench, AI mode puts the conversation first with every change to keep or revert.
+- **[Home](/mac/home).** A long-running chat that knows every project and space. It starts work and changes things only after you confirm.
+- **[Work and the queue](/mac/work).** Briefs and tickets assigned to you, on one board. Items wait for each other and start in order.
+- **[Workflows](/mac/workflows).** Phases such as Scope, Build, Inspect and Open PR, with requirements the engine checks: code review, local checks on the exact commit, a preview check, evidence. Pull requests open as drafts, after you confirm.
+- **[Code Review](/mac/code-review).** Pull requests waiting for you, each in its own checkout, with a review written by AI that you edit and post.
+- **[Needs you](/mac/needs-you).** One inbox for every question, plan and approval your spaces wait on.
+- **[Today](/mac/today).** Your day as a plan: meetings, free time, what needs you first, and agent starts you approve.
+- **[Dashboards](/mac/dashboards).** Built from your MCP servers and HTTP APIs, refreshed with read-only calls and no AI tokens.
+
+## How it keeps your Mac fast
+
+The [engine](/mac/engine) owns every space and keeps running when the window is closed. Its memory governor reads how much memory macOS has available, starts queued work only when there is room, and pauses heavy tool runs under pressure. Spaces you start yourself always start at once.
+
+## What stays yours
+
+- Merging, marking a pull request ready, posting a review and sending anything from the Outbox.
+- Every push goes through Strukt, which checks the branch and that the checks passed on that exact commit.
+- No account and no telemetry. Secrets live in your macOS Keychain. Each agent runs in an OS sandbox. See [Security and privacy](/mac/security).
+
+## Next
+
+<Cards>
+  <Card title="Build from source" href="/mac/build-from-source" />
+  <Card title="Set up" href="/mac/set-up" />
+  <Card title="Spaces" href="/mac/spaces" />
+</Cards>

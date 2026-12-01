@@ -1,0 +1,41 @@
+---
+title: Strukt for Orca
+description: Three Orca plugins that bring Strukt's queue, workflows, memory governor, dashboards and editor into Orca workspaces.
+---
+
+<Callout title="Coming soon">
+  Strukt for Orca is coming to Orca's plugin directory. Today you install the plugins from the Strukt catalog.
+  See [Install](/orca/install).
+</Callout>
+
+Each plugin installs and updates on its own, and they work together when you have more than one.
+
+| Plugin                                | What it adds                                                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [Strukt](/orca/strukt)                | The queue with dependencies and sizes, work slots, the memory governor, workflows with phases and requirements, and Today |
+| [Strukt Dashboards](/orca/dashboards) | Repo dashboards from MCP servers and HTTP APIs, Strukt's builder, Build and Change with AI, and encrypted connections     |
+| [Strukt Editor](/orca/editor)         | VS Code for the workspace in focus, in an Orca tab, with extensions from Open VSX                                         |
+
+![The Strukt board in Orca: memory and work slots, workspaces waiting on you and the queue.](/images/orca/board-now.png)
+
+## Install
+
+```bash
+orca plugin catalog add ianwelerson/strukt --ref release/orca
+orca plugin install ianwelerson.strukt
+orca plugin install ianwelerson.strukt-dashboards
+orca plugin install ianwelerson.strukt-editor
+```
+
+Orca lists the access each plugin asks for before you approve it. See [Install](/orca/install).
+
+## What stays yours
+
+- Merging, marking a pull request ready and posting are always yours.
+- Strukt types into a followed workspace's agent only between turns, to say which phase starts next. You answer the agent's questions.
+- The governor writes down what it would do under memory pressure. It pauses or stops processes only after you turn on **Act on pressure**.
+- Secrets stay in Orca's encrypted plugin storage, out of your repo.
+
+## Shared with Strukt for Mac
+
+The plugins read the same [`.strukt/` folder](/strukt-folder) as Strukt for Mac: workflows, dashboards and MCP servers. See [Shared with Strukt for Mac](/orca/shared-files).

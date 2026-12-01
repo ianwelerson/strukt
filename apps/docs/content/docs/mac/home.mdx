@@ -1,0 +1,41 @@
+---
+title: 'Home'
+description: 'A long-running chat that knows every project and space, and starts work after you confirm.'
+---
+
+Home is a long-running chat that knows every project, space, tracker item, review and card. Ask it what needs you, what a space is doing, or to start something.
+
+![Home’s chat answering what needs you today, across every project.](/images/mac/home.webp)
+
+- **It asks before it acts.** Home can read anything. Anything that changes something becomes a card with **Confirm** and **Decline**. Some actions only you can take, and Home never has them: merging, marking a PR ready, posting a review, sending the Outbox, answering a space's question. The [command line reference](/mac/reference/cli) says, for every action, whether Home may run it, must ask, or never can.
+- **Start work from chat.** Home finds the project, looks for a ticket only when you name one, finds related spaces to stack on, writes a brief and shows **Ready to create**. Confirm starts the space, sets it up and waits, or adds it to the queue.
+- **Ask about a space** without disturbing it: Home asks a read-only copy of its session. It can also read a space's conversation and a dashboard's latest rows.
+- **What it sees** follows your features: with Work, Code Review, Activity, Skills, Time sheet or Travel mode off, Home has none of its tools. It gets the MCP servers added for the whole app, never a project's own.
+- **Memory**: what Home remembers about you, each project and your rules, kept across chapters. You see and edit it in the Memory panel.
+- **Morning brief and digests**: what happened since you last looked, written from Strukt's own event log.
+- Home starts a new chapter at the end of each day, carrying memory and open to-dos.
+
+## Project chat
+
+Each project has its own chat: Home scoped to that project. It has the same cards and tools, sees the project's MCP servers, can start spaces after a confirm, and can explore a server to suggest a dashboard. Its usage counts toward the project, as its setup.
+
+## Provider, model and effort
+
+Every chat's composer (a space's, Home's and a project's) has one menu for the AI provider, the model and the effort. Home and spaces start on what **Settings › AI** says: a model you set there, or automatic model choice. A model you pick lasts for the open chapter (in a space, for its next chapters too). Work with a model of its own starts on that model in a fresh chapter: building dashboards runs on Sonnet 5.5 at medium effort. Switching provider in a chapter that has talked starts a new chapter that carries the last messages, because one provider can't carry on another's session.
+
+## Choosing models
+
+With **Choose the model for each kind of work** on (the default), work you haven't picked a model for starts on the model and effort that fits it. Settings › AI lists what each kind starts on.
+
+| Kind of work                                     | Starts on (Claude)                                |
+| ------------------------------------------------ | ------------------------------------------------- |
+| Spaces                                           | Opus, medium effort                               |
+| Items estimated 2 or less                        | Sonnet, medium                                    |
+| Items estimated 5 or more, refactors, migrations | Fable when your account has it, else Opus at high |
+| Home and project chats, reviews                  | Sonnet, medium                                    |
+| Sub-agents that search and read                  | Haiku, medium                                     |
+| Titles, summaries and sorting                    | Haiku, medium                                     |
+
+The rules name kinds of model (small, balanced, frontier, flagship), not versions. When your account lists a newer Claude model, Strukt uses it with no update. A model you pick wins: in Settings, for a project, for a space or for a chat. A chapter keeps the model it started on.
+
+Sub-agents run up to **Sub-agents at once** in each space or chat (3 by default, 0 turns them off). Home and project chats can use them too. Searching sub-agents run on the small model. Edits and decisions stay on the main one.

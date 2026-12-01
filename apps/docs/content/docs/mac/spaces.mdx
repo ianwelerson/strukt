@@ -1,0 +1,64 @@
+---
+title: 'Spaces'
+description: 'One piece of work: a worktree on its own branch, with its own ports, terminals, editor and AI session.'
+---
+
+A space is one piece of work. Each space gets:
+
+![A space in AI mode: the agent’s answer, a failed check waiting in Needs you, and the Changes panel.](/images/mac/space.webp)
+
+- a **git worktree** on its own branch, in Strukt's own folder (never inside your code folder),
+- its own **ports** (a block of ten between 40000 and 49150, checked free before use and written into its env files) and copies of the ignored files the project names (like `.env`),
+- **notes** in `.strukt/local/` (the brief, plans, attachments, a ticket copy, evidence), never committed,
+- its own **terminals**, **editor state** and **AI session**.
+
+Most spaces have no ticket. You can link one any time.
+
+Dependencies are fast to set up. When a space's lockfile matches the main checkout, Strukt clones `node_modules` with copy-on-write (APFS), so they take no extra disk and no install. Otherwise the project's setup command runs.
+
+A space moves through states you see in the sidebar: setting up, working, needs you, in review, paused, done. A setup that fails marks only that space, with the error and **Retry**.
+
+Each space has a **status line**: one short line on where its work stands, like “Fixing the failing cart test”. The space's agent keeps it current with Strukt's `set_status_line` tool, and you can set or clear it with `strukt spaces set-status-line`. It holds at most 80 characters and never moves the space in the list.
+
+**Archive** stops the space's terminals and run command, removes the folder in the background and frees its ports, but keeps the branch, a checkpoint and the notes. **Restore** brings it back with your uncommitted work. **Clean up merged spaces after 7 days** does this by itself after a merge.
+
+## Approvals
+
+Each space has a level that says what its agent runs without asking:
+
+- **Ask often**: reads, searches, the project's scripts and tools, commits and edits in the space run. Installs, new branches, rebases and anything else ask. Deleting a whole folder asks too, except folders a build or install makes again (`node_modules`, `dist`, `.next`, `target`, temp folders).
+- **Ask for risky** (the default): also runs everyday dev work. Installs from the project's package manager, other languages' tools (`pytest`, `cargo`, `go`, `make`), scripts in the space, new branches, merges, pulls, and rebases while the branch isn't pushed, web pages it reads, Docker reads and databases on this Mac. It still asks before big deletes, `git reset --hard`, rewriting commits already pushed, sending data to other hosts, remote databases, deploys and anything outside the space.
+- **Don't ask**: runs every command in the space. It asks you to confirm when you pick it. Programs that act outside the space's sandbox still ask: `sudo`, `open`, `ssh`, `kill`, Docker containers, `brew install`.
+
+At every level the sandbox and Strukt's refusals hold (your secrets, Strukt's data and other spaces stay out of reach, `git push` goes through Strukt), and pushes, pull requests, starting the Run and MCP tools ask. **Always allow** on a card still works on top.
+
+New spaces and queued items start with **Settings › AI › Approvals**, or the project's own in its AI tab. New space, Add to queue and Home's **Ready to create** card each let you pick another, and a queued item carries its level into its space. In a space, the shield chip in the message box shows the level and changes it from the next command. Activity records each change. Only you change it.
+
+The agent knows its level. Its instructions say what runs without asking and what asks you, so it plans around the asks. When you change the level, your next message tells it the new one.
+
+## Editor mode and AI mode
+
+Each space opens in one of two modes. Switch with the switch in the space's header or ⌃⌘A. The space remembers its mode.
+
+- **Editor**: the code is the center, with the full VS Code workbench, and the AI panel on the right.
+- **AI**: the conversation is the center, with a Changes panel beside it. Click a file to see its diff, with **Keep** and **Revert** per change and **Ask about this**. **Open in editor** jumps to that line in Editor mode.
+
+The editor stays warm in the background, so switching is instant. Strukt keeps the editors of your two most recent other spaces warm too. Settings › Memory › Warm editors changes how many.
+
+### When the editor is off
+
+The AI and the rest of Strukt work on any code. The editor's tooling depends on the language (the repo's `docs/testing/languages.md` has what each one gets). **Use the editor** in a project's Editor settings, or on its page, decides whether its spaces get the editor:
+
+- **Auto** (the default): the editor is on. Strukt reads the project's files on this Mac to find its languages. When none of them has editor tooling in our tests (Python, Go, Rust or Vue alone), a note suggests turning the editor off. It never turns it off by itself, and **Dismiss** hides the note for that project.
+- **On**: the editor is on, with no note.
+- **Off**: spaces open in AI mode, and no editor server or editor frame starts for them, which saves memory. The Editor tab is greyed out, AI mode says **Editor off for this project** with a link to the setting, and files the AI names open in the Changes view.
+
+It layers like other settings: Settings › Editor sets it for every project, a project overrides that, and a space can override its project from the `strukt` command.
+
+## Your hands on it
+
+- The space's **terminals**: **Terminal** in the space's header, or ⌃⌘T, opens a dock at the bottom of the space. It stays there in **Overview**, **AI** and **Editor**, so you can run a dev server or an install while you keep talking to the AI. A terminal opens in the space's folder on its branch, with your shell's setup and the space's port in `PORT`, and runs as you, outside the agent's sandbox. **+** adds more, and they show as tabs. A tab with a dot has something running in it. **Hide** (or ⌃⌘T again) folds the dock away and leaves everything running. Closing a terminal tab while something runs in it asks first, since closing stops it. Terminals keep running when you switch spaces or close the window, and stop when you archive the space. They work with the editor off too. In the editor, ⌃` and Terminal › New Terminal open the same dock: a space has one set of terminals. When a space's terminals and what runs in them (a dev server, a watcher) use a lot of memory, the space gets a memory mark in the sidebar (its tooltip says how much, like “Terminals use 2.1 GB”) and the status bar's memory item shows it too. The space's **Overview** then lists what runs, with **Open terminal** and **Stop terminals**, which asks first. Strukt never pauses them on its own. The line is a share of the Mac's memory (Settings › Memory › Terminals).
+- The **Run** panel (the project's run command with the space's ports, Stop and Restart). The space's agent reads it too and can stop it. When it wants to start it, it asks you first.
+- **What a space listens on**: the ports its processes really listen on (its Run command, its terminals, the dev servers its agent started and anything in its port block) and the local addresses they printed, such as `Local: http://localhost:5173`. An address shows as live while something listens on its port. `strukt spaces listening <space>` lists both.
+- **Take over** opens the AI session in a terminal in the space's dock while no turn runs. Messages wait until you **Hand back**.
+- **Show the AI's commits as staged changes** lets you read and commit the agent's work yourself.

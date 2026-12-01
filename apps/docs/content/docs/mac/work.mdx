@@ -1,0 +1,38 @@
+---
+title: 'Work and the queue'
+description: 'Your briefs and assigned tickets on one board, started by the engine as memory and work slots allow.'
+---
+
+Work is your queue of things to build. It holds two kinds of items side by side:
+
+![The Work board: Todo, Queued, In progress, In review and Done, with briefs and tracker items side by side.](/images/mac/work.webp)
+
+- **Briefs**: a title, the project and environment, and the instructions the agent starts from, in your words. No ticket needed. You can edit and reorder a brief until it starts.
+- **Tracker items assigned to you**, from every connected tracker. With no tracker connected, Work is just your briefs.
+- **Priorities** come from Linear, and from a tracker's MCP server when it gives one (names like Highest or P1, or Linear's numbers). Others show none.
+- **Workspaces**: Linear's key or sign-in reaches one workspace. Another workspace comes through its own MCP server. The same key in two workspaces shows as two items.
+
+When Work has no tracker items, a line above the board says why, with what to do: **Connect a tracker**, **Map it** for a tracker connected through MCP that isn't mapped yet, **Sign in** when a tracker's sign-in ran out, or **Refresh** when nothing is assigned to you. A tracker fetches its items as soon as it is mapped, then every 5 minutes.
+
+Linear connected both with its API and through its MCP server lists the same issues twice. Work shows each one once, from the API, and the MCP source says **same items as Linear, shown once**.
+
+A project picks its trackers, and for each one its teams, on its **Work items** settings tab (Linear's team is the key prefix, like ENG for ENG-12). Setup asks for each project's tracker too. When a project has none and you connected exactly one, its page offers **Link** for it. Spaces started from an issue link back to it.
+
+The board has five columns: **Todo**, **Queued**, **In progress**, **In review** and **Done**.
+
+- **Add to queue** (⌃⌘⇧N) asks how the item runs: **Normal** (plan, implement, review, PR, verify) or **Fast** (fix and open the PR, choose checks at wrap-up). How questions are handled: **Ask me** (they come to Needs you) or **Choose for me**. It also asks for the environment, what it depends on and the instructions. **Settings › Work and queue › New items** sets which **How** and **Decisions** a new item starts with. Items added from Home or the CLI get them too.
+- **Dependencies**: an item can wait for another to be ready for review (the default), handed off, or merged. It is stacked on that item's branch, and retargeted and rebased when the base merges.
+- The **engine** starts queued items in order, as slots and memory allow (only slots with [Pace work by memory](/mac/engine#pace-work-by-memory) off, after any spaces waiting for a slot). You choose the work: Strukt works only on what you put in the queue.
+- **Status suggestions**: when a space starts, its tracker item moves to “started” (a setting). Every other move (ready for review, merged) is a suggestion you confirm, and never goes backwards.
+- **Iterations**: when a merged item's status moves back, it returns to Todo. Starting it again opens a new iteration in the space it had, with a new PR (see [New iterations](/mac/workflows#new-iterations)).
+
+Spaces you start by hand never go through the queue.
+
+## Scheduled and triggered briefs
+
+A brief can add itself to the end of the queue on its own, then waits its turn like one you added:
+
+- **On a schedule**: every so many minutes (5 at least), or on a cron line in your Mac's local time, like `0 9 * * 1-5` for weekdays at 9. Work shows common cron lines in words, like Weekdays at 09:00, with the line itself on hover. A schedule that came due while the Mac slept adds its brief once, not once per missed time. While the last brief it added still waits in the queue, it adds no other.
+- **On an event Strukt already watches**: a PR merged or closed, a check failed on a PR, a PR waiting for your review, a tracker item assigned to you, or one that came back after it was done. PR and tracker events count in the brief's project, or in any project when you ask. The brief that comes in says why it was added, like “PR #12 was merged, in the space "cart"”. Only events after you made it count, and several failing checks on one PR add one brief.
+
+Each one adds at most 10 briefs a day (**Settings › Work and queue › Scheduled briefs**), and that setting turns them all off. They stay idle while Work and queue is off. Make and change them with `strukt triggers add`, for example `strukt triggers add --title "Update dependencies" --project-id <project> --cron "0 9 * * mon"` or `--event pr_merged`. `strukt triggers list` shows when each adds itself next and why it last added nothing, and `strukt triggers run-now` adds one at once.

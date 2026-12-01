@@ -1,0 +1,80 @@
+---
+title: 'Providers and services'
+description: 'The AI agents, code hosts, trackers and text generators Strukt works with.'
+---
+
+## Providers
+
+Everything outside Strukt is a provider: trackers, code hosts, AI agents, CMSs. Several of one kind work side by side and their data merges into one view. The main ones are **Claude** (AI), **GitHub** (code host) and **Linear** (tracker). An MCP server mapped to a kind becomes a provider of that kind: a tracker server's items show in Work next to Linear's. See [MCP servers](/mac/mcp).
+
+## Services Strukt works with
+
+Strukt talks to other services through providers. Each one here is marked as one of three:
+
+- **Ready:** checked against the real service before every release.
+- **Works, not tested:** expected to work, with no release checks yet.
+- **Experimental:** early, off by default, not checked on release.
+
+### AI agents
+
+| Service                                    | How it connects                                                                   | Status            |
+| ------------------------------------------ | --------------------------------------------------------------------------------- | ----------------- |
+| Claude, with an Anthropic API key          | Setup’s AI provider step                                                          | Works, not tested |
+| Claude, through your Claude CLI login      | Setup’s AI provider step, with `claude` signed in, then Connect Claude for spaces | Ready             |
+| Claude, on Amazon Bedrock or Google Vertex | Environment variables the engine starts with                                      | Works, not tested |
+
+On Bedrock and Vertex, small calls (handovers, titles, PR descriptions) use the same cloud account as chats. They go through Strukt’s own copy of Claude Code.
+
+On Bedrock, Strukt asks for each model by its Bedrock name, like `anthropic.claude-opus-5-5`. If your account reaches Claude through a cross-region inference profile, set `STRUKT_BEDROCK_MODEL_PREFIX` in the engine’s environment, for example to `us.anthropic.`. Vertex takes the usual names.
+
+An agent that speaks the Agent Client Protocol and that you installed yourself is added in Settings › Connections › Experimental integrations › Add an ACP agent: its program, arguments, a name and its state folder, and its key if it takes one (kept in the Keychain). Check starts it and shows how it signs in, with no tokens spent. A sign-in that runs in a terminal opens Terminal, outside Strukt’s sandbox, after you confirm. In a session its commands and file changes go through Strukt’s guard and sandbox, and its questions about tools become approval cards.
+
+### Code hosts
+
+| Service           | How it connects                   | Status            |
+| ----------------- | --------------------------------- | ----------------- |
+| GitHub            | Your GitHub CLI login, or a token | Ready             |
+| GitHub Enterprise | A token                           | Works, not tested |
+
+For GitHub Enterprise, start Strukt with `STRUKT_GITHUB_API_URL` set to your server’s API root, like `https://code.example.com/api/v3`. Strukt then reads remotes, the GitHub CLI login and its sign-in command on that server’s host.
+
+### Trackers
+
+| Service                             | How it connects                                             | Status            |
+| ----------------------------------- | ----------------------------------------------------------- | ----------------- |
+| Linear                              | An API key, or Sign in with your own OAuth app              | Works, not tested |
+| Linear, through Linear’s MCP server | Sign in through Linear’s MCP. Strukt maps it as it connects | Ready             |
+| Other trackers, through MCP         | Their MCP server, mapped as a tracker                       | Works, not tested |
+
+### Text generators
+
+All of them are experimental, listed under [Experimental](/mac/providers).
+
+Text generators answer small calls (titles, summaries, handovers) instead of the default agent’s small model. Turn one on in Settings › Connections › Experimental integrations, then choose it in Settings › AI › Small calls. When it fails, the call goes to Claude while Claude is connected.
+
+Models on your Mac cost nothing. Others are priced from LiteLLM’s public price list (MIT licence), read once a day while a generator is on and never offline or in low-bandwidth mode. A model the list doesn’t know shows Unknown price.
+
+### Experimental
+
+Early integrations you can turn on in Settings › Connections, under Experimental integrations. They are off by default and not checked on release. Turn on **Allow experimental integrations** first, then each one you want. Each card lists what the integration can’t do yet. One that can’t ask before a command or has no sandbox doesn’t run in spaces.
+
+Claude is the default agent when it’s connected. Without Claude, Strukt suggests the agent you turned on that fits best, asks, and keeps your answer in **Settings › AI › Default AI provider**. Small calls (titles, handovers, PR descriptions) follow it: its own small model, or a text generator you connected. Where that agent can’t run, Claude runs.
+
+| Service                                         | Kind            | How it connects                                   | Status       |
+| ----------------------------------------------- | --------------- | ------------------------------------------------- | ------------ |
+| Other agents, through the Agent Client Protocol | AI agents       | A local command you installed                     | Experimental |
+| OpenAI                                          | Text generators | An OpenAI API key, in Settings › AI › Small calls | Experimental |
+| OpenRouter                                      | Text generators | An OpenRouter key, in Settings › AI › Small calls | Experimental |
+| Ollama                                          | Text generators | Ollama running on this Mac. No key                | Experimental |
+| LM Studio                                       | Text generators | LM Studio’s server running on this Mac. No key    | Experimental |
+| Other endpoints, that speak chat completions    | Text generators | Its address, and a key when it needs one          | Experimental |
+
+### MCP servers
+
+Any MCP server that runs as a command (`stdio`) or answers over HTTP connects, with secrets in your Keychain and OAuth for servers that sign in in the browser. Only the services listed above are checked. Linear through its MCP server is the one MCP route marked Ready: it passed a full run and the tracker contract against the real server. No MCP route has a release check yet. See [MCP servers](/mac/mcp).
+
+Strukt reads what each server offers and brings it into Work, chats and dashboards where it can. A service’s own server shows **Official**, and any other server says who it runs through. See [Official servers first](/mac/mcp#official-servers-first).
+
+### How a service becomes Ready
+
+A Ready service has a provider that passes its kind’s contract tests, and a release check that runs against the real service before each release. A service with a check that hasn’t passed for real yet stays Works, not tested. Linear through MCP’s check runs the tracker contract inside Strukt’s engine, so its sign-in never leaves it. Release notes mark a service whose check failed. See Releasing.

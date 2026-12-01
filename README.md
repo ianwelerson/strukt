@@ -100,6 +100,7 @@ apps/
   cli/, tui/     the strukt command and its terminal dashboard
   editor-frame/  the VS Code workbench inside a space
   site/          strukt.app (Astro)
+  docs/          docs.strukt.app (Fumadocs)
 docs/
   plan/          the build plan
   decisions/     architecture decision records
@@ -121,6 +122,7 @@ pnpm orca:test                    # build, test and check each plugin (needs Orc
 pnpm skills:build                 # each skill, into skills/<skill>/dist/<skill>
 pnpm lint && pnpm typecheck && pnpm test
 pnpm --filter @strukt/site dev    # strukt.app at http://localhost:4200
+pnpm --filter @strukt/docs dev    # docs.strukt.app at http://localhost:4300
 ```
 
 Load a plugin into Orca as a development folder with `orca plugin dev load plugins/orca/strukt` ([Install](docs/user/orca/install.md)).
