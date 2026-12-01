@@ -28,7 +28,7 @@
     "@trpc/client": "11.24.0",
     "@trpc/server": "11.24.0",
     "tsx": "4.23.15",
-    "ws": "8.22.1",
+    "ws": "8.23.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
