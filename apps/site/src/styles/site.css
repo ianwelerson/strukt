@@ -1542,3 +1542,23 @@ a.s-card:hover {
   height: 24px;
   margin-block: -4px;
 }
+
+/* Scroll reveal (set up in layouts/Site.astro): only with motion allowed and JavaScript on. */
+.s-rv {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.6s var(--ease) var(--s-delay, 0ms),
+    transform 0.6s var(--ease) var(--s-delay, 0ms);
+}
+.s-rv.s-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-rv {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

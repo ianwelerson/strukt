@@ -1,5 +1,4 @@
 ---
-import Gh from '../components/Gh.astro';
 import Tour, { type Shot } from '../components/Tour.astro';
 import Site from '../layouts/Site.astro';
 import { LINKS, REPO } from '../links';
@@ -56,7 +55,7 @@ const faq = [
       <p class="s-lede">Install a skill in Claude Code or the Claude apps, then ask for what you want. It works in any repo and needs nothing else from Strukt. What it makes is ready for Strukt for Mac and Strukt for Orca if you add them later.</p>
       <div class="s-btn-row">
         <a class="s-btn amber" href="#install">How to install</a>
-        <Gh class="s-btn primary" href={LINKS.repo} pill>Follow on GitHub</Gh>
+        <a class="s-btn" href={`${LINKS.docs}/skills`}>Read the docs</a>
       </div>
       <div class="s-meta"><span>Free and MIT licensed</span></div>
     </div>
@@ -67,7 +66,7 @@ const faq = [
     <div class="s-wrap">
       <div class="s-head">
         <h2>The skills</h2>
-        <p class="s-lede">Each skill is released on its own. Dashboards come first.</p>
+        <p class="s-lede">Each skill is released on its own, with its own version.</p>
       </div>
       <div class="s-plugins">
         {skills.map((x) => (
@@ -78,10 +77,6 @@ const faq = [
             <dl><div><dt>Try asking</dt><dd>{x.ask}</dd></div></dl>
           </article>
         ))}
-        <article class="s-plugin s-plugin-next">
-          <div class="s-card-top"><div class="s-grow"><h3>More skills</h3><span class="s-path">one at a time</span></div></div>
-          <p>More of Strukt follows as skills. Each one installs the same way and uses the same <code>.strukt</code> folder.</p>
-        </article>
       </div>
     </div>
   </section>
@@ -121,7 +116,7 @@ const faq = [
           <p>Download the skill’s zip from its GitHub release, then upload it in Settings, Capabilities, Skills. A chat has no repo, so paste a dashboard or let Claude write one there.</p>
         </article>
       </div>
-      <p class="s-note s-after">The commands work once the first release is out.</p>
+      <p class="s-note s-after">Strukt Skills are coming soon. Until the first release, <a href={`${LINKS.docs}/skills/install#from-source`}>build the skill from source</a>.</p>
     </div>
   </section>
 
@@ -174,7 +169,7 @@ const faq = [
       <h2>Strukt Skills are coming soon</h2>
       <p class="s-lede">Start with a skill, and keep what it makes when you add the rest of Strukt.</p>
       <div class="s-btn-row">
-        <Gh class="s-btn primary" href={LINKS.repo} pill>Follow on GitHub</Gh>
+        <a class="s-btn primary" href={`${LINKS.docs}/skills/dashboards`}>Read the Dashboards guide</a>
         <a class="s-btn" href="/orca/">See Strukt for Orca</a>
       </div>
     </div>

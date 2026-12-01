@@ -12,11 +12,12 @@ const BUILT_IN_LINE = `${BUILT_IN.slice(0, -1).join(', ')} and ${BUILT_IN.at(-1)
 
 const tour: Shot[] = [
   { tab: 'Home', src: '/shots/home.webp', alt: 'Home, a chat that knows every project. Asked what needs attention today, it lists a failing test on PR 50, requested changes on PR 51, seven PRs waiting for review and three briefs queued.', caption: 'Ask Home what needs you. It reads every project, space and PR before it answers.' },
-  { tab: 'Work', src: '/shots/work.webp', alt: 'The Work board with Todo, Queued, In progress, In review and Done columns.', caption: 'Briefs and tracker items share one queue, in the order they will run.' },
-  { tab: 'Spaces', src: '/shots/space.webp', alt: 'A space in AI mode: the agent explains its fix, with the Changes panel on the right.', caption: 'Each space has its own branch, worktree, terminals and AI session.' },
+  { tab: 'Today', src: '/shots/today.webp', alt: "Home's Overview on Today: a greeting, the next meeting with its ticket, today's calendar with agent starts to approve, and First up.", caption: 'Your day as a plan: meetings, free time, what needs you first and agent starts you approve.' },
+  { tab: 'Work', src: '/shots/work.webp', alt: 'The Work board with Todo, Queued, In progress, In review and Done columns.', caption: 'Briefs and tracker items share one queue, in the order they run.' },
+  { tab: 'Spaces', src: '/shots/space.webp', alt: 'A space in AI mode: the agent explains its rate limiter, and a failed check waits for you with Send to the AI.', caption: 'Each space has its own branch, worktree, terminals and AI session.' },
   { tab: 'Editor', src: '/shots/editor.webp', alt: 'The same space in Editor mode with the AI panel beside the code.', caption: 'A full code editor in every space, with the AI beside your code.' },
   { tab: 'Dashboards', src: '/shots/project-dash.webp', alt: "A project's Production dashboard: signups, error rate, latency, deploys and monitors.", caption: 'Live data from your own services, refreshed without spending AI tokens.' },
-  { tab: 'Code Review', src: '/shots/review.webp', alt: 'Code Review lists seven pull requests waiting for review.', caption: 'PRs waiting for you, reviewed with AI in their own checkout.' },
+  { tab: 'Code Review', src: '/shots/review.webp', alt: 'Code Review: seven pull requests waiting, and the draft review with what gets posted before you post it.', caption: 'PRs waiting for you, reviewed with AI in their own checkout. You post.' },
   { tab: 'Activity', src: '/shots/activity.webp', alt: "Activity shows this Mac's memory, work slots and engine, and what each space calls.", caption: 'See what runs, what it calls and how much memory it takes.' },
 ];
 
@@ -41,18 +42,18 @@ const lanes: { name: string; segs: Seg[] }[] = [
 ---
 <Site
   title="Strukt for Mac: run many AI coding tasks at once"
-  description="A code editor for Mac, built on VS Code's workbench. Each task gets its own git worktree, ports, terminals and AI session. In development."
+  description="A code editor for Mac on VS Code's workbench. Each task gets its own worktree, ports, terminals and AI session, and starts when your Mac has memory."
   path="/app/"
   active="app"
 >
   <section class="s-hero">
     <div class="s-wrap s-hero-in">
-      <div class="s-crumbs"><a href="/">Products</a><span aria-hidden="true">/</span><span>Strukt for Mac</span><span class="s-pill dev">In development</span></div>
+      <div class="s-crumbs"><a href="/">Products</a><span aria-hidden="true">/</span><span>Strukt for Mac</span><span class="s-pill soon">Coming soon</span></div>
       <h1>Run many AI coding tasks <span class="s-route">at once.</span></h1>
       <p class="s-lede">A code editor for Mac, built on VS Code's workbench. Each task gets its own git worktree, ports, terminals and AI session, and new work starts only when your Mac has memory to spare.</p>
       <div class="s-btn-row">
         <span class="s-btn amber s-locked" aria-disabled="true" title="Coming soon">Download for Mac<span class="s-pill soon">Coming soon</span></span>
-        <Gh class="s-btn" href={LINKS.repo} pill>Follow on GitHub</Gh>
+        <a class="s-btn" href={`${LINKS.docs}/mac/build-from-source`}>Build from source</a>
       </div>
       <div class="s-meta"><span>For Macs with Apple silicon, free and MIT licensed</span></div>
     </div>
@@ -63,16 +64,16 @@ const lanes: { name: string; segs: Seg[] }[] = [
     <div class="s-wrap">
       <div class="s-dev">
         <div class="s-dev-copy">
-          <h2>Built in the open</h2>
-          <p class="s-lede">The Mac app is in development in the same open-source repo as the Orca plugins. Developers run it from source, on sample projects or on their own.</p>
+          <h2>Run it from source</h2>
+          <p class="s-lede">Strukt for Mac builds from the same open-source repo as the Orca plugins and the skills. Clone it, install, and open it on your own projects or on sample ones.</p>
           <dl class="s-facts">
             <div><dt>You need</dt><dd>A Mac with Apple silicon, Node 26, pnpm and git</dd></div>
             <div><dt>For the AI</dt><dd>The Claude CLI you're signed in to, or an API key</dd></div>
             <div><dt>To try it safely</dt><dd><code>STRUKT_DEMO=1</code> opens it on sample projects</dd></div>
           </dl>
           <div class="s-btn-row start">
-            <Gh class="s-btn primary" href={LINKS.repo} pill>Open the repo</Gh>
-            <Gh class="s-btn" href={LINKS.issues} pill>Report an issue</Gh>
+            <a class="s-btn primary" href={`${LINKS.docs}/mac/build-from-source`}>Build from source</a>
+            <Gh class="s-btn" href={LINKS.repo}>Open the repo</Gh>
           </div>
         </div>
         <div class="s-term">
@@ -99,7 +100,7 @@ const lanes: { name: string; segs: Seg[] }[] = [
         <div class="s-frame"><img src="/shots/home.webp" width="2880" height="1800" loading="lazy" decoding="async" alt="Home answering What needs me today." /></div>
       </div>
       <div class="s-feat flip">
-        <div class="s-feat-copy"><h3>Your day, planned around meetings</h3><p>Today opens Home on your day: meetings with the tickets and pull requests each is about, free time to focus, what needs you first and what happened overnight. Strukt fits your work into the gaps and starts queued agents before a long meeting, so they work while you're in it. After a meeting, paste your notes and the action items become ticket drafts.</p><p class="s-note">Nothing starts until you approve the plan, and your calendar stays on your Mac.</p></div>
+        <div class="s-feat-copy"><h3>Your day, planned around meetings</h3><p>Today opens Home on your day. You see each meeting with its tickets and pull requests, your free time, what needs you first and what happened overnight. Strukt fits your work into the gaps and starts queued agents before a long meeting, so they work while you're in it. After a meeting, paste your notes and the action items become ticket drafts.</p><p class="s-note">Nothing starts until you approve the plan, and your calendar stays on your Mac.</p></div>
         <figure class="s-day" aria-label="A morning plan: standup at 9:30, a review in the free block, two agents starting at 10:55 before an hour of planning, then a block to review what they made.">
           {day.map((d) => (
             <div class={`s-day-row ${d.kind}`} aria-hidden="true">
@@ -183,17 +184,17 @@ const lanes: { name: string; segs: Seg[] }[] = [
       <div class="s-grid3">
         <div><h3>Only the features you use</h3><p>Home, Work, Code Review, Activity, Skills, Time sheet, Travel mode, Today and People each turn on or off. Off means hidden and idle.</p></div>
         <div><h3>Skills for your stack</h3><p>Strukt reads each project's files and suggests skills that fit. Install one for a project or for every project.</p></div>
-        <div><h3>From the terminal too</h3><p>The <code>strukt</code> command and a terminal dashboard run the same actions as the app.</p></div>
+        <div><h3>From the terminal too</h3><p>The <code>strukt</code> command and a terminal dashboard run the same actions as the app. See the <a href={`${LINKS.docs}/mac/reference/cli`}>command reference</a>.</p></div>
       </div>
     </div>
   </section>
 
   <section class="s-closing">
     <div class="s-wrap s-closing-in">
-      <h2>Strukt for Mac is in development</h2>
-      <p class="s-lede">A code editor where every task runs in its own space.</p>
+      <h2>Strukt for Mac is coming soon</h2>
+      <p class="s-lede">A code editor where every task runs in its own space. Build it from source today.</p>
       <div class="s-btn-row">
-        <Gh class="s-btn primary" href={LINKS.repo} pill>Follow on GitHub</Gh>
+        <a class="s-btn primary" href={`${LINKS.docs}/mac/build-from-source`}>Build from source</a>
         <a class="s-btn" href="/orca/">See Strukt for Orca</a>
       </div>
     </div>

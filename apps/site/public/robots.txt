@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://strukt.app/sitemap.xml
+Sitemap: https://docs.strukt.app/sitemap.xml

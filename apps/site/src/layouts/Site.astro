@@ -17,7 +17,7 @@ const { title, description, path, active } = Astro.props;
 const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
 // The share card, drawn by scripts/og.mjs (`pnpm --filter @strukt/site og`).
 const ogImage = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
-const ogAlt = 'Strukt: give your agents some structure. Open-source tooling for coding with AI agents.';
+const ogAlt = 'Strukt: structure for building with AI. Open-source tooling for your development workflow.';
 ---
 <!doctype html>
 <html lang="en">
@@ -59,5 +59,32 @@ const ogAlt = 'Strukt: give your agents some structure. Open-source tooling for 
       <SiteFooter />
     </div>
     <Analytics />
+    <script>
+      // Scroll reveal: blocks fade and rise in as they enter the view. Without JavaScript, or with
+      // reduced motion, everything shows as it is.
+      const motion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+      if (motion && 'IntersectionObserver' in window) {
+        const blocks = document.querySelectorAll<HTMLElement>(
+          'main .s-sec .s-head, main .s-feat, main .s-product, main .s-plugin, main .s-pillars > div, main .s-steps > li, main .s-grid3 > div, main .s-tbl, main .s-faq, main .s-dev, main .s-split > *, main .s-oss > *, main .s-closing-in',
+        );
+        const seen = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              e.target.classList.add('s-in');
+              seen.unobserve(e.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        );
+        blocks.forEach((el) => {
+          // Siblings in a row arrive one after another.
+          const i = Array.prototype.indexOf.call(el.parentElement?.children ?? [], el);
+          el.style.setProperty('--s-delay', `${Math.min(i, 5) * 70}ms`);
+          el.classList.add('s-rv');
+          seen.observe(el);
+        });
+      }
+    </script>
   </body>
 </html>
