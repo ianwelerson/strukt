@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { macCalendars } from '../src/calendar';
 
 // Reading events needs Calendar access, which a test run doesn't have: STRUKT_TEST_CALENDARS=1
-// runs that part on a Mac where Strukt (or the terminal) was allowed.
-describe('the calendars addon', () => {
+// runs that part on a Mac where Strukt (or the terminal) was allowed. The addon is macOS only.
+describe.runIf(process.platform === 'darwin')('the calendars addon', () => {
   const cal = macCalendars();
   it('loads and reads the permission without asking', () => {
     expect(cal).not.toBeNull();
