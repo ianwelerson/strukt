@@ -2,7 +2,9 @@
 
 What changed in each version of Strukt for Mac, newest first. Every other Strukt product keeps its own changelog next to its code. The app shows a version's notes once after it updates, and **Settings › Advanced › Updates** shows them again with **What's new**. A release adds a heading with its version, like `## 0.5.0`; a build whose version has no heading shows **Unreleased**.
 
-## Unreleased
+## 0.2.0-alpha.1
+
+Needs a Mac with Apple silicon and macOS 13.5 or later.
 
 - **Today.** Turn it on in Settings › Features. Home opens on your day: meetings with what each is about, free time to focus, what needs you first and what happened overnight. Strukt plans your free time and offers to start queued agents before long meetings, and nothing starts until you approve it. Each start still waits for memory and a work slot, and says why when it waits.
 - **Home's Overview with Today.** A large welcome at the top, then the next meeting, today's calendar with free time and the agent starts to approve, and First up. Everything else follows below. Setup cards say what Today still needs, each with Hide.

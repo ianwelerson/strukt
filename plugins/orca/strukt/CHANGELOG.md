@@ -2,8 +2,13 @@
 
 What changed in each version of the Strukt plugin for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
-## 0.2.0
+## 0.2.0-alpha.1
 
+Needs Orca 1.4.280 or later.
+
+- **The board opens in a repo.** With no workspace in focus, it opens in a workspace of a git project, never in Orca's home folder.
+- **Hidden projects stay hidden** on the Workspaces tab.
+- **The Workflows tab** lists what each phase must pass, and its footer names the phases Fast mode skips.
 - **Today.** A new first tab on the board, off until you turn it on in Settings, Plugins, Strukt: the day's headline, your meetings with what each is about, what needs you, review requests and failing checks. A short Today section in the sidebar panel shows what's next.
 - **The Today tab, laid out like Home's Today on the Mac.** A welcome, setup cards with Hide, the next meeting, today's calendar and First up.
 - **Your name.** An optional setting. With it, Today greets you by name.

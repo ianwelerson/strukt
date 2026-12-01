@@ -1,7 +1,7 @@
 {
   "name": "@strukt/skills-dashboards",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.0-alpha.1",
   "description": "Strukt Dashboards for Claude: a skill that turns a repo's .strukt/dashboards spec into a live Claude artifact, read through the viewer's connectors.",
   "type": "module",
   "license": "MIT",

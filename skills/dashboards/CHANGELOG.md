@@ -2,7 +2,7 @@
 
 Strukt Dashboards, the skill for Claude. Versions follow this skill's own releases (`skills-dashboards-v<version>`).
 
-## 0.1.0
+## 0.1.0-alpha.1
 
 The first release.
 

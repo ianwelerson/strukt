@@ -2,7 +2,7 @@
 
 What changed in each version of Strukt Dashboards for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
-## Unreleased
+## 0.1.4-alpha.1
 
 - **Change with AI marks its agent as the dashboard's,** so a workspace's workflow doesn't count its turns.
 - **Build with AI shows when the agent asks you something.** A question in its terminal now says so on the page, like a permission prompt did. After a restart, a session that already waits on you says so too.
