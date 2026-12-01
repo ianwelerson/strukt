@@ -5,62 +5,71 @@
 <h1 align="center">Strukt</h1>
 
 <p align="center">
-  <b>Give your agents some structure.</b><br>
-  Open-source tooling for developers who code with AI agents: a queue that runs tasks when there is room, workflows with phases and gates, and production data next to the code, inside the tools you already use.
+  <b>Structure for building with AI.</b><br>
+  Strukt is open-source tooling for your development workflow with AI agents. Each task runs on its own branch and waits in a queue until your Mac has room for it. Your repo sets the phases and checks. Use it as a Mac app, inside Orca, or as skills for Claude.
 </p>
 
 <p align="center">
-  <img alt="Status: alpha" src="https://img.shields.io/badge/status-alpha-F0B43C?style=flat-square&labelColor=17191C">
   <img alt="Strukt for Orca: coming soon" src="https://img.shields.io/badge/Strukt%20for%20Orca-coming%20soon-F0B43C?style=flat-square&labelColor=17191C">
-  <img alt="Strukt for Mac: in development" src="https://img.shields.io/badge/Strukt%20for%20Mac-in%20development-F1EFE9?style=flat-square&labelColor=17191C">
+  <img alt="Strukt Skills: coming soon" src="https://img.shields.io/badge/Strukt%20Skills-coming%20soon-F0B43C?style=flat-square&labelColor=17191C">
+  <img alt="Strukt for Mac: coming soon" src="https://img.shields.io/badge/Strukt%20for%20Mac-coming%20soon-F0B43C?style=flat-square&labelColor=17191C">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-F1EFE9?style=flat-square&labelColor=17191C">
 </p>
 
 <p align="center">
-  <img src="docs/user/orca/images/board-now.png" alt="The Strukt board inside Orca: memory and work slots, workspaces waiting on you and the queue." width="100%">
+  <img src="apps/site/public/shots/today.webp" alt="Strukt for Mac on Home's Overview: the next meeting, today's calendar with agent starts to approve, and what needs you first." width="100%">
 </p>
 
 > [!NOTE]
-> Strukt is an **early alpha**. Strukt for Orca is coming soon, and you can install its plugins from the Strukt catalog today ([Install](docs/user/orca/install.md)). Strukt for Mac is in development, and developers run it from source ([Development](#development)).
+> All three products are coming soon. The [docs](https://docs.strukt.app) show how to run each one today. Free and MIT licensed, with no account and no telemetry.
 
-## Why
+## What Strukt does
 
-AI agents can work on many things at once. Your setup usually can't: branches collide, dev servers fight over ports, terminals and chats pile up, and with a few agents plus their test runs the machine starts to swap and freeze.
-
-Strukt runs each task on its own branch. Tasks wait their turn in a queue, follow the phases your repo sets and start only when there is memory for them.
+- **One task, one place.** Every task runs on its own branch and worktree, so agents work side by side without touching each other's files.
+- **Work in the right order.** Briefs wait in Queued and start when what they depend on is ready and there is room to run them.
+- **Phases and checks.** Each project keeps its phases in the repo. Reviews, checks and previews run before anything is pushed.
+- **Work that fits in memory.** An engine watches free memory, holds new work when it is tight and pauses heavy runs before your Mac starts swapping.
+- **Data next to the code.** Dashboards from your own MCP servers and APIs, built by hand or by asking, refreshed without spending tokens.
+- **Your day, planned.** Today lays out your meetings, free time and what needs you, and starts queued work before a long meeting once you approve.
+- **Decisions stay yours.** Risky steps ask first, you send everything that gets posted, and merging is always yours.
+- **In the terminal too.** Every action has a command, and a terminal dashboard shows the same state as the app.
 
 ## Products
 
-Strukt is one open-source core with more than one place to run it. Every product reads the same `.strukt/` folder in your repo, so a team can mix them.
+The queue, engine, workflows and dashboards are one open-source core. Each product puts that core where you already code, and they all read the same `.strukt/` folder in your repo.
 
-| Product             | What it is                                                                                      | State                                                                |
-| ------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| **Strukt for Orca** | Three plugins that bring Strukt's engine, dashboards and editor into Orca workspaces            | Coming soon                                                          |
-| **Strukt Skills**   | Skills for Claude: publish a repo's dashboard as a live artifact that reads your connectors     | Coming soon                                                          |
-| **Strukt for Mac**  | The full app: a code editor built on VS Code's workbench where every task runs in its own space | In development, run it from source                                   |
-| **Next**            | The core runs through one host layer, so Strukt can live in more of the tools you use           | [Suggest a place](https://github.com/ianwelerson/strukt/discussions) |
+| Product             | What it is                                                                                                             | State                          |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| **Strukt for Orca** | Three plugins that bring Strukt's engine, dashboards and editor into Orca workspaces                                   | Coming soon                    |
+| **Strukt Skills**   | Strukt's features as skills for Claude Code and the Claude apps. The first builds live dashboards from your connectors | Coming soon                    |
+| **Strukt for Mac**  | The full app, a code editor built on VS Code's workbench where every task runs in its own space                        | Coming soon, build from source |
 
 ### Strukt for Orca
 
-- **Strukt:** the queue with dependencies and sizes, work slots, the memory governor, workflows with phases and requirements, and every Orca workspace by project.
+- **Strukt:** Queued, work slots, the memory governor, workflows with phases and checks, Today, and every Orca workspace by project.
 - **Strukt Dashboards:** repo dashboards from MCP servers and HTTP APIs, Strukt's builder, Build and Change with AI, and connections with encrypted secrets.
-- **Strukt Editor:** VS Code for the workspace in focus, in an Orca tab, with extensions from Open VSX.
+- **Strukt Editor:** VS Code for the workspace in focus, in an Orca tab, following Orca's light or dark theme. Extensions come from Open VSX.
 
-The plugins live in [`plugins/orca/`](plugins/orca). The [Strukt for Orca guide](docs/user/orca/README.md) covers installing and using them.
+<p align="center">
+  <img src="apps/site/public/shots/orca/board-today.png" alt="The Strukt board inside Orca on Today: meetings, reviews and failing checks, and what to start." width="100%">
+</p>
+
+The plugins live in [`plugins/orca/`](plugins/orca). The [Strukt for Orca docs](https://docs.strukt.app/orca) cover installing and using them.
 
 ### Strukt Skills
 
-- **Strukt Dashboards:** publishes a dashboard from `.strukt/dashboards/` as a private Claude artifact. It runs Strukt's own dashboard engine and widgets, reads each source through the viewer's connectors while it's open, and installs as an app in the Claude desktop app.
+- **Strukt Dashboards:** ask for a dashboard of the services you already connect to Claude, like Linear, GitHub or Sentry. You get a private artifact that refreshes while it's open and installs as a desktop app.
 
-The skills live in [`skills/`](skills). The [Strukt Skills guide](docs/user/skills/README.md) covers installing and using them.
+A skill works in any repo and needs nothing else from Strukt. What it makes is ready for Strukt for Mac and Strukt for Orca if you add them later. The skills live in [`skills/`](skills). The [Strukt Skills docs](https://docs.strukt.app/skills) cover installing and using them.
 
 ### Strukt for Mac
 
-- **A space for every task.** Each task runs on its own branch in its own git worktree, with its own ports, env, terminals, editor state and AI session. Jump between spaces with <kbd>⌘</kbd> <kbd>K</kbd>.
-- **Your Mac keeps up.** The engine starts the next task when there is memory for it, puts idle editors to sleep and pauses heavy jobs before the Mac starts swapping.
-- **Home asks first, then acts.** One long chat that knows every project and space. Ask what needs you, or start new work in a sentence.
-- **Work and Code Review.** Write a brief and it starts as a space when there is room. Code Review lists the PRs waiting for you, with findings ready before you open them.
-- **Still your editor.** Built on the open-source VS Code workbench, served by a local VSCodium server, with extensions from Open VSX.
+- **Every task gets its own space.** A new branch in its own git worktree, with separate ports, environment variables, terminals, editor tabs and AI session. Jump between spaces with <kbd>⌘</kbd> <kbd>K</kbd>.
+- **Your day, planned around meetings.** Today opens Home on your meetings, free time, what needs you first and what happened overnight, and starts queued agents before a long meeting once you approve.
+- **Start with a sentence.** Home is one long chat that knows all your projects and spaces. It shows you the brief it will start with, then waits for your yes.
+- **Or queue it up.** Write a brief and add it to Queued, no ticket needed. It starts once there is memory free and anything it depends on is done.
+- **A full code editor in every space.** Built on VS Code's workbench, with extensions from Open VSX, terminals and source control.
+- **Code Review.** PRs waiting for you, reviewed with AI in their own checkout. You post.
 
 <table>
   <tr>
@@ -69,22 +78,20 @@ The skills live in [`skills/`](skills). The [Strukt Skills guide](docs/user/skil
   </tr>
 </table>
 
-The [Strukt for Mac guide](docs/user/README.md) covers the app.
+The [Strukt for Mac docs](https://docs.strukt.app/mac) cover the app, and [Build from source](https://docs.strukt.app/mac/build-from-source) shows how to run it.
 
-## Shared config
+## Your setup lives in the repo
 
-Workflows, dashboards and connections are plain files you commit in `.strukt/`. Every product reads them with the same parser, so someone in Orca and someone on the Mac app see the same boards and the same phases. Secrets never go in the folder.
-
-**Privacy:** no account, no telemetry. Merging, marking a PR ready and anything posted are always yours.
+Workflows, dashboards and connections are plain files you commit in `.strukt/`. Someone in Orca, someone on the Mac app and someone using a skill in Claude see the same boards and the same phases, because every product reads them with the same parser. Each Mac keeps its own secrets, and they never go in the folder.
 
 ## Status
 
-|         |                                                                                                      |
-| ------- | ---------------------------------------------------------------------------------------------------- |
-| Version | Strukt for Orca 0.1.0. Strukt for Mac 0.1.0-alpha, on Apple silicon with macOS 13.5 or later.        |
-| Plan    | The [build plan](docs/plan/strukt-build-plan.html) covers the core, each product and every delivery. |
-| Next    | The [roadmap](docs/roadmap.md) lists what comes next, per product.                                   |
-| Design  | Every product is built from [`@strukt/ui-kit`](packages/ui-kit). See [DESIGN.md](DESIGN.md).         |
+|         |                                                                                                                    |
+| ------- | ------------------------------------------------------------------------------------------------------------------ |
+| Docs    | [docs.strukt.app](https://docs.strukt.app) covers every product. The [changelog](CHANGELOG.md) lists each release. |
+| Plan    | The [build plan](docs/plan/strukt-build-plan.html) covers the core, each product and every delivery.               |
+| Design  | Every product is built from [`@strukt/ui-kit`](packages/ui-kit). See [DESIGN.md](DESIGN.md).                       |
+| Mac app | Apple silicon, macOS 13.5 or later.                                                                                |
 
 ## Repository
 
