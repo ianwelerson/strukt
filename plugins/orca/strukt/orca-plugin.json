@@ -7,7 +7,7 @@
   "description": "Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces.",
   "license": "MIT",
   "engines": {
-    "orca": ">=1.4.274"
+    "orca": ">=1.4.280"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,

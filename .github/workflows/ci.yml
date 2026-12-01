@@ -85,7 +85,7 @@ jobs:
       # new Orca can't change a run; bump it with the typings (pnpm orca:types).
       - name: Install Orca
         env:
-          ORCA_VERSION: 1.4.274
+          ORCA_VERSION: 1.4.280
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download "v$ORCA_VERSION" -R stablyai/orca -p "Orca-$ORCA_VERSION-arm64-mac.zip" -D "$RUNNER_TEMP"
