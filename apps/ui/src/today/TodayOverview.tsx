@@ -37,6 +37,7 @@ import {
   BellOff,
   CalendarDays,
   CircleAlert,
+  ClipboardList,
   Copy,
   Flag,
   MessageCircle,
@@ -225,6 +226,14 @@ export function TodayOverview({ side }: { side: ReactNode }) {
                   Focus for 50 min
                 </Button>
               )}
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<ClipboardList size={15} />}
+                onClick={() => openDialog({ kind: 'standup' })}
+              >
+                Standup
+              </Button>
               {!evening ? (
                 <Button
                   size="sm"

@@ -115,6 +115,11 @@ describe('Today in Home', () => {
     expect(within(next).getByText('Yesterday')).toBeTruthy();
     expect(within(next).getByRole('button', { name: 'Copy' })).toBeTruthy();
     clean(container);
+    // The whole standup, with its format picker, opens from the welcome.
+    await user.click(within(welcome).getByRole('button', { name: 'Standup' }));
+    const standup = await screen.findByRole('dialog', { name: 'Standup' });
+    clean(standup);
+    act(() => useUi.getState().openDialog(null));
     act(() => useUi.getState().openDialog({ kind: 'meeting', uid: 'sync' }));
     const meeting = await screen.findByRole('dialog', { name: 'Sync on ENG-4' });
     expect(within(meeting).getByText('What it’s about')).toBeTruthy();
