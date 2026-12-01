@@ -43,9 +43,12 @@ import { applyTerminalEnv } from './terminal';
 import { routePushes } from './ship';
 import { routeTerminals } from './terminalRoute';
 import { workbenchServices } from './services';
+import { ignoreCancellations } from './cancel';
 import { applySnippet, applyUserFile, initUserData, shareUserData, writeSnippets } from './userData';
 import './extensions';
 import './style.css';
+
+ignoreCancellations(window);
 
 const workers: Record<string, string> = {
   editorWorkerService: editorWorkerUrl,
