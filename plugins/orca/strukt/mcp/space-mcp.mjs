@@ -6,6 +6,8 @@ import { createInterface } from 'node:readline';
 
 const SOCKET = process.env.STRUKT_ENGINE_SOCKET;
 const SPACE = process.env.STRUKT_SPACE_ID;
+/** Set for a check agent (the code review, the preview check): its only tool is the report. */
+const CHECK = process.env.STRUKT_CHECK_ID;
 
 const TOOLS = [
   {
@@ -36,6 +38,54 @@ const TOOLS = [
   },
 ];
 
+const REPORT = {
+  name: 'strukt_report_check',
+  description:
+    "Report this check's result to Strukt, once, when you are done. The review: summary and findings. The preview check: preview (and visual when you were given a design reference).",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      summary: { type: 'string' },
+      findings: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            title: { type: 'string' },
+            file: { type: 'string' },
+            line: { type: 'integer' },
+            severity: { type: 'string', enum: ['high', 'med', 'low'] },
+            detail: { type: 'string' },
+          },
+          required: ['title', 'detail'],
+        },
+      },
+      preview: {
+        type: 'object',
+        properties: {
+          ok: { type: 'boolean' },
+          problems: { type: 'array', items: { type: 'string' } },
+          screenshots: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: { size: { type: 'string' }, path: { type: 'string' } },
+              required: ['path'],
+            },
+          },
+        },
+        required: ['ok'],
+      },
+      visual: {
+        type: 'object',
+        properties: { ok: { type: 'boolean' }, differences: { type: 'array', items: { type: 'string' } } },
+        required: ['ok'],
+      },
+    },
+    additionalProperties: false,
+  },
+};
+
 function engine(req, timeoutMs = 15_000) {
   return new Promise((resolve, reject) => {
     if (!SOCKET) return reject(new Error('STRUKT_ENGINE_SOCKET is not set'));
@@ -45,7 +95,9 @@ function engine(req, timeoutMs = 15_000) {
       c.destroy();
       reject(new Error('Strukt did not answer in time'));
     }, timeoutMs);
-    c.on('connect', () => c.write(`${JSON.stringify({ ...req, spaceId: SPACE })}\n`));
+    c.on('connect', () =>
+      c.write(`${JSON.stringify({ ...req, spaceId: SPACE, ...(CHECK ? { checkId: CHECK } : {}) })}\n`),
+    );
     c.on('data', (d) => (buf += d));
     c.on('end', () => {
       clearTimeout(t);
@@ -83,8 +135,14 @@ createInterface({ input: process.stdin }).on('line', async (line) => {
         serverInfo: { name: 'strukt-space', version: '0.1.0' },
       },
     });
-    engine({ op: 'mcp.connected' }).catch(() => undefined);
-  } else if (method === 'tools/list') send({ id, result: { tools: TOOLS } });
+    // Which terminal this agent runs in, and whether another Strukt plugin started it for its own
+    // task: Strukt's workflow follows only the workspace's own agent.
+    engine({
+      op: 'mcp.connected',
+      terminal: process.env.ORCA_TERMINAL_HANDLE ?? null,
+      task: process.env.STRUKT_TASK ?? null,
+    }).catch(() => undefined);
+  } else if (method === 'tools/list') send({ id, result: { tools: CHECK ? [REPORT] : TOOLS } });
   else if (method === 'tools/call') {
     try {
       const wait = params.name === 'ask_user' || params.name === 'wait_for_memory' ? 10 * 60_000 : 15_000;

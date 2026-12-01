@@ -12,7 +12,18 @@ const ask = () =>
     if (!SOCKET || !SPACE) return resolve({ go: true });
     const c = createConnection(SOCKET);
     let buf = '';
-    c.on('connect', () => c.write(`${JSON.stringify({ op: 'turn.may', spaceId: SPACE })}\n`));
+    c.on('connect', () =>
+      c.write(
+        `${JSON.stringify({
+          op: 'turn.may',
+          spaceId: SPACE,
+          // Which terminal this turn is in, and whether another Strukt plugin started this agent
+          // for its own task (STRUKT_TASK): its turns aren't the workflow's.
+          terminal: process.env.ORCA_TERMINAL_HANDLE ?? null,
+          task: process.env.STRUKT_TASK ?? null,
+        })}\n`,
+      ),
+    );
     c.on('data', (d) => (buf += d));
     c.on('end', () => {
       try {

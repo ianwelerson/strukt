@@ -3,11 +3,11 @@
   "id": "strukt",
   "publisher": "ianwelerson",
   "name": "Strukt",
-  "version": "0.1.3",
+  "version": "0.2.0-alpha.1",
   "description": "Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces.",
   "license": "MIT",
   "engines": {
-    "orca": ">=1.4.274"
+    "orca": ">=1.4.280"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,
@@ -88,6 +88,70 @@
         "description": "Start queued work only when memory has room, and act under pressure. Off: work slots alone set the pace.",
         "type": "boolean",
         "default": true
+      },
+      {
+        "key": "featureToday",
+        "title": "Today",
+        "description": "Your day as a plan: the brief, free time around meetings, meeting prep, review requests, failing checks and a standup to copy. Off: hidden and idle.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "yourName",
+        "title": "Your name",
+        "description": "Optional. Today greets you by it. Leave it empty to skip the name.",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "todayHiddenCards",
+        "title": "Today: hidden cards",
+        "description": "Setup cards you hid on the Today tab, like calendar or github. Empty shows them all again.",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "todayWorkStart",
+        "title": "Today: day starts",
+        "description": "Free time is planned inside your work hours only. 24-hour time, like 09:00.",
+        "type": "string",
+        "default": "09:00"
+      },
+      {
+        "key": "todayWorkEnd",
+        "title": "Today: day ends",
+        "type": "string",
+        "default": "18:00"
+      },
+      {
+        "key": "todayWorkDays",
+        "title": "Today: work days",
+        "description": "Days the plan and the standup count, like mon,tue,wed,thu,fri.",
+        "type": "string",
+        "default": "mon,tue,wed,thu,fri"
+      },
+      {
+        "key": "todayMeetingAlertMinutes",
+        "title": "Today: alert before a meeting (min)",
+        "description": "0 turns meeting alerts off.",
+        "type": "integer",
+        "default": 3,
+        "minimum": 0,
+        "maximum": 30
+      },
+      {
+        "key": "todayAgentsBeforeMeetings",
+        "title": "Today: start agents before long meetings",
+        "description": "Once you approve the plan, your next Queued items start before meetings of 30 min or more, when memory and a work slot allow.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "todayAi",
+        "title": "Today: write with AI",
+        "description": "Finds action items in meeting notes with the Claude CLI you are signed in to. Off by default.",
+        "type": "boolean",
+        "default": false
       },
       {
         "key": "startAt",

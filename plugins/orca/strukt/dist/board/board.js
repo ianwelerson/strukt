@@ -13198,8 +13198,8 @@ var require_react_dom_client_production = __commonJS({
     }
     function requestPostPaintCallback(callback) {
       localRequestAnimationFrame(function() {
-        localRequestAnimationFrame(function(time3) {
-          return callback(time3);
+        localRequestAnimationFrame(function(time4) {
+          return callback(time4);
         });
       });
     }
@@ -14577,7 +14577,7 @@ var require_jsx_runtime = __commonJS({
 });
 
 // src/board/main.tsx
-var import_react28 = __toESM(require_react(), 1);
+var import_react29 = __toESM(require_react(), 1);
 var import_client = __toESM(require_client(), 1);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
@@ -14823,35 +14823,89 @@ var __iconData2 = {
 __iconData2.node;
 var ArrowUp = createLucideIcon(__iconData2);
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/check.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/bell-off.mjs
 var __iconData3 = {
+  name: "bell-off",
+  size: 24,
+  node: [
+    ["path", { d: "M10.268 21a2 2 0 0 0 3.464 0", key: "vwvbt9" }],
+    [
+      "path",
+      {
+        d: "M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742",
+        key: "178tsu"
+      }
+    ],
+    ["path", { d: "m2 2 20 20", key: "1ooewy" }],
+    ["path", { d: "M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05", key: "1hqiys" }]
+  ]
+};
+__iconData3.node;
+var BellOff = createLucideIcon(__iconData3);
+
+// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/calendar-days.mjs
+var __iconData4 = {
+  name: "calendar-days",
+  size: 24,
+  node: [
+    ["path", { d: "M8 2v3", key: "1ioesn" }],
+    ["path", { d: "M16 2v3", key: "otl347" }],
+    ["rect", { x: "3", y: "3", width: "18", height: "18", rx: "2", key: "h1oib" }],
+    ["path", { d: "M3 9h18", key: "1pudct" }],
+    ["path", { d: "M8 13h.01", key: "1sbv64" }],
+    ["path", { d: "M12 13h.01", key: "y0uutt" }],
+    ["path", { d: "M16 13h.01", key: "wip0gl" }],
+    ["path", { d: "M8 17h.01", key: "p3bg7i" }],
+    ["path", { d: "M12 17h.01", key: "p32p05" }],
+    ["path", { d: "M16 17h.01", key: "ql8jdd" }]
+  ]
+};
+__iconData4.node;
+var CalendarDays = createLucideIcon(__iconData4);
+
+// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/check.mjs
+var __iconData5 = {
   name: "check",
   size: 24,
   node: [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]]
 };
-__iconData3.node;
-var Check = createLucideIcon(__iconData3);
+__iconData5.node;
+var Check = createLucideIcon(__iconData5);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/chevron-down.mjs
-var __iconData4 = {
+var __iconData6 = {
   name: "chevron-down",
   size: 24,
   node: [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]]
 };
-__iconData4.node;
-var ChevronDown = createLucideIcon(__iconData4);
+__iconData6.node;
+var ChevronDown = createLucideIcon(__iconData6);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/chevron-right.mjs
-var __iconData5 = {
+var __iconData7 = {
   name: "chevron-right",
   size: 24,
   node: [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]]
 };
-__iconData5.node;
-var ChevronRight = createLucideIcon(__iconData5);
+__iconData7.node;
+var ChevronRight = createLucideIcon(__iconData7);
+
+// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/circle-exclamation-point.mjs
+var __iconData8 = {
+  name: "circle-exclamation-point",
+  size: 24,
+  node: [
+    ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+    ["line", { x1: "12", x2: "12", y1: "8", y2: "12", key: "1pkeuh" }],
+    ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16", key: "4dfq90" }]
+  ],
+  aliases: ["alert-circle", "circle-alert"]
+};
+__iconData8.node;
+var CircleExclamationPoint = createLucideIcon(__iconData8);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/copy.mjs
-var __iconData6 = {
+var __iconData9 = {
   name: "copy",
   size: 24,
   node: [
@@ -14859,11 +14913,11 @@ var __iconData6 = {
     ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", key: "zix9uf" }]
   ]
 };
-__iconData6.node;
-var Copy = createLucideIcon(__iconData6);
+__iconData9.node;
+var Copy = createLucideIcon(__iconData9);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/external-link.mjs
-var __iconData7 = {
+var __iconData10 = {
   name: "external-link",
   size: 24,
   node: [
@@ -14872,11 +14926,59 @@ var __iconData7 = {
     ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
   ]
 };
-__iconData7.node;
-var ExternalLink = createLucideIcon(__iconData7);
+__iconData10.node;
+var ExternalLink = createLucideIcon(__iconData10);
+
+// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/flag.mjs
+var __iconData11 = {
+  name: "flag",
+  size: 24,
+  node: [
+    [
+      "path",
+      {
+        d: "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528",
+        key: "1jaruq"
+      }
+    ]
+  ]
+};
+__iconData11.node;
+var Flag = createLucideIcon(__iconData11);
+
+// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/info.mjs
+var __iconData12 = {
+  name: "info",
+  size: 24,
+  node: [
+    ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+    ["path", { d: "M12 16v-4", key: "1dtifu" }],
+    ["path", { d: "M12 8h.01", key: "e9boi3" }]
+  ]
+};
+__iconData12.node;
+var Info = createLucideIcon(__iconData12);
+
+// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/key-round.mjs
+var __iconData13 = {
+  name: "key-round",
+  size: 24,
+  node: [
+    [
+      "path",
+      {
+        d: "M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z",
+        key: "1s6t7t"
+      }
+    ],
+    ["circle", { cx: "16.5", cy: "7.5", r: ".5", fill: "currentColor", key: "w0ekpg" }]
+  ]
+};
+__iconData13.node;
+var KeyRound = createLucideIcon(__iconData13);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/pause.mjs
-var __iconData8 = {
+var __iconData14 = {
   name: "pause",
   size: 24,
   node: [
@@ -14884,11 +14986,11 @@ var __iconData8 = {
     ["rect", { x: "5", y: "3", width: "5", height: "18", rx: "1", key: "1wsw3u" }]
   ]
 };
-__iconData8.node;
-var Pause = createLucideIcon(__iconData8);
+__iconData14.node;
+var Pause = createLucideIcon(__iconData14);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/pencil.mjs
-var __iconData9 = {
+var __iconData15 = {
   name: "pencil",
   size: 24,
   node: [
@@ -14902,11 +15004,11 @@ var __iconData9 = {
     ["path", { d: "m15 5 4 4", key: "1mk7zo" }]
   ]
 };
-__iconData9.node;
-var Pencil = createLucideIcon(__iconData9);
+__iconData15.node;
+var Pencil = createLucideIcon(__iconData15);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/play.mjs
-var __iconData10 = {
+var __iconData16 = {
   name: "play",
   size: 24,
   node: [
@@ -14919,11 +15021,11 @@ var __iconData10 = {
     ]
   ]
 };
-__iconData10.node;
-var Play = createLucideIcon(__iconData10);
+__iconData16.node;
+var Play = createLucideIcon(__iconData16);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/plus.mjs
-var __iconData11 = {
+var __iconData17 = {
   name: "plus",
   size: 24,
   node: [
@@ -14931,11 +15033,25 @@ var __iconData11 = {
     ["path", { d: "M12 5v14", key: "s699le" }]
   ]
 };
-__iconData11.node;
-var Plus = createLucideIcon(__iconData11);
+__iconData17.node;
+var Plus = createLucideIcon(__iconData17);
+
+// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/refresh-cw.mjs
+var __iconData18 = {
+  name: "refresh-cw",
+  size: 24,
+  node: [
+    ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
+    ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
+    ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
+    ["path", { d: "M8 16H3v5", key: "1cv678" }]
+  ]
+};
+__iconData18.node;
+var RefreshCw = createLucideIcon(__iconData18);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/rotate-cw.mjs
-var __iconData12 = {
+var __iconData19 = {
   name: "rotate-cw",
   size: 24,
   node: [
@@ -14943,11 +15059,11 @@ var __iconData12 = {
     ["path", { d: "M21 3v5h-5", key: "1q7to0" }]
   ]
 };
-__iconData12.node;
-var RotateCw = createLucideIcon(__iconData12);
+__iconData19.node;
+var RotateCw = createLucideIcon(__iconData19);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/settings-2.mjs
-var __iconData13 = {
+var __iconData20 = {
   name: "settings-2",
   size: 24,
   node: [
@@ -14957,11 +15073,11 @@ var __iconData13 = {
     ["circle", { cx: "7", cy: "7", r: "3", key: "dfmy0x" }]
   ]
 };
-__iconData13.node;
-var Settings2 = createLucideIcon(__iconData13);
+__iconData20.node;
+var Settings2 = createLucideIcon(__iconData20);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/shuffle.mjs
-var __iconData14 = {
+var __iconData21 = {
   name: "shuffle",
   size: 24,
   node: [
@@ -14972,11 +15088,11 @@ var __iconData14 = {
     ["path", { d: "M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45", key: "os18l9" }]
   ]
 };
-__iconData14.node;
-var Shuffle = createLucideIcon(__iconData14);
+__iconData21.node;
+var Shuffle = createLucideIcon(__iconData21);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sliders-horizontal.mjs
-var __iconData15 = {
+var __iconData22 = {
   name: "sliders-horizontal",
   size: 24,
   node: [
@@ -14991,11 +15107,32 @@ var __iconData15 = {
     ["path", { d: "M8 12H3", key: "a7s4jb" }]
   ]
 };
-__iconData15.node;
-var SlidersHorizontal = createLucideIcon(__iconData15);
+__iconData22.node;
+var SlidersHorizontal = createLucideIcon(__iconData22);
+
+// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sparkles.mjs
+var __iconData23 = {
+  name: "sparkles",
+  size: 24,
+  node: [
+    [
+      "path",
+      {
+        d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z",
+        key: "1s2grr"
+      }
+    ],
+    ["path", { d: "M20 2v4", key: "1rf3ol" }],
+    ["path", { d: "M22 4h-4", key: "gwowj6" }],
+    ["circle", { cx: "4", cy: "20", r: "2", key: "6kqj1y" }]
+  ],
+  aliases: ["stars"]
+};
+__iconData23.node;
+var Sparkles = createLucideIcon(__iconData23);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/trash.mjs
-var __iconData16 = {
+var __iconData24 = {
   name: "trash",
   size: 24,
   node: [
@@ -15007,11 +15144,49 @@ var __iconData16 = {
   ],
   aliases: ["trash-2"]
 };
-__iconData16.node;
-var Trash = createLucideIcon(__iconData16);
+__iconData24.node;
+var Trash = createLucideIcon(__iconData24);
+
+// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/triangle-exclamation-point.mjs
+var __iconData25 = {
+  name: "triangle-exclamation-point",
+  size: 24,
+  node: [
+    [
+      "path",
+      {
+        d: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3",
+        key: "wmoenq"
+      }
+    ],
+    ["path", { d: "M12 9v4", key: "juzpu7" }],
+    ["path", { d: "M12 17h.01", key: "p32p05" }]
+  ],
+  aliases: ["alert-triangle", "triangle-alert"]
+};
+__iconData25.node;
+var TriangleExclamationPoint = createLucideIcon(__iconData25);
+
+// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/video.mjs
+var __iconData26 = {
+  name: "video",
+  size: 24,
+  node: [
+    [
+      "path",
+      {
+        d: "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5",
+        key: "ftymec"
+      }
+    ],
+    ["rect", { x: "2", y: "6", width: "14", height: "12", rx: "2", key: "158x01" }]
+  ]
+};
+__iconData26.node;
+var Video = createLucideIcon(__iconData26);
 
 // ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/x.mjs
-var __iconData17 = {
+var __iconData27 = {
   name: "x",
   size: 24,
   node: [
@@ -15019,8 +15194,8 @@ var __iconData17 = {
     ["path", { d: "m6 6 12 12", key: "d8bk6v" }]
   ]
 };
-__iconData17.node;
-var X = createLucideIcon(__iconData17);
+__iconData27.node;
+var X = createLucideIcon(__iconData27);
 
 // ../../../packages/ui-kit/src/theme/color.ts
 function parseHex(input2) {
@@ -23499,6 +23674,274 @@ function WorkflowSteps({
   ] }, s.id)) });
 }
 
+// ../../../packages/ui-kit/src/components/Today.tsx
+var import_jsx_runtime32 = __toESM(require_jsx_runtime(), 1);
+
+// ../../../packages/ui-kit/src/components/TodayDay.module.css
+var TodayDay_default = {
+  page: "TodayDay_page",
+  today: "TodayDay_today",
+  welcome: "TodayDay_welcome",
+  hello: "TodayDay_hello",
+  date: "TodayDay_date",
+  greet: "TodayDay_greet",
+  sum: "TodayDay_sum",
+  notes: "TodayDay_notes",
+  ni: "TodayDay_ni",
+  acc: "TodayDay_acc",
+  warn: "TodayDay_warn",
+  acts: "TodayDay_acts",
+  focusPill: "TodayDay_focusPill",
+  offer: "TodayDay_offer",
+  setup: "TodayDay_setup",
+  offerIcon: "TodayDay_offerIcon",
+  setupIcon: "TodayDay_setupIcon",
+  setupWarn: "TodayDay_setupWarn",
+  cardText: "TodayDay_cardText",
+  cardActs: "TodayDay_cardActs",
+  setups: "TodayDay_setups",
+  grid: "TodayDay_grid",
+  col: "TodayDay_col",
+  meetBody: "TodayDay_meetBody",
+  meetIcon: "TodayDay_meetIcon",
+  isNow: "TodayDay_isNow",
+  meetText: "TodayDay_meetText",
+  meetTitle: "TodayDay_meetTitle",
+  lo: "TodayDay_lo",
+  chips: "TodayDay_chips",
+  chip: "TodayDay_chip",
+  chipKind: "TodayDay_chipKind",
+  meetActs: "TodayDay_meetActs",
+  nowPill: "TodayDay_nowPill",
+  update: "TodayDay_update",
+  updateHead: "TodayDay_updateHead",
+  updateBody: "TodayDay_updateBody",
+  stale: "TodayDay_stale",
+  empty: "TodayDay_empty",
+  agenda: "TodayDay_agenda",
+  ev: "TodayDay_ev",
+  time: "TodayDay_time",
+  mark: "TodayDay_mark",
+  kMeet: "TodayDay_kMeet",
+  kBlock: "TodayDay_kBlock",
+  kAgent: "TodayDay_kAgent",
+  kFree: "TodayDay_kFree",
+  title: "TodayDay_title",
+  on: "TodayDay_on",
+  past: "TodayDay_past",
+  evBody: "TodayDay_evBody",
+  evLine: "TodayDay_evLine",
+  meta: "TodayDay_meta",
+  evEnd: "TodayDay_evEnd",
+  agentTag: "TodayDay_agentTag",
+  calFoot: "TodayDay_calFoot",
+  grow: "TodayDay_grow",
+  rows: "TodayDay_rows",
+  row: "TodayDay_row",
+  rowText: "TodayDay_rowText",
+  need: "TodayDay_need",
+  needAnswer: "TodayDay_needAnswer",
+  needReview: "TodayDay_needReview",
+  needFix: "TodayDay_needFix",
+  wait: "TodayDay_wait",
+  rowActs: "TodayDay_rowActs",
+  else: "TodayDay_else",
+  meetingPanel: "TodayDay_meetingPanel",
+  firstPanel: "TodayDay_firstPanel",
+  calPanel: "TodayDay_calPanel",
+  later: "TodayDay_later"
+};
+
+// ../../../packages/ui-kit/src/components/TodayDay.tsx
+var import_jsx_runtime33 = __toESM(require_jsx_runtime(), 1);
+function TodayPage({ children }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: TodayDay_default.page, children });
+}
+function TodayWelcome({
+  date: date5,
+  greeting,
+  summary,
+  notes = [],
+  actions
+}) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("section", { className: TodayDay_default.welcome, "aria-label": "Welcome", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: TodayDay_default.hello, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.date, children: date5 }),
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("h1", { className: TodayDay_default.greet, children: greeting }),
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("p", { className: TodayDay_default.sum, children: summary }),
+      notes.length ? /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("ul", { className: TodayDay_default.notes, children: notes.map((n) => /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(
+          "span",
+          {
+            className: clsx(TodayDay_default.ni, n.tone === "accent" && TodayDay_default.acc, n.tone === "warn" && TodayDay_default.warn),
+            "aria-hidden": "true",
+            children: n.icon
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { children: n.content }),
+        n.action
+      ] }, n.key)) }) : null
+    ] }),
+    actions ? /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: TodayDay_default.acts, role: "group", "aria-label": "Your day", children: actions }) : null
+  ] });
+}
+function TodayCard({
+  kind = "setup",
+  icon,
+  title,
+  body,
+  note,
+  actions,
+  label
+}) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)(
+    "section",
+    {
+      className: clsx(kind === "offer" ? TodayDay_default.offer : TodayDay_default.setup, kind === "warn" && TodayDay_default.setupWarn),
+      "aria-label": label ?? title,
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: kind === "offer" ? TodayDay_default.offerIcon : TodayDay_default.setupIcon, "aria-hidden": "true", children: icon }),
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: TodayDay_default.cardText, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("h2", { children: title }),
+          /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("p", { children: body }),
+          note ? /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("p", { className: TodayDay_default.lo, children: note }) : null
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: TodayDay_default.cardActs, children: actions })
+      ]
+    }
+  );
+}
+function TodayCards({ children }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: TodayDay_default.setups, children });
+}
+function TodayGrid({ left, right }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: TodayDay_default.grid, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: TodayDay_default.col, children: left }),
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: TodayDay_default.col, children: right })
+  ] });
+}
+var todayPanel = {
+  meeting: TodayDay_default.meetingPanel,
+  firstUp: TodayDay_default.firstPanel,
+  calendar: TodayDay_default.calPanel,
+  later: TodayDay_default.later,
+  now: TodayDay_default.isNow
+};
+function TodayLater({ children }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: clsx(TodayDay_default.col, TodayDay_default.later), children });
+}
+function NowPill({ children = "Now" }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.nowPill, children });
+}
+function MeetingBody({
+  icon,
+  title,
+  when,
+  chips = [],
+  actions
+}) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: TodayDay_default.meetBody, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.meetIcon, "aria-hidden": "true", children: icon }),
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: TodayDay_default.meetText, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.meetTitle, children: title }),
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.lo, children: when }),
+      chips.length ? /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: TodayDay_default.chips, children: chips.map((c2) => /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("button", { type: "button", className: TodayDay_default.chip, onClick: c2.onOpen, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.chipKind, children: c2.kind }),
+        c2.label
+      ] }, c2.key)) }) : null
+    ] }),
+    actions ? /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: TodayDay_default.meetActs, children: actions }) : null
+  ] });
+}
+function TodayAgenda({ rows, agentIcon }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("ol", { className: TodayDay_default.agenda, children: rows.map((r2) => /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)(
+    "li",
+    {
+      className: clsx(
+        TodayDay_default.ev,
+        r2.kind === "meet" ? TodayDay_default.kMeet : r2.kind === "block" ? TodayDay_default.kBlock : r2.kind === "agent" ? TodayDay_default.kAgent : TodayDay_default.kFree,
+        r2.state === "on" && TodayDay_default.on,
+        r2.state === "past" && TodayDay_default.past
+      ),
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.time, children: r2.time }),
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.mark, "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("i", {}) }),
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: TodayDay_default.evBody, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: TodayDay_default.evLine, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.title, children: r2.title }),
+            r2.kind === "agent" ? /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("span", { className: TodayDay_default.agentTag, children: [
+              agentIcon,
+              "Agent"
+            ] }) : null
+          ] }),
+          r2.meta ? /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.meta, children: r2.meta }) : null
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: TodayDay_default.evEnd, children: r2.end })
+      ]
+    },
+    r2.key
+  )) });
+}
+function TodayNotice({
+  icon,
+  children,
+  action
+}) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: TodayDay_default.stale, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: clsx(TodayDay_default.ni, TodayDay_default.warn), "aria-hidden": "true", children: icon }),
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.cardText, children }),
+    action
+  ] });
+}
+function TodayEmpty({ icon, children }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: TodayDay_default.empty, children: [
+    icon,
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { children })
+  ] });
+}
+function CalendarFoot({
+  icon,
+  children,
+  action
+}) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: TodayDay_default.calFoot, children: [
+    icon,
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.grow, children }),
+    action
+  ] });
+}
+function FirstUpRow({
+  needs,
+  label,
+  waiting,
+  title,
+  meta: meta3,
+  actions
+}) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: clsx(TodayDay_default.row, waiting && TodayDay_default.wait), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(
+      "span",
+      {
+        className: clsx(
+          TodayDay_default.need,
+          needs === "answer" && TodayDay_default.needAnswer,
+          needs === "review" && TodayDay_default.needReview,
+          needs === "fix" && TodayDay_default.needFix
+        ),
+        children: label
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)("div", { className: TodayDay_default.rowText, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.title, children: title }),
+      /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.meta, children: meta3 })
+    ] }),
+    actions ? /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("span", { className: TodayDay_default.rowActs, children: actions }) : null
+  ] });
+}
+function TodayRows({ children }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: TodayDay_default.rows, children });
+}
+
 // ../../../packages/ui-kit/src/components/Integrations.tsx
 var import_react13 = __toESM(require_react(), 1);
 
@@ -23515,15 +23958,15 @@ var Integrations_default = {
 };
 
 // ../../../packages/ui-kit/src/components/Integrations.tsx
-var import_jsx_runtime32 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime34 = __toESM(require_jsx_runtime(), 1);
 var SearchField = (0, import_react13.forwardRef)(function SearchField2({ hint, label, className, ...rest }, ref) {
-  return /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("label", { className: clsx(Integrations_default.search, className), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("circle", { cx: "11", cy: "11", r: "7" }),
-      /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("path", { d: "m20 20-3.5-3.5" })
+  return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("label", { className: clsx(Integrations_default.search, className), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("circle", { cx: "11", cy: "11", r: "7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("path", { d: "m20 20-3.5-3.5" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("input", { ref, type: "search", "aria-label": label, ...rest }),
-    hint ? /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("span", { className: Integrations_default.hint, children: hint }) : null
+    /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("input", { ref, type: "search", "aria-label": label, ...rest }),
+    hint ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { className: Integrations_default.hint, children: hint }) : null
   ] });
 });
 
@@ -24015,7 +24458,7 @@ for (const [icon, ...words] of ICONS) {
 }
 
 // ../../../packages/ui-kit/src/components/ServiceLogo.tsx
-var import_jsx_runtime33 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
 var ServiceLogoContext = (0, import_react14.createContext)(null);
 
 // ../../../packages/shared/src/features.ts
@@ -24055,6 +24498,18 @@ var FEATURES = [
     id: "travel",
     label: "Travel mode",
     description: "Low-bandwidth behavior on hotspots and planes.",
+    default: false
+  },
+  {
+    id: "today",
+    label: "Today",
+    description: "Your day as a plan: the brief, free time around meetings, meeting prep and a standup.",
+    default: false
+  },
+  {
+    id: "people",
+    label: "People",
+    description: "Mentions and messages in the Inbox, with replies that wait in the Outbox.",
     default: false
   }
 ];
@@ -24122,6 +24577,14 @@ var num = (min2, max2, unit, step) => ({
 });
 var SETTINGS_CATALOG = [
   // General
+  {
+    key: "you.name",
+    section: "general",
+    group: "You",
+    label: "Your name",
+    hint: "Optional. Today and Home greet you by it. Leave it empty to skip the name.",
+    control: { kind: "text", placeholder: "Your first name" }
+  },
   {
     key: "experience.mode",
     section: "general",
@@ -24907,6 +25370,129 @@ var SETTINGS_CATALOG = [
     label: "Breaks counted as work",
     control: num(0, 120, "min"),
     feature: "time"
+  },
+  // Today: its page adds the calendars and focus.
+  {
+    key: "today.workDays",
+    section: "today",
+    group: "Your day",
+    label: "Work days",
+    hint: "Days the plan and the standup count, like mon,tue,wed,thu,fri.",
+    control: { kind: "text", mono: true, placeholder: "mon,tue,wed,thu,fri" },
+    feature: "today"
+  },
+  {
+    key: "today.workStart",
+    section: "today",
+    group: "Your day",
+    label: "Day starts",
+    hint: "Free time is planned inside your work hours only.",
+    control: { kind: "text", mono: true, placeholder: "09:00" },
+    feature: "today"
+  },
+  {
+    key: "today.workEnd",
+    section: "today",
+    group: "Your day",
+    label: "Day ends",
+    control: { kind: "text", mono: true, placeholder: "18:00" },
+    feature: "today"
+  },
+  {
+    key: "today.briefAt",
+    section: "today",
+    group: "Your day",
+    label: "Brief ready at",
+    hint: "Home posts it then, or when you first open Strukt that day.",
+    control: { kind: "text", mono: true, placeholder: "08:30" },
+    feature: "today"
+  },
+  {
+    key: "today.endDayAt",
+    section: "today",
+    group: "Your day",
+    label: "Offer End the day at",
+    control: { kind: "text", mono: true, placeholder: "17:30" },
+    feature: "today"
+  },
+  {
+    key: "today.minBlockMinutes",
+    section: "today",
+    group: "The plan",
+    label: "Shortest block planned",
+    hint: "Free gaps shorter than this stay free.",
+    control: num(10, 120, "min"),
+    feature: "today"
+  },
+  {
+    key: "today.bufferMinutes",
+    section: "today",
+    group: "The plan",
+    label: "Free before each meeting",
+    control: num(0, 30, "min"),
+    feature: "today"
+  },
+  {
+    key: "today.agentsBeforeMeetings",
+    section: "today",
+    group: "The plan",
+    label: "Start agents before long meetings",
+    hint: "The plan starts your next queued items before meetings of 30 min or more, once you approve it.",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "today.meetingAlertMinutes",
+    section: "today",
+    group: "Meetings",
+    label: "Alert before a meeting",
+    hint: "0 turns meeting alerts off.",
+    control: num(0, 30, "min"),
+    feature: "today"
+  },
+  {
+    key: "today.notesKeepDays",
+    section: "today",
+    group: "Meetings",
+    label: "Keep meeting notes for",
+    hint: "Notes stay on this Mac and are deleted after this.",
+    control: num(1, 365, "days"),
+    feature: "today"
+  },
+  {
+    key: "today.menuBarNext",
+    section: "today",
+    group: "Meetings",
+    label: "Show what\u2019s next in the menu bar",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "today.ai",
+    section: "today",
+    group: "Write with AI",
+    label: "Write with AI",
+    hint: "Polishes the standup, finds action items in notes and drafts replies. It sends that text to a small model, within your budgets.",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "focus.letBlockingThrough",
+    section: "today",
+    group: "Focus",
+    label: "Let approvals through",
+    hint: "Approvals an agent waits on still notify while you focus.",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "focus.shortcut",
+    section: "today",
+    group: "Focus",
+    label: "Shortcut to run",
+    hint: "Runs when focus starts and ends, to turn a macOS Focus on and off. Its exact name.",
+    control: { kind: "text", placeholder: "Deep work" },
+    feature: "today"
   },
   // Travel: its page (TravelSettings) adds the switch, Prepare and the Outbox.
   {
@@ -48414,7 +49000,20 @@ function safeLink(value) {
   }
 }
 
-// ../../../packages/shared/src/dashboards/widgets.ts
+// ../../../packages/shared/src/dashboards/basics.ts
+var DASHBOARD_SPEC_VERSION = 1;
+var GRID_COLUMNS = 12;
+var MAX_WIDGET_HEIGHT = 8;
+var MAX_SOURCES = 12;
+var MAX_WIDGETS = 48;
+var DEFAULT_REFRESH = "5m";
+var MIN_REFRESH_MS = 6e4;
+var MAX_REFRESH_MS = 24 * 60 * 6e4;
+function refreshMs(value) {
+  const m = /^(\d+)(m|h)$/.exec(value);
+  if (!m) return NaN;
+  return Number(m[1]) * (m[2] === "h" ? 36e5 : 6e4);
+}
 var WIDGET_KINDS = [
   "stat",
   "line",
@@ -48433,6 +49032,14 @@ var isStaticWidgetKind = (kind) => STATIC_WIDGET_KINDS.includes(kind);
 var ROW_LINK_FIELD = "_link";
 var ROW_SOURCE_FIELD = "_source";
 var MAX_SERIES = 4;
+var VAR_REF = /^\{\{\s*var\.([A-Za-z_][\w-]{0,47})\s*\}\}$/;
+function controlAllows(control, value) {
+  if (typeof value !== "string") return false;
+  if (control.kind === "range") return control.options.includes(value);
+  return value === "" || control.options.some((o) => o.value === value);
+}
+
+// ../../../packages/shared/src/dashboards/widgets.ts
 var FieldSchema = external_exports.string().regex(/^[A-Za-z_][\w-]*(\.[A-Za-z_][\w-]*)*$/, "Use a field name, or a dotted path like meta.branch").max(120);
 var VALUE_FORMATS = ["number", "percent", "ratio", "duration", "money", "bytes", "text"];
 var ValueFormatSchema = external_exports.enum(VALUE_FORMATS).describe(
@@ -48605,25 +49212,12 @@ var WIDGET_PROPS = {
 };
 
 // ../../../packages/shared/src/dashboards/spec.ts
-var DASHBOARD_SPEC_VERSION = 1;
-var GRID_COLUMNS = 12;
-var MAX_WIDGET_HEIGHT = 8;
-var MAX_SOURCES = 12;
-var MAX_WIDGETS = 48;
-var DEFAULT_REFRESH = "5m";
-var MIN_REFRESH_MS = 6e4;
-var MAX_REFRESH_MS = 24 * 60 * 6e4;
 var Id = external_exports.string().regex(/^[a-z0-9][a-z0-9-]{0,47}$/, "Use lowercase letters, digits and dashes").describe("A short id: lowercase letters, digits and dashes.");
 var ProjectRefSchema = external_exports.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/, "Not a project id").describe("A project's id.");
 var RefreshSchema = external_exports.string().regex(/^\d{1,4}(m|h)$/, "Use minutes or hours, like 5m or 1h").refine((v) => {
   const ms = refreshMs(v);
   return ms >= MIN_REFRESH_MS && ms <= MAX_REFRESH_MS;
 }, "Refresh between 1m and 24h").describe("How often the daemon refreshes: 1m to 24h, like 5m or 1h.");
-function refreshMs(value) {
-  const m = /^(\d+)(m|h)$/.exec(value);
-  if (!m) return NaN;
-  return Number(m[1]) * (m[2] === "h" ? 36e5 : 6e4);
-}
 var TEMPLATE = /\{\{\s*([^{}]*?)\s*\}\}/g;
 var TEMPLATE_FORMS = [
   /^now$/,
@@ -48752,7 +49346,6 @@ var SourceSchema = external_exports.strictObject({
     ctx.addIssue({ code: "custom", message: "Give a tool or a resource", path: ["tool"] });
 });
 var Scalar2 = external_exports.union([external_exports.string().max(200), external_exports.number(), external_exports.boolean(), external_exports.null()]);
-var VAR_REF = /^\{\{\s*var\.([A-Za-z_][\w-]{0,47})\s*\}\}$/;
 var FilterCondition = external_exports.union([
   Scalar2,
   external_exports.strictObject({ in: external_exports.array(Scalar2).min(1).max(50) }),
@@ -48837,11 +49430,6 @@ var ControlSchema = external_exports.discriminatedUnion("kind", [
     options: external_exports.array(external_exports.strictObject({ value: external_exports.string().min(1).max(100), label: external_exports.string().trim().min(1).max(40) })).min(1).max(20).describe('The values offered. "All" (an empty value) is always offered first.')
   })
 ]);
-function controlAllows(control, value) {
-  if (typeof value !== "string") return false;
-  if (control.kind === "range") return control.options.includes(value);
-  return value === "" || control.options.some((o) => o.value === value);
-}
 var DashboardSpecSchema = external_exports.strictObject({
   version: external_exports.literal(DASHBOARD_SPEC_VERSION),
   id: Id,
@@ -49507,29 +50095,29 @@ var TIME_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200,
 
 // ../../../packages/ui-kit/src/dashboard/parts.tsx
 var import_react15 = __toESM(require_react(), 1);
-var import_jsx_runtime34 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime36 = __toESM(require_jsx_runtime(), 1);
 var DashboardLinkContext = (0, import_react15.createContext)(void 0);
 var DashboardFixContext = (0, import_react15.createContext)(void 0);
 
 // ../../../packages/ui-kit/src/dashboard/Charts.tsx
-var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
 
 // ../../../packages/ui-kit/src/dashboard/Items.tsx
-var import_jsx_runtime36 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime38 = __toESM(require_jsx_runtime(), 1);
 
 // ../../../packages/ui-kit/src/dashboard/Others.tsx
 var import_react17 = __toESM(require_react(), 1);
-var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
 
 // ../../../packages/ui-kit/src/dashboard/Widget.tsx
-var import_jsx_runtime38 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
 
 // ../../../packages/ui-kit/src/host.tsx
 var import_react19 = __toESM(require_react(), 1);
-var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime41 = __toESM(require_jsx_runtime(), 1);
 var plainPromptField = (0, import_react19.forwardRef)(
   function PlainPromptField(props, ref) {
-    return /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(PromptEditor, { ref, ...props });
+    return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(PromptEditor, { ref, ...props });
   }
 );
 var noTools = () => ({ tools: null, error: null });
@@ -49537,15 +50125,15 @@ var HostContext = (0, import_react19.createContext)({ PromptField: plainPromptFi
 var PromptField = (0, import_react19.forwardRef)(
   function HostPromptField(props, ref) {
     const { PromptField: Field } = (0, import_react19.useContext)(HostContext);
-    return /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Field, { ref, ...props });
+    return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Field, { ref, ...props });
   }
 );
 
 // ../shared/src/Head.tsx
-var import_jsx_runtime40 = __toESM(require_jsx_runtime());
+var import_jsx_runtime42 = __toESM(require_jsx_runtime());
 function Mark({ size: size4 = 18 }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("svg", { className: "sk-mark", width: size4, height: size4, viewBox: "0 0 32 32", fill: "none", "aria-hidden": "true", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("svg", { className: "sk-mark", width: size4, height: size4, viewBox: "0 0 32 32", fill: "none", "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(
       "path",
       {
         d: "M23 7H12L8 11V12L12 16H20L24 20V21L20 25H9",
@@ -49554,18 +50142,18 @@ function Mark({ size: size4 = 18 }) {
         strokeLinejoin: "round"
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("circle", { cx: "23.6", cy: "7", r: "3.6", fill: "var(--sk-mark, #F0B43C)" }),
-    /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("circle", { cx: "8.4", cy: "25", r: "3.6", fill: "var(--sk-mark, #F0B43C)" })
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("circle", { cx: "23.6", cy: "7", r: "3.6", fill: "var(--sk-mark, #F0B43C)" }),
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("circle", { cx: "8.4", cy: "25", r: "3.6", fill: "var(--sk-mark, #F0B43C)" })
   ] });
 }
 function Head({ title, sub, right }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("header", { className: "sk-head", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Mark, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "sk-head-text", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("h1", { children: title }),
-      sub ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "sk-head-sub", children: sub }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("header", { className: "sk-head", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Mark, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "sk-head-text", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("h1", { children: title }),
+      sub ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "sk-head-sub", children: sub }) : null
     ] }),
-    right ? /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "sk-head-right", children: right }) : null
+    right ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "sk-head-right", children: right }) : null
   ] });
 }
 
@@ -49590,7 +50178,7 @@ var KILL_AFTER_MS = 25e3;
 var RESUME_AFTER_MS = 12e3;
 
 // src/ui/kit.tsx
-var import_jsx_runtime41 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime43 = __toESM(require_jsx_runtime(), 1);
 var orca = window.orca;
 function syncTheme() {
   document.documentElement.dataset.theme = document.documentElement.classList.contains("light") ? "light" : "dark";
@@ -49657,7 +50245,7 @@ function Tip({
   (0, import_react20.useEffect)(() => {
     if (!open2) setPos(null);
   }, [open2]);
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(
     "span",
     {
       ref: anchor2,
@@ -49669,7 +50257,7 @@ function Tip({
       children: [
         children,
         open2 ? (0, import_react_dom2.createPortal)(
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
             "div",
             {
               ref: tip,
@@ -49686,7 +50274,7 @@ function Tip({
   );
 }
 function Help({ children }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Tip, { content: children, children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "help", tabIndex: 0, "aria-label": "What is this?", children: "?" }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Tip, { content: children, children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "help", tabIndex: 0, "aria-label": "What is this?", children: "?" }) });
 }
 function Gauge({
   free,
@@ -49708,7 +50296,7 @@ function Gauge({
   };
   const v = Math.min(1, Math.max(0, free));
   const [mx, my] = pt(v);
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(
     "svg",
     {
       className: "gauge",
@@ -49718,13 +50306,13 @@ function Gauge({
       role: "img",
       "aria-label": `${pct(free)} of memory free, level ${LEVEL[level].text}`,
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("path", { d: arc(0, t2.critical), className: "g-zone bad" }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("path", { d: arc(t2.critical, t2.tight), className: "g-zone warn" }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("path", { d: arc(t2.tight, 1), className: "g-zone ok" }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("path", { d: arc(0, v), className: `g-fill ${LEVEL[level].tone}` }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("circle", { cx: mx, cy: my, r: "5", className: `g-dot ${LEVEL[level].tone}` }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("text", { x: cx, y: cy - 14, className: "g-value", children: pct(free) }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("text", { x: cx, y: cy + 4, className: "g-sub", children: "free" })
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("path", { d: arc(0, t2.critical), className: "g-zone bad" }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("path", { d: arc(t2.critical, t2.tight), className: "g-zone warn" }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("path", { d: arc(t2.tight, 1), className: "g-zone ok" }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("path", { d: arc(0, v), className: `g-fill ${LEVEL[level].tone}` }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("circle", { cx: mx, cy: my, r: "5", className: `g-dot ${LEVEL[level].tone}` }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("text", { x: cx, y: cy - 14, className: "g-value", children: pct(free) }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("text", { x: cx, y: cy + 4, className: "g-sub", children: "free" })
       ]
     }
   );
@@ -49749,20 +50337,20 @@ function Breakdown({ m }) {
     },
     { key: "free", label: "Free", bytes: freeBytes, color: "var(--c-free)" }
   ].filter((p) => p.bytes > 0);
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "breakdown", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "breakdown", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
       "div",
       {
         className: "bd-bar",
         role: "img",
         "aria-label": parts.map((p) => `${p.label} ${gb(p.bytes)}`).join(", "),
-        children: parts.map((p) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Tip, { content: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { children: `${p.label}: ${gb(p.bytes)}, ${pct(p.bytes / total)}` }), children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "bd-seg", style: { width: `${p.bytes / total * 100}%`, background: p.color } }) }, p.key))
+        children: parts.map((p) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Tip, { content: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { children: `${p.label}: ${gb(p.bytes)}, ${pct(p.bytes / total)}` }), children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "bd-seg", style: { width: `${p.bytes / total * 100}%`, background: p.color } }) }, p.key))
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("ul", { className: "bd-legend", children: parts.map((p) => /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("li", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "sw", style: { background: p.color } }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "lbl", children: p.label }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "num", children: gb(p.bytes) })
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("ul", { className: "bd-legend", children: parts.map((p) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("li", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "sw", style: { background: p.color } }),
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "lbl", children: p.label }),
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "num", children: gb(p.bytes) })
     ] }, p.key)) })
   ] });
 }
@@ -49776,7 +50364,7 @@ function FreeChart({
   const H = height;
   const [hover, setHover] = (0, import_react20.useState)(null);
   if (samples.length < 2)
-    return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "chart-empty", style: { height: height + 24 }, children: "Collecting readings. The chart fills over the next minutes." });
+    return /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "chart-empty", style: { height: height + 24 }, children: "Collecting readings. The chart fills over the next minutes." });
   const t0 = samples[0].at;
   const t1 = samples.at(-1).at;
   const span = Math.max(1, t1 - t0);
@@ -49784,20 +50372,20 @@ function FreeChart({
   const y = (v) => H - Math.min(1, Math.max(0, v)) * H;
   const line2 = samples.map((s, i) => `${i ? "L" : "M"}${x(s.at).toFixed(1)},${y(s.free).toFixed(1)}`).join("");
   const h = hover !== null ? samples[hover] : null;
-  const minutes = Math.round(span / 6e4);
+  const minutes2 = Math.round(span / 6e4);
   const ticks = [0, 0.25, 0.5, 0.75, 1];
   const xt = [0, 1 / 3, 2 / 3, 1];
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "fchart", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "y-axis", style: { height: H }, children: ticks.map((t3) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { style: { top: `${(1 - t3) * 100}%` }, children: pct(t3) }, t3)) }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "plot", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "chart", style: { height: H }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "fchart", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "y-axis", style: { height: H }, children: ticks.map((t3) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { style: { top: `${(1 - t3) * 100}%` }, children: pct(t3) }, t3)) }),
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "plot", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "chart", style: { height: H }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(
           "svg",
           {
             viewBox: `0 0 ${W} ${H}`,
             preserveAspectRatio: "none",
             role: "img",
-            "aria-label": `Free memory over the last ${minutes} minutes, now ${pct(samples.at(-1).free)}`,
+            "aria-label": `Free memory over the last ${minutes2} minutes, now ${pct(samples.at(-1).free)}`,
             onMouseMove: (e) => {
               const r2 = e.currentTarget.getBoundingClientRect();
               const at3 = t0 + (e.clientX - r2.left) / r2.width * span;
@@ -49807,7 +50395,7 @@ function FreeChart({
             },
             onMouseLeave: () => setHover(null),
             children: [
-              ticks.map((t3) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+              ticks.map((t3) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
                 "line",
                 {
                   x1: "0",
@@ -49819,9 +50407,9 @@ function FreeChart({
                 },
                 t3
               )),
-              /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("rect", { x: "0", y: y(t2.tight), width: W, height: y(t2.critical) - y(t2.tight), className: "band warn" }),
-              /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("rect", { x: "0", y: y(t2.critical), width: W, height: H - y(t2.critical), className: "band bad" }),
-              /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("rect", { x: "0", y: y(t2.tight), width: W, height: y(t2.critical) - y(t2.tight), className: "band warn" }),
+              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("rect", { x: "0", y: y(t2.critical), width: W, height: H - y(t2.critical), className: "band bad" }),
+              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
                 "line",
                 {
                   x1: "0",
@@ -49832,9 +50420,9 @@ function FreeChart({
                   vectorEffect: "non-scaling-stroke"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("path", { d: `${line2}L${W},${H}L0,${H}Z`, className: "area" }),
-              /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("path", { d: line2, className: "line", vectorEffect: "non-scaling-stroke" }),
-              h ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("path", { d: `${line2}L${W},${H}L0,${H}Z`, className: "area" }),
+              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("path", { d: line2, className: "line", vectorEffect: "non-scaling-stroke" }),
+              h ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
                 "line",
                 {
                   x1: x(h.at),
@@ -49845,7 +50433,7 @@ function FreeChart({
                   vectorEffect: "non-scaling-stroke"
                 }
               ) : null,
-              marks.filter((mk) => mk.at >= t0 && mk.at <= t1).map((mk) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+              marks.filter((mk) => mk.at >= t0 && mk.at <= t1).map((mk) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
                 "line",
                 {
                   x1: x(mk.at),
@@ -49860,11 +50448,11 @@ function FreeChart({
             ]
           }
         ),
-        marks.filter((mk) => mk.at >= t0 && mk.at <= t1).map((mk) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+        marks.filter((mk) => mk.at >= t0 && mk.at <= t1).map((mk) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
           Tip,
           {
-            content: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { children: `${new Date(mk.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}: ${mk.text}` }),
-            children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+            content: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { children: `${new Date(mk.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}: ${mk.text}` }),
+            children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
               "span",
               {
                 className: `mark-pin ${mk.type.replace("governor.", "")}`,
@@ -49876,8 +50464,8 @@ function FreeChart({
           },
           `p${mk.at}${mk.type}`
         )),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "rule-label", style: { top: `${(1 - t2.startAt) * 100}%` }, children: "New work starts above" }),
-        h ? /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "rule-label", style: { top: `${(1 - t2.startAt) * 100}%` }, children: "New work starts above" }),
+        h ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(
           "div",
           {
             className: "readout",
@@ -49886,13 +50474,13 @@ function FreeChart({
               transform: `translateX(${x(h.at) / W > 0.8 ? "-100%" : x(h.at) / W < 0.2 ? "0" : "-50%"})`
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("b", { children: `${pct(h.free)} free` }),
-              /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { children: `${new Date(h.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, ${LEVEL[h.level].text}, swap ${pct(h.swap)}` })
+              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: `${pct(h.free)} free` }),
+              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { children: `${new Date(h.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}, ${LEVEL[h.level].text}, swap ${pct(h.swap)}` })
             ]
           }
         ) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "levels", "aria-hidden": "true", children: samples.map((s, i) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "levels", "aria-hidden": "true", children: samples.map((s, i) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
         "span",
         {
           className: LEVEL[s.level].tone,
@@ -49903,25 +50491,25 @@ function FreeChart({
         },
         s.at
       )) }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "x-axis", children: xt.map((t3) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { style: { left: `${t3 * 100}%` }, children: t3 === 1 ? "now" : agoSpan((1 - t3) * span) }, t3)) })
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "x-axis", children: xt.map((t3) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { style: { left: `${t3 * 100}%` }, children: t3 === 1 ? "now" : agoSpan((1 - t3) * span) }, t3)) })
     ] })
   ] });
 }
 var agoSpan = (ms) => ms < 9e4 ? `${Math.round(ms / 1e3)} s ago` : ms < 90 * 6e4 ? `${Math.round(ms / 6e4)} min ago` : `${Math.round(ms / 36e5)} h ago`;
 function Spark({ values, max: max2 = 1 }) {
-  if (values.length < 2) return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "spark" });
+  if (values.length < 2) return /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "spark" });
   const W = 120;
   const H = 28;
   const d = values.map(
     (v, i) => `${i ? "L" : "M"}${(i / (values.length - 1) * W).toFixed(1)},${(H - Math.min(v, max2) / max2 * H).toFixed(1)}`
   ).join("");
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("svg", { className: "spark", viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("path", { d: `${d}L${W},${H}L0,${H}Z`, className: "area" }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("path", { d, className: "line", vectorEffect: "non-scaling-stroke" })
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("svg", { className: "spark", viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("path", { d: `${d}L${W},${H}L0,${H}Z`, className: "area" }),
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("path", { d, className: "line", vectorEffect: "non-scaling-stroke" })
   ] });
 }
 function Meter({ value, tone = "accent", color }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "meter", role: "presentation", children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "meter", role: "presentation", children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
     "div",
     {
       className: `fill ${tone}`,
@@ -49930,7 +50518,7 @@ function Meter({ value, tone = "accent", color }) {
   ) });
 }
 function Slots({ used, capacity }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "pips", "aria-label": `${used} of ${capacity} agent slots in use`, children: Array.from({ length: Math.max(capacity, used) }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: i < used ? i >= capacity ? "pip over" : "pip on" : "pip" }, i)) });
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "pips", "aria-label": `${used} of ${capacity} agent slots in use`, children: Array.from({ length: Math.max(capacity, used) }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: i < used ? i >= capacity ? "pip over" : "pip on" : "pip" }, i)) });
 }
 function Stepper({
   value,
@@ -49950,8 +50538,8 @@ function Stepper({
     setText(v === 0 && none ? "" : String(v));
     if (v !== value) onChange(v);
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "stepbox", role: "group", "aria-label": label, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "stepbox", role: "group", "aria-label": label, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
       "button",
       {
         type: "button",
@@ -49961,7 +50549,7 @@ function Stepper({
         children: "\u2212"
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
       "input",
       {
         inputMode: "numeric",
@@ -49977,8 +50565,8 @@ function Stepper({
         }
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "stepbox-unit", children: unit ?? "" }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "stepbox-unit", children: unit ?? "" }),
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
       "button",
       {
         type: "button",
@@ -50028,37 +50616,37 @@ function SlotsControl({ m }) {
     { value: "fixed", label: "The number, new work waits while memory is low" },
     { value: "slots", label: "The number, whatever memory says" }
   ];
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "slots-ctl", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "sc-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("h3", { children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "slots-ctl", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "sc-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("h3", { children: [
           "Work at the same time",
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Help, { children: "Each working agent takes a work slot, a Large one takes two. The queue starts the next item only when a slot is free. Up to the number: fewer run while memory is low. New work waits: the number runs, but nothing new starts until memory is back. Whatever memory says: memory is only watched." })
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Help, { children: "Each working agent takes a work slot, a Large one takes two. The queue starts the next item only when a slot is free. Up to the number: fewer run while memory is low. New work waits: the number runs, but nothing new starts until memory is back. Whatever memory says: memory is only watched." })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("p", { className: "hint", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("p", { className: "hint", children: [
           `${s.used} of ${s.capacity} slots in use now${m.heldBy ? `. Waits: ${m.heldBy}` : ""}`,
-          saving ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: `sc-saving ${saving}`, "aria-live": "polite", children: saving === "saving" ? "Saving" : "Saved" }) : null
+          saving ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: `sc-saving ${saving}`, "aria-live": "polite", children: saving === "saving" ? "Saving" : "Saved" }) : null
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Slots, { used: s.used, capacity: s.capacity })
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Slots, { used: s.used, capacity: s.capacity })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "sc-fields", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("label", { className: "sk-label", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "sc-fields", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "sk-label", children: [
         "How work is paced",
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
           "select",
           {
             className: "sk-select",
             value: s.pace,
             onChange: (e) => set3({ pace: e.target.value }),
-            children: PACES.map((p) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("option", { value: p.value, children: p.label }, p.value))
+            children: PACES.map((p) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("option", { value: p.value, children: p.label }, p.value))
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "sk-label", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "sk-label", children: [
         "The number at once",
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
           Stepper,
           {
             label: "Work at once",
@@ -50069,13 +50657,13 @@ function SlotsControl({ m }) {
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "sk-label", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("span", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "sk-label", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
           "Sub-agents",
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Help, { children: "Claude Code sub-agents at once in each workspace. Fewer when memory is tight (one), none at critical. 0 turns them off. A project can set its own in .strukt/project.json." })
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Help, { children: "Claude Code sub-agents at once in each workspace. Fewer when memory is tight (one), none at critical. 0 turns them off. A project can set its own in .strukt/project.json." })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
           Stepper,
           {
             label: "Sub-agents per workspace",
@@ -50090,19 +50678,19 @@ function SlotsControl({ m }) {
         )
       ] })
     ] }),
-    m.projects.length ? /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "sc-projects", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("h4", { children: [
+    m.projects.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "sc-projects", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("h4", { children: [
         "Per project",
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Help, { children: `How many of the ${s.count} may be one project's at once. Any: no limit of its own. A project at its limit waits without holding up the others. Kept in the project's .strukt/project.json, so everyone on the project shares it, the same setting the Strukt app reads.` })
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Help, { children: `How many of the ${s.count} may be one project's at once. Any: no limit of its own. A project at its limit waits without holding up the others. Kept in the project's .strukt/project.json, so everyone on the project shares it, the same setting the Strukt app reads.` })
       ] }),
-      m.projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "sc-project", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("span", { className: "sc-project-name", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("b", { children: p.name }),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("small", { children: `${p.working} working now${capOf(p.id, p.cap) > s.count ? `, its limit of ${capOf(p.id, p.cap)} is above the ${s.count} at once` : ""}` })
+      m.projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "sc-project", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "sc-project-name", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: p.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("small", { children: `${p.working} working now${capOf(p.id, p.cap) > s.count ? `, its limit of ${capOf(p.id, p.cap)} is above the ${s.count} at once` : ""}` })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "sc-project-cap", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "sc-project-cap", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
             Stepper,
             {
               label: `At once in ${p.name}`,
@@ -50116,7 +50704,7 @@ function SlotsControl({ m }) {
               }
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "hint", children: `of ${s.count}` })
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "hint", children: `of ${s.count}` })
         ] })
       ] }, p.id))
     ] }) : null
@@ -50195,17 +50783,17 @@ function LevelsControl({ m }) {
     { from: draft.criticalBelow, to: draft.tightBelow, cls: "warn", label: "Tight" },
     { from: draft.tightBelow, to: 100, cls: "ok", label: "OK" }
   ];
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "levels-ctl", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "sc-head", children: /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("h3", { children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "levels-ctl", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "sc-head", children: /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("h3", { children: [
         "Memory levels",
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Help, { children: "Each level is a share of this Mac\u2019s memory that is free. Strukt acts more as memory gets lower. Levels change only after a small margin and a short hold, so a value near a line doesn\u2019t flip back and forth." })
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Help, { children: "Each level is a share of this Mac\u2019s memory that is free. Strukt acts more as memory gets lower. Levels change only after a small margin and a short hold, so a value near a line doesn\u2019t flip back and forth." })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("p", { className: "hint", children: m.slots.pace === "slots" ? "Work at the same time ignores memory, so these levels are only shown." : m.actOnPressure ? "New work waits below the start line. Heavy runs pause at Critical." : "New work waits below the start line. Heavy runs aren\u2019t paused: Strukt only says what it would do." })
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("p", { className: "hint", children: m.slots.pace === "slots" ? "Work at the same time ignores memory, so these levels are only shown." : m.actOnPressure ? "New work waits below the start line. Heavy runs pause at Critical." : "New work waits below the start line. Heavy runs aren\u2019t paused: Strukt only says what it would do." })
     ] }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "ladder", "aria-hidden": "true", children: [
-      zones.map((z2) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "ladder", "aria-hidden": "true", children: [
+      zones.map((z2) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
         "span",
         {
           className: `zone ${z2.cls}`,
@@ -50214,20 +50802,20 @@ function LevelsControl({ m }) {
         },
         z2.label
       )),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "start-mark", style: { left: `${draft.startAt}%` } }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "now-mark", style: { left: `${Math.round(m.free * 100)}%` }, title: "Free now" })
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "start-mark", style: { left: `${draft.startAt}%` } }),
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "now-mark", style: { left: `${Math.round(m.free * 100)}%` }, title: "Free now" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "ladder-axis", "aria-hidden": "true", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { children: "0%" }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { children: `Now ${pct(m.free)} free` }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { children: "100%" })
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "ladder-axis", "aria-hidden": "true", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { children: "0%" }),
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { children: `Now ${pct(m.free)} free` }),
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { children: "100%" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "lv-rows", children: [
-      LEVEL_ROWS.map((r2) => /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("label", { className: "lv-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: `dot ${r2.tone}` }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "lv-name", children: r2.label }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("span", { className: "lv-input", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "lv-rows", children: [
+      LEVEL_ROWS.map((r2) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "lv-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: `dot ${r2.tone}` }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "lv-name", children: r2.label }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "lv-input", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
             "input",
             {
               className: "in num",
@@ -50238,15 +50826,15 @@ function LevelsControl({ m }) {
               onChange: (e) => setDraft({ ...draft, [r2.key]: Number(e.target.value) })
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "hint", children: r2.unit })
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "hint", children: r2.unit })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "lv-what", children: r2.what })
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "lv-what", children: r2.what })
       ] }, r2.key)),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("label", { className: "lv-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "dot mute" }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "lv-name", children: "Smallest run to pause" }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("span", { className: "lv-input", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "lv-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "dot mute" }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "lv-name", children: "Smallest run to pause" }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "lv-input", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
             "input",
             {
               className: "in num",
@@ -50257,16 +50845,16 @@ function LevelsControl({ m }) {
               onChange: (e) => setDraft({ ...draft, freezeMinMb: Number(e.target.value) })
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "hint", children: "MB" })
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "hint", children: "MB" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "lv-what", children: "Under critical memory, smaller test runs and builds keep running: pausing them frees too little." })
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "lv-what", children: "Under critical memory, smaller test runs and builds keep running: pausing them frees too little." })
       ] })
     ] }),
-    m.levels.issues.length ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("p", { className: "err", children: `Your saved levels are out of order, so Strukt uses its defaults. ${m.levels.issues.join(" ")}` }) : null,
-    local.length ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("p", { className: "err", children: local.join(" ") }) : error62 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("p", { className: "err", children: error62 }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "lv-foot", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("label", { className: "check", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+    m.levels.issues.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("p", { className: "err", children: `Your saved levels are out of order, so Strukt uses its defaults. ${m.levels.issues.join(" ")}` }) : null,
+    local.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("p", { className: "err", children: local.join(" ") }) : error62 ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("p", { className: "err", children: error62 }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "lv-foot", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "check", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
           "input",
           {
             type: "checkbox",
@@ -50276,12 +50864,12 @@ function LevelsControl({ m }) {
           }
         ),
         "Act on memory pressure",
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Help, { children: m.slots.pace === "slots" ? "Off while Work at the same time ignores memory." : `On, as in Strukt: at Critical the heaviest test runs and builds pause and the newest turn of the heaviest workspace is interrupted (its session stays), at Emergency paused runs stop, runs with no CPU for ${HUNG} stop, and leftovers of removed workspaces stop. Off: the Governor log says what it would have done. Your terminals are never touched.` })
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Help, { children: m.slots.pace === "slots" ? "Off while Work at the same time ignores memory." : `On, as in Strukt: at Critical the heaviest test runs and builds pause and the newest turn of the heaviest workspace is interrupted (its session stays), at Emergency paused runs stop, runs with no CPU for ${HUNG} stop, and leftovers of removed workspaces stop. Off: the Governor log says what it would have done. Your terminals are never touched.` })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { style: { flex: 1 } }),
-      saved ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "okline", children: "Saved" }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("button", { className: "btn ghost", disabled: !dirty, onClick: () => setDraft(base), children: "Undo changes" }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { style: { flex: 1 } }),
+      saved ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "okline", children: "Saved" }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { className: "btn ghost", disabled: !dirty, onClick: () => setDraft(base), children: "Undo changes" }),
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
         "button",
         {
           className: "btn ghost",
@@ -50296,7 +50884,7 @@ function LevelsControl({ m }) {
           children: "Strukt\u2019s defaults"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("button", { className: "btn primary", disabled: !dirty || local.length > 0, onClick: () => void save(), children: "Save levels" })
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("button", { className: "btn primary", disabled: !dirty || local.length > 0, onClick: () => void save(), children: "Save levels" })
     ] })
   ] });
 }
@@ -50328,64 +50916,64 @@ function MemoryDetail({
   const lvl = LEVEL[m.level];
   const spaces = [...m.spaces].sort((a2, b) => b.bytes - a2.bytes);
   const biggest = Math.max(1, ...spaces.map((s) => s.bytes));
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: compact ? "memory compact" : "memory wide", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("section", { className: "mem-sec mem-slots", children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(SlotsControl, { m }) }),
-    compact ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: compact ? "memory compact" : "memory wide", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("section", { className: "mem-sec mem-slots", children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(SlotsControl, { m }) }),
+    compact ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
       "button",
       {
         className: "btn ghost wide",
         onClick: () => void orca.plugin.request("board.open", { tab: "memory" }),
         children: `Memory levels: tight below ${pct(m.levels.tightBelow)}, critical below ${pct(m.levels.criticalBelow)}. Change`
       }
-    ) : /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("section", { className: "mem-sec mem-levels", children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(LevelsControl, { m }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "mem-top", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Gauge, { free: m.free, level: m.level, size: compact ? 150 : 190, t: levelsOf(m) }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "mem-facts", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "fact", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("span", { className: "k", children: [
+    ) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("section", { className: "mem-sec mem-levels", children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(LevelsControl, { m }) }),
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "mem-top", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Gauge, { free: m.free, level: m.level, size: compact ? 150 : 190, t: levelsOf(m) }),
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "mem-facts", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "fact", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "k", children: [
             "Level ",
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Help, { children: lvl.help })
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Help, { children: lvl.help })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: `chip ${lvl.tone}`, children: lvl.text })
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: `chip ${lvl.tone}`, children: lvl.text })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "fact", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("span", { className: "k", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "fact", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "k", children: [
             "Pressure",
             " ",
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Help, { children: "What macOS reports. High pressure counts as critical even with memory free." })
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Help, { children: "What macOS reports. High pressure counts as critical even with memory free." })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "v", children: m.pressure >= 4 ? "High" : m.pressure >= 2 ? "Raised" : "Normal" })
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "v", children: m.pressure >= 4 ? "High" : m.pressure >= 2 ? "Raised" : "Normal" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "fact", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "k", children: "Swap used" }),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "v", children: pct(m.swap) })
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "fact", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "k", children: "Swap used" }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "v", children: pct(m.swap) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "fact", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("span", { className: "k", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "fact", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "k", children: [
             "VS Code servers",
             " ",
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Help, { children: "At tight, idle VS Code servers sleep and one other stays warm. At critical, only the one you're in stays." })
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Help, { children: "At tight, idle VS Code servers sleep and one other stays warm. At critical, only the one you're in stays." })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "v", children: m.editors.asleep ? m.editors.keptWarm ? `Idle ones sleep, ${m.editors.keptWarm} kept warm` : "Idle ones sleep" : "Awake" })
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "v", children: m.editors.asleep ? m.editors.keptWarm ? `Idle ones sleep, ${m.editors.keptWarm} kept warm` : "Idle ones sleep" : "Awake" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "fact", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "k", children: "Queued" }),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "v", children: m.heldBy ? `Waits: ${m.heldBy}` : "Can start" })
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "fact", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "k", children: "Queued" }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "v", children: m.heldBy ? `Waits: ${m.heldBy}` : "Can start" })
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("section", { className: "mem-sec mem-where", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("h3", { children: "Where memory goes" }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Breakdown, { m })
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("section", { className: "mem-sec mem-where", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("h3", { children: "Where memory goes" }),
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Breakdown, { m })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("section", { className: "mem-sec mem-chart", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "sec-head", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("h3", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("section", { className: "mem-sec mem-chart", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "sec-head", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("h3", { children: [
           "Free memory",
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Help, { children: "Shaded: the tight and critical levels. The dashed line is where new work may start again. Marks are what the governor did then. Kept 24 hours." })
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Help, { children: "Shaded: the tight and critical levels. The dashed line is where new work may start again. Marks are what the governor did then. Kept 24 hours." })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "seg small", role: "radiogroup", "aria-label": "Time window", children: WINDOWS.map((w) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "seg small", role: "radiogroup", "aria-label": "Time window", children: WINDOWS.map((w) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
           "button",
           {
             role: "radio",
@@ -50397,7 +50985,7 @@ function MemoryDetail({
           w.ms
         )) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
         FreeChart,
         {
           samples: win === DEFAULT_WINDOW && !line2 ? history : line2?.points ?? history,
@@ -50407,11 +50995,11 @@ function MemoryDetail({
         }
       )
     ] }),
-    m.frozen.length ? /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("section", { className: "mem-sec mem-frozen", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("h3", { children: [
+    m.frozen.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("section", { className: "mem-sec mem-frozen", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("h3", { children: [
         "Paused now",
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)(Help, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(Help, { children: [
           "Tool runs the governor paused to make room. They resume when memory has been OK for ",
           RESUME,
           ", or stop after ",
@@ -50419,37 +51007,37 @@ function MemoryDetail({
           " of emergency. Agents keep their session."
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("ul", { className: "log", children: m.frozen.map((f) => /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("li", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "when", children: ago(f.since) }),
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("ul", { className: "log", children: m.frozen.map((f) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "when", children: ago(f.since) }),
         `${f.label} in ${f.title}, ${gb(f.bytes)}`
       ] }, `${f.workspaceId}${f.since}`)) })
     ] }) : null,
-    m.terminals.length ? /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("section", { className: "mem-sec mem-heavy", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("h3", { children: [
+    m.terminals.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("section", { className: "mem-sec mem-heavy", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("h3", { children: [
         "Heavy terminals",
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Help, { children: "Terminals and what runs in them (a dev server, a watcher) are never paused. A workspace is marked when its terminals use more than 10% of memory, 4% when tight." })
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Help, { children: "Terminals and what runs in them (a dev server, a watcher) are never paused. A workspace is marked when its terminals use more than 10% of memory, 4% when tight." })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("ul", { className: "usage", children: m.terminals.map((t2) => /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("li", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "name", children: t2.title }),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("span", { className: "num", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("ul", { className: "usage", children: m.terminals.map((t2) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "name", children: t2.title }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "num", children: [
             gb(t2.bytes),
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "chip warn small", children: `over ${gb(t2.limit)}` })
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "chip warn small", children: `over ${gb(t2.limit)}` })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "meta", children: t2.processes.map((p) => `${p.name} ${gb(p.bytes)}`).join(", ") })
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "meta", children: t2.processes.map((p) => `${p.name} ${gb(p.bytes)}`).join(", ") })
       ] }, t2.workspaceId)) })
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("section", { className: "mem-sec mem-spaces", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "sec-head", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("h3", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("section", { className: "mem-sec mem-spaces", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "sec-head", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("h3", { children: [
           "By workspace",
           " ",
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Help, { children: "Everything Orca runs in a workspace: its agent, the tool runs the agent starts (the only part that may be paused), and your terminals. Workspaces Strukt doesn't follow count too." })
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Help, { children: "Everything Orca runs in a workspace: its agent, the tool runs the agent starts (the only part that may be paused), and your terminals. Workspaces Strukt doesn't follow count too." })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
             "input",
             {
               type: "checkbox",
@@ -50460,20 +51048,20 @@ function MemoryDetail({
           "Mark heavy terminals"
         ] })
       ] }),
-      spaces.length ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("ul", { className: "usage", children: spaces.map((u, i) => /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("li", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: "row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("span", { className: "name", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "sw", style: { background: spaceColor(i) } }),
+      spaces.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("ul", { className: "usage", children: spaces.map((u, i) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "name", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "sw", style: { background: spaceColor(i) } }),
             u.title,
-            !u.followed ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "chip small", children: "not followed" }) : null
+            !u.followed ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "chip small", children: "not followed" }) : null
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("span", { className: "num", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "num", children: [
             gb(u.bytes),
-            u.frozen ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "chip warn small", children: `${u.frozen} paused` }) : null
+            u.frozen ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "chip warn small", children: `${u.frozen} paused` }) : null
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Meter, { value: u.bytes / biggest, color: spaceColor(i) }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: "meta", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Meter, { value: u.bytes / biggest, color: spaceColor(i) }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "meta", children: [
           u.agentBytes ? `agent ${gb(u.agentBytes)}` : null,
           u.toolBytes ? `tool runs ${gb(u.toolBytes)}` : null,
           u.terminalBytes ? `terminals ${gb(u.terminalBytes)}` : null,
@@ -50482,18 +51070,18 @@ function MemoryDetail({
           `CPU ${Math.round(u.cpu)}%`,
           `${pct(u.bytes / (m.totalBytes || 1))} of this Mac`
         ].filter(Boolean).join(", ") })
-      ] }, u.workspaceId)) }) : /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("p", { className: "hint", children: "Nothing runs in a workspace right now." })
+      ] }, u.workspaceId)) }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("p", { className: "hint", children: "Nothing runs in a workspace right now." })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("section", { className: "mem-sec mem-gov", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("h3", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("section", { className: "mem-sec mem-gov", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("h3", { children: [
         "Governor",
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Help, { children: m.actOnPressure ? `Under pressure it pauses the heaviest tool run, stops it after ${KILL} of emergency, interrupts the newest turn at critical, stops runs hung for ${HUNG}, and puts idle VS Code servers to sleep.` : "Watching only: it writes down what it would have done. Turn on Act on memory pressure under Memory levels." })
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Help, { children: m.actOnPressure ? `Under pressure it pauses the heaviest tool run, stops it after ${KILL} of emergency, interrupts the newest turn at critical, stops runs hung for ${HUNG}, and puts idle VS Code servers to sleep.` : "Watching only: it writes down what it would have done. Turn on Act on memory pressure under Memory levels." })
       ] }),
-      m.actions.length ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("ul", { className: "log", children: m.actions.slice(0, compact ? 3 : 10).map((a2) => /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("li", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "when", children: ago(a2.at) }),
+      m.actions.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("ul", { className: "log", children: m.actions.slice(0, compact ? 3 : 10).map((a2) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "when", children: ago(a2.at) }),
         a2.text
-      ] }, `${a2.at}${a2.text}`)) }) : /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("p", { className: "hint", children: m.reader === "running" ? "Nothing to do so far." : "Memory can\u2019t be read right now." })
+      ] }, `${a2.at}${a2.text}`)) }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("p", { className: "hint", children: m.reader === "running" ? "Nothing to do so far." : "Memory can\u2019t be read right now." })
     ] })
   ] });
 }
@@ -50557,7 +51145,7 @@ var import_react21 = __toESM(require_react(), 1);
 var orca2 = window.orca;
 
 // src/ui/trackers.tsx
-var import_jsx_runtime42 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime44 = __toESM(require_jsx_runtime(), 1);
 function TrackersPanel({ onAdded, inQueue }) {
   const [view, setView] = (0, import_react21.useState)(null);
   const [projects, setProjects] = (0, import_react21.useState)([]);
@@ -50601,36 +51189,36 @@ function TrackersPanel({ onAdded, inQueue }) {
   };
   const queued = inQueue ?? view?.queued ?? [];
   const open2 = view ? view.items.filter((i) => !queued.includes(i.key)) : [];
-  return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(
     Panel,
     {
       title: "Assigned to you",
       count: open2.length,
       rows: true,
-      right: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Tooltip2, { content: "Read GitHub and Linear again", children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(
+      right: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Tooltip2, { content: "Read GitHub and Linear again", children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
         IconButton,
         {
           size: "sm",
           label: "Refresh",
-          icon: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(RotateCw, { size: 14 }),
+          icon: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(RotateCw, { size: 14 }),
           disabled: busy,
           onClick: () => void load()
         }
       ) }),
-      foot: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "sk-note", children: view?.linear === "connected" ? /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(import_jsx_runtime42.Fragment, { children: [
+      foot: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "sk-note", children: view?.linear === "connected" ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
         "Linear is connected.",
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { className: "sk-link", onClick: () => void saveKey(null), children: "Disconnect" })
-      ] }) : connecting ? null : /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(import_jsx_runtime42.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { className: "sk-link", onClick: () => void saveKey(null), children: "Disconnect" })
+      ] }) : connecting ? null : /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
         "GitHub issues come from the GitHub CLI.",
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("button", { className: "sk-link", onClick: () => setConnecting(true), children: "Connect Linear" })
+        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { className: "sk-link", onClick: () => setConnecting(true), children: "Connect Linear" })
       ] }) }),
       children: [
-        connecting ? /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "sk-form", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("label", { className: "sk-label", children: [
+        connecting ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "sk-form", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "sk-label", children: [
             "Linear API key",
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
               Input,
               {
                 type: "password",
@@ -50641,46 +51229,46 @@ function TrackersPanel({ onAdded, inQueue }) {
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: "sk-note", children: "Kept in Orca\u2019s encrypted plugin storage, never in your repo." }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("span", { className: "sk-row-actions show", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => setConnecting(false), children: "Cancel" }),
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Button, { size: "sm", variant: "primary", disabled: !key.trim(), onClick: () => void saveKey(key), children: "Connect" })
+          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "sk-note", children: "Kept in Orca\u2019s encrypted plugin storage, never in your repo." }),
+          /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { className: "sk-row-actions show", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => setConnecting(false), children: "Cancel" }),
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Button, { size: "sm", variant: "primary", disabled: !key.trim(), onClick: () => void saveKey(key), children: "Connect" })
           ] })
         ] }) : null,
-        error62 ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("p", { className: "sk-err", children: error62 }) : null,
-        view?.problems.map((p) => /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("p", { className: "sk-err", children: p }, p)),
-        view?.github === "no_cli" ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("p", { className: "sk-note", children: "Install the GitHub CLI (gh) and sign in to see your GitHub issues here." }) : null,
-        !view ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("p", { className: "sk-note", children: "Reading your trackers\u2026" }) : open2.length ? open2.map((i) => /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(PanelRow, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "sk-grow", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(RowText, { title: i.title, meta: i.key }),
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("div", { className: "sk-pills", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Pill, { children: i.source === "github" ? "GitHub" : "Linear" }),
-              i.labels.slice(0, 3).map((l) => /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Pill, { tone: "muted", children: l }, l))
+        error62 ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "sk-err", children: error62 }) }) : null,
+        view?.problems.map((p) => /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "sk-err", children: p }) }, p)),
+        view?.github === "no_cli" ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "sk-note", children: "Install the GitHub CLI (gh) and sign in to see your GitHub issues here." }) }) : null,
+        !view ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "sk-note", children: "Reading your trackers\u2026" }) }) : open2.length ? open2.map((i) => /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(PanelRow, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "sk-grow", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(RowText, { title: i.title, meta: i.key }),
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "sk-pills", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Pill, { children: i.source === "github" ? "GitHub" : "Linear" }),
+              i.labels.slice(0, 3).map((l) => /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Pill, { tone: "muted", children: l }, l))
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)("span", { className: "sk-queue-actions", children: [
-            i.projectId === null ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { className: "sk-queue-actions", children: [
+            i.projectId === null ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
               "select",
               {
                 className: "sk-select",
                 "aria-label": `Project for ${i.key}`,
                 value: pick2[i.key] ?? projects[0]?.id ?? "",
                 onChange: (e) => setPick({ ...pick2, [i.key]: e.target.value }),
-                children: projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("option", { value: p.id, children: p.name }, p.id))
+                children: projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: p.id, children: p.name }, p.id))
               }
             ) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
               IconButton,
               {
                 size: "sm",
                 label: `Open ${i.key}`,
-                icon: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(ExternalLink, { size: 13 }),
+                icon: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(ExternalLink, { size: 13 }),
                 onClick: () => void orca2.shell?.openExternal(i.url)
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Button, { size: "sm", icon: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Plus, { size: 13 }), onClick: () => void add(i), children: "Add to the queue" })
+            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Button, { size: "sm", icon: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Plus, { size: 13 }), onClick: () => void add(i), children: "Add to the queue" })
           ] })
-        ] }, `${i.source}:${i.key}`)) : /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("p", { className: "sk-note", children: "Nothing assigned to you that isn\u2019t in the queue already." })
+        ] }, `${i.source}:${i.key}`)) : /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "sk-note", children: "Nothing assigned to you that isn\u2019t in the queue already." }) })
       ]
     }
   );
@@ -50688,7 +51276,7 @@ function TrackersPanel({ onAdded, inQueue }) {
 
 // src/ui/triggers.tsx
 var import_react22 = __toESM(require_react(), 1);
-var import_jsx_runtime43 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime45 = __toESM(require_jsx_runtime(), 1);
 var PICKS = [
   { value: "day", label: "Every day" },
   { value: "hour", label: "Every hour" },
@@ -50697,11 +51285,11 @@ var PICKS = [
   { value: "cron", label: "On a cron line" },
   { value: "assigned", label: "When a tracker item is assigned to you" }
 ];
-function whenOf(pick2, minutes, cron, autoStart) {
+function whenOf(pick2, minutes2, cron, autoStart) {
   if (pick2 === "hour") return { kind: "every", minutes: 60 };
   if (pick2 === "day") return { kind: "every", minutes: 1440 };
   if (pick2 === "week") return { kind: "every", minutes: 10080 };
-  if (pick2 === "minutes") return { kind: "every", minutes: Math.round(Number(minutes)) };
+  if (pick2 === "minutes") return { kind: "every", minutes: Math.round(Number(minutes2)) };
   if (pick2 === "cron") return { kind: "cron", cron: cron.trim() };
   return { kind: "assigned", autoStart };
 }
@@ -50752,19 +51340,19 @@ function TriggersPanel({ onChanged }) {
       return false;
     }
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(
     Panel,
     {
       title: "Adds itself",
       count: list?.length ?? 0,
       rows: true,
-      right: adding ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(IconButton, { size: "sm", label: "Close", icon: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(X, { size: 14 }), onClick: () => setAdding(false) }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Button, { size: "sm", icon: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Plus, { size: 14 }), onClick: () => setAdding(true), children: "New" }),
-      foot: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "sk-note", children: "A brief that joins the queue on its own. The queue starts it like one you added." }),
+      right: adding ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(IconButton, { size: "sm", label: "Close", icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(X, { size: 14 }), onClick: () => setAdding(false) }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Button, { size: "sm", icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Plus, { size: 14 }), onClick: () => setAdding(true), children: "New" }),
+      foot: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-note", children: "A brief that joins the queue on its own. The queue starts it like one you added." }),
       children: [
-        adding ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: "sk-form", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "sk-label", children: [
+        adding ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-form", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "sk-label", children: [
             "Title",
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
               Input,
               {
                 value: d.title,
@@ -50773,21 +51361,21 @@ function TriggersPanel({ onChanged }) {
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "sk-label", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "sk-label", children: [
             "When",
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
               "select",
               {
                 className: "sk-select",
                 value: d.pick,
                 onChange: (e) => setD({ ...d, pick: e.target.value }),
-                children: PICKS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("option", { value: p.value, children: p.label }, p.value))
+                children: PICKS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("option", { value: p.value, children: p.label }, p.value))
               }
             )
           ] }),
-          d.pick === "minutes" ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "sk-label", children: [
+          d.pick === "minutes" ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "sk-label", children: [
             "Minutes",
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
               Input,
               {
                 inputMode: "numeric",
@@ -50796,24 +51384,24 @@ function TriggersPanel({ onChanged }) {
               }
             )
           ] }) : null,
-          d.pick === "cron" ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "sk-label", children: [
+          d.pick === "cron" ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "sk-label", children: [
             "Cron line, in this Mac\u2019s time",
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Input, { value: d.cron, onChange: (e) => setD({ ...d, cron: e.target.value }) })
+            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Input, { value: d.cron, onChange: (e) => setD({ ...d, cron: e.target.value }) })
           ] }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "sk-label", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "sk-label", children: [
             "Project",
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
               "select",
               {
                 className: "sk-select",
                 value: d.projectId,
                 onChange: (e) => setD({ ...d, projectId: e.target.value }),
-                children: projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("option", { value: p.id, children: p.name }, p.id))
+                children: projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("option", { value: p.id, children: p.name }, p.id))
               }
             )
           ] }),
-          d.pick === "assigned" ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "sk-toggle-row", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+          d.pick === "assigned" ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "sk-toggle-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
               Toggle3,
               {
                 "aria-label": "Start assigned items on their own",
@@ -50821,17 +51409,17 @@ function TriggersPanel({ onChanged }) {
                 onChange: (autoStart) => setD({ ...d, autoStart })
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { children: [
               "Start them on their own",
-              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "sk-note", children: d.autoStart ? "Anyone who can write an issue in this tracker writes what the agent reads. Turn this on only when you trust them." : "Off: Strukt tells you, and the item waits in Assigned to you until you add it." })
+              /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-note", children: d.autoStart ? "Anyone who can write an issue in this tracker writes what the agent reads. Turn this on only when you trust them." : "Off: Strukt tells you, and the item waits in Assigned to you until you add it." })
             ] })
           ] }) : null,
-          d.pick === "assigned" ? null : /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: "sk-label", children: [
+          d.pick === "assigned" ? null : /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "sk-label", children: [
             "Instructions",
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Textarea, { rows: 3, value: d.body, onChange: (e) => setD({ ...d, body: e.target.value }) })
+            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Textarea, { rows: 3, value: d.body, onChange: (e) => setD({ ...d, body: e.target.value }) })
           ] }),
-          error62 ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("p", { className: "sk-err", children: error62 }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: "sk-row-actions show", children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+          error62 ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("p", { className: "sk-err", children: error62 }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-row-actions show", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
             Button,
             {
               size: "sm",
@@ -50852,8 +51440,8 @@ function TriggersPanel({ onChanged }) {
             }
           ) })
         ] }) : null,
-        list?.length ? list.map((t2) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(PanelRow, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+        list?.length ? list.map((t2) => /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(PanelRow, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
             RowText,
             {
               title: t2.title,
@@ -50865,8 +51453,8 @@ function TriggersPanel({ onChanged }) {
               ].filter(Boolean).join(", ")
             }
           ) }),
-          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: "sk-queue-actions", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: "sk-queue-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
               Toggle3,
               {
                 "aria-label": t2.on ? `Turn off ${t2.title}` : `Turn on ${t2.title}`,
@@ -50874,17 +51462,17 @@ function TriggersPanel({ onChanged }) {
                 onChange: (on) => void save({ ...t2, on }, t2.id)
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Tooltip2, { content: "Remove it. Briefs it added stay in the queue", children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Tooltip2, { content: "Remove it. Briefs it added stay in the queue", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
               IconButton,
               {
                 size: "sm",
                 label: `Remove ${t2.title}`,
-                icon: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Trash, { size: 13 }),
+                icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Trash, { size: 13 }),
                 onClick: () => void orca2.plugin.request("trigger.remove", { id: t2.id }).then(load).then(onChanged)
               }
             ) })
           ] })
-        ] }, t2.id)) : adding ? null : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("p", { className: "sk-note", children: "None yet." })
+        ] }, t2.id)) : adding ? null : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-note", children: "None yet." }) })
       ]
     }
   );
@@ -50892,7 +51480,7 @@ function TriggersPanel({ onChanged }) {
 
 // src/ui/queue.tsx
 var import_react23 = __toESM(require_react(), 1);
-var import_jsx_runtime44 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime46 = __toESM(require_jsx_runtime(), 1);
 var WHEN = {
   ready_for_review: { label: "Ready for review", says: "its draft PR is open, or its workflow is done" },
   handed_off: { label: "Done", says: "its workflow is finished" },
@@ -50912,12 +51500,12 @@ function DependsEditor({
 }) {
   const free = targets.filter((t2) => !value.some((v) => v.ref === t2.ref));
   const groups = (list) => [...new Set(list.map((t2) => t2.group))];
-  return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "sk-deps", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "sk-deps", children: [
     value.map((d, i) => {
       const options2 = targets.filter((t2) => t2.ref === d.ref || !value.some((v) => v.ref === t2.ref));
       const known = targets.some((t2) => t2.ref === d.ref);
-      return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "sk-dep", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(
+      return /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "sk-dep", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)(
           "select",
           {
             className: "sk-select",
@@ -50925,12 +51513,12 @@ function DependsEditor({
             value: d.ref,
             onChange: (e) => onChange(value.map((x, j) => j === i ? { ...x, ref: e.target.value } : x)),
             children: [
-              known ? null : /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: d.ref, children: "Removed" }),
-              groups(options2).map((g) => /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("optgroup", { label: g, children: options2.filter((t2) => t2.group === g).map((t2) => /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: t2.ref, children: t2.label }, t2.ref)) }, g))
+              known ? null : /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: d.ref, children: "Removed" }),
+              groups(options2).map((g) => /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("optgroup", { label: g, children: options2.filter((t2) => t2.group === g).map((t2) => /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: t2.ref, children: t2.label }, t2.ref)) }, g))
             ]
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
           "select",
           {
             className: "sk-select sk-dep-when",
@@ -50939,35 +51527,35 @@ function DependsEditor({
             onChange: (e) => onChange(
               value.map((x, j) => j === i ? { ...x, when: e.target.value } : x)
             ),
-            children: WHENS.map((w) => /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: w, children: WHEN[w].label }, w))
+            children: WHENS.map((w) => /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: w, children: WHEN[w].label }, w))
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
           IconButton,
           {
             size: "sm",
             label: "Don\u2019t wait for this",
-            icon: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(X, { size: 13 }),
+            icon: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(X, { size: 13 }),
             onClick: () => onChange(value.filter((_, j) => j !== i))
           }
         )
       ] }, d.ref);
     }),
-    value.length ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "sk-note", children: `Starts once ${value.map(
+    value.length ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: "sk-note", children: `Starts once ${value.map(
       (d) => `${targets.find((t2) => t2.ref === d.ref)?.label ?? "a removed item"} is ${WHEN[d.when].label.toLowerCase()}`
     ).join(" and ")}. Work in the same project builds on its branch until that\u2019s merged.` }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
       Button,
       {
         size: "sm",
         variant: "ghost",
-        icon: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Plus, { size: 13 }),
+        icon: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Plus, { size: 13 }),
         disabled: !free.length,
         onClick: () => onChange([...value, { ref: free[0].ref, when: "ready_for_review" }]),
         children: value.length ? "Wait for another" : "Wait for something first"
       }
     ),
-    !targets.length ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "sk-note", children: "Nothing to wait for yet. Add another brief or follow a workspace." }) : null
+    !targets.length ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: "sk-note", children: "Nothing to wait for yet. Add another brief or follow a workspace." }) : null
   ] });
 }
 function SizeSelect({
@@ -50976,19 +51564,19 @@ function SizeSelect({
   onChange,
   label = "Size"
 }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "sk-label", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "sk-label", children: [
     label,
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)(
       "select",
       {
         className: "sk-select",
         value: value ?? "auto",
         onChange: (e) => onChange(e.target.value === "auto" ? null : Number(e.target.value)),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "auto", children: `Guessed: ${sizeName(guess)}` }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "1", children: "Small" }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "3", children: "Medium" }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "5", children: "Large, two slots" })
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: "auto", children: `Guessed: ${sizeName(guess)}` }),
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: "1", children: "Small" }),
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: "3", children: "Medium" }),
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: "5", children: "Large, two slots" })
         ]
       }
     )
@@ -50997,11 +51585,11 @@ function SizeSelect({
 function SizePill({ r: r2 }) {
   const name = sizeName(r2.estimate);
   if (!name) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
     Tooltip2,
     {
       content: `${r2.estimateWhy}${(r2.estimate ?? 0) >= 5 ? " Large takes two work slots." : ""} Change it in the item\u2019s settings.`,
-      children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+      children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
         Pill,
         {
           tone: (r2.estimate ?? 0) >= 5 ? "purple" : "muted",
@@ -51018,10 +51606,10 @@ var DEP_TONE = (state, when) => {
 };
 function WaitLines({ r: r2 }) {
   if (!r2.dependsOn.length) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(import_jsx_runtime44.Fragment, { children: r2.dependsOn.map((d) => {
+  return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(import_jsx_runtime46.Fragment, { children: r2.dependsOn.map((d) => {
     const tone = DEP_TONE(d.state, d.when);
     const tip = `Starts once ${d.label} is ${WHEN[d.when].label.toLowerCase()}: ${WHEN[d.when].says}.${tone === "green" ? " That\u2019s met." : d.state === null ? " It\u2019s gone, so it no longer holds this." : ""}`;
-    return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: `sk-plan-wait ${tone}`, title: tip, children: `After ${d.label}, ${WHEN[d.when].label.toLowerCase()}` }, d.ref);
+    return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: `sk-plan-wait ${tone}`, title: tip, children: `After ${d.label}, ${WHEN[d.when].label.toLowerCase()}` }, d.ref);
   }) });
 }
 function ItemSettings({
@@ -51045,7 +51633,7 @@ function ItemSettings({
       setError(e.message);
     }
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
     Dialog2,
     {
       open: open2,
@@ -51053,17 +51641,17 @@ function ItemSettings({
       width: 540,
       title: r2.title,
       description: "How big it is, and what it waits for before The queue starts it.",
-      footer: /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Button, { size: "sm", variant: "ghost", onClick: onClose, children: "Cancel" }),
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Button, { size: "sm", variant: "primary", onClick: () => void save(), children: "Save" })
+      footer: /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)(import_jsx_runtime46.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Button, { size: "sm", variant: "ghost", onClick: onClose, children: "Cancel" }),
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Button, { size: "sm", variant: "primary", onClick: () => void save(), children: "Save" })
       ] }),
-      children: /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "sk-form", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(SizeSelect, { value: size4, guess: guessSize(r2.title, r2.instructions).estimate, onChange: setSize2 }),
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "sk-label", children: [
+      children: /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "sk-form", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(SizeSelect, { value: size4, guess: guessSize(r2.title, r2.instructions).estimate, onChange: setSize2 }),
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "sk-label", children: [
           "Starts after",
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(DependsEditor, { value: deps, onChange: setDeps, targets: targetsOf(view, r2.id) })
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(DependsEditor, { value: deps, onChange: setDeps, targets: targetsOf(view, r2.id) })
         ] }),
-        error62 ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "sk-err", children: error62 }) : null
+        error62 ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: "sk-err", children: error62 }) : null
       ] })
     }
   );
@@ -51071,25 +51659,25 @@ function ItemSettings({
 function PlanSteps({ view, onEdit }) {
   const queued = view.queue.filter((q) => q.status !== "started");
   const steps = Math.max(0, ...queued.map((q) => q.stage)) + 1;
-  if (!queued.length) return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "sk-note", children: "Nothing queued." });
-  return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("ol", { className: "sk-plan", style: { ["--n"]: steps }, children: Array.from({ length: steps }, (_, n) => /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("li", { className: "sk-plan-step", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "sk-plan-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("b", { children: `Step ${n + 1}` }),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "sk-note", children: n === 0 ? "Starts in order as slots free" : `After step ${n}` })
+  if (!queued.length) return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: "sk-note", children: "Nothing queued." });
+  return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("ol", { className: "sk-plan", style: { ["--n"]: steps }, children: Array.from({ length: steps }, (_, n) => /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("li", { className: "sk-plan-step", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "sk-plan-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("b", { children: `Step ${n + 1}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "sk-note", children: n === 0 ? "Starts in order as slots free" : `After step ${n}` })
     ] }),
-    queued.filter((q) => q.stage === n).map((q) => /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(
+    queued.filter((q) => q.stage === n).map((q) => /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)(
       "button",
       {
         className: `sk-plan-card${q.held ? " sk-paused" : ""}`,
         onClick: () => onEdit(q),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("b", { children: q.title }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "sk-note", children: q.projectName }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { className: "sk-pills", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(SizePill, { r: q }),
-            q.held ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Pill, { tone: "yellow", dot: true, children: "Paused" }) : null
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("b", { children: q.title }),
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "sk-note", children: q.projectName }),
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("span", { className: "sk-pills", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(SizePill, { r: q }),
+            q.held ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Pill, { tone: "yellow", dot: true, children: "Paused" }) : null
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(WaitLines, { r: q })
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(WaitLines, { r: q })
         ]
       },
       q.id
@@ -51098,7 +51686,7 @@ function PlanSteps({ view, onEdit }) {
 }
 
 // src/ui/parts.tsx
-var import_jsx_runtime45 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime47 = __toESM(require_jsx_runtime(), 1);
 var ACTION = {
   approve_plan: {
     label: "Approve the plan",
@@ -51115,10 +51703,53 @@ var ACTION = {
   },
   open_workspace: {
     label: "Open the workspace",
-    help: "Orca lets Strukt write to an agent only in the workspace you have open. Opening it gives the agent its next step."
+    help: "Opens the workspace in Orca, where its agent waits for you. Orca lets Strukt write to an agent only in the workspace you have open, so a step Strukt still has to give it goes then."
+  },
+  run_review: {
+    label: "Run the review",
+    help: "Starts the review agent again: a second agent in this workspace that only reads the branch and lists what to fix."
+  },
+  dismiss_findings: {
+    label: "Ship with the findings",
+    help: "The review passes with its findings still open. Use it when they don\u2019t need fixing before the PR."
+  },
+  run_preview: {
+    label: "Check the preview",
+    help: "Starts the preview agent again: it opens the preview at each screen size in Orca\u2019s browser and takes screenshots."
+  },
+  no_visual_change: {
+    label: "No visual change",
+    help: "This commit changes nothing you can see, so the preview check, visual match and evidence pass for it."
+  },
+  approve_visual: {
+    label: "The difference is intended",
+    help: "The preview looks different from the design on purpose. The visual match passes for this commit."
+  },
+  confirm_evidence: {
+    label: "I added the screenshots",
+    help: "GitHub takes images only through its page. Drag the screenshots into the PR description, then confirm here."
+  },
+  open_check: {
+    label: "Open the check",
+    help: "Shows the check agent\u2019s terminal, where it asks you something."
+  },
+  agent_opens_pr: {
+    label: "Have the agent open it",
+    help: "Asks the workspace\u2019s agent to push the branch and open a draft PR with a summary and How to test."
+  },
+  post_wrap_up: {
+    label: "Post the note",
+    help: "Comments on the ticket with the draft PR\u2019s link and a few sentences from its description."
   }
 };
-var PRIMARY = ["approve_plan", "finish_phase", "open_workspace"];
+var PRIMARY = [
+  "approve_plan",
+  "finish_phase",
+  "open_workspace",
+  "agent_opens_pr",
+  "post_wrap_up",
+  "open_check"
+];
 var STATE2 = {
   plan: { label: "Plan to approve", tone: "yellow" },
   question: { label: "Question", tone: "yellow" },
@@ -51148,20 +51779,20 @@ var ticksOf = (s, state) => s.phases.filter((p) => p.status !== "skipped").map(
   (p) => p.status === "done" ? "done" : p.status === "current" ? state === "requirement" ? "fail" : waits(state) ? "now" : "run" : "todo"
 );
 function PhasesTip({ s }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-tip", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: s.workflow ? `${s.workflow.name}` : "Phases" }),
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("ol", { children: s.phases.map((p) => /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("li", { className: p.status, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { children: p.name }),
-      p.status === "current" ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("em", { children: "now" }) : p.status === "skipped" ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("em", { children: "skipped in Fast" }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("small", { children: p.what ?? PHASE_SUMMARY[phaseKindOf(p.name)] }),
-      p.requirements?.length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("small", { children: `Must pass: ${p.requirements.map((g) => g.replace(/_/g, " ")).join(", ")}` }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-tip", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: s.workflow ? `${s.workflow.name}` : "Phases" }),
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("ol", { children: s.phases.map((p) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("li", { className: p.status, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: p.name }),
+      p.status === "current" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("em", { children: "now" }) : p.status === "skipped" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("em", { children: "skipped in Fast" }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("small", { children: p.what ?? PHASE_SUMMARY[phaseKindOf(p.name)] }),
+      p.requirements?.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("small", { children: `Must pass: ${p.requirements.map((g) => g.replace(/_/g, " ")).join(", ")}` }) : null
     ] }, p.id)) }),
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("small", { children: "Phases come from the workflow. Change them in Workflows and phases." })
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("small", { children: "Phases come from the workflow. Change them in Workflows and phases." })
   ] });
 }
 function SpacePhases({ s, state, big = false }) {
   if (!s.phases.length) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Tooltip2, { content: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(PhasesTip, { s }), side: "bottom", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-phases", tabIndex: 0, children: big ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(PhaseProgress, { phases: phaseStates(s, state), variant: "stepper" }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(PhaseTicks, { steps: ticksOf(s, state) }) }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Tooltip2, { content: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(PhasesTip, { s }), side: "bottom", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-phases", tabIndex: 0, children: big ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(PhaseProgress, { phases: phaseStates(s, state), variant: "stepper" }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(PhaseTicks, { steps: ticksOf(s, state) }) }) });
 }
 function buildModel(view) {
   const projectName = new Map([
@@ -51226,32 +51857,32 @@ function WaitingCard({
 }) {
   const [answer, setAnswer] = (0, import_react24.useState)("");
   const failed = s?.requirements.filter((g) => g.status === "failed" || g.status === "waiting") ?? [];
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
     InboxCard,
     {
       tone: state === "requirement" || state === "memory" ? "confirm" : "question",
       label: line(STATE2[state].label, need ? ago(need.at) : null),
-      title: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { className: "sk-link", onClick: onOpen, title: "Show this workspace", children: s?.title ?? need?.title ?? "A workspace" }),
+      title: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "sk-link", onClick: onOpen, title: "Show this workspace", children: s?.title ?? need?.title ?? "A workspace" }),
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-card-meta", children: line(project, s?.branch) }),
-        s ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(SpacePhases, { s, state, big: true }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("p", { className: "sk-card-body", children: need?.body ?? s?.next }),
-        failed.length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-pills", children: failed.map((g) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-card-meta", children: line(project, s?.branch) }),
+        s ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(SpacePhases, { s, state, big: true }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-card-body", children: need?.body ?? s?.next }),
+        failed.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-pills", children: failed.map((g) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
           Tooltip2,
           {
             content: line(
               REQUIREMENT_HINT[g.requirement],
               g.reason ? `Now: ${g.reason}` : null
             ),
-            children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Pill, { tone: "red", dot: true, children: g.label }) })
+            children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: "red", dot: true, children: g.label }) })
           },
           g.requirement
         )) }) : null,
-        need?.kind === "confirm" ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(CardActions, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => onAnswer("no"), children: "Not now" }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Button, { size: "sm", variant: "primary", onClick: () => onAnswer("yes"), children: "Do it" })
-        ] }) : need?.kind === "question" ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(CardActions, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+        need?.kind === "confirm" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(CardActions, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => onAnswer("no"), children: "Not now" }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { size: "sm", variant: "primary", onClick: () => onAnswer("yes"), children: "Do it" })
+        ] }) : need?.kind === "question" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(CardActions, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
             Input,
             {
               value: answer,
@@ -51260,8 +51891,8 @@ function WaitingCard({
               onKeyDown: (e) => e.key === "Enter" && answer.trim() && onAnswer(answer)
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Button, { size: "sm", variant: "primary", disabled: !answer.trim(), onClick: () => onAnswer(answer), children: "Send" })
-        ] }) : s?.actions.length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(CardActions, { children: s.actions.map((a2) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Tooltip2, { content: ACTION[a2].help, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { size: "sm", variant: "primary", disabled: !answer.trim(), onClick: () => onAnswer(answer), children: "Send" })
+        ] }) : s?.actions.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(CardActions, { children: s.actions.map((a2) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Tooltip2, { content: ACTION[a2].help, children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
           Button,
           {
             size: "sm",
@@ -51327,22 +51958,22 @@ function BriefForm({ view, onDone }) {
       setError(e.message);
     }
   };
-  const sel = (label, value, set3, options2, help) => /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "sk-label", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { children: [
+  const sel = (label, value, set3, options2, help) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("label", { className: "sk-label", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { children: [
       label,
       help
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("select", { className: "sk-select", value, onChange: (e) => set3(e.target.value), children: options2.map((o) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("option", { value: o.value, children: o.label }, o.value)) })
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("select", { className: "sk-select", value, onChange: (e) => set3(e.target.value), children: options2.map((o) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("option", { value: o.value, children: o.label }, o.value)) })
   ] });
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
     Panel,
     {
       title: "New brief",
-      right: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(IconButton, { size: "sm", label: "Close", icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(X, { size: 14 }), onClick: onDone }),
-      children: /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-form", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "sk-label", children: [
+      right: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(IconButton, { size: "sm", label: "Close", icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(X, { size: 14 }), onClick: onDone }),
+      children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-form", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("label", { className: "sk-label", children: [
           "Title",
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
             Input,
             {
               autoFocus: true,
@@ -51352,9 +51983,9 @@ function BriefForm({ view, onDone }) {
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "sk-label", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("label", { className: "sk-label", children: [
           "Instructions",
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
             Textarea,
             {
               rows: 3,
@@ -51364,7 +51995,7 @@ function BriefForm({ view, onDone }) {
             }
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-form-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-form-row", children: [
           sel(
             "Project",
             d.projectId,
@@ -51376,27 +52007,27 @@ function BriefForm({ view, onDone }) {
             d.workflowId,
             (v) => setD({ ...d, workflowId: v }),
             workflows.map((w) => ({ value: w.id, label: w.fromRepo ? `${w.name} (repo)` : w.name })),
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(WorkflowHelp, {})
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(WorkflowHelp, {})
           )
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-form-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-form-row", children: [
           sel("Agent", d.agent, (v) => setD({ ...d, agent: v }), [
             { value: "claude", label: "Claude Code" },
             { value: "codex", label: "Codex" },
             { value: "none", label: "None, set up only" }
           ]),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(SizeSelect, { value: size4, guess: guess.estimate, onChange: setSize2 })
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(SizeSelect, { value: size4, guess: guess.estimate, onChange: setSize2 })
         ] }),
-        size4 === null && d.title.trim() ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("p", { className: "sk-note", children: `${guess.why}${guess.estimate >= 5 ? " Large takes two work slots." : ""}` }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-label", children: [
+        size4 === null && d.title.trim() ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-note", children: `${guess.why}${guess.estimate >= 5 ? " Large takes two work slots." : ""}` }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-label", children: [
           "Starts after",
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(DependsEditor, { value: deps, onChange: setDeps, targets: targetsOf(view) })
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(DependsEditor, { value: deps, onChange: setDeps, targets: targetsOf(view) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-checks", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Tooltip2, { content: "Makes the workspace. You start the agent yourself", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Toggle3, { checked: d.wait, onChange: (v) => setD({ ...d, wait: v }), label: "Set up only" }) }) }) }),
-        error62 ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("p", { className: "sk-err", children: error62 }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-actions end", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Button, { size: "sm", variant: "ghost", onClick: onDone, children: "Cancel" }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-checks", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Tooltip2, { content: "Makes the workspace. You start the agent yourself", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Toggle3, { checked: d.wait, onChange: (v) => setD({ ...d, wait: v }), label: "Set up only" }) }) }) }),
+        error62 ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-err", children: error62 }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-actions end", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { size: "sm", variant: "ghost", onClick: onDone, children: "Cancel" }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
             Button,
             {
               size: "sm",
@@ -51412,7 +52043,7 @@ function BriefForm({ view, onDone }) {
   );
 }
 function WorkflowHelp() {
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Tooltip2, { content: "The workflow sets the phases the workspace goes through. Define your own in Workflows and phases.", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-help", tabIndex: 0, children: "?" }) });
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Tooltip2, { content: "The workflow sets the phases the workspace goes through. Define your own in Workflows and phases.", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-help", tabIndex: 0, children: "?" }) });
 }
 function QueueTab({
   view,
@@ -51426,7 +52057,7 @@ function QueueTab({
   const queued = view.queue.filter((q) => q.status !== "started");
   const started = view.queue.filter((q) => q.status === "started");
   const act = (p) => void p.then(reload).catch(() => void 0);
-  const form = adding ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+  const form = adding ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
     BriefForm,
     {
       view,
@@ -51436,17 +52067,17 @@ function QueueTab({
       }
     }
   ) : null;
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: wide ? "sk-cols" : "sk-stack", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: wide ? "sk-cols" : "sk-stack", children: [
     wide ? null : form,
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-stack", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-stack", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
         Panel,
         {
           title: "Queued",
           count: queued.length,
           rows: true,
-          right: /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
-            wide ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+          right: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+            wide ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
               Segmented,
               {
                 label: "Show the queue as",
@@ -51458,43 +52089,43 @@ function QueueTab({
                 ]
               }
             ) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
               Tooltip2,
               {
                 content: view.paused ? "Run the queue again" : "Pause the queue. Running workspaces keep going",
-                children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                   IconButton,
                   {
                     size: "sm",
                     label: view.paused ? "Run the queue" : "Pause the queue",
-                    icon: view.paused ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Play, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Pause, { size: 14 }),
+                    icon: view.paused ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Play, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pause, { size: 14 }),
                     onClick: () => act(orca.plugin.request("queue.setPaused", { paused: !view.paused }))
                   }
                 )
               }
             ),
-            wide ? null : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Button, { size: "sm", variant: "primary", icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Plus, { size: 14 }), onClick: () => setAdding(true), children: "New brief" })
+            wide ? null : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { size: "sm", variant: "primary", icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Plus, { size: 14 }), onClick: () => setAdding(true), children: "New brief" })
           ] }),
-          foot: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-note", children: view.paused ? "Paused. Nothing new starts." : view.heldBy ? `Waits: ${view.heldBy}` : "The next brief starts when a work slot is free." }),
-          children: as === "steps" ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-plan-wrap", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(PlanSteps, { view, onEdit: setEditing }) }) : queued.length ? queued.map((r2, i) => /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(
+          foot: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-note", children: view.paused ? "Paused. Nothing new starts." : view.heldBy ? `Waits: ${view.heldBy}` : "The next brief starts when a work slot is free." }),
+          children: as === "steps" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-plan-wrap", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(PlanSteps, { view, onEdit: setEditing }) }) : queued.length ? queued.map((r2, i) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
             PanelRow,
             {
               className: r2.held ? "sk-paused" : i === 0 && (view.paused || view.heldBy) ? "sk-held" : void 0,
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(QueueNumber, { n: i + 1 }),
-                /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-grow", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(RowText, { title: r2.title, meta: r2.projectName }),
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-pills", children: [
-                    r2.source ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Tooltip2, { content: r2.source.url, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Pill, { children: r2.source.key }) }) : null,
-                    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(SizePill, { r: r2 }),
-                    r2.held ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Pill, { tone: "yellow", dot: true, children: "Paused, skipped until you resume it" }) : null,
-                    r2.startOption === "set_up_and_wait" ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Pill, { children: "Set up only" }) : null
+                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(QueueNumber, { n: i + 1 }),
+                /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-grow", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(RowText, { title: r2.title, meta: r2.projectName }),
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-pills", children: [
+                    r2.source ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Tooltip2, { content: r2.source.url, children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { children: r2.source.key }) }) : null,
+                    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(SizePill, { r: r2 }),
+                    r2.held ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: "yellow", dot: true, children: "Paused, skipped until you resume it" }) : null,
+                    r2.startOption === "set_up_and_wait" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { children: "Set up only" }) : null
                   ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(WaitLines, { r: r2 })
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(WaitLines, { r: r2 })
                 ] }),
-                removing === r2.id ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: "sk-row-actions show", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => setRemoving(null), children: "Keep" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+                removing === r2.id ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: "sk-row-actions show", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => setRemoving(null), children: "Keep" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                     Button,
                     {
                       size: "sm",
@@ -51503,69 +52134,69 @@ function QueueTab({
                       children: "Remove"
                     }
                   )
-                ] }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: "sk-queue-actions", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: "sk-row-actions", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+                ] }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: "sk-queue-actions", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: "sk-row-actions", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                       IconButton,
                       {
                         size: "sm",
                         label: "Start now, even if memory is tight",
-                        icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Play, { size: 13 }),
+                        icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Play, { size: 13 }),
                         disabled: r2.held,
                         onClick: () => act(orca.plugin.request("queue.startNow", { id: r2.id }))
                       }
                     ),
-                    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+                    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                       IconButton,
                       {
                         size: "sm",
                         label: "Move up",
-                        icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(ArrowUp, { size: 13 }),
+                        icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(ArrowUp, { size: 13 }),
                         disabled: i === 0,
                         onClick: () => act(orca.plugin.request("queue.move", { id: r2.id, toIndex: i - 1 }))
                       }
                     ),
-                    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+                    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                       IconButton,
                       {
                         size: "sm",
                         label: "Move down",
-                        icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(ArrowDown, { size: 13 }),
+                        icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(ArrowDown, { size: 13 }),
                         disabled: i === queued.length - 1,
                         onClick: () => act(orca.plugin.request("queue.move", { id: r2.id, toIndex: i + 1 }))
                       }
                     )
                   ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Tooltip2, { content: "Size and what it waits for", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Tooltip2, { content: "Size and what it waits for", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                     IconButton,
                     {
                       size: "sm",
                       label: "Size and what it waits for",
-                      icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(SlidersHorizontal, { size: 13 }),
+                      icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(SlidersHorizontal, { size: 13 }),
                       onClick: () => setEditing(r2)
                     }
                   ) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                     Tooltip2,
                     {
                       content: r2.held ? "Resume: the queue can start it again" : "Pause: the queue skips it until you resume it",
-                      children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+                      children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                         IconButton,
                         {
                           size: "sm",
                           label: r2.held ? "Resume" : "Pause",
-                          icon: r2.held ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Play, { size: 13 }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Pause, { size: 13 }),
+                          icon: r2.held ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Play, { size: 13 }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pause, { size: 13 }),
                           onClick: () => act(orca.plugin.request("queue.setHeld", { id: r2.id, held: !r2.held }))
                         }
                       )
                     }
                   ),
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Tooltip2, { content: "Remove from the queue", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Tooltip2, { content: "Remove from the queue", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                     IconButton,
                     {
                       size: "sm",
                       label: "Remove from the queue",
-                      icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Trash, { size: 13 }),
+                      icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Trash, { size: 13 }),
                       onClick: () => setRemoving(r2.id)
                     }
                   ) })
@@ -51573,21 +52204,27 @@ function QueueTab({
               ]
             },
             r2.id
-          )) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-note", children: "Nothing queued." }) })
+          )) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-note", children: "Nothing queued." }) })
         }
       ),
-      wide ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+      wide ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
         TrackersPanel,
         {
           onAdded: reload,
           inQueue: view.queue.flatMap((q) => q.source ? [q.source.key] : [])
         }
       ) : null,
-      wide ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(TriggersPanel, { onChanged: reload }) : null,
-      started.length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Panel, { title: "Started from the queue", count: started.length, rows: true, children: started.map((r2) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(RowText, { title: r2.title, meta: r2.projectName }) }, r2.id)) }) : null
+      wide ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(TriggersPanel, { onChanged: reload }) : null,
+      started.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Panel, { title: "Started from the queue", count: started.length, rows: true, children: started.map((r2) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+        RowText,
+        {
+          title: r2.title,
+          meta: r2.workspaceId && !view.spaces.some((sp) => sp.workspaceId === r2.workspaceId) && !view.unfollowed.some((u) => u.workspaceId === r2.workspaceId) ? `${r2.projectName}, its workspace was removed` : r2.projectName
+        }
+      ) }, r2.id)) }) : null
     ] }),
-    wide ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-side", children: form }) : null,
-    editing ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+    wide ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-side", children: form }) : null,
+    editing ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
       ItemSettings,
       {
         r: editing,
@@ -51611,33 +52248,33 @@ function PhasesSource({
   }, [projectId]);
   const own2 = wf?.workflows.filter((w) => w.fromRepo) ?? [];
   const def = wf?.workflows.find((w) => w.id === wf.projectDefault);
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
     Panel,
     {
       title: "Phases",
-      right: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+      right: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
         Button,
         {
           size: "sm",
-          icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Settings2, { size: 14 }),
+          icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Settings2, { size: 14 }),
           onClick: () => onDefine ? onDefine() : void orca.plugin.request("board.open", { tab: "workflows" }),
           children: "Define phases"
         }
       ),
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("p", { className: "sk-note", children: "A workspace\u2019s phases come from its workflow: plan, implement, review and so on, each with your instructions and the requirements that must pass. Use a built-in workflow or define your own." }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-facts", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { children: projectName ? `${projectName} workflows` : "Workflows" }),
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: own2.length ? `${own2.length} in the repo, plus 2 built-in` : "2 built-in, none of your own yet" })
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-note", children: "A workspace\u2019s phases come from its workflow: plan, implement, review and so on, each with your instructions and the requirements that must pass. Use a built-in workflow or define your own." }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-facts", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: projectName ? `${projectName} workflows` : "Workflows" }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: own2.length ? `${own2.length} in the repo, plus 2 built-in` : "2 built-in, none of your own yet" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { children: "New workspaces follow" }),
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: def ? def.name : "No workflow" })
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: "New workspaces follow" }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: def ? def.name : "No workflow" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { children: "Kept in" }),
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { className: "mono", children: ".strukt/workflows/" })
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: "Kept in" }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { className: "mono", children: ".strukt/workflows/" })
           ] })
         ] })
       ]
@@ -51683,17 +52320,17 @@ function ChangeWorkflow({
       setBusy(false);
     }
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
-    icon ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Tooltip2, { content: "Change workflow", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+    icon ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Tooltip2, { content: "Change workflow", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
       IconButton,
       {
         size: "sm",
         label: "Change workflow",
-        icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Shuffle, { size: 13 }),
+        icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Shuffle, { size: 13 }),
         onClick: () => setOpen(true)
       }
-    ) }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Button, { size: "sm", variant: "ghost", icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Shuffle, { size: 13 }), onClick: () => setOpen(true), children: "Change workflow" }),
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(
+    ) }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { size: "sm", variant: "ghost", icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Shuffle, { size: 13 }), onClick: () => setOpen(true), children: "Change workflow" }),
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
       Dialog2,
       {
         open: open2,
@@ -51701,13 +52338,13 @@ function ChangeWorkflow({
         width: 520,
         title: "Change workflow",
         description: `${s.title} follows ${s.workflow?.name ?? "no workflow"} now${current ? `, in ${current.name}` : ""}. The workflow sets its phases.`,
-        footer: /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-grow-0" }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Button, { variant: "ghost", onClick: () => setOpen(false), children: "Cancel" }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Button, { variant: "primary", disabled: !pick2, loading: busy, onClick: () => void change(), children: "Change workflow" })
+        footer: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-grow-0" }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { variant: "ghost", onClick: () => setOpen(false), children: "Cancel" }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { variant: "primary", disabled: !pick2, loading: busy, onClick: () => void change(), children: "Change workflow" })
         ] }),
         children: [
-          !list ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("p", { className: "sk-note", children: "Loading the workflows" }) : !list.length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("p", { className: "sk-note", children: "This project has no other workflow. Make one in Workflows and phases." }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-choices", role: "radiogroup", "aria-label": "Workflow", children: list.map((w) => /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(
+          !list ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-note", children: "Loading the workflows" }) : !list.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-note", children: "This project has no other workflow. Make one in Workflows and phases." }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-choices", role: "radiogroup", "aria-label": "Workflow", children: list.map((w) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
             "button",
             {
               type: "button",
@@ -51716,17 +52353,17 @@ function ChangeWorkflow({
               className: `sk-choice ${w.id === pick2 ? "is-on" : ""}`,
               onClick: () => setPick(w.id),
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: "sk-choice-name", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: "sk-choice-name", children: [
                   w.name,
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Pill, { tone: "muted", children: w.builtIn ? "Built-in" : "In the repo" })
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: "muted", children: w.builtIn ? "Built-in" : "In the repo" })
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-choice-meta", children: w.phases.length ? w.phases.map((p) => p.name).join(", ") : "No phases" })
+                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-choice-meta", children: w.phases.length ? w.phases.map((p) => p.name).join(", ") : "No phases" })
               ]
             },
             w.id
           )) }),
-          outcome ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("p", { className: "sk-outcome", children: outcome }) : null,
-          error62 ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("p", { className: "sk-err", children: error62 }) : null
+          outcome ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-outcome", children: outcome }) : null,
+          error62 ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-err", children: error62 }) : null
         ]
       }
     )
@@ -51735,18 +52372,18 @@ function ChangeWorkflow({
 function WorkspaceOptions({ s, icon = false }) {
   const [open2, setOpen] = (0, import_react24.useState)(false);
   const set3 = (v) => void orca.plugin.request("space.setOptions", { workspaceId: s.workspaceId, ...v });
-  const trigger = icon ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Tooltip2, { content: "Workspace options", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+  const trigger = icon ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Tooltip2, { content: "Workspace options", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
     IconButton,
     {
       size: "sm",
       label: "Workspace options",
-      icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(SlidersHorizontal, { size: 13 }),
+      icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(SlidersHorizontal, { size: 13 }),
       onClick: () => setOpen(true)
     }
-  ) }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Button, { size: "sm", variant: "ghost", icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(SlidersHorizontal, { size: 13 }), onClick: () => setOpen(true), children: "Options" });
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
+  ) }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { size: "sm", variant: "ghost", icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(SlidersHorizontal, { size: 13 }), onClick: () => setOpen(true), children: "Options" });
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
     trigger,
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
       Dialog2,
       {
         open: open2,
@@ -51755,20 +52392,20 @@ function WorkspaceOptions({ s, icon = false }) {
         title: "Workspace options",
         description: `${s.title}. These apply from now on, while it runs.`,
         closeLabel: "Close",
-        children: /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-options", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "sk-option", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "Large" }),
-              /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("small", { children: "Takes two work slots, for work that runs heavy builds or several agents. The queue counts it as two." })
+        children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-options", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("label", { className: "sk-option", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: "Large" }),
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("small", { children: "Takes two work slots, for work that runs heavy builds or several agents. The queue counts it as two." })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Toggle3, { checked: s.large, onChange: (v) => set3({ large: v }), "aria-label": "Large" })
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Toggle3, { checked: s.large, onChange: (v) => set3({ large: v }), "aria-label": "Large" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { className: "sk-option", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: "Fast" }),
-              /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("small", { children: "Skips the Plan and Review phases still ahead of it. The workflow stays the same." })
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("label", { className: "sk-option", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: "Fast" }),
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("small", { children: "Skips the Plan and Review phases still ahead of it. The workflow stays the same." })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Toggle3, { checked: s.fast, onChange: (v) => set3({ fast: v }), "aria-label": "Fast" })
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Toggle3, { checked: s.fast, onChange: (v) => set3({ fast: v }), "aria-label": "Fast" })
           ] })
         ] })
       }
@@ -51789,9 +52426,9 @@ function FollowButton({
       setPick(r2.projectDefault ?? r2.workflows.find((x) => x.id !== "free-form")?.id ?? "free-form");
     });
   }, [open2]);
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => setOpen(true), children: "Follow" }),
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => setOpen(true), children: "Follow" }),
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
       Dialog2,
       {
         open: open2,
@@ -51799,10 +52436,10 @@ function FollowButton({
         width: 460,
         title: "Follow with Strukt",
         description: `${w.title} gets phases and requirements from the workflow you pick, and its agent gets each phase\u2019s instructions.`,
-        footer: /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-grow-0" }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Button, { variant: "ghost", onClick: () => setOpen(false), children: "Cancel" }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+        footer: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-grow-0" }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { variant: "ghost", onClick: () => setOpen(false), children: "Cancel" }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
             Button,
             {
               variant: "primary",
@@ -51815,7 +52452,7 @@ function FollowButton({
             }
           )
         ] }),
-        children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-choices", role: "radiogroup", "aria-label": "Workflow", children: wfs.map((x) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+        children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-choices", role: "radiogroup", "aria-label": "Workflow", children: wfs.map((x) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
           "button",
           {
             type: "button",
@@ -51823,7 +52460,7 @@ function FollowButton({
             "aria-checked": x.id === pick2,
             className: `sk-choice ${x.id === pick2 ? "is-on" : ""}`,
             onClick: () => setPick(x.id),
-            children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-choice-name", children: x.fromRepo ? `${x.name} (repo)` : x.name })
+            children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-choice-name", children: x.fromRepo ? `${x.name} (repo)` : x.name })
           },
           x.id
         )) })
@@ -51860,8 +52497,8 @@ function WorkspacesList({
     save(next);
   };
   const allClosed = model.projects.length > 0 && model.projects.every((p) => closed.has(p.id));
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
-    model.projects.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-groups-bar", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+    model.projects.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-groups-bar", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
       "button",
       {
         className: "sk-link",
@@ -51882,26 +52519,26 @@ function WorkspacesList({
         n: states.filter((y) => y.label === x.label).length
       }));
       const summary = counts.map((c2) => `${c2.n} ${c2.label.toLowerCase()}`).join(", ");
-      return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(
+      return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
         Panel,
         {
           className: isClosed ? "sk-group closed" : "sk-group",
-          title: /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("button", { className: "sk-group-toggle", "aria-expanded": !isClosed, onClick: () => toggle2(p.id), children: [
-            isClosed ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(ChevronRight, { size: 14, "aria-hidden": "true" }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(ChevronDown, { size: 14, "aria-hidden": "true" }),
+          title: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("button", { className: "sk-group-toggle", "aria-expanded": !isClosed, onClick: () => toggle2(p.id), children: [
+            isClosed ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(ChevronRight, { size: 14, "aria-hidden": "true" }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(ChevronDown, { size: 14, "aria-hidden": "true" }),
             p.name
           ] }),
           count: p.count,
           rows: true,
-          right: isClosed ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: "sk-group-sum", "aria-label": summary, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-group-dots", "aria-hidden": "true", children: states.map((x, i) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: `sk-dot ${x.tone}` }, i)) }),
-            /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: "sk-group-text", children: summary })
-          ] }) : p.waiting ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Pill, { tone: "yellow", dot: true, children: `${p.waiting} need you` }) : null,
+          right: isClosed ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: "sk-group-sum", "aria-label": summary, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-group-dots", "aria-hidden": "true", children: states.map((x, i) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: `sk-dot ${x.tone}` }, i)) }),
+            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-group-text", children: summary })
+          ] }) : p.waiting ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: "yellow", dot: true, children: `${p.waiting} need you` }) : null,
           children: [
             isClosed ? null : p.rows.map((r2) => {
               const pending = r2.s.requirements.filter(
                 (g) => g.status !== "passed" && g.status !== "skipped"
               );
-              const title = /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { className: "sk-link", onClick: () => open2(r2.s.workspaceId), children: r2.s.title });
+              const title = /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "sk-link", onClick: () => open2(r2.s.workspaceId), children: r2.s.title });
               const meta3 = line(
                 r2.s.branch,
                 r2.s.workflow ? `${r2.s.workflow.name} workflow` : "No workflow",
@@ -51909,12 +52546,12 @@ function WorkspacesList({
                 r2.s.fast ? "Fast" : null
               );
               if (!wide)
-                return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(PanelRow, { children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(RowText, { title, meta: meta3 }) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(SpacePhases, { s: r2.s, state: r2.state }),
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: "sk-row-actions", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(WorkspaceOptions, { s: r2.s, icon: true }),
-                    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+                return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(PanelRow, { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(RowText, { title, meta: meta3 }) }),
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(SpacePhases, { s: r2.s, state: r2.state }),
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: "sk-row-actions", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(WorkspaceOptions, { s: r2.s, icon: true }),
+                    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                       ChangeWorkflow,
                       {
                         s: r2.s,
@@ -51926,21 +52563,21 @@ function WorkspacesList({
                       }
                     )
                   ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Pill, { tone: STATE2[r2.state].tone, dot: true, children: STATE2[r2.state].label })
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: STATE2[r2.state].tone, dot: true, children: STATE2[r2.state].label })
                 ] }, r2.s.workspaceId);
-              return /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-space-row", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-space-title", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(RowText, { title, meta: meta3 }) }),
-                /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-space-phases", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(SpacePhases, { s: r2.s, state: r2.state, big: true }) }),
-                /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-space-next", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-space-next-text", children: r2.s.next }),
-                  pending.length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-pills", children: pending.map((g) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+              return /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-space-row", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-space-title", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(RowText, { title, meta: meta3 }) }),
+                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-space-phases", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(SpacePhases, { s: r2.s, state: r2.state, big: true }) }),
+                /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-space-next", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-space-next-text", children: r2.s.next }),
+                  pending.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-pills", children: pending.map((g) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                     Tooltip2,
                     {
                       content: line(
                         REQUIREMENT_HINT[g.requirement],
                         g.reason ? `Now: ${g.reason}` : null
                       ),
-                      children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+                      children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                         Pill,
                         {
                           tone: g.status === "failed" ? "red" : g.status === "running" ? "blue" : g.status === "waiting" ? "yellow" : "muted",
@@ -51952,11 +52589,11 @@ function WorkspacesList({
                     g.requirement
                   )) }) : null
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: "sk-space-end", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Pill, { tone: STATE2[r2.state].tone, dot: true, children: STATE2[r2.state].label }),
-                  /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: "sk-actions", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(WorkspaceOptions, { s: r2.s }),
-                    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-space-end", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: STATE2[r2.state].tone, dot: true, children: STATE2[r2.state].label }),
+                  /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: "sk-actions", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(WorkspaceOptions, { s: r2.s }),
+                    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                       ChangeWorkflow,
                       {
                         s: r2.s,
@@ -51967,7 +52604,7 @@ function WorkspacesList({
                       }
                     )
                   ] }),
-                  r2.s.actions.length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(CardActions, { children: r2.s.actions.map((a2) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Tooltip2, { content: ACTION[a2].help, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+                  r2.s.actions.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(CardActions, { children: r2.s.actions.map((a2) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Tooltip2, { content: ACTION[a2].help, children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                     Button,
                     {
                       size: "sm",
@@ -51979,11 +52616,11 @@ function WorkspacesList({
                 ] })
               ] }) }, r2.s.workspaceId);
             }),
-            isClosed ? null : p.others.map((w) => /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(PanelRow, { className: "sk-unfollowed", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+            isClosed ? null : p.others.map((w) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(PanelRow, { className: "sk-unfollowed", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
                 RowText,
                 {
-                  title: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("button", { className: "sk-link", onClick: () => open2(w.workspaceId), children: w.title }),
+                  title: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "sk-link", onClick: () => open2(w.workspaceId), children: w.title }),
                   meta: line(
                     w.branch,
                     w.kind === "worktree" ? null : "main folder",
@@ -51991,8 +52628,8 @@ function WorkspacesList({
                   )
                 }
               ) }),
-              /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Tooltip2, { content: "Strukt counts its agent for memory and work slots. Follow it to give it phases and requirements.", children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Pill, { tone: w.agentState === "working" ? "blue" : "muted", dot: true, children: w.agentState === "working" ? "Working" : w.agentState ? "Idle" : "Not started" }) }) }),
-              /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(FollowButton, { w, onDone: reload })
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Tooltip2, { content: "Strukt counts its agent for memory and work slots. Follow it to give it phases and requirements.", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: w.agentState === "working" ? "blue" : "muted", dot: true, children: w.agentState === "working" ? "Working" : w.agentState ? "Idle" : "Not started" }) }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(FollowButton, { w, onDone: reload })
             ] }, w.workspaceId))
           ]
         },
@@ -52100,12 +52737,12 @@ var Workflows_default = {
 };
 
 // ../../../packages/ui-kit/src/workflows/WorkflowEditor.tsx
-var import_jsx_runtime46 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime48 = __toESM(require_jsx_runtime(), 1);
 var NARROW = 760;
 var errorText = (e) => e instanceof Error ? e.message.replace(/^.*?Error: /, "") : String(e);
 function Problems({ issues, id }) {
   if (!issues.length) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: Workflows_default.problem, id, role: "alert", children: issues.map((i) => i.message).join(" ") });
+  return /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: Workflows_default.problem, id, role: "alert", children: issues.map((i) => i.message).join(" ") });
 }
 function WorkflowEditor({
   initial,
@@ -52187,12 +52824,12 @@ function WorkflowEditor({
   }
   const count3 = issues.length;
   const listIssues = issues.filter((i) => i.path.length === 1 && i.path[0] === "phases");
-  return /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("section", { ref, className: Workflows_default.editor, "aria-label": title, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: Workflows_default.editorHead, children: /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("h3", { className: Workflows_default.editorTitle, children: title }),
-      intro ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: Workflows_default.editorIntro, children: intro }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("section", { ref, className: Workflows_default.editor, "aria-label": title, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: Workflows_default.editorHead, children: /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("h3", { className: Workflows_default.editorTitle, children: title }),
+      intro ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("p", { className: Workflows_default.editorIntro, children: intro }) : null
     ] }) }),
-    narrow ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+    narrow ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
       Segmented,
       {
         label: "Edit, preview or view the file",
@@ -52205,11 +52842,11 @@ function WorkflowEditor({
         ]
       }
     ) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: narrow ? Workflows_default.editorOne : Workflows_default.editorGrid, children: [
-      narrow && view !== "edit" ? null : /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: Workflows_default.form, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: Workflows_default.field, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("label", { htmlFor: `${ids}-name`, children: "Name" }),
-          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: narrow ? Workflows_default.editorOne : Workflows_default.editorGrid, children: [
+      narrow && view !== "edit" ? null : /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: Workflows_default.form, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: Workflows_default.field, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("label", { htmlFor: `${ids}-name`, children: "Name" }),
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
             Input,
             {
               id: `${ids}-name`,
@@ -52220,11 +52857,11 @@ function WorkflowEditor({
               onChange: (e) => setDraft({ ...draft, name: e.target.value })
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Problems, { id: `${ids}-name-err`, issues: issuesAt(issues, "name") })
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Problems, { id: `${ids}-name-err`, issues: issuesAt(issues, "name") })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: Workflows_default.field, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("label", { htmlFor: `${ids}-desc`, children: "Description" }),
-          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: Workflows_default.field, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("label", { htmlFor: `${ids}-desc`, children: "Description" }),
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
             Input,
             {
               id: `${ids}-desc`,
@@ -52234,18 +52871,18 @@ function WorkflowEditor({
               onChange: (e) => setDraft({ ...draft, description: e.target.value })
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Problems, { issues: issuesAt(issues, "description") })
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Problems, { issues: issuesAt(issues, "description") })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Label, { className: Workflows_default.stepsLabel, children: "Steps" }),
-        draft.phases.length ? null : /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: Workflows_default.muted, children: NO_STEPS }),
-        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("ol", { className: Workflows_default.stepList, children: draft.phases.map((p, i) => {
+        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Label, { className: Workflows_default.stepsLabel, children: "Steps" }),
+        draft.phases.length ? null : /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("p", { className: Workflows_default.muted, children: NO_STEPS }),
+        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("ol", { className: Workflows_default.stepList, children: draft.phases.map((p, i) => {
           const kind = phaseKindOf(p.name);
           const at3 = (...path) => issuesAt(issues, "phases", i, ...path);
           const stepName = p.name.trim() || `step ${i + 1}`;
-          return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)(Card, { className: at3().length ? `${Workflows_default.step} ${Workflows_default.stepBad}` : Workflows_default.step, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: Workflows_default.stepHead, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: Workflows_default.stepNum, children: i + 1 }),
-              /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+          return /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(Card, { className: at3().length ? `${Workflows_default.step} ${Workflows_default.stepBad}` : Workflows_default.step, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: Workflows_default.stepHead, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: Workflows_default.stepNum, children: i + 1 }),
+              /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
                 Select,
                 {
                   label: `Type of step ${i + 1}`,
@@ -52255,7 +52892,7 @@ function WorkflowEditor({
                   width: 200
                 }
               ),
-              kind === "custom" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+              kind === "custom" ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
                 Input,
                 {
                   className: Workflows_default.stepName,
@@ -52265,44 +52902,44 @@ function WorkflowEditor({
                   "aria-invalid": at3("name").length > 0,
                   onChange: (e) => setPhase(i, { name: e.target.value })
                 }
-              ) : /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: Workflows_default.grow }),
-              /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("span", { className: Workflows_default.stepTools, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+              ) : /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: Workflows_default.grow }),
+              /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("span", { className: Workflows_default.stepTools, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
                   IconButton,
                   {
                     label: `Move ${stepName} up`,
-                    icon: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(ArrowUp, { size: 14 }),
+                    icon: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(ArrowUp, { size: 14 }),
                     disabled: i === 0,
                     onClick: () => move(i, -1)
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
                   IconButton,
                   {
                     label: `Move ${stepName} down`,
-                    icon: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(ArrowDown, { size: 14 }),
+                    icon: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(ArrowDown, { size: 14 }),
                     disabled: i === draft.phases.length - 1,
                     onClick: () => move(i, 1)
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
                   IconButton,
                   {
                     label: `Remove ${stepName}`,
-                    icon: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Trash, { size: 14 }),
+                    icon: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Trash, { size: 14 }),
                     onClick: () => remove(i)
                   }
                 )
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Problems, { issues: at3("name") }),
-            /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: Workflows_default.requirements, role: "group", "aria-label": `Requirements of ${stepName}`, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: Workflows_default.requirementsLabel, children: "Must pass before the next step" }),
-              /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: Workflows_default.requirementChips, children: REQUIREMENT_IDS.map((g) => /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Problems, { issues: at3("name") }),
+            /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: Workflows_default.requirements, role: "group", "aria-label": `Requirements of ${stepName}`, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: Workflows_default.requirementsLabel, children: "Must pass before the next step" }),
+              /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: Workflows_default.requirementChips, children: REQUIREMENT_IDS.map((g) => /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
                 Chip,
                 {
                   pressed: p.requirements.includes(g),
-                  icon: p.requirements.includes(g) ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Check, { size: 12, "aria-hidden": "true" }) : void 0,
+                  icon: p.requirements.includes(g) ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Check, { size: 12, "aria-hidden": "true" }) : void 0,
                   title: REQUIREMENT_HINT[g],
                   onClick: () => toggleRequirement(i, g),
                   children: REQUIREMENT_LABEL[g]
@@ -52310,8 +52947,8 @@ function WorkflowEditor({
                 g
               )) })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Problems, { issues: at3("requirements") }),
-            p.instructions || notes.has(i) ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Problems, { issues: at3("requirements") }),
+            p.instructions || notes.has(i) ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
               PromptField,
               {
                 autoFocus: notes.has(i) && !p.instructions,
@@ -52322,7 +52959,7 @@ function WorkflowEditor({
                 note: kind === "custom" ? "Instructions. Markdown." : "Your instructions. Markdown.",
                 onChange: (e) => setPhase(i, { instructions: e.target.value })
               }
-            ) : /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+            ) : /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
               "button",
               {
                 type: "button",
@@ -52332,18 +52969,18 @@ function WorkflowEditor({
                 children: kind === "custom" ? "Add instructions" : "Add your own instructions"
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Problems, { issues: at3("instructions") })
+            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Problems, { issues: at3("instructions") })
           ] }) }, i);
         }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Problems, { issues: listIssues }),
-        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: Workflows_default.addRow, children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Problems, { issues: listIssues }),
+        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: Workflows_default.addRow, children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
           Menu2,
           {
-            trigger: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+            trigger: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
               Button,
               {
                 size: "sm",
-                icon: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Plus, { size: 14 }),
+                icon: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Plus, { size: 14 }),
                 disabled: draft.phases.length >= WORKFLOW_LIMITS.phases,
                 children: "Add step"
               }
@@ -52356,8 +52993,8 @@ function WorkflowEditor({
           }
         ) })
       ] }),
-      narrow && view === "edit" ? null : /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("aside", { className: Workflows_default.preview, "aria-label": "Preview", children: [
-        narrow ? null : /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+      narrow && view === "edit" ? null : /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("aside", { className: Workflows_default.preview, "aria-label": "Preview", children: [
+        narrow ? null : /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
           Segmented,
           {
             label: "Show the steps or the file",
@@ -52369,38 +53006,38 @@ function WorkflowEditor({
             ]
           }
         ),
-        shown === "steps" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: Workflows_default.previewBody, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("b", { className: Workflows_default.previewName, children: draft.name.trim() || "Untitled workflow" }),
-          draft.description.trim() ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: Workflows_default.muted, children: draft.description.trim() }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(WorkflowSteps, { label: "Preview", steps: stepsOf(draft.phases, issues), empty: NO_STEPS })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: Workflows_default.previewBody, children: [
-          fileName.startsWith(".strukt") ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("code", { className: Workflows_default.fileName, children: fileName }) : /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: Workflows_default.muted, children: fileName }),
-          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("pre", { className: Workflows_default.file, "aria-label": "The workflow as a file", children: yaml }),
-          /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("p", { className: Workflows_default.muted, children: [
+        shown === "steps" ? /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: Workflows_default.previewBody, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("b", { className: Workflows_default.previewName, children: draft.name.trim() || "Untitled workflow" }),
+          draft.description.trim() ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("p", { className: Workflows_default.muted, children: draft.description.trim() }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(WorkflowSteps, { label: "Preview", steps: stepsOf(draft.phases, issues), empty: NO_STEPS })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: Workflows_default.previewBody, children: [
+          fileName.startsWith(".strukt") ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("code", { className: Workflows_default.fileName, children: fileName }) : /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: Workflows_default.muted, children: fileName }),
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("pre", { className: Workflows_default.file, "aria-label": "The workflow as a file", children: yaml }),
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("p", { className: Workflows_default.muted, children: [
             "Read only. ",
             narrow ? "Edit the steps in Edit." : "Edit the steps on the left."
           ] })
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: Workflows_default.editorFoot, children: [
-      error62 ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: Workflows_default.problem, children: error62 }) : null,
-      count3 ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: Workflows_default.problem, role: "status", children: count3 === 1 ? "Fix 1 problem to save." : `Fix ${count3} problems to save.` }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: Workflows_default.grow }),
-      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Button, { onClick: () => dirty ? setLeaving(true) : onCancel(), children: "Cancel" }),
-      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Button, { variant: "primary", loading: busy, disabled: count3 > 0 || busy, onClick: () => void save(), children: saveLabel })
+    /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: Workflows_default.editorFoot, children: [
+      error62 ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: Workflows_default.problem, children: error62 }) : null,
+      count3 ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: Workflows_default.problem, role: "status", children: count3 === 1 ? "Fix 1 problem to save." : `Fix ${count3} problems to save.` }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: Workflows_default.grow }),
+      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Button, { onClick: () => dirty ? setLeaving(true) : onCancel(), children: "Cancel" }),
+      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Button, { variant: "primary", loading: busy, disabled: count3 > 0 || busy, onClick: () => void save(), children: saveLabel })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
       Dialog2,
       {
         open: leaving,
         onOpenChange: (o) => o ? void 0 : setLeaving(false),
         title: "Discard your changes?",
         description: "The workflow stays as it was saved.",
-        footer: /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)(import_jsx_runtime46.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: Workflows_default.grow }),
-          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Button, { onClick: () => setLeaving(false), children: "Keep editing" }),
-          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Button, { variant: "danger", onClick: onCancel, children: "Discard changes" })
+        footer: /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(import_jsx_runtime48.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: Workflows_default.grow }),
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Button, { onClick: () => setLeaving(false), children: "Keep editing" }),
+          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Button, { variant: "danger", onClick: onCancel, children: "Discard changes" })
         ] })
       }
     )
@@ -52408,8 +53045,14 @@ function WorkflowEditor({
 }
 
 // src/board/Workflows.tsx
-var import_jsx_runtime47 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime49 = __toESM(require_jsx_runtime(), 1);
 var NONE2 = "none";
+function fastSkips(phases) {
+  const names = phases.filter((p) => p.kind === "scope" || p.kind === "inspect").map((p) => p.name);
+  if (!names.length) return null;
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+  return `Fast mode skips ${list}`;
+}
 function Workflows() {
   const [data, setData] = (0, import_react26.useState)(null);
   const [editing, setEditing] = (0, import_react26.useState)(null);
@@ -52423,21 +53066,21 @@ function Workflows() {
   (0, import_react26.useEffect)(() => {
     window.scrollTo({ top: 0 });
   }, [editing]);
-  if (!data) return /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-note", children: "Loading the workflows" });
-  if (!data.projectId) return /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-note", children: "Add a project to Orca to set up its workflows." });
+  if (!data) return /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "sk-note", children: "Loading the workflows" });
+  if (!data.projectId) return /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "sk-note", children: "Add a project to Orca to set up its workflows." });
   const project = data.projects.find((p) => p.id === data.projectId);
   const pid = data.projectId;
   const current = data.workflows.find((w) => w.id === picked) ?? data.workflows.find((w) => w.id === data.projectDefault) ?? data.workflows[0];
   const useFor = (id) => void orca.plugin.request("space.setProjectWorkflow", { projectId: pid, workflowId: id }).then(() => load());
-  const detail = (w, isDefault, isRemoving) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
+  const detail = (w, isDefault, isRemoving) => /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
     Panel,
     {
       title: w.name,
       count: w.phases.length ? `${w.phases.length} phases` : "No phases",
-      right: isRemoving ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: "sk-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-note", children: `Delete ${w.file}?` }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => setRemoving(null), children: "Keep" }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+      right: isRemoving ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("span", { className: "sk-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-note", children: `Delete ${w.file}?` }),
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => setRemoving(null), children: "Keep" }),
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
           Button,
           {
             size: "sm",
@@ -52450,58 +53093,58 @@ function Workflows() {
             children: "Delete"
           }
         )
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: "sk-actions", children: [
-        !isDefault ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => useFor(w.id), children: "Use for new workspaces" }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: "blue", dot: true, children: "New workspaces follow it" }),
-        w.builtIn ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("span", { className: "sk-actions", children: [
+        !isDefault ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => useFor(w.id), children: "Use for new workspaces" }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Pill, { tone: "blue", dot: true, children: "New workspaces follow it" }),
+        w.builtIn ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
           Button,
           {
             size: "sm",
             variant: "primary",
-            icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Copy, { size: 13 }),
+            icon: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Copy, { size: 13 }),
             onClick: () => setEditing({ kind: "customize", base: w }),
             children: "Customize a copy"
           }
-        ) : /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+        ) : /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(import_jsx_runtime49.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
             Button,
             {
               size: "sm",
               variant: "ghost",
-              icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Copy, { size: 13 }),
+              icon: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Copy, { size: 13 }),
               onClick: () => setEditing({ kind: "customize", base: w }),
               children: "Duplicate"
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Tooltip2, { content: "Delete this workflow", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Tooltip2, { content: "Delete this workflow", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
             Button,
             {
               size: "sm",
               variant: "ghost",
-              icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Trash, { size: 13 }),
+              icon: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Trash, { size: 13 }),
               "aria-label": "Delete this workflow",
               onClick: () => setRemoving(w.id)
             }
           ) }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
             Button,
             {
               size: "sm",
               variant: "primary",
-              icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pencil, { size: 13 }),
+              icon: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Pencil, { size: 13 }),
               onClick: () => setEditing({ kind: "edit", workflow: w }),
               children: "Edit phases"
             }
           )
         ] })
       ] }),
-      foot: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-note", children: line(
+      foot: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-note", children: line(
         w.builtIn ? "Comes with Strukt" : `Kept in ${w.file}`,
         w.usedBy.length ? `followed by ${w.usedBy.join(", ")}` : "no workspace follows it now",
-        w.phases.some((p) => p.kind === "scope" || p.kind === "inspect") ? "Fast mode skips Scope and Inspect" : null
+        fastSkips(w.phases)
       ) }),
       children: [
-        w.description ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-lead", children: w.description }) : null,
-        w.phases.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+        w.description ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "sk-lead", children: w.description }) : null,
+        w.phases.length ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
           "ol",
           {
             className: "sk-phase-cols",
@@ -52509,32 +53152,32 @@ function Workflows() {
             "aria-label": `Phases of ${w.name}`,
             children: w.phases.map((p, i) => {
               const kind = phaseKindOf(p.name);
-              return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("li", { className: "sk-phase-col", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-phase-top", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-phase-n", children: i + 1 }),
-                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: p.name })
+              return /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("li", { className: "sk-phase-col", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-phase-top", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-phase-n", children: i + 1 }),
+                  /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("b", { children: p.name })
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-phase-when", children: i === 0 ? "When the workspace starts" : `After ${w.phases[i - 1].name}` }),
-                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-phase-what", children: PHASE_SUMMARY[kind] }),
-                /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-phase-tags", children: [
-                  kind === "custom" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: "purple", children: "Your own step" }) : null,
-                  p.instructions ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "sk-phase-when", children: i === 0 ? "When the workspace starts" : `After ${w.phases[i - 1].name}` }),
+                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "sk-phase-what", children: PHASE_SUMMARY[kind] }),
+                /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-phase-tags", children: [
+                  kind === "custom" ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Pill, { tone: "purple", children: "Your own step" }) : null,
+                  p.instructions ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
                     Tooltip2,
                     {
                       content: p.instructions.length > 300 ? `${p.instructions.slice(0, 300)}\u2026` : p.instructions,
-                      children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: "cyan", children: "Your instructions" }) })
+                      children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Pill, { tone: "cyan", children: "Your instructions" }) })
                     }
                   ) : null,
-                  kind === "scope" || kind === "inspect" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: "muted", children: "Skipped in Fast" }) : null
+                  kind === "scope" || kind === "inspect" ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Pill, { tone: "muted", children: "Skipped in Fast" }) : null
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-phase-requirements", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-phase-label", children: "Must pass" }),
-                  p.requirements.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-pills", children: p.requirements.map((g) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Tooltip2, { content: REQUIREMENT_HINT[g] ?? g, children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: "green", dot: true, children: REQUIREMENT_LABEL[g] ?? g }) }) }, g)) }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-note", children: "Nothing" })
+                /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-phase-requirements", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-phase-label", children: "Must pass" }),
+                  p.requirements.length ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "sk-pills", children: p.requirements.map((g) => /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Tooltip2, { content: REQUIREMENT_HINT[g] ?? g, children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Pill, { tone: "green", dot: true, children: REQUIREMENT_LABEL[g] ?? g }) }) }, g)) }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-note", children: "Nothing" })
                 ] })
               ] }, p.id);
             })
           }
-        ) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-note", children: NO_STEPS })
+        ) : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "sk-note", children: NO_STEPS })
       ]
     }
   );
@@ -52551,7 +53194,7 @@ function Workflows() {
         { name: "Build", instructions: "", requirements: [] }
       ]
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Panel, { className: "sk-editor", bodyClassName: "sk-editor-body", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Panel, { className: "sk-editor", bodyClassName: "sk-editor-body", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
       WorkflowEditor,
       {
         initial,
@@ -52573,40 +53216,40 @@ function Workflows() {
       }
     ) });
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-stack", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-cols stretch", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-stack", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-cols stretch", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
         Panel,
         {
           title: "Workflows define the phases",
-          right: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+          right: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
             Button,
             {
               size: "sm",
               variant: "primary",
-              icon: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Plus, { size: 14 }),
+              icon: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Plus, { size: 14 }),
               onClick: () => setEditing({ kind: "new" }),
               children: "New workflow"
             }
           ),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-lead", children: "A workflow is the list of phases a workspace goes through, like plan, implement and review. Each phase can add your instructions for the agent and requirements that must pass before the next one. Strukt moves the workspace on when a phase is done." }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-wf-controls", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("label", { className: "sk-label", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "sk-lead", children: "A workflow is the list of phases a workspace goes through, like plan, implement and review. Each phase can add your instructions for the agent and requirements that must pass before the next one. Strukt moves the workspace on when a phase is done." }),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-wf-controls", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("label", { className: "sk-label", children: [
                 "Project",
-                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("select", { className: "sk-select", value: pid, onChange: (e) => void load(e.target.value), children: data.projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("option", { value: p.id, children: p.name }, p.id)) })
+                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("select", { className: "sk-select", value: pid, onChange: (e) => void load(e.target.value), children: data.projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("option", { value: p.id, children: p.name }, p.id)) })
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("label", { className: "sk-label", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("label", { className: "sk-label", children: [
                 "New workspaces follow",
-                /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
+                /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
                   "select",
                   {
                     className: "sk-select",
                     value: data.projectDefault ?? NONE2,
                     onChange: (e) => useFor(e.target.value === NONE2 ? null : e.target.value),
                     children: [
-                      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("option", { value: NONE2, children: "No workflow, not followed" }),
-                      data.workflows.map((w) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("option", { value: w.id, children: w.name }, w.id))
+                      /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("option", { value: NONE2, children: "No workflow, not followed" }),
+                      data.workflows.map((w) => /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("option", { value: w.id, children: w.name }, w.id))
                     ]
                   }
                 )
@@ -52615,28 +53258,28 @@ function Workflows() {
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "sk-side", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Panel, { title: "Where it\u2019s kept", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-facts flush", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: "Built-in" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: "Free-form and Ship as draft PR come with Strukt" })
+      /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "sk-side", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Panel, { title: "Where it\u2019s kept", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-facts flush", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { children: "Built-in" }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("b", { children: "Free-form and Ship as draft PR come with Strukt" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: "Your own" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { className: "mono", children: ".strukt/workflows/" })
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { children: "Your own" }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("b", { className: "mono", children: ".strukt/workflows/" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: "New workspaces follow" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { className: "mono", children: ".strukt/project.json" })
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { children: "New workspaces follow" }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("b", { className: "mono", children: ".strukt/project.json" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: "On or off" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: "Settings, Plugins, Strukt" })
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { children: "On or off" }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("b", { children: "Settings, Plugins, Strukt" })
         ] })
       ] }) }) })
     ] }),
-    note ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "sk-note", children: note }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-wf-layout", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Panel, { title: "Workflows", count: data.workflows.length, rows: true, children: data.workflows.map((w) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+    note ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "sk-note", children: note }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-wf-layout", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Panel, { title: "Workflows", count: data.workflows.length, rows: true, children: data.workflows.map((w) => /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
         PanelRow,
         {
           className: `sk-click sk-wf-item ${w.id === current?.id ? "is-on" : ""}`,
@@ -52645,8 +53288,8 @@ function Workflows() {
           "aria-pressed": w.id === current?.id,
           onClick: () => setPicked(w.id),
           onKeyDown: (e) => (e.key === "Enter" || e.key === " ") && setPicked(w.id),
-          children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-grow", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+          children: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-grow", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
               RowText,
               {
                 title: w.name,
@@ -52656,9 +53299,9 @@ function Workflows() {
                 )
               }
             ),
-            data.projectDefault === w.id || w.usedBy.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "sk-pills", children: [
-              data.projectDefault === w.id ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: "blue", dot: true, children: "New workspaces" }) : null,
-              w.usedBy.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: "green", children: `${w.usedBy.length} workspace${w.usedBy.length === 1 ? "" : "s"}` }) : null
+            data.projectDefault === w.id || w.usedBy.length ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-pills", children: [
+              data.projectDefault === w.id ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Pill, { tone: "blue", dot: true, children: "New workspaces" }) : null,
+              w.usedBy.length ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Pill, { tone: "green", children: `${w.usedBy.length} workspace${w.usedBy.length === 1 ? "" : "s"}` }) : null
             ] }) : null
           ] })
         },
@@ -52671,7 +53314,7 @@ function Workflows() {
 
 // src/ui/home.tsx
 var import_react27 = __toESM(require_react(), 1);
-var import_jsx_runtime48 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime50 = __toESM(require_jsx_runtime(), 1);
 function HomeSetup() {
   const [command, setCommand] = (0, import_react27.useState)(null);
   const [copied, setCopied] = (0, import_react27.useState)(false);
@@ -52679,15 +53322,15 @@ function HomeSetup() {
     void orca2.plugin.request("home.command").then((r2) => setCommand(r2.command)).catch(() => setCommand(null));
   }, []);
   if (!command) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
     Panel,
     {
       title: "Strukt in a bot",
-      right: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+      right: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
         Button,
         {
           size: "sm",
-          icon: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Copy, { size: 13 }),
+          icon: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(Copy, { size: 13 }),
           onClick: () => void navigator.clipboard.writeText(command).then(() => {
             setCopied(true);
             setTimeout(() => setCopied(false), 2e3);
@@ -52695,26 +53338,777 @@ function HomeSetup() {
           children: copied ? "Copied" : "Copy the command"
         }
       ),
-      foot: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: "sk-note", children: "Run it once in a terminal. The bot can then read Strukt and ask it to queue, start or pause work. Each ask waits in Needs you for your yes." }),
-      children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("code", { className: "sk-command", children: command })
+      foot: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("span", { className: "sk-note", children: "Run it once in a terminal. The bot can then read Strukt and ask it to queue, start or pause work. Each ask waits in Needs you for your yes." }),
+      children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("code", { className: "sk-command", children: command })
     }
   );
 }
 
-// src/board/main.tsx
-var import_jsx_runtime49 = __toESM(require_jsx_runtime(), 1);
-var TABS = ["now", "spaces", "queue", "workflows", "memory"];
-function Board() {
+// src/ui/today.tsx
+var import_react28 = __toESM(require_react(), 1);
+var import_jsx_runtime51 = __toESM(require_jsx_runtime(), 1);
+var NEED = {
+  answer: { label: "Answer", tone: "yellow" },
+  review: { label: "Review", tone: "purple" },
+  fix: { label: "Fix", tone: "red" },
+  start: { label: "Start", tone: "blue" },
+  read: { label: "Read", tone: "muted" }
+};
+var time3 = (ms) => new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+var minutes = (m) => m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`;
+async function openLink(url2, say) {
+  const r2 = await orca.shell?.openExternal(url2).catch(() => ({ opened: false }));
+  if (r2 && !r2.opened) say("Orca didn\u2019t open the link.");
+}
+var STANDUP = /\b(stand-?up|daily|scrum)\b/i;
+function TodayTab() {
   const [view, setView] = (0, import_react28.useState)(null);
   const [error62, setError] = (0, import_react28.useState)(null);
-  const [tab, setTabState] = (0, import_react28.useState)("now");
-  const seenTabAt = (0, import_react28.useRef)(-1);
+  const [note, setNote] = (0, import_react28.useState)(null);
+  const [sub, setSub] = (0, import_react28.useState)("day");
+  const [meetingUid, setMeetingUid] = (0, import_react28.useState)(null);
+  const [connecting, setConnecting] = (0, import_react28.useState)(false);
+  const [confirm, setConfirm] = (0, import_react28.useState)(null);
+  const load = async () => {
+    try {
+      setView(await orca.plugin.request("today.view"));
+      setError(null);
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+  (0, import_react28.useEffect)(() => {
+    void load();
+    const sub2 = orca.plugin.on("engine.changed", () => void load());
+    return () => sub2.dispose();
+  }, []);
+  if (error62) return /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("p", { className: "sk-err", children: error62 });
+  if (!view) return /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("p", { className: "sk-note", children: "Reading your day\u2026" });
+  const act = async (fn, done) => {
+    try {
+      await fn();
+      if (done) setNote(done);
+      await load();
+    } catch (e) {
+      setNote(e.message);
+    }
+  };
+  const now = view.now;
+  const hasCal = view.calendar.connected && !view.dayOff;
+  const meetings = view.meetings.filter((m) => !m.declined && !m.allDay);
+  const current = meetings.find((m) => !m.block && m.start <= now && now < m.end);
+  const next = meetings.find((m) => !m.block && m.start > now);
+  const meeting = current ?? next;
+  const starts = (view.plan?.entries ?? []).filter((e) => e.kind === "start");
+  const status = view.plan?.status;
+  const listText = (() => {
+    const list = starts.map((e) => `${e.title} at ${time3(e.at)}`);
+    return list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list.at(-1)}` : list[0] ?? "";
+  })();
+  const approve = () => setConfirm({
+    title: `Start ${starts.length} ${starts.length === 1 ? "agent" : "agents"} today?`,
+    body: `Strukt starts ${listText}, each one only when memory allows. You can take a start back until it begins. If your calendar changes, Strukt asks again.`,
+    action: `Approve ${starts.length === 1 ? "1 start" : `${starts.length} starts`}`,
+    run: () => act(() => orca.plugin.request("today.approve"), "Approved. Starts wait for their times.")
+  });
+  const hide5 = (id) => void act(() => orca.plugin.request("today.hide", { id, hidden: true }));
+  const openMeeting = (uid) => {
+    setMeetingUid(uid);
+    setSub("meeting");
+  };
+  const notes = [];
+  if (view.seed)
+    notes.push({
+      key: "pick",
+      icon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Flag, { size: 15 }),
+      tone: "accent",
+      content: /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(import_jsx_runtime51.Fragment, { children: [
+        "You picked ",
+        /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("b", { children: view.seed.title }),
+        " to start with"
+      ] })
+    });
+  if (view.undelivered)
+    notes.push({
+      key: "alerts",
+      icon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(BellOff, { size: 15 }),
+      tone: "warn",
+      content: `${view.undelivered} meeting alerts didn\u2019t show in Orca.`
+    });
+  if (view.dayOff)
+    notes.push({
+      key: "dayoff",
+      icon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(CalendarDays, { size: 15 }),
+      content: "Today is a day off in your work days, so Strukt plans nothing and starts nothing."
+    });
+  if (note) notes.push({ key: "note", icon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Info, { size: 15 }), content: note });
+  const agenda = [
+    ...meetings.map((m) => {
+      const length = minutes(Math.round((m.end - m.start) / 6e4));
+      const meta3 = m.block ? `Blocked on your calendar, ${length}` : [m.place, (m.people ?? 0) > 1 ? `${m.people} people` : null, length].filter(Boolean).join(", ");
+      const on = m.start <= now && now < m.end;
+      return {
+        sort: m.start,
+        row: {
+          key: m.uid,
+          time: time3(m.start),
+          kind: m.block ? "block" : "meet",
+          title: m.title,
+          meta: meta3,
+          ...on ? { state: "on" } : m.end <= now ? { state: "past" } : {},
+          end: on ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(NowPill, {}) : next?.uid === m.uid ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Pill, { tone: "muted", children: "Next" }) : void 0
+        }
+      };
+    }),
+    ...view.blocks.map((b) => ({
+      sort: b.start - 0.5,
+      row: {
+        key: `free:${b.start}`,
+        time: time3(b.start),
+        kind: "free",
+        title: `Free, ${minutes(b.minutes)}`
+      }
+    })),
+    ...starts.map((e) => {
+      const during = meetings.find((m) => !m.block && m.start >= e.at);
+      return {
+        sort: e.at,
+        row: {
+          key: e.id,
+          time: time3(e.at),
+          kind: "agent",
+          title: `Start ${e.title}`,
+          meta: during ? `From Queued, works while you\u2019re in ${during.title}` : "From Queued",
+          end: /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(import_jsx_runtime51.Fragment, { children: [
+            status !== "approved" ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Pill, { tone: "muted", children: "Suggested" }) : e.held ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Pill, { tone: "orange", children: e.held }) : /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Pill, { tone: "green", children: e.at <= now ? "Started" : "Approved" }),
+            e.at > now ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+              Button,
+              {
+                size: "sm",
+                variant: "ghost",
+                "aria-label": `Take out: ${e.title}`,
+                onClick: () => void act(() => orca.plugin.request("today.change", { entryId: e.id, remove: true })),
+                children: "Take out"
+              }
+            ) : null
+          ] })
+        }
+      };
+    })
+  ].sort((a2, b) => a2.sort - b.sort).map((x) => x.row);
+  const firstUp = view.items.length ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+    Panel,
+    {
+      className: todayPanel.firstUp,
+      title: "First up",
+      count: `${Math.min(5, view.items.length)} of ${view.itemCount}`,
+      rows: true,
+      "aria-label": "First up",
+      children: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(TodayRows, { children: view.items.slice(0, 5).map((i) => /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+        FirstUpRow,
+        {
+          needs: i.needs,
+          label: NEED[i.needs].label,
+          waiting: i.blocking,
+          title: i.title,
+          meta: i.sources.slice(0, 2).join(", "),
+          actions: /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(import_jsx_runtime51.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+              Button,
+              {
+                size: "sm",
+                variant: "ghost",
+                onClick: () => void act(
+                  () => orca.plugin.request("today.snooze", { key: i.key, minutes: 60 }),
+                  "Snoozed for an hour."
+                ),
+                children: "Snooze"
+              }
+            ),
+            i.url ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+              Button,
+              {
+                size: "sm",
+                icon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(ExternalLink, { size: 13 }),
+                onClick: () => void openLink(i.url, setNote),
+                children: "Open"
+              }
+            ) : null
+          ] })
+        },
+        i.key
+      )) })
+    }
+  ) : null;
+  return /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)("div", { className: "sk-stack", id: "today-panel", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(TodayPage, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+        TodayWelcome,
+        {
+          date: `${new Date(now).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}, ${time3(now)}`,
+          greeting: view.greeting,
+          summary: view.headline,
+          notes,
+          actions: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+            Segmented,
+            {
+              label: "Today",
+              kind: "tabs",
+              value: sub,
+              onChange: setSub,
+              options: [
+                { value: "day", label: "Your day" },
+                { value: "meeting", label: "Meeting" },
+                { value: "standup", label: "Standup" }
+              ]
+            }
+          )
+        }
+      ),
+      sub === "day" ? /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(import_jsx_runtime51.Fragment, { children: [
+        view.setup.length || connecting ? /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(TodayCards, { children: [
+          view.setup.map((c2) => /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+            TodayCard,
+            {
+              kind: c2.id === "calendar" ? "setup" : "warn",
+              icon: c2.id === "github" ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(KeyRound, { size: 20 }) : c2.id === "calendar_error" ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(CircleExclamationPoint, { size: 20 }) : /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(CalendarDays, { size: 20 }),
+              title: c2.title,
+              body: c2.id === "github" ? `${c2.body} In a terminal, run gh auth login.` : c2.body,
+              actions: /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(import_jsx_runtime51.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => hide5(c2.id), children: "Hide" }),
+                c2.id === "calendar" ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Button, { size: "sm", variant: "primary", onClick: () => setConnecting(true), children: "Connect a calendar" }) : null,
+                c2.id === "calendar_error" ? /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(import_jsx_runtime51.Fragment, { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Button, { size: "sm", onClick: () => setConnecting(true), children: "Change the address" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+                    Button,
+                    {
+                      size: "sm",
+                      variant: "primary",
+                      onClick: () => void act(() => orca.plugin.request("today.sync"), "Read again."),
+                      children: "Sync again"
+                    }
+                  )
+                ] }) : null,
+                c2.id === "github" ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+                  Button,
+                  {
+                    size: "sm",
+                    variant: "primary",
+                    onClick: () => void act(() => orca.plugin.request("today.sync"), "Checked again."),
+                    children: "Check again"
+                  }
+                ) : null
+              ] })
+            },
+            c2.id
+          )),
+          connecting ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+            ConnectCalendar,
+            {
+              onDone: async () => {
+                setConnecting(false);
+                await load();
+              },
+              onCancel: () => setConnecting(false)
+            }
+          ) : null
+        ] }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+          TodayGrid,
+          {
+            left: /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(import_jsx_runtime51.Fragment, { children: [
+              hasCal && meeting ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+                Panel,
+                {
+                  className: todayPanel.meeting,
+                  head: /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(import_jsx_runtime51.Fragment, { children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("h2", { children: meeting === current ? "In a meeting" : "Next meeting" }),
+                    meeting === current ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(NowPill, {}) : null
+                  ] }),
+                  right: meeting === current ? `Started ${time3(meeting.start)}` : minutes(Math.round((meeting.end - meeting.start) / 6e4)),
+                  "aria-label": meeting === current ? "In a meeting" : "Next meeting",
+                  children: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+                    MeetingBody,
+                    {
+                      icon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Video, { size: 19 }),
+                      title: meeting.title,
+                      when: meeting === current ? `Until ${time3(meeting.end)}, ${minutes(Math.max(0, Math.round((meeting.end - now) / 6e4)))} left` : `In ${minutes(Math.max(1, Math.round((meeting.start - now) / 6e4)))}, at ${time3(meeting.start)}`,
+                      chips: meeting.links.map((l) => ({
+                        key: l.ref,
+                        kind: l.kind === "pr" ? "PR" : l.kind === "ticket" ? "Ticket" : l.kind === "issue" ? "Issue" : "Workspace",
+                        label: l.label,
+                        onOpen: () => l.url ? void openLink(l.url, setNote) : openMeeting(meeting.uid)
+                      })),
+                      actions: /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(import_jsx_runtime51.Fragment, { children: [
+                        STANDUP.test(meeting.title) ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+                          Button,
+                          {
+                            size: "sm",
+                            variant: "ghost",
+                            icon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Sparkles, { size: 14 }),
+                            onClick: () => setSub("standup"),
+                            children: "Write my update"
+                          }
+                        ) : /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+                          Button,
+                          {
+                            size: "sm",
+                            variant: "ghost",
+                            icon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Sparkles, { size: 14 }),
+                            onClick: () => openMeeting(meeting.uid),
+                            children: "Prep notes"
+                          }
+                        ),
+                        meeting.joinUrl ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+                          Button,
+                          {
+                            size: "sm",
+                            variant: meeting === current ? "primary" : "default",
+                            icon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Video, { size: 15 }),
+                            onClick: () => void openLink(meeting.joinUrl, setNote),
+                            children: "Join"
+                          }
+                        ) : null
+                      ] })
+                    }
+                  )
+                }
+              ) : null,
+              hasCal ? /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(
+                Panel,
+                {
+                  className: todayPanel.calendar,
+                  title: "Today\u2019s calendar",
+                  count: meetings.length,
+                  right: starts.length && status === "proposed" ? /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(import_jsx_runtime51.Fragment, { children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)("span", { children: [
+                      starts.length,
+                      " agent ",
+                      starts.length === 1 ? "start" : "starts",
+                      " suggested"
+                    ] }),
+                    /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Button, { size: "sm", variant: "primary", "aria-haspopup": "dialog", onClick: approve, children: "Approve\u2026" })
+                  ] }) : status === "approved" && starts.length ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Pill, { tone: "green", children: "Starts approved" }) : status === "stale" && starts.length ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Pill, { tone: "yellow", children: "Calendar changed" }) : null,
+                  "aria-label": "Today\u2019s calendar",
+                  children: [
+                    status === "stale" && starts.length ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+                      TodayNotice,
+                      {
+                        icon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(TriangleExclamationPoint, { size: 15 }),
+                        action: /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(Button, { size: "sm", variant: "primary", "aria-haspopup": "dialog", onClick: approve, children: [
+                          "Approve the new ",
+                          starts.length === 1 ? "start" : "starts",
+                          "\u2026"
+                        ] }),
+                        children: view.plan?.difference?.length ? `${view.plan.difference.join(". ")}.` : "Your calendar changed, so the starts moved."
+                      }
+                    ) : null,
+                    agenda.length ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(TodayAgenda, { rows: agenda, agentIcon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Sparkles, { size: 12, "aria-hidden": "true" }) }) : /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(TodayEmpty, { icon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(CalendarDays, { size: 16, "aria-hidden": "true" }), children: "Nothing on your calendar today. Your time stays free." }),
+                    /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(
+                      CalendarFoot,
+                      {
+                        icon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(CalendarDays, { size: 14, "aria-hidden": "true" }),
+                        action: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+                          Button,
+                          {
+                            size: "sm",
+                            variant: "ghost",
+                            icon: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(RefreshCw, { size: 13 }),
+                            onClick: () => void act(() => orca.plugin.request("today.sync"), "Read again."),
+                            children: "Read again"
+                          }
+                        ),
+                        children: [
+                          `From ${view.calendar.name ?? "your calendar"}`,
+                          view.calendar.syncedAt ? `, synced ${time3(view.calendar.syncedAt)}` : "",
+                          view.calendar.notes.length ? `. ${view.calendar.notes.join(" ")}` : ""
+                        ]
+                      }
+                    )
+                  ]
+                }
+              ) : null,
+              !hasCal ? firstUp : null
+            ] }),
+            right: /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(import_jsx_runtime51.Fragment, { children: [
+              hasCal ? firstUp : null,
+              /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(TodayLater, { children: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+                ReviewsAndChecks,
+                {
+                  view,
+                  onOpen: (key, start, label) => start ? setConfirm({
+                    title: `Start ${label} now?`,
+                    body: "Strukt adds it to Queued and starts a workspace for it right away, without waiting its turn.",
+                    action: "Start now",
+                    run: () => act(
+                      () => orca.plugin.request("today.openAsWorkspace", { key, start: true }),
+                      "Started a workspace."
+                    )
+                  }) : void act(
+                    () => orca.plugin.request("today.openAsWorkspace", { key, start: false }),
+                    "Added to Queued."
+                  )
+                }
+              ) })
+            ] })
+          }
+        )
+      ] }) : null,
+      sub === "meeting" ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(MeetingView, { uid: meetingUid ?? meeting?.uid ?? null, say: setNote, confirm: setConfirm }) : null,
+      sub === "standup" ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(StandupView, { items: view.items, say: setNote }) : null
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+      Dialog2,
+      {
+        open: Boolean(confirm),
+        onOpenChange: (o) => !o && setConfirm(null),
+        title: confirm?.title ?? "",
+        description: confirm?.body ?? "",
+        footer: /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(import_jsx_runtime51.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Button, { variant: "ghost", onClick: () => setConfirm(null), children: "Cancel" }),
+          /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+            Button,
+            {
+              variant: "primary",
+              onClick: () => {
+                const c2 = confirm;
+                setConfirm(null);
+                void c2?.run();
+              },
+              children: confirm?.action ?? "Confirm"
+            }
+          )
+        ] }),
+        children: null
+      }
+    )
+  ] });
+}
+function ConnectCalendar({ onDone, onCancel }) {
+  const [address, setAddress] = (0, import_react28.useState)("");
+  const [error62, setError] = (0, import_react28.useState)(null);
+  const [busy, setBusy] = (0, import_react28.useState)(false);
+  return /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(Panel, { title: "Connect a calendar", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("p", { className: "sk-note", children: "Paste your calendar\u2019s secret address in iCal format. Google Calendar, iCloud and Outlook each have one in their settings. Strukt keeps it in Orca\u2019s encrypted plugin secrets." }),
+    /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)("div", { className: "sk-form-row", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+        Input,
+        {
+          type: "password",
+          autoComplete: "off",
+          "aria-label": "Calendar address",
+          placeholder: "https://calendar.example.com/\u2026/basic.ics",
+          value: address,
+          onChange: (e) => setAddress(e.target.value)
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Button, { variant: "ghost", onClick: onCancel, children: "Cancel" }),
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+        Button,
+        {
+          variant: "primary",
+          disabled: !address.trim() || busy,
+          onClick: () => {
+            setBusy(true);
+            void orca.plugin.request("today.setCalendar", { address }).then(async () => {
+              setAddress("");
+              setError(null);
+              await onDone();
+            }).catch((e) => setError(e.message)).finally(() => setBusy(false));
+          },
+          children: "Connect"
+        }
+      )
+    ] }),
+    error62 ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("p", { className: "sk-err", children: error62 }) : null
+  ] });
+}
+function ReviewsAndChecks({
+  view,
+  onOpen
+}) {
+  return /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(Panel, { title: "Reviews and failing checks", count: view.reviews.length + view.checks.length, rows: true, children: [
+    view.github ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("p", { className: "sk-note", children: view.github }) : null,
+    view.reviews.map((r2) => /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(PanelRow, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Pill, { tone: "purple", children: "Review" }),
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+        RowText,
+        {
+          title: r2.title,
+          meta: `Waiting since ${new Date(r2.since).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)("span", { className: "sk-row-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => onOpen(r2.key, false, r2.title), children: "Add to Queued" }),
+        /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Button, { size: "sm", onClick: () => onOpen(r2.key, true, r2.title), children: "Start now" })
+      ] })
+    ] }, r2.key)),
+    view.checks.map((c2) => /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(PanelRow, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Pill, { tone: "red", children: "Checks" }),
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+        RowText,
+        {
+          title: c2.title,
+          meta: c2.where === "pr" ? `${c2.repo}, your pull request` : `${c2.repo}, default branch`
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)("span", { className: "sk-row-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => onOpen(c2.key, false, c2.title), children: "Add to Queued" }),
+        /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Button, { size: "sm", onClick: () => onOpen(c2.key, true, c2.title), children: "Start now" })
+      ] })
+    ] }, c2.key)),
+    !view.github && !view.reviews.length && !view.checks.length ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("p", { className: "sk-empty", children: "No review requests and no failing checks." }) : null
+  ] });
+}
+function MeetingView({
+  uid,
+  say,
+  confirm
+}) {
+  const [m, setM] = (0, import_react28.useState)(null);
+  const [notes, setNotes] = (0, import_react28.useState)("");
+  const [link, setLink] = (0, import_react28.useState)("");
+  const [target, setTarget] = (0, import_react28.useState)("");
+  const [error62, setError] = (0, import_react28.useState)(null);
+  const load = async () => {
+    if (!uid) return;
+    try {
+      const v = await orca.plugin.request("today.meeting", { uid });
+      setM(v);
+      setNotes(v.notes);
+      setTarget((t2) => t2 || v.targets[0]?.id || "");
+      setError(null);
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+  (0, import_react28.useEffect)(() => void load(), [uid]);
+  if (!uid) return /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("p", { className: "sk-empty", children: "Pick a meeting under Your day." });
+  if (error62) return /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("p", { className: "sk-err", children: error62 });
+  if (!m) return /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("p", { className: "sk-note", children: "Reading the meeting\u2026" });
+  return /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)("div", { className: "sk-stack", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(
+      Panel,
+      {
+        title: m.meeting.title,
+        right: m.meeting.joinUrl ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Button, { size: "sm", variant: "primary", onClick: () => void openLink(m.meeting.joinUrl, say), children: "Join" }) : null,
+        rows: true,
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)("p", { className: "sk-note", children: [
+            m.meeting.time,
+            ", until ",
+            time3(m.meeting.end)
+          ] }),
+          m.links.map((l) => /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(PanelRow, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Pill, { tone: l.addedBy === "you" ? "blue" : "muted", children: l.kind === "pr" ? "PR" : l.kind === "space" ? "Workspace" : l.kind === "issue" ? "Issue" : "Ticket" }),
+            /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+              RowText,
+              {
+                title: l.title ?? l.label,
+                meta: l.needs ? NEED[l.needs].label : l.addedBy === "you" ? "You linked it" : "From the invite"
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)("span", { className: "sk-row-actions", children: [
+              l.url ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => void openLink(l.url, say), children: "Open" }) : null,
+              l.addedBy === "you" ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+                Button,
+                {
+                  size: "sm",
+                  variant: "ghost",
+                  onClick: () => void orca.plugin.request("today.link", { uid, ref: l.ref, remove: true }).then(load),
+                  children: "Unlink"
+                }
+              ) : null
+            ] })
+          ] }, l.ref)),
+          /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)("div", { className: "sk-form-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+              Input,
+              {
+                "aria-label": "Link to",
+                placeholder: "A ticket key, a PR link or owner/repo#123",
+                value: link,
+                onChange: (e) => setLink(e.target.value)
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+              Button,
+              {
+                disabled: !link.trim(),
+                onClick: () => {
+                  const ref = link.trim();
+                  const normalized = /^https:\/\/github\.com\/.+\/pull\/\d+/.test(ref) ? `pr:${ref.toLowerCase()}` : /^[\w.-]+\/[\w.-]+#\d+$/.test(ref) ? `issue:${ref.toLowerCase()}` : ref.toUpperCase();
+                  void orca.plugin.request("today.link", { uid, ref: normalized }).then(() => {
+                    setLink("");
+                    return load();
+                  });
+                },
+                children: "Link to\u2026"
+              }
+            )
+          ] })
+        ]
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(Panel, { title: "Notes", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+        Textarea,
+        {
+          "aria-label": "Meeting notes",
+          rows: 8,
+          placeholder: "Paste your notes. Lines like - [ ] Do this, Action: that, or Sam will \u2026 become ticket drafts.",
+          value: notes,
+          onChange: (e) => setNotes(e.target.value)
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("div", { className: "sk-actions", children: /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+        Button,
+        {
+          onClick: () => void orca.plugin.request("today.saveNotes", { uid, text: notes }).then(load).catch((e) => say(e.message)),
+          children: "Find action items"
+        }
+      ) })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(Panel, { title: "Ticket drafts", count: m.drafts.length, rows: true, children: [
+      m.targets.length ? /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)("div", { className: "sk-form-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("label", { className: "sk-label", htmlFor: "today-target", children: "Create in" }),
+        /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+          "select",
+          {
+            id: "today-target",
+            className: "sk-select",
+            value: target,
+            onChange: (e) => setTarget(e.target.value),
+            children: m.targets.map((t2) => /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("option", { value: t2.id, children: t2.label }, t2.id))
+          }
+        )
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("p", { className: "sk-note", children: "Connect Linear, or open a project with a GitHub remote, to create tickets." }),
+      m.drafts.map((d) => /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(PanelRow, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+          RowText,
+          {
+            title: d.title,
+            meta: d.state === "created" ? `Created ${d.created?.key ?? ""}` : d.owner ? `For ${d.owner}` : "Draft"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("span", { className: "sk-row-actions", children: d.state === "created" && d.created?.url ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => void openLink(d.created.url, say), children: "Open" }) : d.state !== "created" && target ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+          Button,
+          {
+            size: "sm",
+            onClick: () => confirm({
+              title: `Create \u201C${d.title}\u201D?`,
+              body: `It goes to ${m.targets.find((t2) => t2.id === target)?.label ?? "your tracker"}, with the note lines it came from.`,
+              action: "Create",
+              run: async () => {
+                try {
+                  const r2 = await orca.plugin.request("today.createTicket", {
+                    uid,
+                    draftId: d.id,
+                    target
+                  });
+                  say(`Created ${r2.key}.`);
+                  await load();
+                } catch (e) {
+                  say(e.message);
+                }
+              }
+            }),
+            children: "Create"
+          }
+        ) : null })
+      ] }, d.id)),
+      !m.drafts.length ? /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("p", { className: "sk-empty", children: "No drafts yet. Paste notes and find action items." }) : null
+    ] })
+  ] });
+}
+function StandupView({ items, say }) {
+  const [format, setFormat2] = (0, import_react28.useState)("plain");
+  const [text, setText] = (0, import_react28.useState)("");
+  const [pick2, setPick] = (0, import_react28.useState)("");
+  (0, import_react28.useEffect)(() => {
+    void orca.plugin.request("standup.draft", { format }).then((r2) => setText(r2.text)).catch((e) => say(e.message));
+  }, [format]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      say("Copied.");
+    } catch {
+      const el = document.getElementById("today-standup");
+      el?.focus();
+      el?.select();
+      say("Press \u2318C to copy it.");
+    }
+  };
+  return /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)("div", { className: "sk-stack", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(
+      Panel,
+      {
+        title: "Standup",
+        right: /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)("span", { className: "sk-row-actions", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+            Segmented,
+            {
+              label: "Format",
+              value: format,
+              onChange: setFormat2,
+              options: [
+                { value: "plain", label: "Plain" },
+                { value: "markdown", label: "Markdown" },
+                { value: "chat", label: "Chat" }
+              ]
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(Button, { size: "sm", variant: "primary", onClick: () => void copy(), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Copy, { size: 13 }),
+            " Copy"
+          ] })
+        ] }),
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Textarea, { id: "today-standup", "aria-label": "Standup", rows: 10, readOnly: true, value: text }),
+          /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("p", { className: "sk-note", children: "Nothing posts. Copy it where your team keeps standups." })
+        ]
+      }
+    ),
+    /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(Panel, { title: "Tomorrow\u2019s first item", children: /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)("div", { className: "sk-form-row", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsxs)(
+        "select",
+        {
+          className: "sk-select",
+          "aria-label": "Tomorrow\u2019s first item",
+          value: pick2,
+          onChange: (e) => setPick(e.target.value),
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("option", { value: "", children: "Pick one" }),
+            items.map((i) => /* @__PURE__ */ (0, import_jsx_runtime51.jsx)("option", { value: i.key, children: i.title }, i.key))
+          ]
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime51.jsx)(
+        Button,
+        {
+          disabled: !pick2,
+          onClick: () => void orca.plugin.request("standup.pick", { ref: pick2 }).then(() => say("It shows in tomorrow\u2019s brief.")),
+          children: "Pick it"
+        }
+      )
+    ] }) })
+  ] });
+}
+
+// src/board/main.tsx
+var import_jsx_runtime52 = __toESM(require_jsx_runtime(), 1);
+var TABS = ["today", "now", "spaces", "queue", "workflows", "memory"];
+function Board() {
+  const [view, setView] = (0, import_react29.useState)(null);
+  const [error62, setError] = (0, import_react29.useState)(null);
+  const [tab, setTabState] = (0, import_react29.useState)("now");
+  const seenTabAt = (0, import_react29.useRef)(-1);
   const setTab = (t2) => {
     setTabState(t2);
     void orca.plugin.request("board.setTab", { tab: t2 }).catch(() => void 0);
   };
-  const [note, setNote] = (0, import_react28.useState)(null);
-  const [focusProject, setFocusProject] = (0, import_react28.useState)({
+  const [note, setNote] = (0, import_react29.useState)(null);
+  const [focusProject, setFocusProject] = (0, import_react29.useState)({
     id: null,
     name: null
   });
@@ -52732,7 +54126,7 @@ function Board() {
       setTimeout(() => void load(), 2e3);
     }
   };
-  (0, import_react28.useEffect)(() => {
+  (0, import_react29.useEffect)(() => {
     syncTheme();
     let wait = null;
     const subs = [
@@ -52755,10 +54149,10 @@ function Board() {
     });
     return () => subs.forEach((s) => s.dispose());
   }, []);
-  (0, import_react28.useEffect)(() => {
+  (0, import_react29.useEffect)(() => {
     window.scrollTo({ top: 0 });
   }, [tab]);
-  const model = (0, import_react28.useMemo)(() => view ? buildModel(view) : null, [view]);
+  const model = (0, import_react29.useMemo)(() => view ? buildModel(view) : null, [view]);
   const open2 = (workspaceId) => void orca.plugin.request("board.focus", { workspaceId });
   const act = async (workspaceId, action) => {
     const r2 = await orca.plugin.request("space.action", { workspaceId, action }).catch((e) => ({ ok: true, message: e.message }));
@@ -52766,7 +54160,7 @@ function Board() {
     await load();
   };
   if (!view || !model)
-    return /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "sk-board", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("div", { className: "sk-board", children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
       Head,
       {
         title: "Strukt",
@@ -52776,9 +54170,9 @@ function Board() {
   const m = view.memory;
   const lvl = LEVEL[m.level];
   const levelTone = lvl.tone === "ok" ? "green" : lvl.tone === "warn" ? "yellow" : "red";
-  return /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-board", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("header", { className: "sk-board-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("div", { className: "sk-board", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("header", { className: "sk-board-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
         Head,
         {
           title: "Strukt",
@@ -52788,15 +54182,15 @@ function Board() {
             `${model.queued} queued`,
             view.features.memory ? `memory ${lvl.text.toLowerCase()}` : null
           ),
-          right: view.features.queue ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+          right: view.features.queue ? /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
             Tooltip2,
             {
               content: view.paused ? "The queue starts work again when a slot frees" : "Nothing new starts until you run it again. Running workspaces keep going",
-              children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+              children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
                 Button,
                 {
                   size: "sm",
-                  icon: view.paused ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Play, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Pause, { size: 14 }),
+                  icon: view.paused ? /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Play, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Pause, { size: 14 }),
                   onClick: () => void orca.plugin.request("queue.setPaused", { paused: !view.paused }).then(load),
                   children: view.paused ? "Run the queue" : "Pause the queue"
                 }
@@ -52805,7 +54199,7 @@ function Board() {
           ) : null
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "sk-board-tabs", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("div", { className: "sk-board-tabs", children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
         Segmented,
         {
           label: "Board",
@@ -52813,69 +54207,71 @@ function Board() {
           value: tab,
           onChange: setTab,
           options: [
+            ...view.features.today ? [{ value: "today", label: "Today" }] : [],
             {
               value: "now",
-              label: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("span", { className: "sk-tab", children: [
+              label: /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("span", { className: "sk-tab", children: [
                 "Now",
-                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Count, { value: model.todo.length, tone: "yellow", size: "sm" })
+                /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Count, { value: model.todo.length, tone: "yellow", size: "sm" })
               ] })
             },
             {
               value: "spaces",
-              label: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("span", { className: "sk-tab", children: [
+              label: /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("span", { className: "sk-tab", children: [
                 "Workspaces",
-                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Count, { value: view.spaces.length + view.unfollowed.length, soft: true, size: "sm" })
+                /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Count, { value: view.spaces.length + view.unfollowed.length, soft: true, size: "sm" })
               ] })
             },
             {
               value: "queue",
-              label: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("span", { className: "sk-tab", children: [
+              label: /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("span", { className: "sk-tab", children: [
                 "Queued",
-                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Count, { value: model.queued, soft: true, size: "sm" })
+                /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Count, { value: model.queued, soft: true, size: "sm" })
               ] })
             },
             { value: "workflows", label: "Workflows and phases" },
             {
               value: "memory",
-              label: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("span", { className: "sk-tab", children: [
+              label: /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("span", { className: "sk-tab", children: [
                 "Memory and slots",
-                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Pill, { tone: levelTone, children: pct(m.free) })
+                /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Pill, { tone: levelTone, children: pct(m.free) })
               ] })
             }
           ]
         }
       ) })
     ] }),
-    note ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "sk-note", children: note }) : null,
-    tab === "now" ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-stack", id: "now-panel", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(Vitals, { label: "Strukt now", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+    note ? /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("p", { className: "sk-note", children: note }) : null,
+    tab === "today" ? view.features.today ? /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(TodayTab, {}) : /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("p", { className: "sk-note", children: "Today is off. Turn it on in Settings, Plugins, Strukt." }) : null,
+    tab === "now" ? /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("div", { className: "sk-stack", id: "now-panel", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)(Vitals, { label: "Strukt now", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
           Vital,
           {
             value: model.todo.length,
             label: "need you",
-            lead: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: `sk-dot ${model.todo.length ? "yellow" : "muted"}` })
+            lead: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("span", { className: `sk-dot ${model.todo.length ? "yellow" : "muted"}` })
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
           Vital,
           {
             value: model.working.length + model.othersWorking.length,
             label: "working",
-            lead: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-dot blue" }),
+            lead: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("span", { className: "sk-dot blue" }),
             onClick: () => setTab("spaces")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
           Vital,
           {
             value: model.idle.length,
             label: "idle",
-            lead: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-dot muted" }),
+            lead: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("span", { className: "sk-dot muted" }),
             onClick: () => setTab("spaces")
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
           Vital,
           {
             value: model.queued,
@@ -52884,28 +54280,28 @@ function Board() {
             title: view.heldBy ?? void 0
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
           Vital,
           {
             value: `${m.slots.used} of ${m.slots.capacity}`,
             label: "work slots",
-            trail: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(SlotPips, { capacity: m.slots.capacity, used: m.slots.used, variant: "dots", label: "Work slots" }),
+            trail: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(SlotPips, { capacity: m.slots.capacity, used: m.slots.used, variant: "dots", label: "Work slots" }),
             onClick: () => setTab("memory")
           }
         ),
-        view.features.memory ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+        view.features.memory ? /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
           Vital,
           {
             value: pct(m.free),
             label: `free, ${lvl.text.toLowerCase()}`,
-            trail: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: `sk-spark ${levelTone}`, children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Spark, { values: view.history.map((h) => h.free) }) }),
+            trail: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("span", { className: `sk-spark ${levelTone}`, children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Spark, { values: view.history.map((h) => h.free) }) }),
             onClick: () => setTab("memory"),
             title: lvl.help
           }
         ) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-cols", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Panel, { title: "Needs you", count: model.todo.length || void 0, rows: true, children: model.todo.length ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "sk-cards", children: model.todo.map((r2, i) => /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("div", { className: "sk-cols", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Panel, { title: "Needs you", count: model.todo.length || void 0, rows: true, children: model.todo.length ? /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("div", { className: "sk-cards", children: model.todo.map((r2, i) => /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
           WaitingCard,
           {
             s: r2.s,
@@ -52917,47 +54313,47 @@ function Board() {
             onAnswer: (text) => r2.need && void orca.plugin.request("space.answer", { id: r2.need.id, answer: text }).then(load)
           },
           r2.s?.workspaceId ?? r2.need?.id ?? i
-        )) }) }) }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-note", children: "Nothing waits on you." }) }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-stack", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
+        )) }) }) }) : /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("span", { className: "sk-note", children: "Nothing waits on you." }) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("div", { className: "sk-stack", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)(
             Panel,
             {
               title: "Working",
               count: model.working.length + model.othersWorking.length || void 0,
               rows: true,
               children: [
-                model.othersWorking.map((w) => /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+                model.othersWorking.map((w) => /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
                   RowText,
                   {
-                    title: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: "sk-link", onClick: () => open2(w.workspaceId), children: w.title }),
+                    title: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("button", { className: "sk-link", onClick: () => open2(w.workspaceId), children: w.title }),
                     meta: line(model.projectName.get(w.projectId ?? "") ?? "", "not followed, no phases")
                   }
                 ) }, w.workspaceId)),
-                model.working.length ? model.working.map((r2) => /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-grow", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+                model.working.length ? model.working.map((r2) => /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("div", { className: "sk-grow", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
                     RowText,
                     {
-                      title: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: "sk-link", onClick: () => open2(r2.s.workspaceId), children: r2.s.title }),
+                      title: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("button", { className: "sk-link", onClick: () => open2(r2.s.workspaceId), children: r2.s.title }),
                       meta: line(model.projectOf(r2.s), r2.s.branch)
                     }
                   ),
-                  /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(SpacePhases, { s: r2.s, state: r2.state, big: true })
-                ] }) }, r2.s.workspaceId)) : model.othersWorking.length ? null : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-note", children: "No agent is working." }) })
+                  /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(SpacePhases, { s: r2.s, state: r2.state, big: true })
+                ] }) }, r2.s.workspaceId)) : model.othersWorking.length ? null : /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("span", { className: "sk-note", children: "No agent is working." }) })
               ]
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)(
             Panel,
             {
               title: "Queued",
               count: model.queued || void 0,
               rows: true,
-              right: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => setTab("queue"), children: "The whole queue" }),
-              foot: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-note", children: view.paused ? "Paused. Nothing new starts." : view.heldBy ? `Waits: ${view.heldBy}` : "The next brief starts when a work slot is free." }),
+              right: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => setTab("queue"), children: "The whole queue" }),
+              foot: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("span", { className: "sk-note", children: view.paused ? "Paused. Nothing new starts." : view.heldBy ? `Waits: ${view.heldBy}` : "The next brief starts when a work slot is free." }),
               children: [
-                view.queue.filter((q) => q.status !== "started").slice(0, 5).map((r2, i) => /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(PanelRow, { children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(QueueNumber, { n: i + 1 }),
-                  /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+                view.queue.filter((q) => q.status !== "started").slice(0, 5).map((r2, i) => /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)(PanelRow, { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(QueueNumber, { n: i + 1 }),
+                  /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
                     RowText,
                     {
                       title: r2.title,
@@ -52965,17 +54361,17 @@ function Board() {
                     }
                   )
                 ] }, r2.id)),
-                !model.queued ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-note", children: "Nothing queued." }) }) : null
+                !model.queued ? /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("span", { className: "sk-note", children: "Nothing queued." }) }) : null
               ]
             }
           )
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(HomeSetup, {})
+      /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(HomeSetup, {})
     ] }) : null,
-    tab === "spaces" ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-cols", id: "spaces-panel", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-stack", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+    tab === "spaces" ? /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("div", { className: "sk-cols", id: "spaces-panel", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("div", { className: "sk-stack", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
           WorkspacesList,
           {
             model,
@@ -52986,12 +54382,12 @@ function Board() {
             onNote: setNote
           }
         ),
-        !model.projects.length ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "sk-empty", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("b", { children: "No workspaces yet" }),
+        !model.projects.length ? /* @__PURE__ */ (0, import_jsx_runtime52.jsxs)("div", { className: "sk-empty", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("b", { children: "No workspaces yet" }),
           "Add a project to Orca, or start a brief from the queue."
         ] }) : null
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "sk-side", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("div", { className: "sk-side", children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(
         PhasesSource,
         {
           projectId: focusProject.id,
@@ -53000,12 +54396,12 @@ function Board() {
         }
       ) })
     ] }) : null,
-    tab === "queue" ? view.features.queue ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(QueueTab, { view, reload: load, wide: true }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "sk-note", children: "The queue is off. Turn it on in Settings, Plugins, Strukt." }) : null,
-    tab === "workflows" ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Workflows, {}) : null,
-    tab === "memory" ? view.features.memory ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Panel, { children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(MemoryDetail, { m, history: view.history }) }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "sk-note", children: "The memory governor is off. Turn it on in Settings, Plugins, Strukt." }) : null
+    tab === "queue" ? view.features.queue ? /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(QueueTab, { view, reload: load, wide: true }) : /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("p", { className: "sk-note", children: "The queue is off. Turn it on in Settings, Plugins, Strukt." }) : null,
+    tab === "workflows" ? /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Workflows, {}) : null,
+    tab === "memory" ? view.features.memory ? /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Panel, { children: /* @__PURE__ */ (0, import_jsx_runtime52.jsx)(MemoryDetail, { m, history: view.history }) }) : /* @__PURE__ */ (0, import_jsx_runtime52.jsx)("p", { className: "sk-note", children: "The memory governor is off. Turn it on in Settings, Plugins, Strukt." }) : null
   ] });
 }
-(0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Board, {}));
+(0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime52.jsx)(Board, {}));
 /*! Bundled license information:
 
 react/cjs/react.production.js:
@@ -53077,20 +54473,30 @@ lucide-react/dist/esm/Icon.mjs:
 lucide-react/dist/esm/createLucideIcon.mjs:
 lucide-react/dist/esm/icons/arrow-down.mjs:
 lucide-react/dist/esm/icons/arrow-up.mjs:
+lucide-react/dist/esm/icons/bell-off.mjs:
+lucide-react/dist/esm/icons/calendar-days.mjs:
 lucide-react/dist/esm/icons/check.mjs:
 lucide-react/dist/esm/icons/chevron-down.mjs:
 lucide-react/dist/esm/icons/chevron-right.mjs:
+lucide-react/dist/esm/icons/circle-exclamation-point.mjs:
 lucide-react/dist/esm/icons/copy.mjs:
 lucide-react/dist/esm/icons/external-link.mjs:
+lucide-react/dist/esm/icons/flag.mjs:
+lucide-react/dist/esm/icons/info.mjs:
+lucide-react/dist/esm/icons/key-round.mjs:
 lucide-react/dist/esm/icons/pause.mjs:
 lucide-react/dist/esm/icons/pencil.mjs:
 lucide-react/dist/esm/icons/play.mjs:
 lucide-react/dist/esm/icons/plus.mjs:
+lucide-react/dist/esm/icons/refresh-cw.mjs:
 lucide-react/dist/esm/icons/rotate-cw.mjs:
 lucide-react/dist/esm/icons/settings-2.mjs:
 lucide-react/dist/esm/icons/shuffle.mjs:
 lucide-react/dist/esm/icons/sliders-horizontal.mjs:
+lucide-react/dist/esm/icons/sparkles.mjs:
 lucide-react/dist/esm/icons/trash.mjs:
+lucide-react/dist/esm/icons/triangle-exclamation-point.mjs:
+lucide-react/dist/esm/icons/video.mjs:
 lucide-react/dist/esm/icons/x.mjs:
 lucide-react/dist/esm/lucide-react.mjs:
   (**
