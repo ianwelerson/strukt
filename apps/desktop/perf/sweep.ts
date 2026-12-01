@@ -77,7 +77,15 @@ function watch(win: Page) {
     if (/\[strukt-editor\]|Download the React DevTools/.test(t)) return;
     finding('console', t);
   });
-  win.on('pageerror', (e) => finding('pageerror', `${e.name}: ${e.message}`));
+  win.on('pageerror', (e) => {
+    // The top of the stack says where it came from: the name alone (e.g. "Canceled") rarely does.
+    const at = (e.stack ?? '')
+      .split('\n')
+      .slice(1, 4)
+      .map((l) => l.trim())
+      .join(' | ');
+    finding('pageerror', `${e.name}: ${e.message}${at ? ` (${at})` : ''}`);
+  });
 }
 
 /** The visible text of the window (not the editor frames) has no leaked placeholders. */
@@ -458,7 +466,7 @@ async function todaySweep(win: Page) {
     await mainNav(win).getByRole('button', { name: 'Home' }).first().click();
     const overview = viewOption(win, 'Overview');
     if (await overview.isVisible().catch(() => false)) await overview.click();
-    await win.getByRole('region', { name: 'Today' }).waitFor({ timeout: 10_000 });
+    await win.getByRole('region', { name: 'Welcome', exact: true }).waitFor({ timeout: 10_000 });
     await checkText(win);
     await shot(win, 'home-today');
     tally('today.views');
@@ -468,7 +476,7 @@ async function todaySweep(win: Page) {
     ['end the day', 'End the day'],
   ] as const) {
     await step(`today › ${name}`, async () => {
-      await win.getByRole('region', { name: 'Today' }).getByRole('button', { name: button }).first().click();
+      await win.getByRole('main').getByRole('button', { name: button, exact: true }).first().click();
       await win.getByRole('dialog').first().waitFor({ timeout: 10_000 });
       await sleep(800);
       await checkText(win);

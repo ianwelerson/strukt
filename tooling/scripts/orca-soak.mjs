@@ -15,6 +15,7 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
@@ -101,6 +102,16 @@ function writeCalendar(round) {
 writeCalendar(0);
 
 const data = join(homedir(), 'Library', 'Application Support', 'strukt-orca', 'strukt');
+// Orca doesn't pass its environment to plugin workers: a development build reads the fixture
+// folder from this file instead, and the soak removes it when it ends.
+mkdirSync(data, { recursive: true });
+const soakMarker = join(data, 'soak-dir');
+writeFileSync(soakMarker, fixtures);
+for (const sig of ['SIGINT', 'SIGTERM'])
+  process.on(sig, () => {
+    rmSync(soakMarker, { force: true });
+    process.exit(130);
+  });
 const env = ['--env', `STRUKT_SOAK_DIR=${fixtures}`];
 console.log(`Opening Orca with the soak's fixtures in ${fixtures}.`);
 spawnSync('open', ['-a', ORCA_APP, ...env, '--args'], { stdio: 'inherit' });
@@ -119,12 +130,18 @@ const sizeOf = (dir) => {
   return n;
 };
 
+/** The Strukt worker's memory: the plugin host process that holds the plugin's database open. */
 function workerRss() {
   const r = spawnSync('ps', ['-axo', 'pid=,rss=,command='], { encoding: 'utf8' });
-  const line = r.stdout
+  const hosts = r.stdout
     .split('\n')
-    .find((l) => l.includes('/strukt/dist/worker.mjs') || l.includes('strukt-worker'));
-  return line ? Number(line.trim().split(/\s+/)[1]) * 1024 : null;
+    .filter((l) => l.includes('plugin-host-entry') || l.includes('/strukt/dist/worker.mjs'))
+    .map((l) => l.trim().split(/\s+/));
+  for (const [pid, rss] of hosts) {
+    const files = spawnSync('lsof', ['-Fn', '-p', pid], { encoding: 'utf8' }).stdout ?? '';
+    if (files.includes(join(data, 'engine.db'))) return Number(rss) * 1024;
+  }
+  return null;
 }
 
 function counts() {
@@ -162,6 +179,7 @@ const tick = () => {
 
 function finish() {
   clearInterval(timer);
+  rmSync(soakMarker, { force: true });
   const rss = samples.map((s) => s.rss).filter((x) => typeof x === 'number');
   const warm = rss.slice(Math.floor(rss.length / 4));
   const half = Math.floor(warm.length / 2);
@@ -170,7 +188,10 @@ function finish() {
     ? (mean(warm.slice(half)) - mean(warm.slice(0, half))) / Math.max(1, mean(warm.slice(0, half)))
     : 0;
   const last = samples.at(-1) ?? {};
-  const meetings = Math.floor((end - start) / MEETING_EVERY);
+  // The regular meetings, plus the one each calendar rewrite adds ("Added N") that starts in time.
+  let added = 0;
+  for (let r = 0; r <= round; r++) if (start + r * 600_000 + 7 * 60_000 < end) added++;
+  const meetings = Math.floor((end - start) / MEETING_EVERY) + added;
   const checks = [
     ['Worker memory flat after warm-up (under 15% growth)', growth < 0.15, `${Math.round(growth * 100)}%`],
     ['Today keys bounded (under 200)', (last.kvKeys ?? 0) < 200, String(last.kvKeys)],
