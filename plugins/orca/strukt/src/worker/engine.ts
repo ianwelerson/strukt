@@ -2013,8 +2013,11 @@ fi
     /** Orca's workspaces Strukt doesn't follow, with what their agent is doing. */
     async unfollowed() {
       const followed = new Set(spaceRows().map((r) => r.workspace_id));
+      // Projects hidden in Orca stay hidden here too.
+      const { projects: all } = await host.call('project.list');
+      const hidden = new Set(all.filter((p) => p.hidden).map((p) => p.id));
       return (await workspaces())
-        .filter((w) => !followed.has(w.id))
+        .filter((w) => !followed.has(w.id) && !(w.projectId && hidden.has(w.projectId)))
         .map((w) => ({
           workspaceId: w.id,
           title: w.name,

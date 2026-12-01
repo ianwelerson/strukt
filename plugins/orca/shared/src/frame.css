@@ -676,7 +676,7 @@ body {
 .sk-phase-tags:empty {
   display: none;
 }
-.sk-phase-gates {
+.sk-phase-requirements {
   display: flex;
   flex-direction: column;
   gap: 4px;

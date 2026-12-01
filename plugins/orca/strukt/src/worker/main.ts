@@ -954,8 +954,11 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     if (tab) setBoardTab(tab);
     const ctx = await orca.host.call('workspace.readContext').catch(() => null);
     const all = await engine.workspaces();
-    const ws = all.find((w) => w.id === ctx?.workspaceId) ?? all[0];
-    if (!ws) return 'Open a workspace first.';
+    // The board's file goes in a repo Strukt follows: never a plain folder such as the home folder.
+    const repos = new Set((await engine.projects().catch(() => [])).map((p) => p.id));
+    const inRepo = all.filter((w) => w.projectId && repos.has(w.projectId));
+    const ws = inRepo.find((w) => w.id === ctx?.workspaceId) ?? inRepo[0];
+    if (!ws) return 'Open a workspace in a git project first.';
     const dir = join(ws.path, '.strukt', 'local');
     mkdirSync(dir, { recursive: true });
     const file = join(dir, 'Strukt.strukt-board');

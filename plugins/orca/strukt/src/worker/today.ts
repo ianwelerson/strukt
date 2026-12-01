@@ -5,7 +5,8 @@
 // only after Approve, a ticket only after Create, and the standup is only copied.
 import type { DatabaseSync } from 'node:sqlite';
 import { execFile } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { freeBlocks } from '@strukt/core/today/blocks';
@@ -63,10 +64,26 @@ export const CALENDAR_SECRET = 'calendar.address';
 declare const __STRUKT_SOAK__: boolean | undefined;
 /**
  * The soak's fixture folder (pnpm orca:soak), in development builds only: the calendar comes from
- * its calendar.ics and gh answers from its files, so a 4-hour run needs no real services.
+ * its calendar.ics and gh answers from its files, so a 4-hour run needs no real services. Orca
+ * doesn't pass its environment to plugin workers, so the soak names the folder in a `soak-dir`
+ * file in the plugin's data folder (STRUKT_SOAK_DIR still works for tests).
  */
-const SOAK_DIR =
-  typeof __STRUKT_SOAK__ !== 'undefined' && __STRUKT_SOAK__ ? process.env.STRUKT_SOAK_DIR : undefined;
+const SOAK_DIR = typeof __STRUKT_SOAK__ !== 'undefined' && __STRUKT_SOAK__ ? soakDir() : undefined;
+
+function soakDir(): string | undefined {
+  if (process.env.STRUKT_SOAK_DIR) return process.env.STRUKT_SOAK_DIR;
+  // Tests run beside a live soak: they never pick up its marker.
+  if (process.env.NODE_TEST_CONTEXT) return undefined;
+  const data = process.env.STRUKT_ORCA_DATA
+    ? join(process.env.STRUKT_ORCA_DATA, 'strukt')
+    : join(homedir(), 'Library', 'Application Support', 'strukt-orca', 'strukt');
+  try {
+    const dir = readFileSync(join(data, 'soak-dir'), 'utf8').trim();
+    return dir && existsSync(join(dir, 'calendar.ics')) ? dir : undefined;
+  } catch {
+    return undefined;
+  }
+}
 const SYNC_MS = 10 * 60_000;
 const GITHUB_MS = 4 * 60_000;
 const MAX_EVENTS = 1000;

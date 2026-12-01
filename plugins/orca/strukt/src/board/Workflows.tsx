@@ -27,6 +27,14 @@ type Data = {
 
 const NONE = 'none';
 
+/** "Fast mode skips Plan and Review": the phases Fast skips, by this workflow's own names. */
+function fastSkips(phases: WorkflowDetail['phases']): string | null {
+  const names = phases.filter((p) => p.kind === 'scope' || p.kind === 'inspect').map((p) => p.name);
+  if (!names.length) return null;
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+  return `Fast mode skips ${list}`;
+}
+
 export function Workflows() {
   const [data, setData] = useState<Data | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -144,9 +152,7 @@ export function Workflows() {
           {line(
             w.builtIn ? 'Comes with Strukt' : `Kept in ${w.file}`,
             w.usedBy.length ? `followed by ${w.usedBy.join(', ')}` : 'no workspace follows it now',
-            w.phases.some((p) => p.kind === 'scope' || p.kind === 'inspect')
-              ? 'Fast mode skips Scope and Inspect'
-              : null,
+            fastSkips(w.phases),
           )}
         </span>
       }
