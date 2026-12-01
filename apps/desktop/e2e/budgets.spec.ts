@@ -24,6 +24,9 @@ import { createFixture, executablePath, fileName, type Fixture } from '../perf/f
 // with its budget. Every number goes to test-results/budgets.json. Budgets are for an
 // M-series Mac; docs/performance.md says how each one is measured.
 test.skip(!existsSync(executablePath), 'Run `STRUKT_E2E=1 pnpm --filter @strukt/desktop package` first');
+// GitHub's shared macOS runners are slower than the Mac the budgets are for, so there they'd
+// measure the runner. `pnpm test:e2e` on a Mac runs them.
+test.skip(Boolean(process.env.CI), 'Budgets are measured on a Mac, not on CI runners');
 
 /** Budgets in ms, compared with the median. */
 export const BUDGETS = {

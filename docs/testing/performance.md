@@ -24,7 +24,7 @@ STRUKT_E2E=1 pnpm --filter @strukt/desktop package
 cd apps/desktop && npx playwright test e2e/budgets.spec.ts   # or: pnpm test:e2e (all e2e tests)
 ```
 
-Each measure runs twice to warm up, then the median of the rest is compared with its budget. Every result (median, p95, max, sample count) goes to `apps/desktop/test-results/budgets.json` with the machine it ran on. A breach fails the test. All measures are recorded either way.
+Each measure runs twice to warm up, then the median of the rest is compared with its budget. Every result (median, p95, max, sample count) goes to `apps/desktop/test-results/budgets.json` with the machine it ran on. A breach fails the test. All measures are recorded either way. CI skips them: GitHub's shared macOS runners are slower than the Mac the budgets are for, so run them on a Mac before a release.
 
 | Measure                     | From → to                                                                                                                      | Budget (median) |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------- |
