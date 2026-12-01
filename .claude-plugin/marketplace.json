@@ -1,0 +1,21 @@
+{
+  "name": "strukt",
+  "owner": {
+    "name": "Strukt",
+    "url": "https://strukt.app"
+  },
+  "metadata": {
+    "description": "Strukt’s skills for Claude."
+  },
+  "plugins": [
+    {
+      "name": "strukt",
+      "source": "./",
+      "description": "Strukt’s skills for Claude: live dashboards from your repo’s .strukt/dashboards specs.",
+      "version": "0.1.0-alpha.1",
+      "homepage": "https://strukt.app/skills",
+      "repository": "https://github.com/ianwelerson/strukt",
+      "license": "MIT"
+    }
+  ]
+}

@@ -1,0 +1,2707 @@
+/* ../../packages/ui-kit/src/tokens.css */
+:root {
+  --bg: #16191d;
+  --nav: #121417;
+  --raised: #1c1f24;
+  --raised-2: #23272e;
+  --input: #1b1e22;
+  --hover: #262b32;
+  --sel: #2f353e;
+  --line: #34383e;
+  --line-2: #4b5058;
+  --line-3: #5c626f;
+  --line-ctl: #636976;
+  --fg: #b4bac5;
+  --fg-hi: #e1e4ea;
+  --fg-lo: #969daa;
+  --muted: #5c6370;
+  --accent: #528bff;
+  --accent-2: #4972c2;
+  --on-accent: #ffffff;
+  --blue: #61afef;
+  --green: #98c379;
+  --red: #e06c75;
+  --yellow: #e5c07b;
+  --orange: #d19a66;
+  --purple: #c678dd;
+  --cyan: #56b6c2;
+  --tab-row: #121417;
+  --tab: #121417;
+  --tab-hover: #121417;
+  --tab-on: #16191d;
+  --tab-fg: #969daa;
+  --tab-on-fg: #e1e4ea;
+  --tab-on-edge: #34383e;
+  --font-ui:
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    system-ui,
+    sans-serif;
+  --font-mono:
+    "JetBrains Mono",
+    "SF Mono",
+    Menlo,
+    monospace;
+  --t-label: 11.5px;
+  --t-meta: 12.5px;
+  --t-body: 13.5px;
+  --t-section: 14px;
+  --t-title: 15px;
+  --t-display: 26px;
+  --s-1: 4px;
+  --s-2: 6px;
+  --s-3: 8px;
+  --s-4: 10px;
+  --s-5: 12px;
+  --s-6: 16px;
+  --s-7: 20px;
+  --s-8: 24px;
+  --s-9: 28px;
+  --s-10: 32px;
+  --r-chip: 6px;
+  --r-control: 7px;
+  --r-menu: 8px;
+  --r-card: 12px;
+  --r-dialog: 14px;
+  --r-pill: 11px;
+  --h-bar: 48px;
+  --h-title: 40px;
+  --h-row: 36px;
+  --h-header: 48px;
+  --h-panel: 36px;
+  --h-status: 28px;
+  --h-nav-row: 34px;
+  --h-space-row: 42px;
+  --h-control: 30px;
+  --h-control-sm: 26px;
+  --w-nav: 256px;
+  --w-rail: 64px;
+  --w-panel: 360px;
+  --ib-sm: 24px;
+  --ib-gap: 4px;
+  --focus-ring: 2px solid var(--accent);
+  --focus-offset: 2px;
+  --chrome: var(--nav);
+  --panel: color-mix(in oklab, var(--bg) 96.5%, var(--fg));
+  --well: color-mix(in oklab, var(--bg) 93%, var(--fg));
+  --btn: color-mix(in oklab, var(--accent) 74%, black);
+  --on-btn: var(--on-accent);
+  --fill-ink: #15181c;
+  --pole: white;
+  --sel-fg: color-mix(in oklab, var(--accent) 22%, var(--pole));
+  --accent-tx: color-mix(in oklab, var(--accent) 68%, var(--pole));
+  --yellow-tx: color-mix(in oklab, var(--yellow) 74%, var(--pole));
+  --green-tx: color-mix(in oklab, var(--green) 74%, var(--pole));
+  --blue-tx: color-mix(in oklab, var(--blue) 74%, var(--pole));
+  --orange-tx: color-mix(in oklab, var(--orange) 74%, var(--pole));
+  --red-tx: color-mix(in oklab, var(--red) 70%, var(--pole));
+  --purple-tx: color-mix(in oklab, var(--purple) 74%, var(--pole));
+  --cyan-tx: color-mix(in oklab, var(--cyan) 74%, var(--pole));
+  --yellow-soft: color-mix(in oklab, var(--yellow) 15%, var(--bg));
+  --green-soft: color-mix(in oklab, var(--green) 15%, var(--bg));
+  --blue-soft: color-mix(in oklab, var(--blue) 15%, var(--bg));
+  --orange-soft: color-mix(in oklab, var(--orange) 15%, var(--bg));
+  --red-soft: color-mix(in oklab, var(--red) 15%, var(--bg));
+  --purple-soft: color-mix(in oklab, var(--purple) 15%, var(--bg));
+  --yellow-line: color-mix(in oklab, var(--yellow) 38%, var(--bg));
+  --on-yellow: color-mix(in oklab, var(--yellow) 12%, black);
+  --shadow: rgb(0 0 0 / 0.5);
+  --scrim: rgb(6 8 12 / 0.55);
+  --lift: rgb(0 0 0 / 0.6);
+  --r-panel: 14px;
+  --fg-status: color-mix(in srgb, var(--fg) 50%, var(--fg-lo));
+  --track: color-mix(in srgb, var(--fg-lo) 14%, var(--raised));
+  --tint-blue: color-mix(in srgb, var(--accent) 5%, transparent);
+  --tint-blue-line: color-mix(in srgb, var(--accent) 27%, transparent);
+  --tint-yellow: color-mix(in srgb, var(--yellow) 5%, transparent);
+  --tint-yellow-line: color-mix(in srgb, var(--yellow) 33%, transparent);
+  --tint-red: color-mix(in srgb, var(--red) 6%, transparent);
+  --tint-red-line: color-mix(in srgb, var(--red) 33%, transparent);
+  --series-1: color-mix(in srgb, var(--blue) 80%, var(--accent-2));
+  --series-2: color-mix(in srgb, var(--orange) 88%, var(--bg));
+  --series-3: color-mix(in srgb, var(--purple) 85%, var(--bg));
+  --series-4: color-mix(in srgb, var(--cyan) 80%, var(--bg));
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --d-fast: 0.14s;
+  --d-base: 0.18s;
+  --d-slow: 0.24s;
+  --shadow-pop: 0 10px 30px rgb(0 0 0 / 0.45);
+  --shadow-dialog: 0 24px 60px rgb(0 0 0 / 0.6);
+  --shadow-peek: 16px 0 40px rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --pole: black;
+  --btn: color-mix(in oklab, var(--accent) 92%, black);
+  --on-yellow: white;
+  --shadow: rgb(28 32 40 / 0.1);
+  --scrim: rgb(24 28 36 / 0.28);
+  --lift: rgb(28 32 40 / 0.28);
+  --chrome: color-mix(in oklab, var(--bg) 95.5%, var(--fg));
+  --shadow-pop: 0 10px 30px rgb(0 0 0 / 0.14);
+  --shadow-dialog: 0 24px 60px rgb(0 0 0 / 0.2);
+  --shadow-peek: 16px 0 40px rgb(0 0 0 / 0.16);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: var(--t-body) / 1.5 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--fg-hi);
+}
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-3) transparent;
+}
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion=off]) *,
+  :root:not([data-motion=off]) *::before,
+  :root:not([data-motion=off]) *::after {
+    transition-property:
+      color,
+      background-color,
+      border-color,
+      box-shadow,
+      opacity !important;
+    transition-duration: 0.12s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+:root[data-motion=on] *,
+:root[data-motion=on] *::before,
+:root[data-motion=on] *::after {
+  transition-property:
+    color,
+    background-color,
+    border-color,
+    box-shadow,
+    opacity !important;
+  transition-duration: 0.12s !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+:root[data-density=compact] {
+  --h-nav-row: 30px;
+  --h-space-row: 36px;
+  --h-control: 28px;
+  --h-control-sm: 24px;
+}
+
+/* src/page/page.css */
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+}
+#root {
+  min-height: 100vh;
+}
+.sk-page {
+  min-height: 100vh;
+}
+.sk-desc {
+  margin: 0 0 var(--s-6);
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  max-width: 72ch;
+}
+.sk-stamp {
+  margin: var(--s-8) 0 0;
+  color: var(--muted);
+  font-size: var(--t-label);
+}
+.sk-fix {
+  flex: none;
+  margin-left: auto;
+  padding: 2px var(--s-3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-menu);
+  background: var(--bg);
+  color: var(--fg-hi);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sk-fix:hover {
+  border-color: var(--fg-lo);
+}
+.sk-fatal {
+  margin: 40px auto;
+  max-width: 48ch;
+  color: var(--fg);
+  font-size: var(--t-body);
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .sk-page > :first-child,
+  .sk-page [role=group],
+  .sk-page [role=alert],
+  .sk-page > :last-child {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-fix {
+    transition: none;
+  }
+}
+
+/* ../../packages/ui-kit/src/components/Button.module.css */
+.Button_button {
+  height: var(--h-control);
+  padding: 0 var(--s-5);
+  border-radius: 8px;
+  border: 0;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg-hi);
+  font-size: var(--t-body);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background var(--d-fast) var(--ease),
+    box-shadow var(--d-fast) var(--ease),
+    color var(--d-fast) var(--ease);
+}
+.Button_button:hover:not(:disabled) {
+  background: var(--hover);
+}
+.Button_button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.Button_sm {
+  height: var(--h-control-sm);
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: var(--t-meta);
+}
+.Button_primary {
+  background: var(--btn);
+  box-shadow: none;
+  color: var(--on-btn);
+}
+.Button_primary:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--btn) 88%, white);
+}
+.Button_ghost {
+  background: transparent;
+  box-shadow: none;
+  color: var(--fg);
+}
+.Button_ghost:hover:not(:disabled) {
+  color: var(--fg-hi);
+  background: var(--hover);
+}
+.Button_ghost[aria-pressed=true] {
+  background: var(--sel);
+  color: var(--fg-hi);
+}
+.Button_danger {
+  color: var(--red-tx);
+}
+.Button_icon {
+  display: inline-flex;
+  flex: none;
+}
+.Button_icon svg {
+  width: 15px;
+  height: 15px;
+}
+.Button_spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: Button_spin 0.8s linear infinite;
+}
+@keyframes Button_spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.Button_iconButton {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  color: var(--fg-lo);
+  cursor: pointer;
+  flex: none;
+}
+.Button_iconSm {
+  width: var(--ib-sm);
+  height: var(--ib-sm);
+  border-radius: var(--r-chip);
+}
+.Button_iconButton:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--fg-hi);
+}
+.Button_iconButton[aria-pressed=true] {
+  color: var(--fg-hi);
+}
+
+/* ../../packages/ui-kit/src/components/Tooltip.module.css */
+.Tooltip_tip {
+  background: var(--nav);
+  color: var(--fg-hi);
+  font: var(--t-meta) / 1.3 var(--font-ui);
+  padding: 6px 10px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-pop);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 200;
+  max-width: 320px;
+  animation: Tooltip_in var(--d-fast) var(--ease);
+}
+.Tooltip_key {
+  color: var(--fg-lo);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+}
+@keyframes Tooltip_in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+.Tooltip_info {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--fg-lo);
+  cursor: help;
+  vertical-align: middle;
+  transition: color var(--d-fast) var(--ease);
+}
+.Tooltip_info:hover,
+.Tooltip_info:focus-visible {
+  color: var(--fg-hi);
+}
+.Tooltip_info:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ../../packages/ui-kit/src/components/Controls.module.css */
+.Controls_segmented {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  background: var(--well);
+  border-radius: 9px;
+  padding: 3px;
+  width: fit-content;
+}
+.Controls_segment {
+  height: 26px;
+  padding: 0 var(--s-5);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease);
+}
+.Controls_segment:hover {
+  color: var(--fg);
+}
+.Controls_segment[aria-checked=true],
+.Controls_segment[data-state=on] {
+  background: var(--bg);
+  color: var(--fg-hi);
+  box-shadow: 0 1px 2px var(--shadow), 0 0 0 1px var(--line);
+}
+.Controls_segmentOff,
+.Controls_segmentOff:hover {
+  color: var(--fg-lo);
+  opacity: 0.45;
+  cursor: default;
+}
+.Controls_segment svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.Controls_tiny {
+  padding: 1px;
+}
+.Controls_tiny .Controls_segment {
+  height: 22px;
+  padding: 0 var(--s-2);
+  display: inline-grid;
+  place-items: center;
+}
+.Controls_switchRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-4);
+  cursor: pointer;
+}
+.Controls_switch {
+  width: 30px;
+  height: 18px;
+  border-radius: 9px;
+  border: 0;
+  padding: 0;
+  background: var(--line-ctl);
+  position: relative;
+  flex: none;
+  cursor: pointer;
+  transition: background var(--d-fast) var(--ease);
+}
+.Controls_switch[data-state=checked] {
+  background: var(--btn);
+}
+.Controls_thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--on-accent);
+  transition: transform var(--d-fast) var(--ease);
+}
+.Controls_thumb[data-state=checked] {
+  transform: translateX(12px);
+}
+.Controls_kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--line-ctl);
+  color: var(--fg-lo);
+  font: var(--t-meta) / 18px var(--font-ui);
+  white-space: nowrap;
+  width: fit-content;
+  flex-shrink: 0;
+}
+.Controls_chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg);
+  font-size: var(--t-meta);
+  white-space: nowrap;
+  background: transparent;
+  width: fit-content;
+  flex-shrink: 0;
+}
+.Controls_chip svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+button.Controls_chip {
+  cursor: pointer;
+}
+button.Controls_chip:hover:not(:disabled) {
+  background: var(--hover);
+}
+button.Controls_chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.Controls_chip[aria-pressed=true] {
+  background: var(--sel);
+  color: var(--fg-hi);
+}
+.Controls_pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--fg);
+  background: var(--well);
+  width: fit-content;
+  flex-shrink: 0;
+}
+.Controls_pill[style*=--tone] {
+  color: color-mix(in oklab, var(--tone) 74%, var(--pole));
+  background: color-mix(in oklab, var(--tone) 15%, var(--bg));
+}
+.Controls_dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.Controls_count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  display: inline-grid;
+  place-items: center;
+  font-size: var(--t-meta);
+  font-weight: 700;
+  color: var(--on-yellow);
+  background: var(--tone, var(--yellow));
+  width: fit-content;
+}
+.Controls_countSm {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: var(--t-label);
+}
+.Controls_count.Controls_soft {
+  color: var(--fg);
+  font-weight: 600;
+  background: var(--well);
+}
+.Controls_label {
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.Controls_ovr {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: var(--r-menu);
+  background: color-mix(in srgb, var(--purple) 10%, transparent);
+  color: var(--purple-tx);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  vertical-align: middle;
+}
+.Controls_ovrFrom {
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
+  color: var(--blue-tx);
+}
+.Controls_select {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 128px;
+  height: 28px;
+  padding: 0 var(--s-3) 0 var(--s-4);
+  border: 1px solid var(--line-ctl);
+  border-radius: var(--r-control);
+  background: var(--input);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--t-meta);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--d-fast) var(--ease);
+}
+.Controls_select:hover:not(:disabled) {
+  border-color: var(--line-3);
+}
+.Controls_select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.Controls_select[data-state=open] {
+  border-color: var(--accent-2);
+}
+.Controls_select:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.Controls_selectBare {
+  width: 100%;
+  height: auto;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-hi);
+  font-size: var(--t-body);
+}
+.Controls_selectBare:focus-visible {
+  outline: none;
+}
+.Controls_selectValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.Controls_selectPlaceholder {
+  color: var(--fg-lo);
+}
+.Controls_selectIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+.Controls_selectChev {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--fg-lo);
+  transition: transform var(--d-fast) var(--ease);
+}
+.Controls_select[data-state=open] .Controls_selectChev {
+  transform: rotate(180deg);
+}
+.Controls_selectMenu,
+.Controls_selectMenu [role=group],
+.Controls_selectMenu [role=group] > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.Controls_selectMenu {
+  max-height: min(360px, var(--radix-dropdown-menu-content-available-height));
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-menu);
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
+  z-index: 150;
+  animation: Controls_selectRise var(--d-fast) var(--ease);
+}
+@keyframes Controls_selectRise {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+.Controls_selectGroup {
+  padding: 8px 10px 4px;
+  color: var(--fg-lo);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.Controls_selectSep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--line);
+}
+.Controls_selectItem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 30px;
+  padding: 0 8px 0 10px;
+  border-radius: 6px;
+  color: var(--fg);
+  font-size: var(--t-body);
+  cursor: pointer;
+  outline: none;
+}
+.Controls_selectItemRich {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.Controls_selectItem[data-highlighted] {
+  background: var(--sel);
+  color: var(--fg-hi);
+}
+.Controls_selectItem[data-state=checked] {
+  color: var(--fg-hi);
+}
+.Controls_selectItem[data-disabled] {
+  cursor: default;
+  opacity: 0.5;
+}
+.Controls_selectText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.Controls_selectText small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.Controls_selectCheck {
+  display: inline-flex;
+  flex: none;
+  color: var(--accent);
+}
+.Controls_selectCheck svg {
+  width: 14px;
+  height: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .Controls_select,
+  .Controls_selectChev,
+  .Controls_selectMenu {
+    transition: none;
+    animation: none;
+  }
+}
+.Controls_segOff {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ../../packages/ui-kit/src/dashboard/Dashboard.module.css */
+.Dashboard_gridWrap {
+  container-type: inline-size;
+}
+.Dashboard_grid {
+  --row: 92px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  grid-auto-flow: row dense;
+  gap: var(--s-4);
+}
+.Dashboard_cell {
+  grid-column: var(--x) / span var(--w);
+  grid-row: var(--y) / span var(--h);
+  min-width: 0;
+  display: flex;
+}
+.Dashboard_cell[data-kind=line],
+.Dashboard_cell[data-kind=bar] {
+  min-height: calc(var(--hc) * var(--row) + (var(--hc) - 1) * var(--s-4));
+}
+.Dashboard_cell > * {
+  flex: 1;
+}
+@container (max-width: 720px) {
+  .Dashboard_cell {
+    grid-row: auto / span var(--h);
+    grid-column: auto / span var(--w-md);
+  }
+}
+@container (max-width: 560px) {
+  .Dashboard_cell {
+    grid-column: auto / span 12;
+  }
+}
+.Dashboard_widget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+  overflow: hidden;
+  padding: var(--s-5) 14px var(--s-5);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  transition: border-color var(--d-fast) var(--ease), box-shadow var(--d-fast) var(--ease);
+}
+.Dashboard_head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  min-height: 20px;
+}
+.Dashboard_title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: var(--t-body);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--fg-hi);
+}
+.Dashboard_aside {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  flex: none;
+}
+.Dashboard_open {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  color: var(--fg-lo);
+}
+.Dashboard_open:hover {
+  background: var(--hover);
+  color: var(--blue-tx);
+}
+.Dashboard_open svg {
+  width: 13px;
+  height: 13px;
+}
+.Dashboard_body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.Dashboard_foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.Dashboard_foot svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.Dashboard_err {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-2) var(--s-4);
+  font-size: var(--t-meta);
+  color: var(--red-tx);
+  background: var(--tint-red);
+  border: 1px solid var(--tint-red-line);
+  border-radius: var(--r-menu);
+}
+.Dashboard_err > span {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.Dashboard_err svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.Dashboard_stale {
+  color: var(--yellow-tx);
+}
+.Dashboard_empty {
+  flex: 1;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  padding: 18px var(--s-5);
+  text-align: center;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.Dashboard_lk {
+  color: inherit;
+  text-decoration: none;
+}
+.Dashboard_lk:focus-visible,
+.Dashboard_open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.Dashboard_stat .Dashboard_value {
+  font-size: var(--t-display);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.3px;
+  color: var(--fg-hi);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.Dashboard_stat .Dashboard_value small {
+  margin-left: 2px;
+  font-size: var(--t-title);
+  font-weight: 500;
+  color: var(--fg-lo);
+}
+.Dashboard_stat .Dashboard_delta {
+  margin-top: var(--s-1);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.Dashboard_delta[data-tone=good] {
+  color: var(--green-tx);
+}
+.Dashboard_delta[data-tone=bad] {
+  color: var(--yellow-tx);
+}
+.Dashboard_spark {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin-top: var(--s-3);
+}
+.Dashboard_spark polyline {
+  stroke: var(--series-1);
+}
+.Dashboard_chartTop {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 20px;
+}
+.Dashboard_legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) 14px;
+  font-size: var(--t-meta);
+  color: var(--fg);
+}
+.Dashboard_legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.Dashboard_legend i,
+.Dashboard_swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+.Dashboard_tip {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 96px;
+  max-width: 220px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-menu);
+  background: var(--well);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--t-meta);
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.Dashboard_tip[data-side=right] {
+  left: calc(var(--at) + 10px);
+}
+.Dashboard_tip[data-side=left] {
+  right: calc(100% - var(--at) + 10px);
+}
+.Dashboard_tip b {
+  font-weight: 600;
+  color: var(--fg-hi);
+}
+.Dashboard_tipRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  white-space: nowrap;
+}
+.Dashboard_tipRow > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.Dashboard_tipRow em {
+  margin-left: auto;
+  padding-left: var(--s-3);
+  font-style: normal;
+  color: var(--fg-hi);
+}
+.Dashboard_viewToggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: -2px 0 -2px auto;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--fg-lo);
+  cursor: pointer;
+}
+.Dashboard_viewToggle:hover {
+  background: var(--hover);
+  color: var(--fg-hi);
+}
+.Dashboard_viewToggle svg {
+  width: 14px;
+  height: 14px;
+}
+.Dashboard_s1 {
+  --c: var(--series-1);
+}
+.Dashboard_s2 {
+  --c: var(--series-2);
+}
+.Dashboard_s3 {
+  --c: var(--series-3);
+}
+.Dashboard_s4 {
+  --c: var(--series-4);
+}
+.Dashboard_legend i,
+.Dashboard_swatch,
+.Dashboard_tipRow .Dashboard_swatch,
+.Dashboard_bs i,
+.Dashboard_hbar b,
+.Dashboard_mark {
+  background: var(--c);
+}
+.Dashboard_s3 .Dashboard_bs i,
+.Dashboard_s4 .Dashboard_bs i,
+.Dashboard_bs i.Dashboard_s3,
+.Dashboard_bs i.Dashboard_s4,
+.Dashboard_hbar.Dashboard_s3 b,
+.Dashboard_hbar.Dashboard_s4 b,
+.Dashboard_legend .Dashboard_s3 i,
+.Dashboard_legend .Dashboard_s4 i,
+.Dashboard_tipRow.Dashboard_s3 .Dashboard_swatch,
+.Dashboard_tipRow.Dashboard_s4 .Dashboard_swatch {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      var(--c) 0 3px,
+      color-mix(in srgb, var(--c) 45%, transparent) 3px 5px);
+}
+.Dashboard_s4 .Dashboard_bs i,
+.Dashboard_bs i.Dashboard_s4,
+.Dashboard_hbar.Dashboard_s4 b,
+.Dashboard_legend .Dashboard_s4 i,
+.Dashboard_tipRow.Dashboard_s4 .Dashboard_swatch {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      var(--c) 0 3px,
+      color-mix(in srgb, var(--c) 45%, transparent) 3px 5px);
+}
+g.Dashboard_s3 path:not(.Dashboard_fill) {
+  stroke-dasharray: 6 4;
+}
+g.Dashboard_s4 path:not(.Dashboard_fill) {
+  stroke-dasharray: 1.5 3.5;
+}
+.Dashboard_plot {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 1fr auto;
+  gap: var(--s-2) var(--s-3);
+  min-height: 112px;
+  padding-top: var(--s-2);
+}
+.Dashboard_yax {
+  position: relative;
+  grid-row: 1;
+  width: 44px;
+}
+.Dashboard_yax span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  white-space: nowrap;
+  font-size: var(--t-label);
+  color: var(--fg-lo);
+  font-variant-numeric: tabular-nums;
+}
+.Dashboard_area {
+  position: relative;
+  grid-row: 1;
+  grid-column: 2;
+  min-height: 96px;
+}
+.Dashboard_area u {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+}
+.Dashboard_area svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.Dashboard_area path {
+  stroke: var(--c);
+}
+.Dashboard_area path.Dashboard_fill {
+  stroke: none;
+  fill: var(--c);
+  opacity: 0.14;
+}
+.Dashboard_dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+.Dashboard_cross {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-3);
+  pointer-events: none;
+}
+.Dashboard_hov {
+  position: absolute;
+  inset: 0;
+}
+.Dashboard_hov i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.Dashboard_bars {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 2px;
+}
+.Dashboard_bc {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  border-radius: 4px;
+}
+.Dashboard_bc:hover,
+.Dashboard_bc[data-on] {
+  background: color-mix(in srgb, var(--fg-lo) 8%, transparent);
+}
+.Dashboard_bs {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  width: min(70%, 18px);
+  height: 100%;
+}
+.Dashboard_side .Dashboard_bs {
+  width: min(30%, 14px);
+}
+.Dashboard_bs i {
+  display: block;
+  min-height: 2px;
+  border-radius: 2px;
+}
+.Dashboard_bs i:first-child {
+  border-radius: 4px 4px 2px 2px;
+}
+.Dashboard_xax {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  white-space: nowrap;
+  font-size: var(--t-label);
+  line-height: 1.3;
+  color: var(--fg-lo);
+  font-variant-numeric: tabular-nums;
+}
+.Dashboard_xax span {
+  overflow: visible;
+  display: flex;
+  justify-content: center;
+}
+.Dashboard_xpoints {
+  position: relative;
+  display: block;
+  height: 1.3em;
+}
+.Dashboard_xpoints span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+.Dashboard_xpoints span[data-edge=start] {
+  transform: none;
+}
+.Dashboard_xpoints span[data-edge=end] {
+  transform: translateX(-100%);
+}
+.Dashboard_hbars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.Dashboard_hrow {
+  display: grid;
+  grid-template-columns: minmax(60px, 30%) 1fr auto;
+  align-items: center;
+  gap: var(--s-4);
+  font-size: var(--t-meta);
+}
+.Dashboard_hrow > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-hi);
+}
+.Dashboard_hrow > span:last-child {
+  color: var(--fg-lo);
+  font-variant-numeric: tabular-nums;
+}
+.Dashboard_htrack {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+}
+.Dashboard_hbar b {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+.Dashboard_table {
+  overflow-x: auto;
+  font-size: var(--t-body);
+}
+.Dashboard_tw {
+  min-width: 360px;
+}
+.Dashboard_tr {
+  display: grid;
+  grid-template-columns: minmax(90px, 1.4fr) repeat(var(--cols), minmax(64px, 1fr)) 16px;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+.Dashboard_tr > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-hi);
+}
+.Dashboard_th {
+  padding-top: 0;
+  border-top: 0;
+}
+.Dashboard_th > span {
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.Dashboard_num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+a.Dashboard_tr {
+  margin: 0 -8px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 6px;
+}
+a.Dashboard_tr:hover,
+a.Dashboard_li:hover,
+a.Dashboard_si:hover {
+  background: var(--hover);
+}
+a.Dashboard_tr:hover .Dashboard_first,
+a.Dashboard_li:hover .Dashboard_t1,
+a.Dashboard_si:hover .Dashboard_sl {
+  color: var(--blue-tx);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--blue) 50%, transparent);
+}
+.Dashboard_oi {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  flex: none;
+  color: var(--fg-lo);
+  opacity: 0;
+  transition: opacity var(--d-fast) var(--ease);
+}
+.Dashboard_oi svg {
+  width: 13px;
+  height: 13px;
+}
+a:hover .Dashboard_oi,
+a:focus-visible .Dashboard_oi {
+  opacity: 1;
+  color: var(--blue-tx);
+}
+.Dashboard_row {
+  min-width: 0;
+}
+.Dashboard_list,
+.Dashboard_status {
+  display: flex;
+  flex-direction: column;
+}
+.Dashboard_li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-width: 0;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-body);
+}
+.Dashboard_row:first-child > .Dashboard_li,
+.Dashboard_row:first-child > .Dashboard_si {
+  padding-top: 0;
+  border-top: 0;
+}
+a.Dashboard_li,
+a.Dashboard_si {
+  margin: 0 -8px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 6px;
+}
+.Dashboard_row:first-child > a.Dashboard_li,
+.Dashboard_row:first-child > a.Dashboard_si {
+  padding-top: 7px;
+}
+.Dashboard_lt {
+  flex: 1;
+  min-width: 0;
+}
+.Dashboard_t1 {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-hi);
+}
+.Dashboard_lt small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg-lo);
+}
+.Dashboard_age {
+  width: 34px;
+  flex: none;
+  text-align: right;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  font-variant-numeric: tabular-nums;
+}
+.Dashboard_si {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(52px, auto) 16px;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-body);
+}
+.Dashboard_sl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-hi);
+}
+.Dashboard_sv {
+  text-align: right;
+  white-space: nowrap;
+  font: var(--t-meta) var(--font-mono);
+  color: var(--fg-lo);
+}
+.Dashboard_pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+  white-space: nowrap;
+  font-size: var(--t-meta);
+  color: var(--fg);
+  width: fit-content;
+}
+.Dashboard_pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+.Dashboard_pill[data-tone=ok] i {
+  background: var(--green);
+}
+.Dashboard_pill[data-tone=warn] i {
+  background: var(--yellow);
+}
+.Dashboard_pill[data-tone=bad] i {
+  background: var(--red);
+}
+.Dashboard_pill[data-tone=run] i {
+  background: var(--cyan);
+}
+.Dashboard_pill[data-tone=off] i,
+.Dashboard_pill[data-tone=unknown] i {
+  background: var(--fg-lo);
+}
+.Dashboard_prog .Dashboard_value {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--fg-hi);
+  font-variant-numeric: tabular-nums;
+}
+.Dashboard_prog .Dashboard_value small {
+  font-size: var(--t-meta);
+  font-weight: 400;
+  color: var(--fg-lo);
+}
+.Dashboard_meter {
+  position: relative;
+  height: 6px;
+  margin: var(--s-3) 0 var(--s-2);
+  border-radius: 3px;
+  background: var(--track);
+}
+.Dashboard_meter b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--series-1);
+  transition: width var(--d-slow) var(--ease);
+}
+.Dashboard_meter[data-tone=warn] b {
+  background: var(--yellow);
+}
+.Dashboard_meter[data-tone=bad] b {
+  background: var(--red);
+}
+.Dashboard_meter u {
+  position: absolute;
+  top: -2px;
+  width: 1px;
+  height: 10px;
+  background: var(--fg-lo);
+}
+.Dashboard_note {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.Dashboard_tl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.Dashboard_tlAxis {
+  position: relative;
+  height: 16px;
+  font-size: var(--t-label);
+  color: var(--fg-lo);
+}
+.Dashboard_tlAxis span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+.Dashboard_track {
+  position: relative;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--track);
+}
+.Dashboard_mark {
+  position: absolute;
+  top: 5px;
+  width: 8px;
+  min-width: 8px;
+  height: 14px;
+  margin-left: -4px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--panel);
+}
+a.Dashboard_mark {
+  cursor: pointer;
+  transition: transform var(--d-fast) var(--ease), box-shadow var(--d-fast) var(--ease);
+}
+a.Dashboard_mark:hover {
+  transform: scaleY(1.25);
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3px var(--fg-lo);
+}
+a.Dashboard_mark:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.Dashboard_text {
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--fg);
+}
+.Dashboard_text p,
+.Dashboard_text ul {
+  margin: 0 0 var(--s-3);
+}
+.Dashboard_text > :last-child {
+  margin-bottom: 0;
+}
+.Dashboard_text ul {
+  padding-left: 18px;
+}
+.Dashboard_text code {
+  font-size: var(--t-meta);
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--well);
+  color: var(--fg-hi);
+}
+.Dashboard_text a {
+  color: var(--blue-tx);
+  text-underline-offset: 3px;
+}
+.Dashboard_section {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: var(--s-3) 2px 0;
+  border-bottom: 1px solid var(--line);
+}
+.Dashboard_section h3 {
+  margin: 0;
+  font-size: var(--t-title);
+  font-weight: 600;
+  color: var(--fg-hi);
+}
+.Dashboard_section span {
+  padding-bottom: var(--s-3);
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.Dashboard_sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .Dashboard_widget,
+  .Dashboard_oi,
+  .Dashboard_meter b,
+  a.Dashboard_mark {
+    transition: none;
+  }
+  a.Dashboard_mark:hover {
+    transform: none;
+  }
+}
+.Dashboard_fix {
+  flex: none;
+  margin-left: auto;
+  padding: 2px var(--s-3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-menu);
+  background: var(--bg);
+  color: var(--fg-hi);
+  font: inherit;
+  font-size: var(--t-meta);
+  cursor: pointer;
+  transition: border-color 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.Dashboard_fix:hover {
+  border-color: var(--fg-lo);
+}
+.Dashboard_empty .Dashboard_fix {
+  margin-left: 0;
+}
+.Dashboard_fixText {
+  flex: none;
+  margin-left: auto;
+  color: var(--fg-lo);
+}
+.Dashboard_empty .Dashboard_fixText {
+  margin-left: 0;
+}
+.Dashboard_emptyTitle {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* ../../packages/ui-kit/src/builder/Dashboards.module.css */
+.Dashboards_tab {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  position: relative;
+}
+.Dashboards_dl {
+  border-right: 1px solid var(--line);
+  padding: var(--s-6) var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  background: var(--bg);
+}
+.Dashboards_lbl {
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-lo);
+}
+.Dashboards_dl > .Dashboards_lbl {
+  padding: 0 var(--s-3) var(--s-3);
+}
+.Dashboards_dli {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 7px var(--s-3);
+  border-radius: var(--r-control);
+  text-align: left;
+  width: 100%;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: background var(--d-fast) var(--ease);
+}
+.Dashboards_dli:hover {
+  background: var(--hover);
+}
+.Dashboards_dli.Dashboards_on {
+  background: var(--sel);
+}
+.Dashboards_dli:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.Dashboards_dli > svg {
+  color: var(--fg-lo);
+  flex: none;
+}
+.Dashboards_dli > span {
+  min-width: 0;
+}
+.Dashboards_dli b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 500;
+  font-size: var(--t-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.Dashboards_dli small {
+  display: block;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.Dashboards_dli.Dashboards_add b {
+  color: var(--fg);
+}
+.Dashboards_dlsep {
+  height: 1px;
+  background: var(--line);
+  margin: var(--s-4) var(--s-3);
+  flex: none;
+}
+.Dashboards_dl > .Dashboards_dlsep + .Dashboards_lbl {
+  padding: 0 var(--s-3) var(--s-3);
+}
+.Dashboards_srcs {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px var(--s-4);
+  margin-bottom: var(--s-6);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.Dashboards_srcs > * {
+  flex-shrink: 0;
+}
+.Dashboards_srcs > .Dashboards_lbl {
+  margin-right: var(--s-2);
+}
+.Dashboards_chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  padding: 2px 10px 2px 4px;
+  font-size: var(--t-meta);
+  color: var(--fg-hi);
+  width: fit-content;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.Dashboards_chip small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.Dashboards_main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.Dashboards_dh {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  padding: 14px var(--s-8);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+  flex-wrap: nowrap;
+  container: Dashboards_dhead / inline-size;
+}
+.Dashboards_dh > * {
+  flex-shrink: 0;
+}
+.Dashboards_dh > h3,
+.Dashboards_dh > .Dashboards_mut {
+  flex-shrink: 1;
+}
+.Dashboards_dh > h3 {
+  flex-shrink: 0.5;
+  min-width: 6ch;
+}
+@container Dashboards_dhead (max-width: 520px) {
+  .Dashboards_dh > .Dashboards_mut {
+    display: none;
+  }
+}
+.Dashboards_dh h3 {
+  margin: 0;
+  font-size: var(--t-title);
+  font-weight: 600;
+  color: var(--fg-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.Dashboards_mut {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.Dashboards_dh .Dashboards_mut {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.Dashboards_unsaved {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-meta);
+  color: var(--yellow-tx);
+  white-space: nowrap;
+}
+.Dashboards_unsaved::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.Dashboards_r {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex: none;
+}
+.Dashboards_bl {
+  white-space: nowrap;
+}
+.Dashboards_srv {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.Dashboards_badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.Dashboards_banner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-8);
+  background: var(--tint-red);
+  border-bottom: 1px solid var(--tint-red-line);
+  color: var(--fg-hi);
+  font-size: var(--t-meta);
+}
+.Dashboards_banner svg {
+  color: var(--red-tx);
+  flex: none;
+}
+.Dashboards_wrap {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+.Dashboards_scroll {
+  overflow-y: auto;
+  padding: 18px var(--s-8) var(--s-8);
+  min-height: 0;
+  min-width: 0;
+}
+.Dashboards_state {
+  margin: auto;
+  padding: 40px;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.Dashboards_empty {
+  margin: 40px auto;
+  max-width: 480px;
+  padding: var(--s-8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  text-align: center;
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.Dashboards_empty b {
+  color: var(--fg-hi);
+  font-size: var(--t-section);
+  font-weight: 600;
+}
+.Dashboards_emptyActs {
+  display: flex;
+  gap: var(--s-3);
+}
+.Dashboards_egrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: minmax(118px, auto);
+  gap: var(--s-5);
+  padding: 2px;
+  border-radius: var(--r-card);
+  background-image:
+    linear-gradient(
+      to right,
+      var(--line) 1px,
+      transparent 1px);
+  background-size: calc((100% - 4px + var(--s-5)) / 12) 100%;
+  background-position: 2px 0;
+}
+.Dashboards_ecell {
+  grid-column: var(--x) / span var(--w);
+  grid-row: var(--y) / span var(--h);
+  position: relative;
+  display: flex;
+  min-width: 0;
+  cursor: pointer;
+}
+.Dashboards_ecell > .Dashboards_ew {
+  flex: 1;
+  border-style: dashed;
+  border-color: var(--line-3);
+}
+.Dashboards_ecell:hover > .Dashboards_ew {
+  border-color: var(--fg-lo);
+}
+.Dashboards_ecell.Dashboards_sel > .Dashboards_ew {
+  border-style: solid;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.Dashboards_ecell > div.Dashboards_ew {
+  border: 1px dashed var(--line-3);
+  border-radius: var(--r-card);
+  padding: var(--s-5) 14px;
+}
+.Dashboards_grip,
+.Dashboards_rs {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--fg-lo);
+  touch-action: none;
+  transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease);
+}
+.Dashboards_grip {
+  cursor: grab;
+}
+.Dashboards_grip:active {
+  cursor: grabbing;
+}
+.Dashboards_grip:hover,
+.Dashboards_rs:hover,
+.Dashboards_grip:focus-visible,
+.Dashboards_rs:focus-visible {
+  background: var(--hover);
+  color: var(--fg-hi);
+}
+.Dashboards_grip:focus-visible,
+.Dashboards_rs:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.Dashboards_rs {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  cursor: nwse-resize;
+}
+.Dashboards_sgrip {
+  position: absolute;
+  top: var(--s-4);
+  right: var(--s-4);
+}
+.Dashboards_tidy {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--s-5);
+}
+.Dashboards_insp {
+  width: 320px;
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+  padding: 14px var(--s-6) var(--s-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  background: var(--bg);
+  min-height: 0;
+}
+.Dashboards_ih {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.Dashboards_ih b {
+  flex: 1;
+  min-width: 0;
+  color: var(--fg-hi);
+  font-weight: 600;
+  font-size: var(--t-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.Dashboards_ig {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.Dashboards_kindRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.Dashboards_kindRow b {
+  color: var(--fg-hi);
+  font-weight: 500;
+  font-size: var(--t-body);
+}
+.Dashboards_place {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+}
+.Dashboards_place > * {
+  justify-self: start;
+}
+.Dashboards_sform {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.Dashboards_if {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: stretch;
+  min-width: 0;
+}
+.Dashboards_if > label,
+.Dashboards_flabel {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.Dashboards_if > [role=group] {
+  align-self: flex-start;
+}
+.Dashboards_fhint {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  line-height: 1.4;
+}
+.Dashboards_ferr {
+  font-size: var(--t-meta);
+  color: var(--red-tx);
+  line-height: 1.4;
+}
+.Dashboards_if[data-invalid] input,
+.Dashboards_if[data-invalid] textarea {
+  border-color: var(--red);
+}
+.Dashboards_mono {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+}
+.Dashboards_select {
+  height: var(--h-control);
+  padding: 0 var(--s-4);
+  border-radius: var(--r-control);
+  border: 1px solid var(--line-2);
+  background: var(--input);
+  color: var(--fg-hi);
+  font: inherit;
+  font-size: var(--t-body);
+  max-width: 100%;
+}
+.Dashboards_select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.Dashboards_check {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  font-size: var(--t-body);
+  color: var(--fg);
+}
+.Dashboards_check .Dashboards_fhint {
+  flex-basis: 100%;
+}
+.Dashboards_group {
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-control);
+  padding: var(--s-4);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.Dashboards_group > legend {
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  padding: 0 var(--s-1);
+}
+.Dashboards_group > button {
+  align-self: flex-start;
+}
+.Dashboards_row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-2);
+  align-items: start;
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+.Dashboards_ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--t-meta);
+  color: var(--green-tx);
+}
+.Dashboards_danger {
+  color: var(--red-tx);
+  align-self: flex-start;
+}
+.Dashboards_code {
+  font: var(--t-meta) / 1.55 var(--font-mono);
+  color: var(--fg-hi);
+  background: var(--input);
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  padding: var(--s-3) var(--s-4);
+  white-space: pre;
+  overflow-x: auto;
+  margin: 0;
+}
+.Dashboards_test {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.Dashboards_testErr {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-meta);
+  color: var(--red-tx);
+}
+.Dashboards_kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--s-3);
+}
+.Dashboards_kind {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  text-align: left;
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  color: var(--fg);
+  font-size: var(--t-meta);
+  cursor: pointer;
+  transition: border-color var(--d-fast) var(--ease);
+}
+.Dashboards_kind:hover,
+.Dashboards_kind:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+.Dashboards_kind b {
+  color: var(--fg-hi);
+  font-weight: 500;
+  font-size: var(--t-body);
+}
+.Dashboards_radio {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--t-body);
+  color: var(--fg);
+  min-width: 0;
+  padding: 3px 0;
+}
+.Dashboards_radio .Dashboards_mut {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.Dashboards_tools {
+  display: flex;
+  flex-direction: column;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-control);
+  padding: var(--s-1) var(--s-4);
+}
+.Dashboards_tools .Dashboards_on code {
+  color: var(--accent);
+}
+.Dashboards_note {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--tint-blue-line);
+  background: var(--tint-blue);
+  border-radius: var(--r-card);
+  font-size: var(--t-meta);
+  color: var(--fg);
+}
+.Dashboards_json {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: 18px var(--s-8) var(--s-8);
+  min-height: 0;
+}
+.Dashboards_jsonText {
+  flex: 1;
+  min-height: 320px;
+  resize: none;
+  font: var(--t-meta) / 1.6 var(--font-mono);
+  color: var(--fg-hi);
+  background: var(--input);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  padding: var(--s-5) var(--s-6);
+  tab-size: 2;
+}
+.Dashboards_jsonText:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.Dashboards_jsonText[aria-invalid] {
+  border-color: var(--red);
+}
+.Dashboards_problems {
+  margin: 0;
+  padding: var(--s-4) var(--s-5);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  border: 1px solid var(--tint-red-line);
+  background: var(--tint-red);
+  border-radius: var(--r-control);
+  font-size: var(--t-meta);
+  color: var(--fg);
+  max-height: 160px;
+  overflow-y: auto;
+}
+.Dashboards_problems b {
+  color: var(--fg-hi);
+  font-weight: 600;
+  margin-right: var(--s-2);
+}
+.Dashboards_toast {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s-7);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-6);
+  background: var(--well);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-pop);
+  color: var(--fg-hi);
+  font-size: var(--t-body);
+  z-index: 5;
+  animation: Dashboards_rise var(--d-base) var(--ease);
+}
+@keyframes Dashboards_rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+}
+.Dashboards_sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 1240px) {
+  .Dashboards_tab {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .Dashboards_bl {
+    display: none;
+  }
+  .Dashboards_insp {
+    width: 288px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .Dashboards_dli,
+  .Dashboards_grip,
+  .Dashboards_rs,
+  .Dashboards_kind {
+    transition: none;
+  }
+  .Dashboards_toast {
+    animation: none;
+  }
+}
+.Dashboards_approve {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-3) var(--s-8);
+  background: var(--tint-yellow);
+  border-bottom: 1px solid var(--tint-yellow-line);
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+.Dashboards_approve > svg {
+  color: var(--yellow-tx);
+  flex: none;
+}
+.Dashboards_approve > button {
+  margin-left: auto;
+  flex: none;
+}
+.Dashboards_calls {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.Dashboards_calls li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.Dashboards_callHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--t-body);
+}
+.Dashboards_callHead b {
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+.Dashboards_step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+}
+.Dashboards_kinds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.Dashboards_kinds > li {
+  display: flex;
+}
+.Dashboards_kinds > li > .Dashboards_kind {
+  flex: 1;
+}
+.Dashboards_dscroll {
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  padding-right: var(--s-2);
+}
+.Dashboards_main {
+  container-type: inline-size;
+}
+@container (max-width: 980px) {
+  .Dashboards_bl {
+    display: none;
+  }
+}
+.Dashboards_editing .Dashboards_scroll {
+  overflow-x: auto;
+}
+.Dashboards_egrid {
+  min-width: 640px;
+}
+@media (max-width: 1400px) {
+  .Dashboards_tabInspecting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .Dashboards_tabInspecting > .Dashboards_dl {
+    display: none;
+  }
+}
+.Dashboards_needs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-5) var(--s-8);
+  background: var(--tint-yellow);
+  border-bottom: 1px solid var(--tint-yellow-line);
+  animation: Dashboards_needIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.Dashboards_need {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  color: var(--fg);
+  font-size: var(--t-meta);
+}
+.Dashboards_need > b {
+  color: var(--fg-hi);
+  font-size: var(--t-body);
+  font-weight: 600;
+}
+.Dashboards_needErr {
+  margin: 0;
+  color: var(--red-tx);
+  font-size: var(--t-meta);
+}
+@keyframes Dashboards_needIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .Dashboards_needs {
+    animation: none;
+  }
+}
+.Dashboards_bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-6);
+  padding: var(--s-3) var(--s-8);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-meta);
+}
+.Dashboards_barScroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  container: Dashboards_dbar / inline-size;
+}
+.Dashboards_barScroll > * {
+  flex-shrink: 0;
+}
+@container Dashboards_dbar (max-width: 560px) {
+  .Dashboards_ctl > :first-child {
+    display: none;
+  }
+}
+.Dashboards_ctl {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.Dashboards_barErr {
+  color: var(--red-tx);
+  font-size: var(--t-meta);
+}
+.Dashboards_shareBar {
+  flex-wrap: wrap;
+}
+.Dashboards_shareBar > span {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.Dashboards_shareInfo {
+  background: var(--tint-blue);
+  border-bottom-color: var(--tint-blue-line);
+}
+.Dashboards_shareInfo > svg {
+  color: var(--blue-tx);
+}
+.Dashboards_shareActs {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-left: auto;
+  flex: none;
+}
+.Dashboards_changeList {
+  margin: 0 0 var(--s-6);
+  padding-left: var(--s-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  font-size: var(--t-body);
+  color: var(--fg);
+}
+.Dashboards_shareWhat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  margin-bottom: var(--s-5);
+}
+.Dashboards_shareWhat b {
+  color: var(--fg-hi);
+  font-weight: 500;
+  font-size: var(--t-body);
+}
+.Dashboards_shareWhat small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.Dashboards_repoRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 5px var(--s-1) 5px var(--s-3);
+  color: var(--fg);
+}
+.Dashboards_repoRow > svg {
+  color: var(--fg-lo);
+  flex: none;
+}
+.Dashboards_repoRow > span {
+  flex: 1;
+  min-width: 0;
+}
+.Dashboards_repoRow b {
+  display: block;
+  color: var(--fg-hi);
+  font-weight: 500;
+  font-size: var(--t-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.Dashboards_repoRow small {
+  display: block;
+  font-size: var(--t-meta);
+  color: var(--fg-lo);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.Dashboards_repoRow small.Dashboards_repoErr {
+  color: var(--red-tx);
+  white-space: normal;
+}
+.Dashboards_repoSearch {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  height: 32px;
+  padding: 0 var(--s-4);
+  margin: var(--s-5) 0 var(--s-4);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-control);
+  background: var(--input);
+  color: var(--fg-lo);
+}
+.Dashboards_repoSearch input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg-hi);
+  font: inherit;
+}
+.Dashboards_repoList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-bottom: var(--s-5);
+}
+.Dashboards_repoOpt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 6px var(--s-4);
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--d-fast) var(--ease);
+}
+.Dashboards_repoOpt:hover {
+  background: var(--hover);
+}
+.Dashboards_repoOpt.Dashboards_on {
+  background: var(--sel);
+}
+.Dashboards_repoOpt:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.Dashboards_repoOpt b {
+  color: var(--fg-hi);
+  font-weight: 500;
+  font-size: var(--t-body);
+}
+.Dashboards_repoOpt small {
+  color: var(--fg-lo);
+  font-size: var(--t-meta);
+}
+.Dashboards_repoCreate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  margin: var(--s-5) 0;
+}
