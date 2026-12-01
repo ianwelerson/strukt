@@ -20539,6 +20539,94 @@ var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
 // ../../../packages/ui-kit/src/components/Workflow.tsx
 var import_jsx_runtime27 = __toESM(require_jsx_runtime(), 1);
 
+// ../../../packages/ui-kit/src/components/Today.tsx
+var import_jsx_runtime28 = __toESM(require_jsx_runtime(), 1);
+
+// ../../../packages/ui-kit/src/components/TodayDay.module.css
+var TodayDay_default = {
+  page: "TodayDay_page",
+  today: "TodayDay_today",
+  welcome: "TodayDay_welcome",
+  hello: "TodayDay_hello",
+  date: "TodayDay_date",
+  greet: "TodayDay_greet",
+  sum: "TodayDay_sum",
+  notes: "TodayDay_notes",
+  ni: "TodayDay_ni",
+  acc: "TodayDay_acc",
+  warn: "TodayDay_warn",
+  acts: "TodayDay_acts",
+  focusPill: "TodayDay_focusPill",
+  offer: "TodayDay_offer",
+  setup: "TodayDay_setup",
+  offerIcon: "TodayDay_offerIcon",
+  setupIcon: "TodayDay_setupIcon",
+  setupWarn: "TodayDay_setupWarn",
+  cardText: "TodayDay_cardText",
+  cardActs: "TodayDay_cardActs",
+  setups: "TodayDay_setups",
+  grid: "TodayDay_grid",
+  col: "TodayDay_col",
+  meetBody: "TodayDay_meetBody",
+  meetIcon: "TodayDay_meetIcon",
+  isNow: "TodayDay_isNow",
+  meetText: "TodayDay_meetText",
+  meetTitle: "TodayDay_meetTitle",
+  lo: "TodayDay_lo",
+  chips: "TodayDay_chips",
+  chip: "TodayDay_chip",
+  chipKind: "TodayDay_chipKind",
+  meetActs: "TodayDay_meetActs",
+  nowPill: "TodayDay_nowPill",
+  update: "TodayDay_update",
+  updateHead: "TodayDay_updateHead",
+  updateBody: "TodayDay_updateBody",
+  stale: "TodayDay_stale",
+  empty: "TodayDay_empty",
+  agenda: "TodayDay_agenda",
+  ev: "TodayDay_ev",
+  time: "TodayDay_time",
+  mark: "TodayDay_mark",
+  kMeet: "TodayDay_kMeet",
+  kBlock: "TodayDay_kBlock",
+  kAgent: "TodayDay_kAgent",
+  kFree: "TodayDay_kFree",
+  title: "TodayDay_title",
+  on: "TodayDay_on",
+  past: "TodayDay_past",
+  evBody: "TodayDay_evBody",
+  evLine: "TodayDay_evLine",
+  meta: "TodayDay_meta",
+  evEnd: "TodayDay_evEnd",
+  agentTag: "TodayDay_agentTag",
+  calFoot: "TodayDay_calFoot",
+  grow: "TodayDay_grow",
+  rows: "TodayDay_rows",
+  row: "TodayDay_row",
+  rowText: "TodayDay_rowText",
+  need: "TodayDay_need",
+  needAnswer: "TodayDay_needAnswer",
+  needReview: "TodayDay_needReview",
+  needFix: "TodayDay_needFix",
+  wait: "TodayDay_wait",
+  rowActs: "TodayDay_rowActs",
+  else: "TodayDay_else",
+  meetingPanel: "TodayDay_meetingPanel",
+  firstPanel: "TodayDay_firstPanel",
+  calPanel: "TodayDay_calPanel",
+  later: "TodayDay_later"
+};
+
+// ../../../packages/ui-kit/src/components/TodayDay.tsx
+var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
+var todayPanel = {
+  meeting: TodayDay_default.meetingPanel,
+  firstUp: TodayDay_default.firstPanel,
+  calendar: TodayDay_default.calPanel,
+  later: TodayDay_default.later,
+  now: TodayDay_default.isNow
+};
+
 // ../../../packages/ui-kit/src/components/Integrations.tsx
 var import_react12 = __toESM(require_react(), 1);
 
@@ -20555,15 +20643,15 @@ var Integrations_default = {
 };
 
 // ../../../packages/ui-kit/src/components/Integrations.tsx
-var import_jsx_runtime28 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime30 = __toESM(require_jsx_runtime(), 1);
 var SearchField = (0, import_react12.forwardRef)(function SearchField2({ hint, label, className, ...rest }, ref) {
-  return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("label", { className: clsx(Integrations_default.search, className), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("circle", { cx: "11", cy: "11", r: "7" }),
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("path", { d: "m20 20-3.5-3.5" })
+  return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("label", { className: clsx(Integrations_default.search, className), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("circle", { cx: "11", cy: "11", r: "7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("path", { d: "m20 20-3.5-3.5" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("input", { ref, type: "search", "aria-label": label, ...rest }),
-    hint ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: Integrations_default.hint, children: hint }) : null
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("input", { ref, type: "search", "aria-label": label, ...rest }),
+    hint ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: Integrations_default.hint, children: hint }) : null
   ] });
 });
 
@@ -21055,7 +21143,7 @@ for (const [icon, ...words] of ICONS) {
 }
 
 // ../../../packages/ui-kit/src/components/ServiceLogo.tsx
-var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime31 = __toESM(require_jsx_runtime(), 1);
 var ServiceLogoContext = (0, import_react13.createContext)(null);
 
 // ../../../packages/shared/src/features.ts
@@ -21095,6 +21183,18 @@ var FEATURES = [
     id: "travel",
     label: "Travel mode",
     description: "Low-bandwidth behavior on hotspots and planes.",
+    default: false
+  },
+  {
+    id: "today",
+    label: "Today",
+    description: "Your day as a plan: the brief, free time around meetings, meeting prep and a standup.",
+    default: false
+  },
+  {
+    id: "people",
+    label: "People",
+    description: "Mentions and messages in the Inbox, with replies that wait in the Outbox.",
     default: false
   }
 ];
@@ -21162,6 +21262,14 @@ var num = (min2, max2, unit, step) => ({
 });
 var SETTINGS_CATALOG = [
   // General
+  {
+    key: "you.name",
+    section: "general",
+    group: "You",
+    label: "Your name",
+    hint: "Optional. Today and Home greet you by it. Leave it empty to skip the name.",
+    control: { kind: "text", placeholder: "Your first name" }
+  },
   {
     key: "experience.mode",
     section: "general",
@@ -21947,6 +22055,129 @@ var SETTINGS_CATALOG = [
     label: "Breaks counted as work",
     control: num(0, 120, "min"),
     feature: "time"
+  },
+  // Today: its page adds the calendars and focus.
+  {
+    key: "today.workDays",
+    section: "today",
+    group: "Your day",
+    label: "Work days",
+    hint: "Days the plan and the standup count, like mon,tue,wed,thu,fri.",
+    control: { kind: "text", mono: true, placeholder: "mon,tue,wed,thu,fri" },
+    feature: "today"
+  },
+  {
+    key: "today.workStart",
+    section: "today",
+    group: "Your day",
+    label: "Day starts",
+    hint: "Free time is planned inside your work hours only.",
+    control: { kind: "text", mono: true, placeholder: "09:00" },
+    feature: "today"
+  },
+  {
+    key: "today.workEnd",
+    section: "today",
+    group: "Your day",
+    label: "Day ends",
+    control: { kind: "text", mono: true, placeholder: "18:00" },
+    feature: "today"
+  },
+  {
+    key: "today.briefAt",
+    section: "today",
+    group: "Your day",
+    label: "Brief ready at",
+    hint: "Home posts it then, or when you first open Strukt that day.",
+    control: { kind: "text", mono: true, placeholder: "08:30" },
+    feature: "today"
+  },
+  {
+    key: "today.endDayAt",
+    section: "today",
+    group: "Your day",
+    label: "Offer End the day at",
+    control: { kind: "text", mono: true, placeholder: "17:30" },
+    feature: "today"
+  },
+  {
+    key: "today.minBlockMinutes",
+    section: "today",
+    group: "The plan",
+    label: "Shortest block planned",
+    hint: "Free gaps shorter than this stay free.",
+    control: num(10, 120, "min"),
+    feature: "today"
+  },
+  {
+    key: "today.bufferMinutes",
+    section: "today",
+    group: "The plan",
+    label: "Free before each meeting",
+    control: num(0, 30, "min"),
+    feature: "today"
+  },
+  {
+    key: "today.agentsBeforeMeetings",
+    section: "today",
+    group: "The plan",
+    label: "Start agents before long meetings",
+    hint: "The plan starts your next queued items before meetings of 30 min or more, once you approve it.",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "today.meetingAlertMinutes",
+    section: "today",
+    group: "Meetings",
+    label: "Alert before a meeting",
+    hint: "0 turns meeting alerts off.",
+    control: num(0, 30, "min"),
+    feature: "today"
+  },
+  {
+    key: "today.notesKeepDays",
+    section: "today",
+    group: "Meetings",
+    label: "Keep meeting notes for",
+    hint: "Notes stay on this Mac and are deleted after this.",
+    control: num(1, 365, "days"),
+    feature: "today"
+  },
+  {
+    key: "today.menuBarNext",
+    section: "today",
+    group: "Meetings",
+    label: "Show what\u2019s next in the menu bar",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "today.ai",
+    section: "today",
+    group: "Write with AI",
+    label: "Write with AI",
+    hint: "Polishes the standup, finds action items in notes and drafts replies. It sends that text to a small model, within your budgets.",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "focus.letBlockingThrough",
+    section: "today",
+    group: "Focus",
+    label: "Let approvals through",
+    hint: "Approvals an agent waits on still notify while you focus.",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "focus.shortcut",
+    section: "today",
+    group: "Focus",
+    label: "Shortcut to run",
+    hint: "Runs when focus starts and ends, to turn a macOS Focus on and off. Its exact name.",
+    control: { kind: "text", placeholder: "Deep work" },
+    feature: "today"
   },
   // Travel: its page (TravelSettings) adds the switch, Prepare and the Outbox.
   {
@@ -44313,7 +44544,20 @@ function safeLink(value) {
   }
 }
 
-// ../../../packages/shared/src/dashboards/widgets.ts
+// ../../../packages/shared/src/dashboards/basics.ts
+var DASHBOARD_SPEC_VERSION = 1;
+var GRID_COLUMNS = 12;
+var MAX_WIDGET_HEIGHT = 8;
+var MAX_SOURCES = 12;
+var MAX_WIDGETS = 48;
+var DEFAULT_REFRESH = "5m";
+var MIN_REFRESH_MS = 6e4;
+var MAX_REFRESH_MS = 24 * 60 * 6e4;
+function refreshMs(value) {
+  const m = /^(\d+)(m|h)$/.exec(value);
+  if (!m) return NaN;
+  return Number(m[1]) * (m[2] === "h" ? 36e5 : 6e4);
+}
 var WIDGET_KINDS = [
   "stat",
   "line",
@@ -44332,6 +44576,14 @@ var isStaticWidgetKind = (kind) => STATIC_WIDGET_KINDS.includes(kind);
 var ROW_LINK_FIELD = "_link";
 var ROW_SOURCE_FIELD = "_source";
 var MAX_SERIES = 4;
+var VAR_REF = /^\{\{\s*var\.([A-Za-z_][\w-]{0,47})\s*\}\}$/;
+function controlAllows(control, value) {
+  if (typeof value !== "string") return false;
+  if (control.kind === "range") return control.options.includes(value);
+  return value === "" || control.options.some((o) => o.value === value);
+}
+
+// ../../../packages/shared/src/dashboards/widgets.ts
 var FieldSchema = external_exports.string().regex(/^[A-Za-z_][\w-]*(\.[A-Za-z_][\w-]*)*$/, "Use a field name, or a dotted path like meta.branch").max(120);
 var VALUE_FORMATS = ["number", "percent", "ratio", "duration", "money", "bytes", "text"];
 var ValueFormatSchema = external_exports.enum(VALUE_FORMATS).describe(
@@ -44504,25 +44756,12 @@ var WIDGET_PROPS = {
 };
 
 // ../../../packages/shared/src/dashboards/spec.ts
-var DASHBOARD_SPEC_VERSION = 1;
-var GRID_COLUMNS = 12;
-var MAX_WIDGET_HEIGHT = 8;
-var MAX_SOURCES = 12;
-var MAX_WIDGETS = 48;
-var DEFAULT_REFRESH = "5m";
-var MIN_REFRESH_MS = 6e4;
-var MAX_REFRESH_MS = 24 * 60 * 6e4;
 var Id = external_exports.string().regex(/^[a-z0-9][a-z0-9-]{0,47}$/, "Use lowercase letters, digits and dashes").describe("A short id: lowercase letters, digits and dashes.");
 var ProjectRefSchema = external_exports.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/, "Not a project id").describe("A project's id.");
 var RefreshSchema = external_exports.string().regex(/^\d{1,4}(m|h)$/, "Use minutes or hours, like 5m or 1h").refine((v) => {
   const ms = refreshMs(v);
   return ms >= MIN_REFRESH_MS && ms <= MAX_REFRESH_MS;
 }, "Refresh between 1m and 24h").describe("How often the daemon refreshes: 1m to 24h, like 5m or 1h.");
-function refreshMs(value) {
-  const m = /^(\d+)(m|h)$/.exec(value);
-  if (!m) return NaN;
-  return Number(m[1]) * (m[2] === "h" ? 36e5 : 6e4);
-}
 var TEMPLATE = /\{\{\s*([^{}]*?)\s*\}\}/g;
 var TEMPLATE_FORMS = [
   /^now$/,
@@ -44651,7 +44890,6 @@ var SourceSchema = external_exports.strictObject({
     ctx.addIssue({ code: "custom", message: "Give a tool or a resource", path: ["tool"] });
 });
 var Scalar2 = external_exports.union([external_exports.string().max(200), external_exports.number(), external_exports.boolean(), external_exports.null()]);
-var VAR_REF = /^\{\{\s*var\.([A-Za-z_][\w-]{0,47})\s*\}\}$/;
 var FilterCondition = external_exports.union([
   Scalar2,
   external_exports.strictObject({ in: external_exports.array(Scalar2).min(1).max(50) }),
@@ -44736,11 +44974,6 @@ var ControlSchema = external_exports.discriminatedUnion("kind", [
     options: external_exports.array(external_exports.strictObject({ value: external_exports.string().min(1).max(100), label: external_exports.string().trim().min(1).max(40) })).min(1).max(20).describe('The values offered. "All" (an empty value) is always offered first.')
   })
 ]);
-function controlAllows(control, value) {
-  if (typeof value !== "string") return false;
-  if (control.kind === "range") return control.options.includes(value);
-  return value === "" || control.options.some((o) => o.value === value);
-}
 var DashboardSpecSchema = external_exports.strictObject({
   version: external_exports.literal(DASHBOARD_SPEC_VERSION),
   id: Id,
@@ -45406,29 +45639,29 @@ var TIME_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200,
 
 // ../../../packages/ui-kit/src/dashboard/parts.tsx
 var import_react14 = __toESM(require_react(), 1);
-var import_jsx_runtime30 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime32 = __toESM(require_jsx_runtime(), 1);
 var DashboardLinkContext = (0, import_react14.createContext)(void 0);
 var DashboardFixContext = (0, import_react14.createContext)(void 0);
 
 // ../../../packages/ui-kit/src/dashboard/Charts.tsx
-var import_jsx_runtime31 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime33 = __toESM(require_jsx_runtime(), 1);
 
 // ../../../packages/ui-kit/src/dashboard/Items.tsx
-var import_jsx_runtime32 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime34 = __toESM(require_jsx_runtime(), 1);
 
 // ../../../packages/ui-kit/src/dashboard/Others.tsx
 var import_react16 = __toESM(require_react(), 1);
-var import_jsx_runtime33 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
 
 // ../../../packages/ui-kit/src/dashboard/Widget.tsx
-var import_jsx_runtime34 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime36 = __toESM(require_jsx_runtime(), 1);
 
 // ../../../packages/ui-kit/src/host.tsx
 var import_react18 = __toESM(require_react(), 1);
-var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
 var plainPromptField = (0, import_react18.forwardRef)(
   function PlainPromptField(props, ref) {
-    return /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(PromptEditor, { ref, ...props });
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(PromptEditor, { ref, ...props });
   }
 );
 var noTools = () => ({ tools: null, error: null });
@@ -45436,15 +45669,15 @@ var HostContext = (0, import_react18.createContext)({ PromptField: plainPromptFi
 var PromptField = (0, import_react18.forwardRef)(
   function HostPromptField(props, ref) {
     const { PromptField: Field } = (0, import_react18.useContext)(HostContext);
-    return /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Field, { ref, ...props });
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Field, { ref, ...props });
   }
 );
 
 // ../shared/src/Head.tsx
-var import_jsx_runtime36 = __toESM(require_jsx_runtime());
+var import_jsx_runtime38 = __toESM(require_jsx_runtime());
 function Mark({ size: size4 = 18 }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("svg", { className: "sk-mark", width: size4, height: size4, viewBox: "0 0 32 32", fill: "none", "aria-hidden": "true", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("svg", { className: "sk-mark", width: size4, height: size4, viewBox: "0 0 32 32", fill: "none", "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
       "path",
       {
         d: "M23 7H12L8 11V12L12 16H20L24 20V21L20 25H9",
@@ -45453,18 +45686,18 @@ function Mark({ size: size4 = 18 }) {
         strokeLinejoin: "round"
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("circle", { cx: "23.6", cy: "7", r: "3.6", fill: "var(--sk-mark, #F0B43C)" }),
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("circle", { cx: "8.4", cy: "25", r: "3.6", fill: "var(--sk-mark, #F0B43C)" })
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("circle", { cx: "23.6", cy: "7", r: "3.6", fill: "var(--sk-mark, #F0B43C)" }),
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("circle", { cx: "8.4", cy: "25", r: "3.6", fill: "var(--sk-mark, #F0B43C)" })
   ] });
 }
 function Head({ title, sub, right }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("header", { className: "sk-head", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Mark, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "sk-head-text", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("h1", { children: title }),
-      sub ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "sk-head-sub", children: sub }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("header", { className: "sk-head", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Mark, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "sk-head-text", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("h1", { children: title }),
+      sub ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "sk-head-sub", children: sub }) : null
     ] }),
-    right ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "sk-head-right", children: right }) : null
+    right ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "sk-head-right", children: right }) : null
   ] });
 }
 
@@ -45483,7 +45716,7 @@ function notReadyReason(conns) {
 }
 
 // src/panel-html.tsx
-var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
 var ago = (t2) => {
   const m = Math.round((Date.now() - t2) / 6e4);
   return m < 1 ? "Updated just now" : m < 60 ? `Updated ${m} min ago` : `Updated ${Math.round(m / 60)} h ago`;
@@ -45511,10 +45744,10 @@ function NewDashboard({
     const r2 = await orca.plugin.request("dash.create", { projectId: project, title }).catch((e) => ({ opened: false, message: e.message, file: "" }));
     onDone(r2.opened ? null : r2.message);
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-form", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "sk-label", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-form", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("label", { className: "sk-label", children: [
       "Name",
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
         Input,
         {
           autoFocus: true,
@@ -45525,14 +45758,14 @@ function NewDashboard({
         }
       )
     ] }),
-    projects.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "sk-label", children: [
+    projects.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("label", { className: "sk-label", children: [
       "Project",
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("select", { className: "sk-select", value: project, onChange: (e) => setProject(e.target.value), children: projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("option", { value: p.id, children: p.name }, p.id)) })
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("select", { className: "sk-select", value: project, onChange: (e) => setProject(e.target.value), children: projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("option", { value: p.id, children: p.name }, p.id)) })
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "sk-note", children: "Saved in the project\u2019s .strukt/dashboards, so you commit it with the code. It opens in a tab where you add widgets." }),
-    /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-actions end", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => onDone(null), children: "Cancel" }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("p", { className: "sk-note", children: "Saved in the project\u2019s .strukt/dashboards, so you commit it with the code. It opens in a tab where you add widgets." }),
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-actions end", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => onDone(null), children: "Cancel" }),
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
         Button,
         {
           size: "sm",
@@ -45600,10 +45833,10 @@ function BuildWithAi({
     else onDone(null);
   };
   const projectName = projects.find((p) => p.id === project)?.name ?? "This project";
-  return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-form", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "sk-label", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-form", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("label", { className: "sk-label", children: [
       "What do you want to see?",
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
         Textarea,
         {
           autoFocus: true,
@@ -45614,46 +45847,46 @@ function BuildWithAi({
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-form-row", children: [
-      projects.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "sk-label", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-form-row", children: [
+      projects.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("label", { className: "sk-label", children: [
         "Project",
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("select", { className: "sk-select", value: project, onChange: (e) => setProject(e.target.value), children: projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("option", { value: p.id, children: p.name }, p.id)) })
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("select", { className: "sk-select", value: project, onChange: (e) => setProject(e.target.value), children: projects.map((p) => /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("option", { value: p.id, children: p.name }, p.id)) })
       ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("label", { className: "sk-label", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("label", { className: "sk-label", children: [
         "Agent",
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(
           "select",
           {
             className: "sk-select",
             value: agent,
             onChange: (e) => setAgent(e.target.value),
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("option", { value: "claude", children: "Claude Code" }),
-              /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("option", { value: "codex", children: "Codex" })
+              /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("option", { value: "claude", children: "Claude Code" }),
+              /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("option", { value: "codex", children: "Codex" })
             ]
           }
         )
       ] })
     ] }),
-    conns && !usable.length ? /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-callout", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { children: why === "none" ? `${projectName} has no data connections yet. The agent builds from an MCP server or an API you add.` : why === "sign_in" ? `Sign in to ${projectName}\u2019s connections before the agent can read them.` : `${projectName}\u2019s connections need a secret before the agent can read them.` }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    conns && !usable.length ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-callout", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("p", { children: why === "none" ? `${projectName} has no data connections yet. The agent builds from an MCP server or an API you add.` : why === "sign_in" ? `Sign in to ${projectName}\u2019s connections before the agent can read them.` : `${projectName}\u2019s connections need a secret before the agent can read them.` }),
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
         Button,
         {
           size: "sm",
-          icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Plus, { size: 13 }),
+          icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Plus, { size: 13 }),
           onClick: () => void orca.plugin.request("conn.open", { projectId: project }),
           children: why === "none" ? "Add a connection" : "Open Connections"
         }
       )
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
-      conns && startedEmpty ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "sk-callout ok", role: "status", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { children: `${usable.length === 1 ? "Connection" : "Connections"} added: ${usable.map((c2) => c2.title).join(", ")}.` }) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "sk-note", children: conns ? `It reads ${usable.map((c2) => c2.title).join(", ")}: samples read-only calls and proposes a dashboard drawn on real rows. It uses your agent account. Nothing is saved until you build the plan.` : "Checking the project\u2019s connections" })
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(import_jsx_runtime39.Fragment, { children: [
+      conns && startedEmpty ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "sk-callout ok", role: "status", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("p", { children: `${usable.length === 1 ? "Connection" : "Connections"} added: ${usable.map((c2) => c2.title).join(", ")}.` }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("p", { className: "sk-note", children: conns ? `It reads ${usable.map((c2) => c2.title).join(", ")}: samples read-only calls and proposes a dashboard drawn on real rows. It uses your agent account. Nothing is saved until you build the plan.` : "Checking the project\u2019s connections" })
     ] }),
-    error62 ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "sk-err", children: error62 }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-actions end", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => onDone(null), children: "Cancel" }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    error62 ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("p", { className: "sk-err", children: error62 }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-actions end", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { size: "sm", variant: "ghost", onClick: () => onDone(null), children: "Cancel" }),
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
         Button,
         {
           size: "sm",
@@ -45672,10 +45905,10 @@ function AddDashboard({
   projects,
   onDone
 }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-add", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-add-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-add-tabs", role: "tablist", "aria-label": "Add a dashboard", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-add", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-add-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-add-tabs", role: "tablist", "aria-label": "Add a dashboard", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(
           "button",
           {
             role: "tab",
@@ -45683,12 +45916,12 @@ function AddDashboard({
             className: mode === "ai" ? "on" : "",
             onClick: () => setMode("ai"),
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Sparkles, { size: 13, "aria-hidden": "true" }),
+              /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Sparkles, { size: 13, "aria-hidden": "true" }),
               "Build with AI"
             ]
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(
           "button",
           {
             role: "tab",
@@ -45696,15 +45929,15 @@ function AddDashboard({
             className: mode === "new" ? "on" : "",
             onClick: () => setMode("new"),
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Plus, { size: 13, "aria-hidden": "true" }),
+              /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Plus, { size: 13, "aria-hidden": "true" }),
               "New dashboard"
             ]
           }
         )
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(IconButton, { size: "sm", label: "Close", icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(X, { size: 14 }), onClick: () => onDone(null) })
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(IconButton, { size: "sm", label: "Close", icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(X, { size: 14 }), onClick: () => onDone(null) })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "sk-add-body", children: mode === "ai" ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(BuildWithAi, { projects, onDone }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(NewDashboard, { projects, onDone }) }, mode)
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "sk-add-body", children: mode === "ai" ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(BuildWithAi, { projects, onDone }) : /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(NewDashboard, { projects, onDone }) }, mode)
   ] });
 }
 function DashboardsPanel() {
@@ -45799,23 +46032,23 @@ function DashboardsPanel() {
   const projectPanel = (pid, items) => {
     const c2 = conns[pid] ?? [];
     const missing = c2.filter((x) => x.status === "needs_secrets").length;
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(
       Panel,
       {
         title: items[0]?.projectName ?? focus2?.projectName ?? "This project",
         count: items.length,
         rows: true,
-        right: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+        right: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
           Tooltip2,
           {
             content: c2.length ? c2.map(
               (x) => `${x.title}: ${x.status === "needs_secrets" ? "needs a secret" : x.status === "connected" ? "connected" : "ready"}`
             ).join("\n") : "No connections yet. Add one from a dashboard\u2019s Connections tab",
-            children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Pill, { tone: missing ? "yellow" : c2.length ? "muted" : "muted", dot: missing > 0, children: `${c2.length} connection${c2.length === 1 ? "" : "s"}` }) })
+            children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { tabIndex: 0, children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Pill, { tone: missing ? "yellow" : c2.length ? "muted" : "muted", dot: missing > 0, children: `${c2.length} connection${c2.length === 1 ? "" : "s"}` }) })
           }
         ),
         children: [
-          adding && pid === fid ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "sk-add-in-card", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+          adding && pid === fid ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "sk-add-in-card", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
             AddDashboard,
             {
               mode: adding,
@@ -45830,7 +46063,7 @@ function DashboardsPanel() {
           ) }) : null,
           items.map((d) => {
             const st = status(d);
-            return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
+            return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(
               PanelRow,
               {
                 className: "sk-click",
@@ -45839,9 +46072,9 @@ function DashboardsPanel() {
                 tabIndex: 0,
                 onKeyDown: (e) => e.key === "Enter" && open2(d),
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(LayoutDashboard, { size: 15, className: "sk-row-icon", "aria-hidden": "true" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(RowText, { title: d.title, meta: st.meta }) }),
-                  d.legacy ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Tooltip2, { content: "This older name isn\u2019t read by the Strukt app. Rename it to Strukt\u2019s dashboards/<id>.json so both apps share it.", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(LayoutDashboard, { size: 15, className: "sk-row-icon", "aria-hidden": "true" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(RowText, { title: d.title, meta: st.meta }) }),
+                  d.legacy ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Tooltip2, { content: "This older name isn\u2019t read by the Strukt app. Rename it to Strukt\u2019s dashboards/<id>.json so both apps share it.", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
                     Button,
                     {
                       size: "sm",
@@ -45853,7 +46086,7 @@ function DashboardsPanel() {
                       children: "Rename for Strukt"
                     }
                   ) }) : null,
-                  /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Pill, { tone: st.tone, dot: true, children: st.text })
+                  /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Pill, { tone: st.tone, dot: true, children: st.text })
                 ]
               },
               d.file
@@ -45864,31 +46097,31 @@ function DashboardsPanel() {
       pid
     );
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
       Head,
       {
         title: "Dashboards",
         sub: !list ? "Loading" : fid ? `${byProject.get(fid)?.length ?? 0} in ${focus2?.projectName ?? "this project"}${others.length ? `, ${others.reduce((n, [, i]) => n + i.length, 0)} in other projects` : ""}${waiting ? `, ${waiting} wait on you` : ""}` : list.length ? `${list.length} in ${byProject.size} project${byProject.size === 1 ? "" : "s"}${waiting ? `, ${waiting} wait on you` : ""}` : "None yet",
-        right: /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Tooltip2, { content: "Look again", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+        right: /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(import_jsx_runtime39.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Tooltip2, { content: "Look again", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
             IconButton,
             {
               size: "sm",
               label: "Look again",
-              icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(RefreshCw, { size: 14 }),
+              icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(RefreshCw, { size: 14 }),
               onClick: () => void load()
             }
           ) }),
-          headerAdds ? /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Tooltip2, { content: "An agent proposes a dashboard drawn on real rows, and you build it", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Button, { size: "sm", icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Sparkles, { size: 14 }), onClick: () => setAsking(true), children: "With AI" }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Button, { size: "sm", variant: "primary", icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Plus, { size: 14 }), onClick: () => setMaking(true), children: "New" })
+          headerAdds ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(import_jsx_runtime39.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Tooltip2, { content: "An agent proposes a dashboard drawn on real rows, and you build it", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { size: "sm", icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Sparkles, { size: 14 }), onClick: () => setAsking(true), children: "With AI" }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { size: "sm", variant: "primary", icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Plus, { size: 14 }), onClick: () => setMaking(true), children: "New" })
           ] }) : null
         ] })
       }
     ),
-    note ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "sk-err", children: note }) : null,
-    builds.length ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Panel, { title: "Building with AI", count: builds.length, rows: true, children: builds.map((b) => /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
+    note ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("p", { className: "sk-err", children: note }) : null,
+    builds.length ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Panel, { title: "Building with AI", count: builds.length, rows: true, children: builds.map((b) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(
       PanelRow,
       {
         className: "sk-click",
@@ -45897,15 +46130,15 @@ function DashboardsPanel() {
         onClick: () => openBuild(b),
         onKeyDown: (e) => e.key === "Enter" && openBuild(b),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Sparkles, { size: 15, className: "sk-row-icon", "aria-hidden": "true" }),
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Sparkles, { size: 15, className: "sk-row-icon", "aria-hidden": "true" }),
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
             RowText,
             {
               title: b.plan?.preview.spec.title ?? (b.dashboardId ? `Change ${b.dashboardId}` : b.goal || "New dashboard"),
               meta: b.status === "built" && b.built ? `Built, saved in ${b.built.path}` : b.needsYou ? `${b.agent === "codex" ? "Codex" : "Claude Code"} asks you something in its terminal` : b.note && b.status === "closed" ? b.note : `${b.projectName}, ${b.agent === "codex" ? "Codex" : "Claude Code"}`
             }
           ) }),
-          b.needsYou ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Tooltip2, { content: "Show its terminal to answer it", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+          b.needsYou ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Tooltip2, { content: "Show its terminal to answer it", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
             Button,
             {
               size: "sm",
@@ -45916,12 +46149,12 @@ function DashboardsPanel() {
               },
               children: "Answer"
             }
-          ) }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Pill, { tone: AI_STATUS[b.status].tone, dot: true, children: AI_STATUS[b.status].text })
+          ) }) : /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Pill, { tone: AI_STATUS[b.status].tone, dot: true, children: AI_STATUS[b.status].text })
         ]
       },
       b.id
     )) }) : null,
-    adding && !fid ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Panel, { children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    adding && !fid ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Panel, { children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
       AddDashboard,
       {
         mode: adding,
@@ -45934,17 +46167,17 @@ function DashboardsPanel() {
         }
       }
     ) }) : null,
-    list && !list.length && !making && !asking && !fid ? /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-empty", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("b", { children: "No dashboards yet" }),
+    list && !list.length && !making && !asking && !fid ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-empty", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("b", { children: "No dashboards yet" }),
       "A dashboard reads rows from MCP servers and HTTP APIs and draws them as charts, tables and numbers. It\u2019s a file in the project you commit.",
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-actions", style: { justifyContent: "center", marginTop: 10 }, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Button, { size: "sm", icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Sparkles, { size: 14 }), onClick: () => setAsking(true), children: "Build with AI" }),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Button, { size: "sm", variant: "primary", icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Plus, { size: 14 }), onClick: () => setMaking(true), children: "New dashboard" })
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-actions", style: { justifyContent: "center", marginTop: 10 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { size: "sm", icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Sparkles, { size: 14 }), onClick: () => setAsking(true), children: "Build with AI" }),
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { size: "sm", variant: "primary", icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Plus, { size: 14 }), onClick: () => setMaking(true), children: "New dashboard" })
       ] })
     ] }) : null,
-    list && fid ? /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "sk-section-label", children: "This project" }),
-      byProject.has(fid) ? projectPanel(fid, byProject.get(fid)) : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Panel, { title: focus2?.projectName ?? "This project", children: adding ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    list && fid ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(import_jsx_runtime39.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "sk-section-label", children: "This project" }),
+      byProject.has(fid) ? projectPanel(fid, byProject.get(fid)) : /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Panel, { title: focus2?.projectName ?? "This project", children: adding ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
         AddDashboard,
         {
           mode: adding,
@@ -45956,27 +46189,27 @@ function DashboardsPanel() {
             void load();
           }
         }
-      ) : /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "sk-note", children: `No dashboards in ${focus2?.projectName ?? "this project"} yet. One reads rows from its MCP servers and APIs and draws them as charts, tables and numbers.` }),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-actions", style: { marginTop: 10 }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Button, { size: "sm", icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Sparkles, { size: 14 }), onClick: () => setAsking(true), children: "Build with AI" }),
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+      ) : /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(import_jsx_runtime39.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("p", { className: "sk-note", children: `No dashboards in ${focus2?.projectName ?? "this project"} yet. One reads rows from its MCP servers and APIs and draws them as charts, tables and numbers.` }),
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-actions", style: { marginTop: 10 }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Button, { size: "sm", icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Sparkles, { size: 14 }), onClick: () => setAsking(true), children: "Build with AI" }),
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
             Button,
             {
               size: "sm",
               variant: "primary",
-              icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Plus, { size: 14 }),
+              icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Plus, { size: 14 }),
               onClick: () => setMaking(true),
               children: "New dashboard"
             }
           )
         ] })
       ] }) }),
-      others.length ? /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(import_jsx_runtime37.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("button", { className: "sk-group-toggle sk-others", "aria-expanded": othersOpen, onClick: toggleOthers, children: [
-          othersOpen ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(ChevronDown, { size: 14, "aria-hidden": "true" }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(ChevronRight, { size: 14, "aria-hidden": "true" }),
+      others.length ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(import_jsx_runtime39.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("button", { className: "sk-group-toggle sk-others", "aria-expanded": othersOpen, onClick: toggleOthers, children: [
+          othersOpen ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(ChevronDown, { size: 14, "aria-hidden": "true" }) : /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(ChevronRight, { size: 14, "aria-hidden": "true" }),
           "Other projects",
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "sk-others-count", children: (() => {
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "sk-others-count", children: (() => {
             const n = others.reduce((m, [, i]) => m + i.length, 0);
             return `${others.length} project${others.length === 1 ? "" : "s"}, ${n} dashboard${n === 1 ? "" : "s"}`;
           })() })
@@ -45986,7 +46219,7 @@ function DashboardsPanel() {
     ] }) : [...byProject].map(([pid, items]) => projectPanel(pid, items))
   ] });
 }
-(0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime37.jsx)(DashboardsPanel, {}));
+(0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime39.jsx)(DashboardsPanel, {}));
 /*! Bundled license information:
 
 react/cjs/react.production.js:

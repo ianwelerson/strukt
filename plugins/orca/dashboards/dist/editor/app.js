@@ -15075,6 +15075,18 @@ var FEATURES = [
     label: "Travel mode",
     description: "Low-bandwidth behavior on hotspots and planes.",
     default: false
+  },
+  {
+    id: "today",
+    label: "Today",
+    description: "Your day as a plan: the brief, free time around meetings, meeting prep and a standup.",
+    default: false
+  },
+  {
+    id: "people",
+    label: "People",
+    description: "Mentions and messages in the Inbox, with replies that wait in the Outbox.",
+    default: false
   }
 ];
 var DEFAULT_FEATURES = Object.fromEntries(FEATURES.map((f) => [f.id, f.default]));
@@ -15141,6 +15153,14 @@ var num = (min2, max2, unit, step) => ({
 });
 var SETTINGS_CATALOG = [
   // General
+  {
+    key: "you.name",
+    section: "general",
+    group: "You",
+    label: "Your name",
+    hint: "Optional. Today and Home greet you by it. Leave it empty to skip the name.",
+    control: { kind: "text", placeholder: "Your first name" }
+  },
   {
     key: "experience.mode",
     section: "general",
@@ -15926,6 +15946,129 @@ var SETTINGS_CATALOG = [
     label: "Breaks counted as work",
     control: num(0, 120, "min"),
     feature: "time"
+  },
+  // Today: its page adds the calendars and focus.
+  {
+    key: "today.workDays",
+    section: "today",
+    group: "Your day",
+    label: "Work days",
+    hint: "Days the plan and the standup count, like mon,tue,wed,thu,fri.",
+    control: { kind: "text", mono: true, placeholder: "mon,tue,wed,thu,fri" },
+    feature: "today"
+  },
+  {
+    key: "today.workStart",
+    section: "today",
+    group: "Your day",
+    label: "Day starts",
+    hint: "Free time is planned inside your work hours only.",
+    control: { kind: "text", mono: true, placeholder: "09:00" },
+    feature: "today"
+  },
+  {
+    key: "today.workEnd",
+    section: "today",
+    group: "Your day",
+    label: "Day ends",
+    control: { kind: "text", mono: true, placeholder: "18:00" },
+    feature: "today"
+  },
+  {
+    key: "today.briefAt",
+    section: "today",
+    group: "Your day",
+    label: "Brief ready at",
+    hint: "Home posts it then, or when you first open Strukt that day.",
+    control: { kind: "text", mono: true, placeholder: "08:30" },
+    feature: "today"
+  },
+  {
+    key: "today.endDayAt",
+    section: "today",
+    group: "Your day",
+    label: "Offer End the day at",
+    control: { kind: "text", mono: true, placeholder: "17:30" },
+    feature: "today"
+  },
+  {
+    key: "today.minBlockMinutes",
+    section: "today",
+    group: "The plan",
+    label: "Shortest block planned",
+    hint: "Free gaps shorter than this stay free.",
+    control: num(10, 120, "min"),
+    feature: "today"
+  },
+  {
+    key: "today.bufferMinutes",
+    section: "today",
+    group: "The plan",
+    label: "Free before each meeting",
+    control: num(0, 30, "min"),
+    feature: "today"
+  },
+  {
+    key: "today.agentsBeforeMeetings",
+    section: "today",
+    group: "The plan",
+    label: "Start agents before long meetings",
+    hint: "The plan starts your next queued items before meetings of 30 min or more, once you approve it.",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "today.meetingAlertMinutes",
+    section: "today",
+    group: "Meetings",
+    label: "Alert before a meeting",
+    hint: "0 turns meeting alerts off.",
+    control: num(0, 30, "min"),
+    feature: "today"
+  },
+  {
+    key: "today.notesKeepDays",
+    section: "today",
+    group: "Meetings",
+    label: "Keep meeting notes for",
+    hint: "Notes stay on this Mac and are deleted after this.",
+    control: num(1, 365, "days"),
+    feature: "today"
+  },
+  {
+    key: "today.menuBarNext",
+    section: "today",
+    group: "Meetings",
+    label: "Show what\u2019s next in the menu bar",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "today.ai",
+    section: "today",
+    group: "Write with AI",
+    label: "Write with AI",
+    hint: "Polishes the standup, finds action items in notes and drafts replies. It sends that text to a small model, within your budgets.",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "focus.letBlockingThrough",
+    section: "today",
+    group: "Focus",
+    label: "Let approvals through",
+    hint: "Approvals an agent waits on still notify while you focus.",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "focus.shortcut",
+    section: "today",
+    group: "Focus",
+    label: "Shortcut to run",
+    hint: "Runs when focus starts and ends, to turn a macOS Focus on and off. Its exact name.",
+    control: { kind: "text", placeholder: "Deep work" },
+    feature: "today"
   },
   // Travel: its page (TravelSettings) adds the switch, Prepare and the Outbox.
   {
@@ -38296,7 +38439,20 @@ function linkHost(value) {
   return url2 ? new URL(url2).host : "";
 }
 
-// ../../../packages/shared/src/dashboards/widgets.ts
+// ../../../packages/shared/src/dashboards/basics.ts
+var DASHBOARD_SPEC_VERSION = 1;
+var GRID_COLUMNS = 12;
+var MAX_WIDGET_HEIGHT = 8;
+var MAX_SOURCES = 12;
+var MAX_WIDGETS = 48;
+var DEFAULT_REFRESH = "5m";
+var MIN_REFRESH_MS = 6e4;
+var MAX_REFRESH_MS = 24 * 60 * 6e4;
+function refreshMs(value) {
+  const m = /^(\d+)(m|h)$/.exec(value);
+  if (!m) return NaN;
+  return Number(m[1]) * (m[2] === "h" ? 36e5 : 6e4);
+}
 var WIDGET_KINDS = [
   "stat",
   "line",
@@ -38315,6 +38471,14 @@ var isStaticWidgetKind = (kind) => STATIC_WIDGET_KINDS.includes(kind);
 var ROW_LINK_FIELD = "_link";
 var ROW_SOURCE_FIELD = "_source";
 var MAX_SERIES = 4;
+var VAR_REF = /^\{\{\s*var\.([A-Za-z_][\w-]{0,47})\s*\}\}$/;
+function controlAllows(control, value) {
+  if (typeof value !== "string") return false;
+  if (control.kind === "range") return control.options.includes(value);
+  return value === "" || control.options.some((o) => o.value === value);
+}
+
+// ../../../packages/shared/src/dashboards/widgets.ts
 var FieldSchema = external_exports.string().regex(/^[A-Za-z_][\w-]*(\.[A-Za-z_][\w-]*)*$/, "Use a field name, or a dotted path like meta.branch").max(120);
 var VALUE_FORMATS = ["number", "percent", "ratio", "duration", "money", "bytes", "text"];
 var ValueFormatSchema = external_exports.enum(VALUE_FORMATS).describe(
@@ -38487,25 +38651,12 @@ var WIDGET_PROPS = {
 };
 
 // ../../../packages/shared/src/dashboards/spec.ts
-var DASHBOARD_SPEC_VERSION = 1;
-var GRID_COLUMNS = 12;
-var MAX_WIDGET_HEIGHT = 8;
-var MAX_SOURCES = 12;
-var MAX_WIDGETS = 48;
-var DEFAULT_REFRESH = "5m";
-var MIN_REFRESH_MS = 6e4;
-var MAX_REFRESH_MS = 24 * 60 * 6e4;
 var Id = external_exports.string().regex(/^[a-z0-9][a-z0-9-]{0,47}$/, "Use lowercase letters, digits and dashes").describe("A short id: lowercase letters, digits and dashes.");
 var ProjectRefSchema = external_exports.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/, "Not a project id").describe("A project's id.");
 var RefreshSchema = external_exports.string().regex(/^\d{1,4}(m|h)$/, "Use minutes or hours, like 5m or 1h").refine((v) => {
   const ms = refreshMs(v);
   return ms >= MIN_REFRESH_MS && ms <= MAX_REFRESH_MS;
 }, "Refresh between 1m and 24h").describe("How often the daemon refreshes: 1m to 24h, like 5m or 1h.");
-function refreshMs(value) {
-  const m = /^(\d+)(m|h)$/.exec(value);
-  if (!m) return NaN;
-  return Number(m[1]) * (m[2] === "h" ? 36e5 : 6e4);
-}
 var TEMPLATE = /\{\{\s*([^{}]*?)\s*\}\}/g;
 var TEMPLATE_FORMS = [
   /^now$/,
@@ -38634,7 +38785,6 @@ var SourceSchema = external_exports.strictObject({
     ctx.addIssue({ code: "custom", message: "Give a tool or a resource", path: ["tool"] });
 });
 var Scalar2 = external_exports.union([external_exports.string().max(200), external_exports.number(), external_exports.boolean(), external_exports.null()]);
-var VAR_REF = /^\{\{\s*var\.([A-Za-z_][\w-]{0,47})\s*\}\}$/;
 var FilterCondition = external_exports.union([
   Scalar2,
   external_exports.strictObject({ in: external_exports.array(Scalar2).min(1).max(50) }),
@@ -38719,11 +38869,6 @@ var ControlSchema = external_exports.discriminatedUnion("kind", [
     options: external_exports.array(external_exports.strictObject({ value: external_exports.string().min(1).max(100), label: external_exports.string().trim().min(1).max(40) })).min(1).max(20).describe('The values offered. "All" (an empty value) is always offered first.')
   })
 ]);
-function controlAllows(control, value) {
-  if (typeof value !== "string") return false;
-  if (control.kind === "range") return control.options.includes(value);
-  return value === "" || control.options.some((o) => o.value === value);
-}
 var DashboardSpecSchema = external_exports.strictObject({
   version: external_exports.literal(DASHBOARD_SPEC_VERSION),
   id: Id,
@@ -48628,6 +48773,94 @@ function Meta({ children, truncate, className, ...rest }) {
 // ../../../packages/ui-kit/src/components/Workflow.tsx
 var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
 
+// ../../../packages/ui-kit/src/components/Today.tsx
+var import_jsx_runtime36 = __toESM(require_jsx_runtime(), 1);
+
+// ../../../packages/ui-kit/src/components/TodayDay.module.css
+var TodayDay_default = {
+  page: "TodayDay_page",
+  today: "TodayDay_today",
+  welcome: "TodayDay_welcome",
+  hello: "TodayDay_hello",
+  date: "TodayDay_date",
+  greet: "TodayDay_greet",
+  sum: "TodayDay_sum",
+  notes: "TodayDay_notes",
+  ni: "TodayDay_ni",
+  acc: "TodayDay_acc",
+  warn: "TodayDay_warn",
+  acts: "TodayDay_acts",
+  focusPill: "TodayDay_focusPill",
+  offer: "TodayDay_offer",
+  setup: "TodayDay_setup",
+  offerIcon: "TodayDay_offerIcon",
+  setupIcon: "TodayDay_setupIcon",
+  setupWarn: "TodayDay_setupWarn",
+  cardText: "TodayDay_cardText",
+  cardActs: "TodayDay_cardActs",
+  setups: "TodayDay_setups",
+  grid: "TodayDay_grid",
+  col: "TodayDay_col",
+  meetBody: "TodayDay_meetBody",
+  meetIcon: "TodayDay_meetIcon",
+  isNow: "TodayDay_isNow",
+  meetText: "TodayDay_meetText",
+  meetTitle: "TodayDay_meetTitle",
+  lo: "TodayDay_lo",
+  chips: "TodayDay_chips",
+  chip: "TodayDay_chip",
+  chipKind: "TodayDay_chipKind",
+  meetActs: "TodayDay_meetActs",
+  nowPill: "TodayDay_nowPill",
+  update: "TodayDay_update",
+  updateHead: "TodayDay_updateHead",
+  updateBody: "TodayDay_updateBody",
+  stale: "TodayDay_stale",
+  empty: "TodayDay_empty",
+  agenda: "TodayDay_agenda",
+  ev: "TodayDay_ev",
+  time: "TodayDay_time",
+  mark: "TodayDay_mark",
+  kMeet: "TodayDay_kMeet",
+  kBlock: "TodayDay_kBlock",
+  kAgent: "TodayDay_kAgent",
+  kFree: "TodayDay_kFree",
+  title: "TodayDay_title",
+  on: "TodayDay_on",
+  past: "TodayDay_past",
+  evBody: "TodayDay_evBody",
+  evLine: "TodayDay_evLine",
+  meta: "TodayDay_meta",
+  evEnd: "TodayDay_evEnd",
+  agentTag: "TodayDay_agentTag",
+  calFoot: "TodayDay_calFoot",
+  grow: "TodayDay_grow",
+  rows: "TodayDay_rows",
+  row: "TodayDay_row",
+  rowText: "TodayDay_rowText",
+  need: "TodayDay_need",
+  needAnswer: "TodayDay_needAnswer",
+  needReview: "TodayDay_needReview",
+  needFix: "TodayDay_needFix",
+  wait: "TodayDay_wait",
+  rowActs: "TodayDay_rowActs",
+  else: "TodayDay_else",
+  meetingPanel: "TodayDay_meetingPanel",
+  firstPanel: "TodayDay_firstPanel",
+  calPanel: "TodayDay_calPanel",
+  later: "TodayDay_later"
+};
+
+// ../../../packages/ui-kit/src/components/TodayDay.tsx
+var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
+var todayPanel = {
+  meeting: TodayDay_default.meetingPanel,
+  firstUp: TodayDay_default.firstPanel,
+  calendar: TodayDay_default.calPanel,
+  later: TodayDay_default.later,
+  now: TodayDay_default.isNow
+};
+
 // ../../../packages/ui-kit/src/components/Integrations.tsx
 var import_react17 = __toESM(require_react(), 1);
 
@@ -48644,15 +48877,15 @@ var Integrations_default = {
 };
 
 // ../../../packages/ui-kit/src/components/Integrations.tsx
-var import_jsx_runtime36 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime38 = __toESM(require_jsx_runtime(), 1);
 var SearchField = (0, import_react17.forwardRef)(function SearchField2({ hint, label, className, ...rest }, ref) {
-  return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("label", { className: clsx(Integrations_default.search, className), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("circle", { cx: "11", cy: "11", r: "7" }),
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("path", { d: "m20 20-3.5-3.5" })
+  return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("label", { className: clsx(Integrations_default.search, className), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("circle", { cx: "11", cy: "11", r: "7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("path", { d: "m20 20-3.5-3.5" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("input", { ref, type: "search", "aria-label": label, ...rest }),
-    hint ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: Integrations_default.hint, children: hint }) : null
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("input", { ref, type: "search", "aria-label": label, ...rest }),
+    hint ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { className: Integrations_default.hint, children: hint }) : null
   ] });
 });
 
@@ -49144,27 +49377,27 @@ for (const [icon, ...words] of ICONS) {
 }
 
 // ../../../packages/ui-kit/src/components/ServiceLogo.tsx
-var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
 var ServiceLogoContext = (0, import_react18.createContext)(null);
 
 // ../../../packages/ui-kit/src/host.tsx
 var import_react19 = __toESM(require_react(), 1);
-var import_jsx_runtime38 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
 var plainPromptField = (0, import_react19.forwardRef)(
   function PlainPromptField(props, ref) {
-    return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(PromptEditor, { ref, ...props });
+    return /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(PromptEditor, { ref, ...props });
   }
 );
 var noTools = () => ({ tools: null, error: null });
 var HostContext = (0, import_react19.createContext)({ PromptField: plainPromptField, useServerTools: noTools });
 function KitHostProvider({ host, children }) {
   const outer = (0, import_react19.useContext)(HostContext);
-  return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(HostContext.Provider, { value: { ...outer, ...host }, children });
+  return /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(HostContext.Provider, { value: { ...outer, ...host }, children });
 }
 var PromptField = (0, import_react19.forwardRef)(
   function HostPromptField(props, ref) {
     const { PromptField: Field } = (0, import_react19.useContext)(HostContext);
-    return /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Field, { ref, ...props });
+    return /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Field, { ref, ...props });
   }
 );
 function useServerTools(serverId) {
@@ -49272,7 +49505,7 @@ var Dashboards_default = {
 };
 
 // ../../../packages/ui-kit/src/builder/SchemaForm.tsx
-var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime41 = __toESM(require_jsx_runtime(), 1);
 function humanize(key) {
   const words = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);
@@ -49281,7 +49514,7 @@ var isFieldProp = (s) => s?.type === "string" && typeof s.pattern === "string" &
 function SchemaForm({ schema: schema4, value, onChange, errors = {}, skip = [], path = "" }) {
   const props = Object.entries(schema4.properties ?? {}).filter(([k]) => !skip.includes(k));
   const required2 = new Set(schema4.required ?? []);
-  return /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: Dashboards_default.sform, children: props.map(([key, s]) => {
+  return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: Dashboards_default.sform, children: props.map(([key, s]) => {
     const p = path ? `${path}.${key}` : key;
     const set3 = (v) => {
       const next = { ...value };
@@ -49289,7 +49522,7 @@ function SchemaForm({ schema: schema4, value, onChange, errors = {}, skip = [], 
       else next[key] = v;
       onChange(next, p);
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
       PropField,
       {
         name: key,
@@ -49311,10 +49544,10 @@ function FieldFrame({
   error: error62,
   children
 }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: Dashboards_default.if, "data-invalid": error62 ? "" : void 0, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("label", { htmlFor: id, children: label }),
+  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: Dashboards_default.if, "data-invalid": error62 ? "" : void 0, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("label", { htmlFor: id, children: label }),
     children,
-    error62 ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: error62 }) : hint ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: Dashboards_default.fhint, children: hint }) : null
+    error62 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: error62 }) : hint ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.fhint, children: hint }) : null
   ] });
 }
 var errorAt = (errors, path) => errors[path];
@@ -49333,7 +49566,7 @@ function PropField({
   const hint = path.includes(".") ? void 0 : schema4.description;
   if (schema4.enum) {
     const current = value ?? schema4.default;
-    return /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(FieldFrame, { id, label, hint, error: error62, children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(FieldFrame, { id, label, hint, error: error62, children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
       Select,
       {
         id,
@@ -49349,14 +49582,14 @@ function PropField({
   }
   if (schema4.type === "boolean") {
     const checked = (value ?? schema4.default ?? false) === true;
-    return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: Dashboards_default.check, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("input", { id, type: "checkbox", checked, onChange: (e) => onChange(e.target.checked) }),
-      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("label", { htmlFor: id, children: label }),
-      hint ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: Dashboards_default.fhint, children: hint }) : null
+    return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: Dashboards_default.check, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("input", { id, type: "checkbox", checked, onChange: (e) => onChange(e.target.checked) }),
+      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("label", { htmlFor: id, children: label }),
+      hint ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.fhint, children: hint }) : null
     ] });
   }
   if (schema4.type === "number" || schema4.type === "integer") {
-    return /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(FieldFrame, { id, label, hint, error: error62, children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(FieldFrame, { id, label, hint, error: error62, children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
       NumberField,
       {
         id,
@@ -49372,7 +49605,7 @@ function PropField({
   }
   if (schema4.type === "string") {
     const multiline = name === "markdown";
-    return /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(FieldFrame, { id, label, hint, error: error62, children: multiline ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(FieldFrame, { id, label, hint, error: error62, children: multiline ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
       PromptField,
       {
         id,
@@ -49380,7 +49613,7 @@ function PropField({
         value: typeof value === "string" ? value : "",
         onChange: (e) => onChange(e.target.value === "" ? void 0 : e.target.value)
       }
-    ) : /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
+    ) : /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
       Input,
       {
         id,
@@ -49395,11 +49628,11 @@ function PropField({
   if (schema4.type === "array" && schema4.items?.type === "object" && schema4.items.properties) {
     const rows = Array.isArray(value) ? value : [];
     const max2 = schema4.maxItems ?? 20;
-    return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("fieldset", { className: Dashboards_default.group, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("legend", { children: label }),
-      hint ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: Dashboards_default.fhint, children: hint }) : null,
-      rows.map((row, i) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: Dashboards_default.row, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("fieldset", { className: Dashboards_default.group, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("legend", { children: label }),
+      hint ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.fhint, children: hint }) : null,
+      rows.map((row, i) => /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: Dashboards_default.row, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
           SchemaForm,
           {
             schema: schema4.items,
@@ -49409,12 +49642,12 @@ function PropField({
             onChange: (next) => onChange(rows.map((r2, j) => j === i ? next : r2))
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
           Button,
           {
             size: "sm",
             variant: "ghost",
-            icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(X, { size: 13 }),
+            icon: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(X, { size: 13 }),
             "aria-label": `Remove ${label.toLowerCase()} ${i + 1}`,
             disabled: rows.length <= (schema4.minItems ?? 0),
             onClick: () => {
@@ -49424,8 +49657,8 @@ function PropField({
           }
         )
       ] }, i)),
-      error62 ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: error62 }) : null,
-      rows.length < max2 ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Button, { size: "sm", variant: "ghost", icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Plus, { size: 13 }), onClick: () => onChange([...rows, {}]), children: [
+      error62 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: error62 }) : null,
+      rows.length < max2 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)(Button, { size: "sm", variant: "ghost", icon: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Plus, { size: 13 }), onClick: () => onChange([...rows, {}]), children: [
         "Add ",
         label.toLowerCase().replace(/s$/, "")
       ] }) : null
@@ -49433,11 +49666,11 @@ function PropField({
   }
   if (schema4.type === "object" && schema4.properties) {
     const obj = value && typeof value === "object" ? value : void 0;
-    return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("fieldset", { className: Dashboards_default.group, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("legend", { children: label }),
-      hint ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: Dashboards_default.fhint, children: hint }) : null,
-      obj ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(import_jsx_runtime39.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("fieldset", { className: Dashboards_default.group, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("legend", { children: label }),
+      hint ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.fhint, children: hint }) : null,
+      obj ? /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)(import_jsx_runtime41.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
           SchemaForm,
           {
             schema: schema4,
@@ -49447,18 +49680,18 @@ function PropField({
             onChange: (next) => onChange(next)
           }
         ),
-        required2 ? null : /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Button, { size: "sm", variant: "ghost", onClick: () => onChange(void 0), children: [
+        required2 ? null : /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)(Button, { size: "sm", variant: "ghost", onClick: () => onChange(void 0), children: [
           "Don\u2019t use ",
           label.toLowerCase()
         ] })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Button, { size: "sm", variant: "ghost", icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Plus, { size: 13 }), onClick: () => onChange({}), children: [
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)(Button, { size: "sm", variant: "ghost", icon: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Plus, { size: 13 }), onClick: () => onChange({}), children: [
         "Use ",
         label.toLowerCase()
       ] }),
-      error62 ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: error62 }) : null
+      error62 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: error62 }) : null
     ] });
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(JsonField, { id, label, hint, error: error62, value, onChange });
+  return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(JsonField, { id, label, hint, error: error62, value, onChange });
 }
 function JsonField({
   id,
@@ -49482,7 +49715,7 @@ function JsonField({
     }
     if (!same2) setText(show(value));
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(FieldFrame, { id, label, hint, error: bad ?? error62, children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(FieldFrame, { id, label, hint, error: bad ?? error62, children: /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
     Textarea,
     {
       id,
@@ -49509,7 +49742,7 @@ function JsonField({
 }
 
 // ../../../packages/ui-kit/src/builder/ServerSelect.tsx
-var import_jsx_runtime40 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime42 = __toESM(require_jsx_runtime(), 1);
 function ServerSelect({
   id,
   servers,
@@ -49519,7 +49752,7 @@ function ServerSelect({
 }) {
   const groups = groupServers(servers, value);
   const known = value ? servers.some((s) => sameServer(s, value)) : true;
-  return /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(
     Select,
     {
       id,
@@ -49545,7 +49778,7 @@ function ServerSelect({
 }
 
 // ../../../packages/ui-kit/src/builder/AddWidget.tsx
-var import_jsx_runtime41 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime43 = __toESM(require_jsx_runtime(), 1);
 function startProps(kind) {
   const entry = widgetCatalogEntry(kind);
   const schema4 = entry.props;
@@ -49663,8 +49896,8 @@ function AddWidget({
       ([k, s]) => s.type === "array" && s.items?.type === "object" && k in props
     )
   ) : {};
-  const footer = step === "kind" ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Button, { variant: "ghost", onClick: () => close(false), children: "Cancel" }) : /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)(import_jsx_runtime41.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+  const footer = step === "kind" ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Button, { variant: "ghost", onClick: () => close(false), children: "Cancel" }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(import_jsx_runtime43.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
       Button,
       {
         variant: "ghost",
@@ -49675,8 +49908,8 @@ function AddWidget({
         children: "Back"
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { style: { flex: 1 } }),
-    step === "source" ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { style: { flex: 1 } }),
+    step === "source" ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
       Button,
       {
         variant: "primary",
@@ -49684,7 +49917,7 @@ function AddWidget({
         onClick: () => setStep("fields"),
         children: "Next"
       }
-    ) : /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+    ) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
       Button,
       {
         variant: "primary",
@@ -49698,7 +49931,7 @@ function AddWidget({
       }
     )
   ] });
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
     Dialog2,
     {
       open: open2,
@@ -49707,14 +49940,14 @@ function AddWidget({
       title: step === "kind" ? "Add a widget" : `Add a widget: ${entry?.title ?? ""}`,
       description: step === "kind" ? "Dashboards are built only from these components." : step === "source" ? "Where its rows come from. Only read-only tools can refresh a dashboard." : "Which fields of the rows it shows. You can change everything later in the inspector.",
       footer,
-      children: step === "kind" ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("ul", { className: Dashboards_default.kinds, "aria-label": "Components", children: WIDGET_CATALOG.map((e) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("button", { type: "button", className: Dashboards_default.kind, onClick: () => pickKind(e.kind), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("b", { children: e.title }),
-        /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { children: e.summary })
-      ] }) }, e.kind)) }) : step === "source" ? /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: `${Dashboards_default.sform} ${Dashboards_default.dscroll}`, children: [
-        existing.length ? /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("fieldset", { className: Dashboards_default.group, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("legend", { children: "This dashboard reads" }),
-          existing.map((s) => /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("label", { className: Dashboards_default.radio, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+      children: step === "kind" ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("ul", { className: Dashboards_default.kinds, "aria-label": "Components", children: WIDGET_CATALOG.map((e) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("button", { type: "button", className: Dashboards_default.kind, onClick: () => pickKind(e.kind), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: e.title }),
+        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { children: e.summary })
+      ] }) }, e.kind)) }) : step === "source" ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: `${Dashboards_default.sform} ${Dashboards_default.dscroll}`, children: [
+        existing.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("fieldset", { className: Dashboards_default.group, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("legend", { children: "This dashboard reads" }),
+          existing.map((s) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: Dashboards_default.radio, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
               "input",
               {
                 type: "radio",
@@ -49723,15 +49956,15 @@ function AddWidget({
                 onChange: () => setUseExisting(s)
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("code", { children: s }),
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("span", { className: Dashboards_default.mut, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("code", { children: s }),
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: Dashboards_default.mut, children: [
               serverLabel(servers, spec.sources[s]),
               "/",
               spec.sources[s].tool ?? spec.sources[s].resource
             ] })
           ] }, s)),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("label", { className: Dashboards_default.radio, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: Dashboards_default.radio, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
               "input",
               {
                 type: "radio",
@@ -49743,13 +49976,13 @@ function AddWidget({
             "A new source"
           ] })
         ] }) : null,
-        useExisting === null ? usable.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: Dashboards_default.note, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { children: noServers }),
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Button, { size: "sm", onClick: onConnect, children: "Open Connections" })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)(import_jsx_runtime41.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: Dashboards_default.if, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("label", { htmlFor: `${ids}-server`, children: "Server" }),
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+        useExisting === null ? usable.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.note, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { children: noServers }),
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Button, { size: "sm", onClick: onConnect, children: "Open Connections" })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(import_jsx_runtime43.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.if, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("label", { htmlFor: `${ids}-server`, children: "Server" }),
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
               ServerSelect,
               {
                 id: `${ids}-server`,
@@ -49762,10 +49995,10 @@ function AddWidget({
               }
             )
           ] }),
-          server ? tools === null ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.mut, children: "Reading its tools\u2026" }) : readOnly.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.ferr, role: "status", children: "Every tool on this server is marked as one that changes things. A dashboard never calls those." }) : /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: Dashboards_default.if, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.flabel, id: `${ids}-tools`, children: "Tool" }),
-            /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { className: Dashboards_default.tools, role: "radiogroup", "aria-labelledby": `${ids}-tools`, children: readOnly.map((t2) => /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("label", { className: clsx(Dashboards_default.radio, tool === t2.name && Dashboards_default.on), children: [
-              /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+          server ? tools === null ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.mut, children: "Reading its tools\u2026" }) : readOnly.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.ferr, role: "status", children: "Every tool on this server is marked as one that changes things. A dashboard never calls those." }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.if, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.flabel, id: `${ids}-tools`, children: "Tool" }),
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: Dashboards_default.tools, role: "radiogroup", "aria-labelledby": `${ids}-tools`, children: readOnly.map((t2) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { className: clsx(Dashboards_default.radio, tool === t2.name && Dashboards_default.on), children: [
+              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
                 "input",
                 {
                   type: "radio",
@@ -49775,14 +50008,14 @@ function AddWidget({
                   onChange: () => setTool(t2.name)
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("code", { children: t2.name }),
-              isReadOnlyTool(t2) ? null : /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Pill, { tone: "yellow", children: "Asks first" }),
-              /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.mut, children: t2.title ?? t2.annotations?.title ?? t2.description })
+              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("code", { children: t2.name }),
+              isReadOnlyTool(t2) ? null : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Pill, { tone: "yellow", children: "Asks first" }),
+              /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.mut, children: t2.title ?? t2.annotations?.title ?? t2.description })
             ] }, t2.name)) })
           ] }) : null
         ] }) : null
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: `${Dashboards_default.sform} ${Dashboards_default.dscroll}`, children: [
-        kind === "section" ? null : /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: `${Dashboards_default.sform} ${Dashboards_default.dscroll}`, children: [
+        kind === "section" ? null : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
           MappingField,
           {
             label: "Widget title",
@@ -49791,7 +50024,7 @@ function AddWidget({
             required: kind !== "text"
           }
         ),
-        kind === "section" ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+        kind === "section" ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
           MappingField,
           {
             label: "Title",
@@ -49800,7 +50033,7 @@ function AddWidget({
             onChange: (v) => setProps({ ...props, title: v })
           }
         ) : null,
-        kind === "text" ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+        kind === "text" ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
           MappingField,
           {
             label: "Markdown",
@@ -49810,8 +50043,8 @@ function AddWidget({
             onChange: (v) => setProps({ ...props, markdown: v })
           }
         ) : null,
-        fieldProps.length ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.lbl, children: "Fields of each row" }) : null,
-        fieldProps.map(([k, s]) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+        fieldProps.length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.lbl, children: "Fields of each row" }) : null,
+        fieldProps.map(([k, s]) => /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
           MappingField,
           {
             label: humanize(k),
@@ -49824,7 +50057,7 @@ function AddWidget({
           },
           k
         )),
-        Object.keys(listProps).length ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+        Object.keys(listProps).length ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
           SchemaForm,
           {
             schema: { type: "object", properties: listProps, required: Object.keys(listProps) },
@@ -49832,7 +50065,7 @@ function AddWidget({
             onChange: (next) => setProps(next)
           }
         ) : null,
-        error62 ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: error62 }) : null
+        error62 ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: error62 }) : null
       ] })
     }
   );
@@ -49850,12 +50083,12 @@ function MappingField({
   const id = (0, import_react21.useId)();
   const v = typeof value === "string" ? value : "";
   const set3 = (t2) => onChange(t2 === "" ? void 0 : t2);
-  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { className: Dashboards_default.if, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("label", { htmlFor: id, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.if, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { htmlFor: id, children: [
       label,
       required2 ? "" : " (optional)"
     ] }),
-    multiline ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(PromptField, { id, "aria-label": label, value: v, onChange: (e) => set3(e.target.value) }) : /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+    multiline ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(PromptField, { id, "aria-label": label, value: v, onChange: (e) => set3(e.target.value) }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
       Input,
       {
         id,
@@ -49865,13 +50098,13 @@ function MappingField({
         onChange: (e) => set3(e.target.value)
       }
     ),
-    hint ? /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: Dashboards_default.fhint, children: hint }) : null
+    hint ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.fhint, children: hint }) : null
   ] });
 }
 
 // ../../../packages/ui-kit/src/builder/EditGrid.tsx
 var import_react22 = __toESM(require_react(), 1);
-var import_jsx_runtime42 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime44 = __toESM(require_jsx_runtime(), 1);
 var titleOf = (w) => w.type === "section" ? w.props.title : w.props.label ?? (w.type === "text" ? "Text" : w.id);
 var noLinks = () => {
 };
@@ -49942,9 +50175,9 @@ function EditGrid({
     const [dx, dy] = step;
     onPlace(w.id, mode === "move" ? { x: w.x + dx, y: w.y + dy } : { w: w.w + dx, h: w.h + dy }, true);
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(DashboardLinkContext.Provider, { value: noLinks, children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { ref: gridRef, className: Dashboards_default.egrid, role: "list", "aria-label": "Widgets", children: widgets.map((w) => {
+  return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(DashboardLinkContext.Provider, { value: noLinks, children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { ref: gridRef, className: Dashboards_default.egrid, role: "list", "aria-label": "Widgets", children: widgets.map((w) => {
     const title = titleOf(w);
-    const grip = /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(
+    const grip = /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
       "button",
       {
         type: "button",
@@ -49957,10 +50190,10 @@ function EditGrid({
           e.stopPropagation();
           onSelect(w.id);
         },
-        children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(GripVertical, { size: 14, "aria-hidden": true })
+        children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(GripVertical, { size: 14, "aria-hidden": true })
       }
     );
-    return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(
       "div",
       {
         role: "listitem",
@@ -49971,20 +50204,20 @@ function EditGrid({
         style: { "--x": w.x + 1, "--y": w.y + 1, "--w": w.w, "--h": w.h },
         onClick: () => onSelect(w.id),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
             DashboardWidgetView,
             {
               widget: w,
               result: results[w.id],
-              aside: w.type === "section" ? void 0 : /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(import_jsx_runtime42.Fragment, { children: [
+              aside: w.type === "section" ? void 0 : /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
                 badges?.(w),
                 grip
               ] }),
               className: Dashboards_default.ew
             }
           ),
-          w.type === "section" ? /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { className: Dashboards_default.sgrip, children: grip }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(
+          w.type === "section" ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: Dashboards_default.sgrip, children: grip }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
             "button",
             {
               type: "button",
@@ -49994,7 +50227,7 @@ function EditGrid({
               onPointerDown: (e) => startDrag(e, w, "resize"),
               onKeyDown: (e) => keys(e, w, "resize"),
               onClick: (e) => e.stopPropagation(),
-              children: /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(MoveDiagonal2, { size: 13, "aria-hidden": true })
+              children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(MoveDiagonal2, { size: 13, "aria-hidden": true })
             }
           )
         ]
@@ -50006,7 +50239,7 @@ function EditGrid({
 
 // ../../../packages/ui-kit/src/builder/Inspector.tsx
 var import_react23 = __toESM(require_react(), 1);
-var import_jsx_runtime43 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime45 = __toESM(require_jsx_runtime(), 1);
 var ITEM_KINDS = /* @__PURE__ */ new Set(["table", "list", "status", "timeline"]);
 var REFRESH = ["", "1m", "5m", "15m", "1h", "6h", "24h"];
 var refreshLabel = (v) => v === "" ? "Same as the dashboard" : `Every ${v.replace("m", " min").replace("h", " h")}`;
@@ -50057,18 +50290,18 @@ function Inspector({
     const next = placeWidget(spec, widget.id, to);
     if (next) onChange(next, `place:${widget.id}`);
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("aside", { className: Dashboards_default.insp, "aria-label": `Edit ${label}`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.ih, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: label }),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(IconButton, { label: "Close the inspector", icon: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(X, { size: 14 }), onClick: onClose })
+  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("aside", { className: Dashboards_default.insp, "aria-label": `Edit ${label}`, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: Dashboards_default.ih, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: label }),
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(IconButton, { label: "Close the inspector", icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(X, { size: 14 }), onClick: onClose })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("section", { className: Dashboards_default.ig, "aria-label": "Component", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.lbl, children: "Component" }),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.kindRow, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("b", { children: entry.title }),
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.mut, children: entry.summary })
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("section", { className: Dashboards_default.ig, "aria-label": "Component", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.lbl, children: "Component" }),
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: Dashboards_default.kindRow, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: entry.title }),
+        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.mut, children: entry.summary })
       ] }),
-      kind === "section" ? null : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+      kind === "section" ? null : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
         LabelField,
         {
           value: typeof props.label === "string" ? props.label : "",
@@ -50077,16 +50310,16 @@ function Inspector({
           onChange: (v) => tryProps({ ...props, label: v || void 0 }, "label")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("div", { className: Dashboards_default.place, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: Dashboards_default.place, children: [
         ["Column", widget.x + 1, 1, GRID_COLUMNS - widget.w + 1, (v) => place({ x: v - 1 })],
         ["Row", widget.y + 1, 1, 201, (v) => place({ y: v - 1 })],
         ["Width", widget.w, minWidth(widget), GRID_COLUMNS - widget.x, (v) => place({ w: v })],
         ["Height", widget.h, 1, MAX_WIDGET_HEIGHT, (v) => place({ h: v })]
-      ].map(([name, value, min2, max2, set3]) => /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.step, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { children: name }),
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(NumberField, { label: name, value, min: min2, max: max2, onChange: set3 })
+      ].map(([name, value, min2, max2, set3]) => /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: Dashboards_default.step, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { children: name }),
+        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(NumberField, { label: name, value, min: min2, max: max2, onChange: set3 })
       ] }, name)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: Dashboards_default.mut, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: Dashboards_default.mut, children: [
         widget.w,
         " of 12 columns, ",
         widget.h,
@@ -50094,9 +50327,9 @@ function Inspector({
         widget.h > 1 ? "s" : ""
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("section", { className: Dashboards_default.ig, "aria-label": "Props", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.lbl, children: "Props" }),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("section", { className: Dashboards_default.ig, "aria-label": "Props", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.lbl, children: "Props" }),
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
         SchemaForm,
         {
           schema: entry.props,
@@ -50107,7 +50340,7 @@ function Inspector({
         }
       )
     ] }),
-    kind === "stat" ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+    kind === "stat" ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
       StatLink,
       {
         value: typeof props.link === "string" ? props.link : "",
@@ -50115,7 +50348,7 @@ function Inspector({
         error: propErrors.link
       }
     ) : null,
-    isStatic ? null : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+    isStatic ? null : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
       SourceEditor,
       {
         spec,
@@ -50126,13 +50359,13 @@ function Inspector({
         testSource
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("section", { className: Dashboards_default.ig, children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("section", { className: Dashboards_default.ig, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
       Button,
       {
         size: "sm",
         variant: "ghost",
         className: Dashboards_default.danger,
-        icon: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Trash, { size: 14 }),
+        icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Trash, { size: 14 }),
         onClick: onRemove,
         children: "Remove widget"
       }
@@ -50146,12 +50379,12 @@ function LabelField({
   onChange
 }) {
   const id = (0, import_react23.useId)();
-  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.if, "data-invalid": error62 ? "" : void 0, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("label", { htmlFor: id, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: Dashboards_default.if, "data-invalid": error62 ? "" : void 0, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("label", { htmlFor: id, children: [
       "Label",
       optional2 ? " (optional)" : ""
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
       Input,
       {
         id,
@@ -50160,7 +50393,7 @@ function LabelField({
         onChange: (e) => onChange(e.target.value)
       }
     ),
-    error62 ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: error62 }) : null
+    error62 ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: error62 }) : null
   ] });
 }
 function StatLink({
@@ -50176,11 +50409,11 @@ function StatLink({
     setText(value);
   }
   const problem = statLinkProblem(text) ?? (text.trim() === value ? error62 : void 0);
-  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("section", { className: Dashboards_default.ig, "aria-label": "Link", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.lbl, children: "Link" }),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.if, "data-invalid": problem ? "" : void 0, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("label", { htmlFor: id, children: "Opens" }),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("section", { className: Dashboards_default.ig, "aria-label": "Link", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.lbl, children: "Link" }),
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: Dashboards_default.if, "data-invalid": problem ? "" : void 0, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("label", { htmlFor: id, children: "Opens" }),
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
         Input,
         {
           id,
@@ -50194,7 +50427,7 @@ function StatLink({
           }
         }
       ),
-      problem ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: problem }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.fhint, children: "Only http and https links. They open in your browser." })
+      problem ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: problem }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.fhint, children: "Only http and https links. They open in your browser." })
     ] })
   ] });
 }
@@ -50245,9 +50478,9 @@ function SourceEditor({
   };
   if (!data) return null;
   if (!sourceId || !source)
-    return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("section", { className: Dashboards_default.ig, "aria-label": "Source", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.lbl, children: "Source" }),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.mut, children: data.merge ? `Merges ${data.merge.length} sources: ${data.merge.map((m) => m.source).join(", ")}. Change them in View JSON.` : "No source." })
+    return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("section", { className: Dashboards_default.ig, "aria-label": "Source", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.lbl, children: "Source" }),
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.mut, children: data.merge ? `Merges ${data.merge.length} sources: ${data.merge.map((m) => m.source).join(", ")}. Change them in View JSON.` : "No source." })
     ] });
   const read = draft.read ?? { from: "structured", path: "$" };
   const tool = typeof draft.tool === "string" ? draft.tool : "";
@@ -50258,15 +50491,15 @@ function SourceEditor({
   const project = typeof draft.project === "string" ? draft.project : "";
   const used = widgetsUsing(spec, sourceId);
   const linkProblem = itemLinkProblem(linkText);
-  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("section", { className: Dashboards_default.ig, "aria-label": "Source", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.lbl, children: "Source" }),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: Dashboards_default.mut, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("code", { children: sourceId }),
+  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("section", { className: Dashboards_default.ig, "aria-label": "Source", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.lbl, children: "Source" }),
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: Dashboards_default.mut, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("code", { children: sourceId }),
       used > 1 ? ` is read by ${used} widgets. Changes apply to all of them` : ""
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.if, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("label", { htmlFor: `${ids}-server`, children: "Server" }),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: Dashboards_default.if, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("label", { htmlFor: `${ids}-server`, children: "Server" }),
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
         ServerSelect,
         {
           id: `${ids}-server`,
@@ -50276,9 +50509,9 @@ function SourceEditor({
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.if, "data-invalid": errors.tool ? "" : void 0, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("label", { htmlFor: `${ids}-tool`, children: "Tool" }),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: Dashboards_default.if, "data-invalid": errors.tool ? "" : void 0, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("label", { htmlFor: `${ids}-tool`, children: "Tool" }),
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
         Select,
         {
           id: `${ids}-tool`,
@@ -50292,15 +50525,15 @@ function SourceEditor({
           ]
         }
       ),
-      errors.tool ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: errors.tool }) : tool && toolOk ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: Dashboards_default.ok, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Check, { size: 13, "aria-hidden": true }),
+      errors.tool ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: errors.tool }) : tool && toolOk ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: Dashboards_default.ok, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Check, { size: 13, "aria-hidden": true }),
         " read-only"
-      ] }) : tool ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: Dashboards_default.ferr, role: "alert", children: [
+      ] }) : tool ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: Dashboards_default.ferr, role: "alert", children: [
         tool,
         " isn\u2019t marked read-only, so it never refreshes a dashboard. Pick a read-only tool."
       ] }) : null
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
       JsonField,
       {
         id: `${ids}-args`,
@@ -50311,9 +50544,9 @@ function SourceEditor({
         onChange: (v) => tryDraft({ ...draft, args: v ?? {} }, "args")
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.if, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.flabel, children: "Read the result" }),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: Dashboards_default.if, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.flabel, children: "Read the result" }),
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
         Segmented,
         {
           label: "Read the result",
@@ -50333,14 +50566,14 @@ function SourceEditor({
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(
       "div",
       {
         className: Dashboards_default.if,
         "data-invalid": errors["read.path"] || errors["read.pattern"] ? "" : void 0,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("label", { htmlFor: `${ids}-read`, children: read.from === "text-pattern" ? "Pattern" : "Rows at" }),
-          /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("label", { htmlFor: `${ids}-read`, children: read.from === "text-pattern" ? "Pattern" : "Rows at" }),
+          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
             Input,
             {
               id: `${ids}-read`,
@@ -50355,13 +50588,13 @@ function SourceEditor({
               )
             }
           ),
-          errors["read.path"] || errors["read.pattern"] ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: errors["read.path"] ?? errors["read.pattern"] }) : null
+          errors["read.path"] || errors["read.pattern"] ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: errors["read.path"] ?? errors["read.pattern"] }) : null
         ]
       }
     ),
-    showLink ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.if, "data-invalid": linkProblem ? "" : void 0, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("label", { htmlFor: `${ids}-link`, children: "Link for each item" }),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+    showLink ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: Dashboards_default.if, "data-invalid": linkProblem ? "" : void 0, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("label", { htmlFor: `${ids}-link`, children: "Link for each item" }),
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
         Input,
         {
           id: `${ids}-link`,
@@ -50376,11 +50609,11 @@ function SourceEditor({
           }
         }
       ),
-      linkProblem ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: linkProblem }) : /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { className: Dashboards_default.fhint, children: "Only http and https links. They open in your browser." })
+      linkProblem ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.ferr, role: "alert", children: linkProblem }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: Dashboards_default.fhint, children: "Only http and https links. They open in your browser." })
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.if, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("label", { htmlFor: `${ids}-refresh`, children: "Refresh" }),
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: Dashboards_default.if, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("label", { htmlFor: `${ids}-refresh`, children: "Refresh" }),
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
         Select,
         {
           id: `${ids}-refresh`,
@@ -50391,7 +50624,7 @@ function SourceEditor({
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
       JsonField,
       {
         id: `${ids}-data`,
@@ -50401,12 +50634,12 @@ function SourceEditor({
         onChange: (v) => v !== void 0 && setData(v)
       }
     ),
-    testSource ? /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(import_jsx_runtime43.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+    testSource ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
         Button,
         {
           size: "sm",
-          icon: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Play, { size: 13 }),
+          icon: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Play, { size: 13 }),
           loading: test === "running",
           disabled: !toolOk,
           onClick: () => {
@@ -50422,21 +50655,21 @@ function SourceEditor({
           children: "Test this source"
         }
       ),
-      test && test !== "running" ? /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(TestRows, { test }) : null
+      test && test !== "running" ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(TestRows, { test }) : null
     ] }) : null
   ] });
 }
 function TestRows({ test }) {
   if (test.error)
-    return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.testErr, role: "status", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(CircleExclamationPoint, { size: 13, "aria-hidden": true }),
+    return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: Dashboards_default.testErr, role: "status", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(CircleExclamationPoint, { size: 13, "aria-hidden": true }),
       " ",
       test.error
     ] });
   const cols = [...new Set(test.rows.slice(0, 5).flatMap((r2) => Object.keys(r2)))].slice(0, 4);
-  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: Dashboards_default.test, role: "status", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("span", { className: Dashboards_default.ok, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(Check, { size: 13, "aria-hidden": true }),
+  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: Dashboards_default.test, role: "status", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: Dashboards_default.ok, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Check, { size: 13, "aria-hidden": true }),
       " ",
       test.rows.length,
       " row",
@@ -50446,7 +50679,7 @@ function TestRows({ test }) {
       (test.ms / 1e3).toFixed(1),
       " s"
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("pre", { className: Dashboards_default.code, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("pre", { className: Dashboards_default.code, children: [
       cols.join("  "),
       ...test.rows.slice(0, 5).map((r2) => cols.map((c2) => String(r2[c2] ?? "")).join("  "))
     ].join("\n") })
@@ -50477,7 +50710,7 @@ function useServerTools2(serverId) {
 
 // src/editor/Connections.tsx
 var import_react25 = __toESM(require_react(), 1);
-var import_jsx_runtime44 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime46 = __toESM(require_jsx_runtime(), 1);
 var orca2 = () => window.orca;
 var KIND_LABEL = {
   command: "MCP server, command",
@@ -50487,17 +50720,17 @@ var KIND_LABEL = {
 var KIND_SHORT = { command: "Command", url: "URL", api: "API" };
 function Status({ c: c2 }) {
   if (c2.status === "needs_review")
-    return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "chip warn", children: "New or changed. Check what it runs" });
-  if (c2.status === "needs_sign_in") return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "chip warn", children: "Needs you to sign in" });
+    return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "chip warn", children: "New or changed. Check what it runs" });
+  if (c2.status === "needs_sign_in") return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "chip warn", children: "Needs you to sign in" });
   if (c2.status === "needs_secrets")
-    return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { className: "chip warn", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("span", { className: "chip warn", children: [
       "Needs",
       " ",
       c2.secrets.filter((s) => !s.set).map((s) => s.name).join(", ")
     ] });
   if (c2.status === "connected")
-    return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "chip ok", children: `Connected${c2.tools !== null ? `, ${c2.tools} tool${c2.tools === 1 ? "" : "s"}` : ""}` });
-  return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "chip", children: "Not connected yet" });
+    return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "chip ok", children: `Connected${c2.tools !== null ? `, ${c2.tools} tool${c2.tools === 1 ? "" : "s"}` : ""}` });
+  return /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "chip", children: "Not connected yet" });
 }
 function Pairs({
   label,
@@ -50505,10 +50738,10 @@ function Pairs({
   onChange,
   secretLabel
 }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "field", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "field-label", children: label }),
-    rows.map((r2, i) => /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "pair", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "field", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "field-label", children: label }),
+    rows.map((r2, i) => /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "pair", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
         "input",
         {
           className: "in mono",
@@ -50517,7 +50750,7 @@ function Pairs({
           onChange: (e) => onChange(rows.map((x, j) => j === i ? { ...x, name: e.target.value } : x))
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
         "input",
         {
           className: "in",
@@ -50527,8 +50760,8 @@ function Pairs({
           onChange: (e) => onChange(rows.map((x, j) => j === i ? { ...x, value: e.target.value } : x))
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "check", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "check", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
           "input",
           {
             type: "checkbox",
@@ -50538,7 +50771,7 @@ function Pairs({
         ),
         secretLabel
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
         "button",
         {
           className: "dash-btn ghost",
@@ -50548,7 +50781,7 @@ function Pairs({
         }
       )
     ] }, i)),
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
       "button",
       {
         className: "dash-btn ghost",
@@ -50597,12 +50830,12 @@ function AddForm({ projectId: projectId2, onDone }) {
       setBusy(false);
     }
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "form", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "sheet-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("h3", { children: "Add a connection" }),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "hint", children: "Saved in the project\u2019s .strukt/mcp.json. Secrets you type stay on this Mac." })
+  return /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "form", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "sheet-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("h3", { children: "Add a connection" }),
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: "hint", children: "Saved in the project\u2019s .strukt/mcp.json. Secrets you type stay on this Mac." })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "seg", role: "radiogroup", "aria-label": "Kind", children: ["api", "command", "url"].map((k) => /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: "seg", role: "radiogroup", "aria-label": "Kind", children: ["api", "command", "url"].map((k) => /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
       "button",
       {
         role: "radio",
@@ -50613,9 +50846,9 @@ function AddForm({ projectId: projectId2, onDone }) {
       },
       k
     )) }),
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "field", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "field-label", children: "Name" }),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "field", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "field-label", children: "Name" }),
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
         "input",
         {
           className: "in",
@@ -50625,11 +50858,11 @@ function AddForm({ projectId: projectId2, onDone }) {
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "kind-body", children: [
-      kind === "command" ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "field", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "field-label", children: "Command" }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "kind-body", children: [
+      kind === "command" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)(import_jsx_runtime46.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "field-label", children: "Command" }),
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
             "input",
             {
               className: "in mono",
@@ -50638,15 +50871,15 @@ function AddForm({ projectId: projectId2, onDone }) {
               onChange: (e) => setCommand(e.target.value)
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "hint", children: "Runs in the project\u2019s folder. It starts when a dashboard first reads from it." })
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "hint", children: "Runs in the project\u2019s folder. It starts when a dashboard first reads from it." })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Pairs, { label: "Environment", rows: env, onChange: setEnv, secretLabel: "Secret" })
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Pairs, { label: "Environment", rows: env, onChange: setEnv, secretLabel: "Secret" })
       ] }) : null,
-      kind === "url" ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "row2", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "field grow", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "field-label", children: "URL" }),
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+      kind === "url" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)(import_jsx_runtime46.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "row2", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "field grow", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "field-label", children: "URL" }),
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
               "input",
               {
                 className: "in mono",
@@ -50656,48 +50889,48 @@ function AddForm({ projectId: projectId2, onDone }) {
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "field-label", children: "Transport" }),
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "field-label", children: "Transport" }),
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)(
               "select",
               {
                 className: "in",
                 value: transport,
                 onChange: (e) => setTransport(e.target.value),
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "http", children: "Streamable HTTP" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "sse", children: "SSE" })
+                  /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: "http", children: "Streamable HTTP" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: "sse", children: "SSE" })
                 ]
               }
             )
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "check", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { type: "checkbox", checked: oauth, onChange: (e) => setOauth(e.target.checked) }),
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "check", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("input", { type: "checkbox", checked: oauth, onChange: (e) => setOauth(e.target.checked) }),
           "Signs in with OAuth in the browser"
         ] }),
-        oauth ? null : /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Pairs, { label: "Headers", rows: headers, onChange: setHeaders, secretLabel: "Secret" })
+        oauth ? null : /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Pairs, { label: "Headers", rows: headers, onChange: setHeaders, secretLabel: "Secret" })
       ] }) : null,
-      kind === "api" ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "row2", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "field-label", children: "Method" }),
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(
+      kind === "api" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)(import_jsx_runtime46.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "row2", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "field-label", children: "Method" }),
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)(
               "select",
               {
                 className: "in",
                 value: method,
                 onChange: (e) => setMethod(e.target.value),
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "GET", children: "GET" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "POST", children: "POST" })
+                  /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: "GET", children: "GET" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: "POST", children: "POST" })
                 ]
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "field grow", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "field-label", children: "URL" }),
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "field grow", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "field-label", children: "URL" }),
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
               "input",
               {
                 className: "in mono",
@@ -50708,28 +50941,28 @@ function AddForm({ projectId: projectId2, onDone }) {
             )
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "row2", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "field-label", children: "Sign in with" }),
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("select", { className: "in", value: auth, onChange: (e) => setAuth(e.target.value), children: [
-              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "none", children: "Nothing" }),
-              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "bearer", children: "Bearer token" }),
-              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "header", children: "Key in a header" }),
-              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "query", children: "Key in the query" }),
-              /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("option", { value: "basic", children: "Username and password" })
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "row2", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "field-label", children: "Sign in with" }),
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("select", { className: "in", value: auth, onChange: (e) => setAuth(e.target.value), children: [
+              /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: "none", children: "Nothing" }),
+              /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: "bearer", children: "Bearer token" }),
+              /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: "header", children: "Key in a header" }),
+              /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: "query", children: "Key in the query" }),
+              /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("option", { value: "basic", children: "Username and password" })
             ] })
           ] }),
-          auth === "header" || auth === "query" ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "field-label", children: auth === "header" ? "Header" : "Parameter" }),
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { className: "in mono", value: authName, onChange: (e) => setAuthName(e.target.value) })
+          auth === "header" || auth === "query" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "field-label", children: auth === "header" ? "Header" : "Parameter" }),
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("input", { className: "in mono", value: authName, onChange: (e) => setAuthName(e.target.value) })
           ] }) : null,
-          auth === "basic" ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "field-label", children: "Username" }),
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("input", { className: "in", value: username, onChange: (e) => setUsername(e.target.value) })
+          auth === "basic" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "field-label", children: "Username" }),
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("input", { className: "in", value: username, onChange: (e) => setUsername(e.target.value) })
           ] }) : null,
-          auth !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "field grow", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "field-label", children: auth === "basic" ? "Password" : auth === "bearer" ? "Token" : "Key" }),
-            /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+          auth !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "field grow", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "field-label", children: auth === "basic" ? "Password" : auth === "bearer" ? "Token" : "Key" }),
+            /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
               "input",
               {
                 className: "in",
@@ -50740,9 +50973,9 @@ function AddForm({ projectId: projectId2, onDone }) {
             )
           ] }) : null
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("label", { className: "field", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "field-label", children: "Rows at (optional)" }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("label", { className: "field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "field-label", children: "Rows at (optional)" }),
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
             "input",
             {
               className: "in mono",
@@ -50751,15 +50984,15 @@ function AddForm({ projectId: projectId2, onDone }) {
               onChange: (e) => setItems(e.target.value)
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "hint", children: "Where each page keeps its rows. Set it to follow next-page links, up to 5 pages." })
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "hint", children: "Where each page keeps its rows. Set it to follow next-page links, up to 5 pages." })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "hint", children: "Dashboards only send GET requests on their own. Private and local network addresses are refused." })
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: "hint", children: "Dashboards only send GET requests on their own. Private and local network addresses are refused." })
       ] }) : null
     ] }),
-    error62 ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "err", children: error62 }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "actions sheet-foot", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { className: "dash-btn", onClick: () => onDone(null), children: "Cancel" }),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { className: "dash-btn primary", disabled: !ready || busy, onClick: () => void save(), children: busy ? "Saving\u2026" : "Add connection" })
+    error62 ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: "err", children: error62 }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "actions sheet-foot", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("button", { className: "dash-btn", onClick: () => onDone(null), children: "Cancel" }),
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("button", { className: "dash-btn primary", disabled: !ready || busy, onClick: () => void save(), children: busy ? "Saving\u2026" : "Add connection" })
     ] })
   ] });
 }
@@ -50788,20 +51021,20 @@ function Row({ c: c2, projectId: projectId2, onChanged }) {
     setBusy(false);
     onChanged();
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "card conn", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "card-head", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "who", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: `kind k-${c2.kind}`, children: KIND_SHORT[c2.kind] }),
-        /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("h3", { children: c2.title }),
-          /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("code", { className: "detail", children: c2.detail })
+  return /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "card conn", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "card-head", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "who", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: `kind k-${c2.kind}`, children: KIND_SHORT[c2.kind] }),
+        /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("h3", { children: c2.title }),
+          /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("code", { className: "detail", children: c2.detail })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Status, { c: c2 })
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Status, { c: c2 })
     ] }),
-    missing.length ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "secrets", children: missing.map((s) => /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "pair", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { className: "mono small", children: s.name }),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+    missing.length ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: "secrets", children: missing.map((s) => /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "pair", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("span", { className: "mono small", children: s.name }),
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
         "input",
         {
           className: "in",
@@ -50811,7 +51044,7 @@ function Row({ c: c2, projectId: projectId2, onChanged }) {
           onChange: (e) => setSecret({ ...secret, [s.name]: e.target.value })
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
         "button",
         {
           className: "dash-btn",
@@ -50825,20 +51058,20 @@ function Row({ c: c2, projectId: projectId2, onChanged }) {
           children: "Save"
         }
       )
-    ] }, s.name)) }) : c2.secrets.length ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("p", { className: "hint", children: [
+    ] }, s.name)) }) : c2.secrets.length ? /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("p", { className: "hint", children: [
       "Secrets: ",
       c2.secrets.map((s) => s.name).join(", "),
       ". Kept in Orca\u2019s encrypted plugin secrets."
     ] }) : null,
-    note ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: note.ok ? "okline" : "err", children: note.text }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "actions", children: confirm ? /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("span", { className: "hint", children: [
+    note ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: note.ok ? "okline" : "err", children: note.text }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: "actions", children: confirm ? /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)(import_jsx_runtime46.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("span", { className: "hint", children: [
         "Remove ",
         c2.title,
         " from .strukt/mcp.json?"
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { className: "dash-btn", onClick: () => setConfirm(false), children: "Keep" }),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("button", { className: "dash-btn", onClick: () => setConfirm(false), children: "Keep" }),
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
         "button",
         {
           className: "dash-btn danger",
@@ -50846,9 +51079,9 @@ function Row({ c: c2, projectId: projectId2, onChanged }) {
           children: "Remove"
         }
       )
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(import_jsx_runtime44.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { className: "dash-btn ghost", onClick: () => setConfirm(true), children: "Remove" }),
-      c2.oauth && c2.status !== "needs_sign_in" ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)(import_jsx_runtime46.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("button", { className: "dash-btn ghost", onClick: () => setConfirm(true), children: "Remove" }),
+      c2.oauth && c2.status !== "needs_sign_in" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
         "button",
         {
           className: "dash-btn ghost",
@@ -50857,7 +51090,7 @@ function Row({ c: c2, projectId: projectId2, onChanged }) {
           children: "Sign out"
         }
       ) : null,
-      c2.status === "needs_sign_in" ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { className: "dash-btn primary", disabled: busy, onClick: () => void signIn(), children: busy ? "Waiting for the browser\u2026" : "Sign in" }) : /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+      c2.status === "needs_sign_in" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("button", { className: "dash-btn primary", disabled: busy, onClick: () => void signIn(), children: busy ? "Waiting for the browser\u2026" : "Sign in" }) : /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
         "button",
         {
           className: c2.status === "needs_review" ? "dash-btn primary" : "dash-btn",
@@ -50898,15 +51131,15 @@ function Connections({
     void load();
     onChanged();
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "conns", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "hint lead-hint", children: `Where ${projectName ?? "this project"}\u2019s dashboards read from. Saved in .strukt/mcp.json, so the team shares them. Secret values stay in Orca\u2019s encrypted storage on this Mac.` }),
-    error62 ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "err", children: error62 }) : null,
-    list === null ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "hint", children: "Loading\u2026" }) : list.length ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "conn-list", children: list.map((c2) => /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Row, { c: c2, projectId: projectId2, onChanged: changed }, c2.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: "empty", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("h3", { children: "No connections yet" }),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("p", { className: "hint", children: "Add an MCP server or an HTTP API. Widgets read rows from their tools." }),
-      /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "actions center", children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("button", { className: "dash-btn primary", onClick: () => onAdding(true), children: "Add connection" }) })
+  return /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "conns", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: "hint lead-hint", children: `Where ${projectName ?? "this project"}\u2019s dashboards read from. Saved in .strukt/mcp.json, so the team shares them. Secret values stay in Orca\u2019s encrypted storage on this Mac.` }),
+    error62 ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: "err", children: error62 }) : null,
+    list === null ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: "hint", children: "Loading\u2026" }) : list.length ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: "conn-list", children: list.map((c2) => /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(Row, { c: c2, projectId: projectId2, onChanged: changed }, c2.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "empty", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("h3", { children: "No connections yet" }),
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { className: "hint", children: "Add an MCP server or an HTTP API. Widgets read rows from their tools." }),
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: "actions center", children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("button", { className: "dash-btn primary", onClick: () => onAdding(true), children: "Add connection" }) })
     ] }),
-    adding ? /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "sheet-backdrop", onMouseDown: (e) => e.target === e.currentTarget && onAdding(false), children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("div", { className: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "Add a connection", children: /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+    adding ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: "sheet-backdrop", onMouseDown: (e) => e.target === e.currentTarget && onAdding(false), children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("div", { className: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "Add a connection", children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
       AddForm,
       {
         projectId: projectId2,
@@ -50951,7 +51184,7 @@ var PlanCards_default = {
 };
 
 // ../../../packages/ui-kit/src/plan/PlanCards.tsx
-var import_jsx_runtime45 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime47 = __toESM(require_jsx_runtime(), 1);
 var plainValue = (c2, v) => c2.kind === "range" ? v : c2.options.find((o) => o.value === v)?.label ?? "All";
 var kindTitle = (w) => widgetCatalogEntry(w.type).title;
 var labelOf = (w) => w.type === "section" ? w.props.title : w.props.label ?? kindTitle(w);
@@ -51008,52 +51241,52 @@ function WidgetRow({
 }) {
   const sign = mark === "add" ? "+ " : mark === "remove" ? "\u2212 " : mark === "change" ? "~ " : "";
   const src = sourceText(w, calls);
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: clsx(PlanCards_default.pw, mark && PlanCards_default[mark]), "data-widget-row": w.id, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: PlanCards_default.ct, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: clsx(PlanCards_default.pw, mark && PlanCards_default[mark]), "data-widget-row": w.id, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: PlanCards_default.ct, children: [
       sign,
       kindTitle(w)
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: labelOf(w) }),
-    src ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("code", { children: src }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", {}),
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: PlanCards_default.mut, children: note ?? dataSummary(w) })
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: labelOf(w) }),
+    src ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("code", { children: src }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", {}),
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: PlanCards_default.mut, children: note ?? dataSummary(w) })
   ] });
 }
 function Calls({ calls, verb, fresh }) {
   if (!calls.length) return null;
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: PlanCards_default.calls, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: PlanCards_default.callsHead, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: PlanCards_default.calls, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: PlanCards_default.callsHead, children: [
       verb,
       " lets Strukt refresh exactly these calls",
       calls.some((c2) => c2.read.from === "model") ? "" : ", with no AI",
       ":"
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("ul", { children: calls.map((c2) => /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("li", { "data-call": c2.id, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("code", { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("ul", { children: calls.map((c2) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("li", { "data-call": c2.id, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("code", { children: [
         c2.server,
         "/",
         c2.tool ?? c2.resource
       ] }),
-      fresh?.includes(c2.id) ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: PlanCards_default.fresh, children: "new" }) : null,
-      c2.asksFirst ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Pill, { tone: "yellow", children: "Asks first" }) : null,
-      Object.keys(c2.args).length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { children: argsText(c2.args) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(Meta, { className: PlanCards_default.lo, children: [
+      fresh?.includes(c2.id) ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: PlanCards_default.fresh, children: "new" }) : null,
+      c2.asksFirst ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Pill, { tone: "yellow", children: "Asks first" }) : null,
+      Object.keys(c2.args).length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: argsText(c2.args) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(Meta, { className: PlanCards_default.lo, children: [
         every(c2.intervalMs),
         c2.asksFirst ? "not marked read-only, so not sampled. It refreshes after you allow this call on the dashboard" : `sampled ${c2.total} ${c2.total === 1 ? "row" : "rows"}`,
         c2.link ? `items open their ${c2.link.startsWith("http") ? "page" : c2.link} link` : null,
         c2.read.from === "model" ? `read with AI (Claude Haiku) when the result changes: ${c2.read.fields.join(", ")}` : null
       ] }),
-      c2.fields?.length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: PlanCards_default.fields, "aria-label": `Fields of ${c2.tool ?? c2.resource ?? c2.id}`, children: c2.fields.map((f) => /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { "data-field": f.path, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("code", { children: f.path }),
+      c2.fields?.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: PlanCards_default.fields, "aria-label": `Fields of ${c2.tool ?? c2.resource ?? c2.id}`, children: c2.fields.map((f) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { "data-field": f.path, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("code", { children: f.path }),
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("i", { children: f.type })
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("i", { children: f.type })
       ] }, f.path)) }) : null
     ] }, c2.id)) })
   ] });
 }
 function Preview({ p, title }) {
   const [open2, setOpen] = (0, import_react26.useState)(true);
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: PlanCards_default.preview, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: PlanCards_default.preview, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
       "button",
       {
         type: "button",
@@ -51061,19 +51294,19 @@ function Preview({ p, title }) {
         "aria-expanded": open2,
         onClick: () => setOpen(!open2),
         children: [
-          open2 ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(ChevronDown, { size: 14, "aria-hidden": true }) : /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(ChevronRight, { size: 14, "aria-hidden": true }),
+          open2 ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(ChevronDown, { size: 14, "aria-hidden": true }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(ChevronRight, { size: 14, "aria-hidden": true }),
           title
         ]
       }
     ),
-    open2 ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: PlanCards_default.previewGrid, children: /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(DashboardGrid, { widgets: p.spec.widgets, results: p.results, now: p.sampledAt }) }) : null
+    open2 ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: PlanCards_default.previewGrid, children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(DashboardGrid, { widgets: p.spec.widgets, results: p.results, now: p.sampledAt }) }) : null
   ] });
 }
 function Note({ count: count3, asking = 0 }) {
   const marked = count3 - asking;
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: PlanCards_default.planf, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Info, { "aria-hidden": true }),
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: PlanCards_default.planf, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Info, { "aria-hidden": true }),
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { children: [
       asking === 0 ? `${count3 === 1 ? "The tool is" : `All ${count3} tools are`} marked read-only by the server.` : `${marked} of ${count3} tools are marked read-only by the server. The others ask first.`,
       " ",
       "Strukt refreshes only these calls. If a tool changes, its widgets pause until you look. Connect only servers you trust."
@@ -51087,16 +51320,16 @@ var PART_TEXT = {
   props: "how it shows"
 };
 function DashboardPlanBody({ preview: p }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: PlanCards_default.planh, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: p.spec.title }),
-      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: PlanCards_default.lo, children: headline(p) })
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: PlanCards_default.planh, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: p.spec.title }),
+      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: PlanCards_default.lo, children: headline(p) })
     ] }),
-    p.spec.description ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("p", { className: PlanCards_default.desc, children: p.spec.description }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { className: PlanCards_default.pl, children: p.spec.widgets.map((w) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(WidgetRow, { w, calls: p.calls }, w.id)) }),
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Preview, { p, title: "With the rows sampled just now" }),
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Calls, { calls: p.calls, verb: "Building it" }),
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+    p.spec.description ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: PlanCards_default.desc, children: p.spec.description }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: PlanCards_default.pl, children: p.spec.widgets.map((w) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(WidgetRow, { w, calls: p.calls }, w.id)) }),
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Preview, { p, title: "With the rows sampled just now" }),
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Calls, { calls: p.calls, verb: "Building it" }),
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
       Note,
       {
         count: new Set(p.calls.map((c2) => `${c2.server}:${c2.tool}`)).size,
@@ -51111,22 +51344,22 @@ function DashboardChangeBody({
 }) {
   const { diff } = p;
   const fresh = [...diff.sources.added, ...diff.sources.changed];
-  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: PlanCards_default.pl, children: [
-      diff.title ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: clsx(PlanCards_default.pw, PlanCards_default.change), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: PlanCards_default.ct, children: "~ Title" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: diff.title.after }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", {}),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: PlanCards_default.mut, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: PlanCards_default.pl, children: [
+      diff.title ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: clsx(PlanCards_default.pw, PlanCards_default.change), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: PlanCards_default.ct, children: "~ Title" }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: diff.title.after }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: PlanCards_default.mut, children: [
           "was ",
           diff.title.before
         ] })
       ] }) : null,
-      diff.refresh ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: clsx(PlanCards_default.pw, PlanCards_default.change), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: PlanCards_default.ct, children: "~ Refresh" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: diff.refresh.after }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", {}),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: PlanCards_default.mut, children: [
+      diff.refresh ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: clsx(PlanCards_default.pw, PlanCards_default.change), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: PlanCards_default.ct, children: "~ Refresh" }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: diff.refresh.after }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: PlanCards_default.mut, children: [
           "was ",
           diff.refresh.before
         ] })
@@ -51134,41 +51367,41 @@ function DashboardChangeBody({
       (diff.vars ?? []).map((v) => {
         const control = (p.spec.controls ?? p.before.controls ?? []).find((c2) => c2.var === v.name);
         const text = (x) => x === null || x === void 0 ? "none" : control ? valueText(control, String(x)) : typeof x === "string" ? x : JSON.stringify(x);
-        return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: clsx(PlanCards_default.pw, PlanCards_default.change), "data-var-row": v.name, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: PlanCards_default.ct, children: [
+        return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: clsx(PlanCards_default.pw, PlanCards_default.change), "data-var-row": v.name, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: PlanCards_default.ct, children: [
             "~ ",
             control ? control.label : "Value"
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: text(v.after) }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("code", { children: v.name }),
-          /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: PlanCards_default.mut, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: text(v.after) }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("code", { children: v.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: PlanCards_default.mut, children: [
             v.before === null ? "new" : `was ${text(v.before)}`,
             control ? ", the default everyone gets" : ""
           ] })
         ] }, `v${v.name}`);
       }),
-      diff.controls ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("div", { className: clsx(PlanCards_default.pw, PlanCards_default.change), "data-var-row": "controls", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: PlanCards_default.ct, children: "~ Range and filters" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("b", { children: (p.spec.controls ?? []).map((c2) => c2.label).join(", ") || "None" }),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", {}),
-        /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { className: PlanCards_default.mut, children: (p.before.controls ?? []).length ? "replaces the bar there" : "adds a bar to the header" })
+      diff.controls ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: clsx(PlanCards_default.pw, PlanCards_default.change), "data-var-row": "controls", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: PlanCards_default.ct, children: "~ Range and filters" }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: (p.spec.controls ?? []).map((c2) => c2.label).join(", ") || "None" }),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", {}),
+        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: PlanCards_default.mut, children: (p.before.controls ?? []).length ? "replaces the bar there" : "adds a bar to the header" })
       ] }) : null,
-      diff.added.map((w) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(WidgetRow, { w, calls: p.calls, mark: "add" }, `a${w.id}`)),
-      diff.changed.map((c2) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+      diff.added.map((w) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(WidgetRow, { w, calls: p.calls, mark: "add" }, `a${w.id}`)),
+      diff.changed.map((c2) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
         WidgetRow,
         {
           w: c2.after,
           calls: p.calls,
           mark: "change",
-          note: /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
+          note: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
             labelOf(c2.before) !== labelOf(c2.after) ? `was ${labelOf(c2.before)}; ` : "",
             "changes its ",
             c2.parts.map((x) => PART_TEXT[x]).join(", "),
-            c2.parts.includes("data") ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
+            c2.parts.includes("data") ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
               ": ",
               dataSummary(c2.before),
               " ",
-              /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(ArrowRight, { size: 12, "aria-label": "becomes" }),
+              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(ArrowRight, { size: 12, "aria-label": "becomes" }),
               " ",
               dataSummary(c2.after)
             ] }) : null
@@ -51176,15 +51409,15 @@ function DashboardChangeBody({
         },
         `c${c2.after.id}`
       )),
-      diff.removed.map((w) => /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(WidgetRow, { w, calls: p.calls, mark: "remove", note: "removed" }, `r${w.id}`))
+      diff.removed.map((w) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(WidgetRow, { w, calls: p.calls, mark: "remove", note: "removed" }, `r${w.id}`))
     ] }),
-    diff.sources.removed.length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)("span", { className: PlanCards_default.lo, children: [
+    diff.sources.removed.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: PlanCards_default.lo, children: [
       "Stops calling: ",
       diff.sources.removed.map((id) => p.before.sources[id]?.tool ?? id).join(", ")
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Preview, { p, title: "After the change, with the rows sampled just now" }),
-    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(Calls, { calls: p.calls, verb: "Applying it", fresh }),
-    p.calls.length ? /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Preview, { p, title: "After the change, with the rows sampled just now" }),
+    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Calls, { calls: p.calls, verb: "Applying it", fresh }),
+    p.calls.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
       Note,
       {
         count: new Set(p.calls.map((c2) => `${c2.server}:${c2.tool}`)).size,
@@ -51195,10 +51428,10 @@ function DashboardChangeBody({
 }
 
 // ../shared/src/Head.tsx
-var import_jsx_runtime46 = __toESM(require_jsx_runtime());
+var import_jsx_runtime48 = __toESM(require_jsx_runtime());
 function Mark({ size: size4 = 18 }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("svg", { className: "sk-mark", width: size4, height: size4, viewBox: "0 0 32 32", fill: "none", "aria-hidden": "true", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("svg", { className: "sk-mark", width: size4, height: size4, viewBox: "0 0 32 32", fill: "none", "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
       "path",
       {
         d: "M23 7H12L8 11V12L12 16H20L24 20V21L20 25H9",
@@ -51207,13 +51440,13 @@ function Mark({ size: size4 = 18 }) {
         strokeLinejoin: "round"
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("circle", { cx: "23.6", cy: "7", r: "3.6", fill: "var(--sk-mark, #F0B43C)" }),
-    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("circle", { cx: "8.4", cy: "25", r: "3.6", fill: "var(--sk-mark, #F0B43C)" })
+    /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("circle", { cx: "23.6", cy: "7", r: "3.6", fill: "var(--sk-mark, #F0B43C)" }),
+    /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("circle", { cx: "8.4", cy: "25", r: "3.6", fill: "var(--sk-mark, #F0B43C)" })
   ] });
 }
 
 // src/editor/AiBuild.tsx
-var import_jsx_runtime47 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime49 = __toESM(require_jsx_runtime(), 1);
 var orca3 = window.orca;
 var DOING = {
   dashboardBuilder_catalog: "Reading the widget catalog",
@@ -51267,10 +51500,10 @@ function AiBuild({ sessionId }) {
     if (!r2.ok) setEditError(r2.message);
   };
   if (s === void 0)
-    return /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "frame", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "muted", children: "Loading" }) });
+    return /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "frame", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "muted", children: "Loading" }) });
   if (s === null)
-    return /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "frame", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "empty big", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { children: "This build is over" }),
+    return /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "frame", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "empty big", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("h3", { children: "This build is over" }),
       "Start another from the Dashboards panel, or Change with AI on a dashboard."
     ] }) });
   const plan = s.plan;
@@ -51294,19 +51527,19 @@ function AiBuild({ sessionId }) {
       `Keep the current plan as it is (read dashboardBuilder_current) and add a chart for each of these: ${list}.`
     );
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "frame", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("header", { className: "dhead", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "dhead-row", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "head-text titled", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Mark, { size: 20 }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { style: { minWidth: 0 }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h1", { className: "dash-title", children: title }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "dash-meta", children: [s.projectName, `built with AI by ${agentName}`, status].join(", ") })
+  return /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "frame", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("header", { className: "dhead", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "dhead-row", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "head-text titled", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Mark, { size: 20 }),
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { style: { minWidth: 0 }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("h1", { className: "dash-title", children: title }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "dash-meta", children: [s.projectName, `built with AI by ${agentName}`, status].join(", ") })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "head-actions", children: [
-        s.history.length > 1 || plan ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost", onClick: () => setDetails(true), children: "Details" }) : null,
-        live ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
-          plan && s.status === "plan" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "head-actions", children: [
+        s.history.length > 1 || plan ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: "dash-btn ghost", onClick: () => setDetails(true), children: "Details" }) : null,
+        live ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(import_jsx_runtime49.Fragment, { children: [
+          plan && s.status === "plan" ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
             "button",
             {
               className: "dash-btn",
@@ -51317,9 +51550,9 @@ function AiBuild({ sessionId }) {
               children: "Ask for changes"
             }
           ) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost", onClick: () => setConfirmCancel(true), children: "Cancel" }),
-          plan && s.status === "plan" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn primary", disabled: busy, onClick: () => void decide("build"), children: plan.kind === "change" ? "Apply the change" : "Build it" }) : null
-        ] }) : s.status === "built" && s.built ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: "dash-btn ghost", onClick: () => setConfirmCancel(true), children: "Cancel" }),
+          plan && s.status === "plan" ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: "dash-btn primary", disabled: busy, onClick: () => void decide("build"), children: plan.kind === "change" ? "Apply the change" : "Build it" }) : null
+        ] }) : s.status === "built" && s.built ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
           "button",
           {
             className: "dash-btn primary",
@@ -51329,42 +51562,42 @@ function AiBuild({ sessionId }) {
         ) : null
       ] })
     ] }) }),
-    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-page", children: [
-      working || s.needsYou ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: s.needsYou || slow ? "ai-term needs" : "ai-term", role: "status", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: s.needsYou || slow ? "ai-term-dot" : "ai-term-dot calm", "aria-hidden": "true" }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-term-text", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: s.needsYou ? `${agentName} is waiting for your answer` : slow ? `${agentName} hasn\u2019t started on the dashboard yet` : `${doing}\u2026` }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { children: s.needsYou ? "The first time, Claude asks you to accept the permissions mode Orca starts it in. Answer it in its terminal and the build carries on." : slow ? "It may be asking you something in its terminal." : `Step ${Math.min(stepAt + 1, STEPS.length)} of ${STEPS.length}. ${agentName} works in its terminal.` })
+    /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-page", children: [
+      working || s.needsYou ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: s.needsYou || slow ? "ai-term needs" : "ai-term", role: "status", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: s.needsYou || slow ? "ai-term-dot" : "ai-term-dot calm", "aria-hidden": "true" }),
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-term-text", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("b", { children: s.needsYou ? `${agentName} is waiting for your answer` : slow ? `${agentName} hasn\u2019t started on the dashboard yet` : `${doing}\u2026` }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { children: s.needsYou ? "The first time, Claude asks you to accept the permissions mode Orca starts it in. Answer it in its terminal and the build carries on." : slow ? "It may be asking you something in its terminal." : `Step ${Math.min(stepAt + 1, STEPS.length)} of ${STEPS.length}. ${agentName} works in its terminal.` })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: s.needsYou || slow ? "dash-btn primary" : "dash-btn", onClick: showTerminal, children: s.needsYou ? "Answer in terminal" : "Open terminal" })
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: s.needsYou || slow ? "dash-btn primary" : "dash-btn", onClick: showTerminal, children: s.needsYou ? "Answer in terminal" : "Open terminal" })
       ] }) : null,
-      working ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-skel", "aria-label": "The dashboard is being built", role: "img", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-skel-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel tile" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel tile" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel tile" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel tile" })
+      working ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-skel", "aria-label": "The dashboard is being built", role: "img", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-skel-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-skel tile" }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-skel tile" }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-skel tile" }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-skel tile" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-skel-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel chart" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel side" })
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-skel-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-skel chart" }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-skel side" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel table" })
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-skel table" })
       ] }) : null,
-      plan && isNew ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("section", { className: "ai-section", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-sec-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h2", { children: "Your dashboard" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted", children: busy ? "Checking it against sampled rows\u2026" : `${plan.preview.spec.widgets.length} ${plan.preview.spec.widgets.length === 1 ? "chart" : "charts"}, drawn on rows sampled just now. Remove what you don\u2019t need.` })
+      plan && isNew ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(import_jsx_runtime49.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("section", { className: "ai-section", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-sec-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("h2", { children: "Your dashboard" }),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "muted", children: busy ? "Checking it against sampled rows\u2026" : `${plan.preview.spec.widgets.length} ${plan.preview.spec.widgets.length === 1 ? "chart" : "charts"}, drawn on rows sampled just now. Remove what you don\u2019t need.` })
           ] }),
-          editError ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "ai-error", children: editError }) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: busy ? "card ai-dash busy" : "card ai-dash", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+          editError ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "ai-error", children: editError }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: busy ? "card ai-dash busy" : "card ai-dash", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
             DashboardGrid,
             {
               widgets: plan.preview.spec.widgets,
               results: plan.preview.results,
               now: plan.preview.sampledAt,
-              aside: (w) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+              aside: (w) => /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
                 "button",
                 {
                   className: "ai-x",
@@ -51372,55 +51605,55 @@ function AiBuild({ sessionId }) {
                   "aria-label": `Remove ${w.props?.label ?? w.id}`,
                   title: "Remove",
                   onClick: () => void edit([w.id], []),
-                  children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(X, { size: 14, "aria-hidden": true })
+                  children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(X, { size: 14, "aria-hidden": true })
                 }
               )
             }
           ) })
         ] }),
-        s.picks.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("section", { className: "ai-section", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-sec-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h2", { children: "More charts" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted", children: `What ${agentName} found in your connections, best first.` })
+        s.picks.length ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("section", { className: "ai-section", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-sec-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("h2", { children: "More charts" }),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "muted", children: `What ${agentName} found in your connections, best first.` })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "ai-picks", children: picks.map((p) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("article", { className: "card ai-pick", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-pick-head", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-pick-text", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: p.label }),
-                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted", children: p.why })
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "ai-picks", children: picks.map((p) => /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("article", { className: "card ai-pick", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-pick-head", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-pick-text", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("b", { children: p.label }),
+                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "muted", children: p.why })
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
+              /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
                 "button",
                 {
                   className: "dash-btn",
                   disabled: busy || !!p.error,
                   onClick: () => void edit([], [p.id]),
                   children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(Plus, { size: 14, "aria-hidden": true }),
+                    /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(Plus, { size: 14, "aria-hidden": true }),
                     "Add"
                   ]
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "ai-pick-body", children: p.result ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "ai-pick-body", children: p.result ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
               DashboardWidgetView,
               {
                 widget: p.widget,
                 result: p.result,
                 now: plan.preview.sampledAt
               }
-            ) : p.error ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "muted", children: p.error }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "sk-skel chart", "aria-label": "Sampling its rows" }) })
+            ) : p.error ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "muted", children: p.error }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "sk-skel chart", "aria-label": "Sampling its rows" }) })
           ] }, p.id)) }),
-          s.picks.length > 6 ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost ai-more", onClick: () => setAllPicks(!allPicks), children: allPicks ? "Show fewer" : `Show ${s.picks.length - 6} more` }) : null
+          s.picks.length > 6 ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: "dash-btn ghost ai-more", onClick: () => setAllPicks(!allPicks), children: allPicks ? "Show fewer" : `Show ${s.picks.length - 6} more` }) : null
         ] }) : null,
-        s.otherData.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("section", { className: "ai-section", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-sec-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h2", { children: "Other data" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted", children: `Data with no chart yet. Pick what you want to see, and ${agentName} adds charts for it.` })
+        s.otherData.length ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("section", { className: "ai-section", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-sec-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("h2", { children: "Other data" }),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "muted", children: `Data with no chart yet. Pick what you want to see, and ${agentName} adds charts for it.` })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "card ai-data", children: [
-            s.otherData.map((d) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("label", { className: "ai-data-row", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "card ai-data", children: [
+            s.otherData.map((d) => /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("label", { className: "ai-data-row", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
                 "input",
                 {
                   type: "checkbox",
@@ -51433,36 +51666,36 @@ function AiBuild({ sessionId }) {
                   }
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("span", { className: "ai-data-text", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("b", { children: d.tool }),
-                /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted", children: [d.server, d.topic, d.needs.length ? `needs ${d.needs.join(", ")}` : null].filter(Boolean).join(", ") }),
-                d.fields.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "ai-fields-line", children: d.fields.map((f) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("code", { children: f }, f)) }) : null
+              /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("span", { className: "ai-data-text", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("b", { children: d.tool }),
+                /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "muted", children: [d.server, d.topic, d.needs.length ? `needs ${d.needs.join(", ")}` : null].filter(Boolean).join(", ") }),
+                d.fields.length ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "ai-fields-line", children: d.fields.map((f) => /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("code", { children: f }, f)) }) : null
               ] })
             ] }, d.key)),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "ai-data-foot", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn primary", disabled: !chosen.size || busy, onClick: askForData, children: chosen.size ? `Ask for charts of ${chosen.size === 1 ? "this" : `these ${chosen.size}`}` : "Ask for charts of these" }) })
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "ai-data-foot", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: "dash-btn primary", disabled: !chosen.size || busy, onClick: askForData, children: chosen.size ? `Ask for charts of ${chosen.size === 1 ? "this" : `these ${chosen.size}`}` : "Ask for charts of these" }) })
           ] })
         ] }) : null
       ] }) : null,
-      plan && !isNew ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
-        s.removes?.items.length ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("section", { className: "card ai-removes", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "card-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { children: "Removes" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "muted", children: `You asked: \u201C${s.removes.asked}\u201D` })
+      plan && !isNew ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(import_jsx_runtime49.Fragment, { children: [
+        s.removes?.items.length ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("section", { className: "card ai-removes", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "card-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("h3", { children: "Removes" }),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "muted", children: `You asked: \u201C${s.removes.asked}\u201D` })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("ul", { children: s.removes.items.map((x) => /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("li", { children: x }, x)) })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "muted ai-kept", children: "Everything you didn\u2019t ask to change stays as it is." }),
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("section", { className: "card ai-plan", children: /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(DashboardChangeBody, { preview: plan.preview }) })
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("ul", { children: s.removes.items.map((x) => /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("li", { children: x }, x)) })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "muted ai-kept", children: "Everything you didn\u2019t ask to change stays as it is." }),
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("section", { className: "card ai-plan", children: /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(DashboardChangeBody, { preview: plan.preview }) })
       ] }) : null,
-      s.status === "built" && s.built ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "empty big", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { children: `Built ${s.built.title}` }),
+      s.status === "built" && s.built ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "empty big", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("h3", { children: `Built ${s.built.title}` }),
         `Saved in ${s.built.path} and open in its own tab. ${s.built.approved === 1 ? "1 call refreshes on its own." : `${s.built.approved} calls refresh on their own.`}${s.built.waiting ? ` ${s.built.waiting} wait for you to allow them on the dashboard.` : ""} Commit the file to share it.`
       ] }) : null,
-      s.status === "closed" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "empty big", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { children: "Closed" }),
+      s.status === "closed" ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "empty big", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("h3", { children: "Closed" }),
         s.note ? `${s.note} Nothing was saved. Start another from the Dashboards panel.` : "Nothing was saved. Start another from the Dashboards panel."
       ] }) : null
     ] }),
-    asking ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "ai-modal-back", role: "presentation", onClick: () => setAsking(false), children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
+    asking ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "ai-modal-back", role: "presentation", onClick: () => setAsking(false), children: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
       "div",
       {
         className: "ai-modal card",
@@ -51472,8 +51705,8 @@ function AiBuild({ sessionId }) {
         onClick: (e) => e.stopPropagation(),
         onKeyDown: (e) => e.key === "Escape" && setAsking(false),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { id: "ai-ask-title", children: "Ask for changes" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("h3", { id: "ai-ask-title", children: "Ask for changes" }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
             "textarea",
             {
               id: "ai-note",
@@ -51483,10 +51716,10 @@ function AiBuild({ sessionId }) {
               onChange: (e) => setNote(e.target.value)
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "muted", children: `It goes to ${agentName}, which comes back with a new plan here. Nothing is saved until you build it.` }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-actions", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost", onClick: () => setAsking(false), children: "Cancel" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "muted", children: `It goes to ${agentName}, which comes back with a new plan here. Nothing is saved until you build it.` }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: "dash-btn ghost", onClick: () => setAsking(false), children: "Cancel" }),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
               "button",
               {
                 className: "dash-btn primary",
@@ -51499,7 +51732,7 @@ function AiBuild({ sessionId }) {
         ]
       }
     ) }) : null,
-    details ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "ai-modal-back", role: "presentation", onClick: () => setDetails(false), children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
+    details ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "ai-modal-back", role: "presentation", onClick: () => setDetails(false), children: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
       "div",
       {
         className: "ai-modal card wide",
@@ -51509,23 +51742,23 @@ function AiBuild({ sessionId }) {
         onClick: (e) => e.stopPropagation(),
         onKeyDown: (e) => e.key === "Escape" && setDetails(false),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-modal-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { id: "ai-details-title", children: "Details" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost", autoFocus: true, onClick: () => setDetails(false), children: "Close" })
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-modal-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("h3", { id: "ai-details-title", children: "Details" }),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: "dash-btn ghost", autoFocus: true, onClick: () => setDetails(false), children: "Close" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h4", { children: "What happened" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("ol", { className: "ai-timeline", children: s.history.map((h, i) => /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("li", { className: h.who, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "ai-who", children: h.who === "you" ? i === 0 ? "You asked for" : "You" : h.who === "plan" ? "Plan" : h.text.startsWith("You cancelled") ? "Cancelled" : "Done" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "ai-what", children: h.text })
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("h4", { children: "What happened" }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("ol", { className: "ai-timeline", children: s.history.map((h, i) => /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("li", { className: h.who, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "ai-who", children: h.who === "you" ? i === 0 ? "You asked for" : "You" : h.who === "plan" ? "Plan" : h.text.startsWith("You cancelled") ? "Cancelled" : "Done" }),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "ai-what", children: h.text })
           ] }, i)) }),
-          plan ? /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(import_jsx_runtime47.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h4", { children: "The plan, its calls and how often they run" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("section", { className: "ai-plan", children: plan.kind === "change" ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(DashboardChangeBody, { preview: plan.preview }) : /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(DashboardPlanBody, { preview: plan.preview }) })
+          plan ? /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(import_jsx_runtime49.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("h4", { children: "The plan, its calls and how often they run" }),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("section", { className: "ai-plan", children: plan.kind === "change" ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(DashboardChangeBody, { preview: plan.preview }) : /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(DashboardPlanBody, { preview: plan.preview }) })
           ] }) : null
         ]
       }
     ) }) : null,
-    confirmCancel ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("div", { className: "ai-modal-back", role: "presentation", onClick: () => setConfirmCancel(false), children: /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
+    confirmCancel ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("div", { className: "ai-modal-back", role: "presentation", onClick: () => setConfirmCancel(false), children: /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
       "div",
       {
         className: "ai-modal card",
@@ -51535,15 +51768,15 @@ function AiBuild({ sessionId }) {
         onClick: (e) => e.stopPropagation(),
         onKeyDown: (e) => e.key === "Escape" && setConfirmCancel(false),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("h3", { id: "ai-cancel-title", children: "Cancel this build?" }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("p", { className: "muted", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("h3", { id: "ai-cancel-title", children: "Cancel this build?" }),
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("p", { className: "muted", children: [
             plan ? "The plan is dropped and nothing is saved." : "Nothing is saved.",
             " ",
             `${agentName} stops and its terminal closes.`
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-actions", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost", autoFocus: true, onClick: () => setConfirmCancel(false), children: "Keep going" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn danger", onClick: () => void decide("dismiss"), children: "Cancel build" })
+          /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-actions", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: "dash-btn ghost", autoFocus: true, onClick: () => setConfirmCancel(false), children: "Keep going" }),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: "dash-btn danger", onClick: () => void decide("dismiss"), children: "Cancel build" })
           ] })
         ]
       }
@@ -51588,9 +51821,9 @@ function AiAsk({
       setStarting(false);
     }
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "card ai-change", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("label", { className: "ai-label", htmlFor: "ai-goal", children: dashboardId ? "What should change?" : "What do you want to see?" }),
-    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "card ai-change", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("label", { className: "ai-label", htmlFor: "ai-goal", children: dashboardId ? "What should change?" : "What do you want to see?" }),
+    /* @__PURE__ */ (0, import_jsx_runtime49.jsx)(
       "textarea",
       {
         id: "ai-goal",
@@ -51601,10 +51834,10 @@ function AiAsk({
         onChange: (e) => setGoal(e.target.value)
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "muted", children: "It runs on your own agent account and spends its tokens. It reads data only through read-only calls, and nothing is saved until you confirm the plan." }),
-    error62 ? /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("p", { className: "ai-error", children: error62 }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)("div", { className: "ai-actions", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsxs)(
+    /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "muted", children: "It runs on your own agent account and spends its tokens. It reads data only through read-only calls, and nothing is saved until you confirm the plan." }),
+    error62 ? /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("p", { className: "ai-error", children: error62 }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)("div", { className: "ai-actions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime49.jsxs)(
         "select",
         {
           className: "ai-select",
@@ -51612,20 +51845,20 @@ function AiAsk({
           value: agent,
           onChange: (e) => setAgent(e.target.value),
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("option", { value: "claude", children: "Claude Code" }),
-            /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("option", { value: "codex", children: "Codex" })
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("option", { value: "claude", children: "Claude Code" }),
+            /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("option", { value: "codex", children: "Codex" })
           ]
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("span", { className: "grow" }),
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn ghost", onClick: onClose, children: "Cancel" }),
-      /* @__PURE__ */ (0, import_jsx_runtime47.jsx)("button", { className: "dash-btn primary", disabled: starting || !goal.trim(), onClick: () => void start(), children: starting ? "Starting\u2026" : "Start" })
+      /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("span", { className: "grow" }),
+      /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: "dash-btn ghost", onClick: onClose, children: "Cancel" }),
+      /* @__PURE__ */ (0, import_jsx_runtime49.jsx)("button", { className: "dash-btn primary", disabled: starting || !goal.trim(), onClick: () => void start(), children: starting ? "Starting\u2026" : "Start" })
     ] })
   ] });
 }
 
 // src/editor/main.tsx
-var import_jsx_runtime48 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime50 = __toESM(require_jsx_runtime(), 1);
 var orca4 = window.orca;
 function syncTheme() {
   const light = document.documentElement.classList.contains("light");
@@ -51641,26 +51874,26 @@ var same = (a2, b) => JSON.stringify(a2) === JSON.stringify(b);
 function Pending({ calls, onAllow }) {
   const review = calls.filter((c2) => c2.kind === "review");
   const unmarked = calls.filter((c2) => c2.kind === "unmarked");
-  return /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(import_jsx_runtime48.Fragment, { children: [
-    review.length ? /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "dash-note", id: "review", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("p", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: "lead", children: "Confirm the calls." }),
+  return /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)(import_jsx_runtime50.Fragment, { children: [
+    review.length ? /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: "dash-note", id: "review", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("p", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("span", { className: "lead", children: "Confirm the calls." }),
         "This dashboard reads",
         " ",
-        review.map((c2) => /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("code", { children: c2.tool }, c2.callId)).reduce((a2, n, i) => i ? [...a2, ", ", n] : [n], []),
+        review.map((c2) => /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("code", { children: c2.tool }, c2.callId)).reduce((a2, n, i) => i ? [...a2, ", ", n] : [n], []),
         ". Each tool is marked read-only by its server."
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("button", { className: "dash-btn primary", onClick: () => onAllow(review.map((c2) => c2.callId)), children: "Run the calls" })
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("button", { className: "dash-btn primary", onClick: () => onAllow(review.map((c2) => c2.callId)), children: "Run the calls" })
     ] }) : null,
-    unmarked.map((c2) => /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "dash-note warn", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("p", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: "lead", children: "Not marked read-only." }),
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("code", { children: c2.tool }),
+    unmarked.map((c2) => /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: "dash-note warn", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("p", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("span", { className: "lead", children: "Not marked read-only." }),
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("code", { children: c2.tool }),
         " on ",
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("code", { children: c2.server }),
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("code", { children: c2.server }),
         " could change something. Allow this exact call?"
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("button", { className: "dash-btn", onClick: () => onAllow([c2.callId]), children: "Allow this call" })
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("button", { className: "dash-btn", onClick: () => onAllow([c2.callId]), children: "Allow this call" })
     ] }, c2.callId))
   ] });
 }
@@ -51679,10 +51912,10 @@ function InspectorHead({
     }, 0);
     return () => clearTimeout(t2);
   }, [title]);
-  return /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "insp-head", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "insp-title", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("b", { children: title }),
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("button", { className: "insp-close", "aria-label": "Close the widget editor", title: "Close", onClick: onClose, children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: "insp-head", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: "insp-title", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("b", { children: title }),
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("button", { className: "insp-close", "aria-label": "Close the widget editor", title: "Close", onClick: onClose, children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
         "svg",
         {
           width: "14",
@@ -51693,11 +51926,11 @@ function InspectorHead({
           strokeWidth: "2",
           strokeLinecap: "round",
           "aria-hidden": "true",
-          children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("path", { d: "M18 6 6 18M6 6l12 12" })
+          children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("path", { d: "M18 6 6 18M6 6l12 12" })
         }
       ) })
     ] }),
-    have.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "insp-tabs", role: "tablist", "aria-label": "Widget settings", children: have.map((n) => /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+    have.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "insp-tabs", role: "tablist", "aria-label": "Widget settings", children: have.map((n) => /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
       "button",
       {
         role: "tab",
@@ -51717,8 +51950,8 @@ function MetaFields({
 }) {
   const [title, setTitle] = (0, import_react28.useState)(spec.title);
   (0, import_react28.useEffect)(() => setTitle(spec.title), [spec.title]);
-  return /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "meta-fields", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: "meta-fields", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
       "input",
       {
         className: "meta-title",
@@ -51733,7 +51966,7 @@ function MetaFields({
         onBlur: () => !title.trim() && setTitle(spec.title)
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
       "input",
       {
         className: "meta-desc",
@@ -52010,20 +52243,20 @@ function App() {
     () => (view?.servers ?? []).map((s) => ({ id: s.id, displayName: s.displayName, usable: s.usable })),
     [view]
   );
-  if (aiSession) return /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(AiBuild, { sessionId: aiSession });
+  if (aiSession) return /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(AiBuild, { sessionId: aiSession });
   if (connsOnly)
-    return /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "frame", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("header", { className: "dhead", children: /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "dhead-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "head-text titled", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Mark, { size: 20 }),
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { style: { minWidth: 0 }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("h1", { className: "dash-title", children: "Connections" }),
-            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "dash-meta", children: `${connsOnly.projectName}, the MCP servers and APIs its dashboards read` })
+    return /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: "frame", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("header", { className: "dhead", children: /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: "dhead-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: "head-text titled", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(Mark, { size: 20 }),
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { style: { minWidth: 0 }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("h1", { className: "dash-title", children: "Connections" }),
+            /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "dash-meta", children: `${connsOnly.projectName}, the MCP servers and APIs its dashboards read` })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "head-actions", children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("button", { className: "dash-btn primary", onClick: () => setAddingConn(true), children: "Add connection" }) })
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "head-actions", children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("button", { className: "dash-btn primary", onClick: () => setAddingConn(true), children: "Add connection" }) })
       ] }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "dash", children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "dash", children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
         Connections,
         {
           projectId: connsOnly.projectId,
@@ -52035,14 +52268,14 @@ function App() {
       ) })
     ] });
   if (!view)
-    return /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "dash", children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("p", { className: "dash-meta", children: failure2 ? `Couldn't read the dashboard's data yet (${failure2}). Trying again\u2026` : "Loading the dashboard\u2026" }) });
+    return /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "dash", children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("p", { className: "dash-meta", children: failure2 ? `Couldn't read the dashboard's data yet (${failure2}). Trying again\u2026` : "Loading the dashboard\u2026" }) });
   if (!view.ok || !view.spec)
-    return /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "dash", children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "dash-note bad", children: /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("p", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: "lead", children: "This file isn't a dashboard yet." }),
+    return /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "dash", children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "dash-note bad", children: /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("p", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("span", { className: "lead", children: "This file isn't a dashboard yet." }),
         "Fix it in Source."
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("ul", { className: "dash-issues", children: view.issues.map((i) => /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("li", { children: i }, i)) })
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("ul", { className: "dash-issues", children: view.issues.map((i) => /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("li", { children: i }, i)) })
     ] }) }) });
   const editing = history !== null;
   editingRef.current = editing;
@@ -52050,24 +52283,24 @@ function App() {
   const shown3 = preview ?? spec;
   const selectedWidget = editing ? spec.widgets.find((w) => w.id === selected) ?? null : null;
   const empty = spec.widgets.length === 0;
-  return /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: `frame ${selectedWidget && tab === "dashboard" ? "inspecting" : ""}`, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("header", { className: "dhead", ref: headRef, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "dhead-row", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "head-text titled", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Mark, { size: 20 }),
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { style: { minWidth: 0 }, children: [
-            editing ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(MetaFields, { spec, onChange: (next, key) => commit(next, key) }) : /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("h1", { className: "dash-title", children: spec.title }),
-            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "dash-meta", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: `frame ${selectedWidget && tab === "dashboard" ? "inspecting" : ""}`, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("header", { className: "dhead", ref: headRef, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: "dhead-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: "head-text titled", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(Mark, { size: 20 }),
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { style: { minWidth: 0 }, children: [
+            editing ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(MetaFields, { spec, onChange: (next, key) => commit(next, key) }) : /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("h1", { className: "dash-title", children: spec.title }),
+            /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "dash-meta", children: [
               view.projectName,
               editing ? linkedFile ? "editing, saved as you go" : "editing, changes go to the file and \u2318S saves it" : updated ? `updated ${ago(updated, now)}` : null,
               linkedFile && !editing ? linkedFile : null
             ].filter(Boolean).join(", ") }),
-            spec.description && !editing ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "dash-meta", children: spec.description }) : null,
-            branching ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "dash-meta", role: "status", children: branching }) : shared && editing ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "dash-meta", children: "Committed: your edits show as changes in git in this folder." }) : null
+            spec.description && !editing ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "dash-meta", children: spec.description }) : null,
+            branching ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "dash-meta", role: "status", children: branching }) : shared && editing ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "dash-meta", children: "Committed: your edits show as changes in git in this folder." }) : null
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "head-actions", children: tab === "connections" ? /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(import_jsx_runtime48.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "head-actions", children: tab === "connections" ? /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)(import_jsx_runtime50.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
             "button",
             {
               className: `dash-btn ${editing ? "" : "primary"}`,
@@ -52075,10 +52308,10 @@ function App() {
               children: "Add connection"
             }
           ),
-          editing ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("button", { className: "dash-btn primary", onClick: done, children: "Done" }) : null
-        ] }) : editing ? /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(import_jsx_runtime48.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("span", { className: "undo-pair", role: "group", "aria-label": "History", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+          editing ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("button", { className: "dash-btn primary", onClick: done, children: "Done" }) : null
+        ] }) : editing ? /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)(import_jsx_runtime50.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("span", { className: "undo-pair", role: "group", "aria-label": "History", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
               "button",
               {
                 className: "dash-icon",
@@ -52086,10 +52319,10 @@ function App() {
                 onClick: () => step(undo),
                 "aria-label": "Undo",
                 title: "Undo (\u2318Z)",
-                children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Undo2, { size: 15, "aria-hidden": "true" })
+                children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(Undo2, { size: 15, "aria-hidden": "true" })
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
               "button",
               {
                 className: "dash-icon",
@@ -52097,11 +52330,11 @@ function App() {
                 onClick: () => step(redo),
                 "aria-label": "Redo",
                 title: "Redo (\u21E7\u2318Z)",
-                children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Redo2, { size: 15, "aria-hidden": "true" })
+                children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(Redo2, { size: 15, "aria-hidden": "true" })
               }
             )
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
             "button",
             {
               className: "dash-btn ghost",
@@ -52114,12 +52347,12 @@ function App() {
               children: "Close the gaps"
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: "sep" }),
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("button", { className: "dash-btn", onClick: () => setAdding(true), children: "Add widget" }),
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("button", { className: "dash-btn primary", onClick: done, children: "Done" })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(import_jsx_runtime48.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("button", { className: "dash-btn", disabled: busy, onClick: () => void refresh(), children: busy ? "Refreshing\u2026" : "Refresh" }),
-          shared ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("span", { className: "sep" }),
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("button", { className: "dash-btn", onClick: () => setAdding(true), children: "Add widget" }),
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("button", { className: "dash-btn primary", onClick: done, children: "Done" })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)(import_jsx_runtime50.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("button", { className: "dash-btn", disabled: busy, onClick: () => void refresh(), children: busy ? "Refreshing\u2026" : "Refresh" }),
+          shared ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
             "button",
             {
               className: "dash-btn",
@@ -52129,7 +52362,7 @@ function App() {
               children: "Change in a new workspace"
             }
           ) : null,
-          linkedFile && view.projectId ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+          linkedFile && view.projectId ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
             "button",
             {
               className: "dash-btn",
@@ -52139,24 +52372,24 @@ function App() {
               children: "Change with AI"
             }
           ) : null,
-          !readOnly ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("button", { className: "dash-btn primary", onClick: startEditing, children: "Edit" }) : null
+          !readOnly ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("button", { className: "dash-btn primary", onClick: startEditing, children: "Edit" }) : null
         ] }) })
       ] }),
-      aiAsk && view.projectId ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(AiAsk, { projectId: view.projectId, dashboardId: spec.id, onClose: () => setAiAsk(false) }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("nav", { className: "dtabs", role: "tablist", "aria-label": "View", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("button", { role: "tab", "aria-selected": tab === "dashboard", onClick: () => setTab("dashboard"), children: [
+      aiAsk && view.projectId ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(AiAsk, { projectId: view.projectId, dashboardId: spec.id, onClose: () => setAiAsk(false) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("nav", { className: "dtabs", role: "tablist", "aria-label": "View", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("button", { role: "tab", "aria-selected": tab === "dashboard", onClick: () => setTab("dashboard"), children: [
           "Dashboard",
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: "badge", children: spec.widgets.length })
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("span", { className: "badge", children: spec.widgets.length })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("button", { role: "tab", "aria-selected": tab === "connections", onClick: () => setTab("connections"), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("button", { role: "tab", "aria-selected": tab === "connections", onClick: () => setTab("connections"), children: [
           "Connections",
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("span", { className: "badge", children: view.servers.length })
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("span", { className: "badge", children: view.servers.length })
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "dash", children: [
-      saveNote ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "dash-note bad", children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("p", { children: saveNote }) }) : null,
-      tab === "connections" && view.projectId ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: "dash", children: [
+      saveNote ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "dash-note bad", children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("p", { children: saveNote }) }) : null,
+      tab === "connections" && view.projectId ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
         Connections,
         {
           projectId: view.projectId,
@@ -52165,13 +52398,13 @@ function App() {
           onAdding: setAddingConn,
           onChanged: () => void load()
         }
-      ) : /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)(import_jsx_runtime48.Fragment, { children: [
-        !editing ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(Pending, { calls: view.pending, onAllow: (ids) => void allow(ids) }) : null,
-        empty ? /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "empty big", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("h3", { children: editing ? "Add the first widget" : "This dashboard is empty" }),
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("p", { className: "hint", children: view.servers.length ? "Pick a widget, then a connection\u2019s tool for its rows. Test it, then place it on the grid." : "Widgets read rows from a connection. Add an MCP server or an HTTP API first." }),
-          /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("div", { className: "actions center", children: [
-            !view.servers.length ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+      ) : /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)(import_jsx_runtime50.Fragment, { children: [
+        !editing ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(Pending, { calls: view.pending, onAllow: (ids) => void allow(ids) }) : null,
+        empty ? /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: "empty big", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("h3", { children: editing ? "Add the first widget" : "This dashboard is empty" }),
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("p", { className: "hint", children: view.servers.length ? "Pick a widget, then a connection\u2019s tool for its rows. Test it, then place it on the grid." : "Widgets read rows from a connection. Add an MCP server or an HTTP API first." }),
+          /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("div", { className: "actions center", children: [
+            !view.servers.length ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
               "button",
               {
                 className: "dash-btn",
@@ -52182,7 +52415,7 @@ function App() {
                 children: "Add a connection"
               }
             ) : null,
-            /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
               "button",
               {
                 className: "dash-btn primary",
@@ -52194,7 +52427,7 @@ function App() {
               }
             )
           ] })
-        ] }) : editing ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+        ] }) : editing ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
           EditGrid,
           {
             widgets: shown3.widgets,
@@ -52204,7 +52437,7 @@ function App() {
             onPlace: place,
             onCancelDrag: () => setPreview(null)
           }
-        ) : /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+        ) : /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
           DashboardGrid,
           {
             widgets: spec.widgets,
@@ -52216,8 +52449,8 @@ function App() {
         )
       ] })
     ] }),
-    editing && tab === "dashboard" && selectedWidget ? /* @__PURE__ */ (0, import_jsx_runtime48.jsxs)("aside", { className: "inspector", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+    editing && tab === "dashboard" && selectedWidget ? /* @__PURE__ */ (0, import_jsx_runtime50.jsxs)("aside", { className: "inspector", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
         InspectorHead,
         {
           title: (() => {
@@ -52230,7 +52463,7 @@ function App() {
         },
         `h${selectedWidget.id}`
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime48.jsx)("div", { className: "insp-body", "data-tab": inspTab, children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime50.jsx)("div", { className: "insp-body", "data-tab": inspTab, children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
         Inspector,
         {
           spec,
@@ -52247,7 +52480,7 @@ function App() {
         selectedWidget.id
       ) })
     ] }) : null,
-    editing ? /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(
+    editing ? /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(
       AddWidget,
       {
         open: adding,
@@ -52270,7 +52503,7 @@ function App() {
 }
 var HOST = { useServerTools: useServerTools2 };
 (0, import_client.createRoot)(document.getElementById("root")).render(
-  /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(KitHostProvider, { host: HOST, children: /* @__PURE__ */ (0, import_jsx_runtime48.jsx)(App, {}) })
+  /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(KitHostProvider, { host: HOST, children: /* @__PURE__ */ (0, import_jsx_runtime50.jsx)(App, {}) })
 );
 /*! Bundled license information:
 

@@ -7931,13 +7931,18 @@ var require_path_key = __commonJS({
   }
 });
 
-// ../../../node_modules/.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/lib/util/resolveCommand.js
+// ../../../node_modules/.pnpm/cross-spawn@7.1.2/node_modules/cross-spawn/lib/util/resolveCommand.js
 var require_resolveCommand = __commonJS({
-  "../../../node_modules/.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/lib/util/resolveCommand.js"(exports, module) {
+  "../../../node_modules/.pnpm/cross-spawn@7.1.2/node_modules/cross-spawn/lib/util/resolveCommand.js"(exports, module) {
     "use strict";
     var path = __require("path");
     var which = require_which();
     var getPathKey = require_path_key();
+    function getPathExt(env) {
+      const key = Object.keys(env).find((name) => name.toUpperCase() === "PATHEXT");
+      return key ? env[key] : void 0;
+    }
+    __name(getPathExt, "getPathExt");
     function resolveCommandAttempt(parsed, withoutPathExt) {
       const env = parsed.options.env || process.env;
       const cwd = process.cwd();
@@ -7953,7 +7958,7 @@ var require_resolveCommand = __commonJS({
       try {
         resolved = which.sync(parsed.command, {
           path: env[getPathKey({ env })],
-          pathExt: withoutPathExt ? path.delimiter : void 0
+          pathExt: withoutPathExt ? path.delimiter : getPathExt(env)
         });
       } catch (e) {
       } finally {
@@ -7975,30 +7980,68 @@ var require_resolveCommand = __commonJS({
   }
 });
 
-// ../../../node_modules/.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/lib/util/escape.js
+// ../../../node_modules/.pnpm/cross-spawn@7.1.2/node_modules/cross-spawn/lib/util/escape.js
 var require_escape = __commonJS({
-  "../../../node_modules/.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/lib/util/escape.js"(exports, module) {
+  "../../../node_modules/.pnpm/cross-spawn@7.1.2/node_modules/cross-spawn/lib/util/escape.js"(exports, module) {
     "use strict";
-    var metaCharsRegExp = /([()\][%!^"`<>&|;, *?])/g;
+    var metaCharsRegExp = /([()\][!^"`<>&|;, *?])/g;
+    var lineBreakRegExp = /[\r\n]/;
+    function assertNoLineBreaks(arg) {
+      if (lineBreakRegExp.test(arg)) {
+        throw new TypeError("The command and its arguments cannot contain line breaks when executed through cmd.exe");
+      }
+    }
+    __name(assertNoLineBreaks, "assertNoLineBreaks");
+    function escapePercent(arg) {
+      return arg.replace(/%/g, "%%cd:~,%");
+    }
+    __name(escapePercent, "escapePercent");
+    function quoteArgument(arg, escapedQuote) {
+      let quoted = '"';
+      let backslashes = 0;
+      for (const char of arg) {
+        if (char === "\\") {
+          backslashes += 1;
+          continue;
+        }
+        if (char === '"') {
+          quoted += "\\".repeat(backslashes * 2) + escapedQuote;
+        } else {
+          quoted += "\\".repeat(backslashes) + char;
+        }
+        backslashes = 0;
+      }
+      return `${quoted}${"\\".repeat(backslashes * 2)}"`;
+    }
+    __name(quoteArgument, "quoteArgument");
     function escapeCommand(arg) {
-      arg = arg.replace(metaCharsRegExp, "^$1");
-      return arg;
+      assertNoLineBreaks(arg);
+      return `"${escapePercent(arg)}"`;
     }
     __name(escapeCommand, "escapeCommand");
-    function escapeArgument(arg, doubleEscapeMetaChars) {
+    function escapeArgument(arg) {
       arg = `${arg}`;
-      arg = arg.replace(/(?=(\\+?)?)\1"/g, '$1$1\\"');
-      arg = arg.replace(/(?=(\\+?)?)\1$/, "$1$1");
-      arg = `"${arg}"`;
-      arg = arg.replace(metaCharsRegExp, "^$1");
-      if (doubleEscapeMetaChars) {
-        arg = arg.replace(metaCharsRegExp, "^$1");
-      }
+      assertNoLineBreaks(arg);
+      arg = quoteArgument(arg, '\\"');
+      arg = escapePercent(arg.replace(metaCharsRegExp, "^$1"));
       return arg;
     }
     __name(escapeArgument, "escapeArgument");
+    function escapeBatchCommand(arg) {
+      assertNoLineBreaks(arg);
+      return `"${escapePercent(arg)}"`;
+    }
+    __name(escapeBatchCommand, "escapeBatchCommand");
+    function escapeBatchArgument(arg) {
+      arg = `${arg}`;
+      assertNoLineBreaks(arg);
+      return escapePercent(quoteArgument(arg, '""'));
+    }
+    __name(escapeBatchArgument, "escapeBatchArgument");
     module.exports.command = escapeCommand;
     module.exports.argument = escapeArgument;
+    module.exports.batchCommand = escapeBatchCommand;
+    module.exports.batchArgument = escapeBatchArgument;
   }
 });
 
@@ -8030,9 +8073,9 @@ var require_shebang_command = __commonJS({
   }
 });
 
-// ../../../node_modules/.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/lib/util/readShebang.js
+// ../../../node_modules/.pnpm/cross-spawn@7.1.2/node_modules/cross-spawn/lib/util/readShebang.js
 var require_readShebang = __commonJS({
-  "../../../node_modules/.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/lib/util/readShebang.js"(exports, module) {
+  "../../../node_modules/.pnpm/cross-spawn@7.1.2/node_modules/cross-spawn/lib/util/readShebang.js"(exports, module) {
     "use strict";
     var fs = __require("fs");
     var shebangCommand = require_shebang_command();
@@ -8043,8 +8086,14 @@ var require_readShebang = __commonJS({
       try {
         fd = fs.openSync(command, "r");
         fs.readSync(fd, buffer, 0, size, 0);
-        fs.closeSync(fd);
       } catch (e) {
+      } finally {
+        if (fd !== void 0) {
+          try {
+            fs.closeSync(fd);
+          } catch (e) {
+          }
+        }
       }
       return shebangCommand(buffer.toString());
     }
@@ -8053,9 +8102,9 @@ var require_readShebang = __commonJS({
   }
 });
 
-// ../../../node_modules/.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/lib/parse.js
+// ../../../node_modules/.pnpm/cross-spawn@7.1.2/node_modules/cross-spawn/lib/parse.js
 var require_parse = __commonJS({
-  "../../../node_modules/.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/lib/parse.js"(exports, module) {
+  "../../../node_modules/.pnpm/cross-spawn@7.1.2/node_modules/cross-spawn/lib/parse.js"(exports, module) {
     "use strict";
     var path = __require("path");
     var resolveCommand2 = require_resolveCommand();
@@ -8063,7 +8112,8 @@ var require_parse = __commonJS({
     var readShebang = require_readShebang();
     var isWin = process.platform === "win32";
     var isExecutableRegExp = /\.(?:com|exe)$/i;
-    var isCmdShimRegExp = /node_modules[\\/].bin[\\/][^\\/]+\.cmd$/i;
+    var isBatchFileRegExp = /\.(?:bat|cmd)$/i;
+    var trailingDotsAndSpacesRegExp = /[.\s]+$/;
     function detectShebang(parsed) {
       parsed.file = resolveCommand2(parsed);
       const shebang = parsed.file && readShebang(parsed.file);
@@ -8075,19 +8125,33 @@ var require_parse = __commonJS({
       return parsed.file;
     }
     __name(detectShebang, "detectShebang");
+    function isBatchFile(parsed, commandFile) {
+      if (commandFile) {
+        return isBatchFileRegExp.test(commandFile.replace(trailingDotsAndSpacesRegExp, ""));
+      }
+      const command = parsed.command.replace(trailingDotsAndSpacesRegExp, "");
+      const file2 = command !== parsed.command ? resolveCommand2(Object.assign({}, parsed, { command })) : null;
+      return isBatchFileRegExp.test(file2 || command);
+    }
+    __name(isBatchFile, "isBatchFile");
     function parseNonShell(parsed) {
       if (!isWin) {
         return parsed;
       }
+      parsed.command = parsed.command.replace(/"/g, "");
       const commandFile = detectShebang(parsed);
       const needsShell = !isExecutableRegExp.test(commandFile);
       if (parsed.options.forceShell || needsShell) {
-        const needsDoubleEscapeMetaChars = isCmdShimRegExp.test(commandFile);
         parsed.command = path.normalize(parsed.command);
-        parsed.command = escape2.command(parsed.command);
-        parsed.args = parsed.args.map((arg) => escape2.argument(arg, needsDoubleEscapeMetaChars));
+        if (isBatchFile(parsed, commandFile)) {
+          parsed.command = escape2.batchCommand(commandFile ? path.normalize(commandFile) : parsed.command);
+          parsed.args = parsed.args.map((arg) => escape2.batchArgument(arg));
+        } else {
+          parsed.command = escape2.command(parsed.command);
+          parsed.args = parsed.args.map((arg) => escape2.argument(arg));
+        }
         const shellCommand = [parsed.command].concat(parsed.args).join(" ");
-        parsed.args = ["/d", "/s", "/c", `"${shellCommand}"`];
+        parsed.args = ["/d", "/e:on", "/v:off", "/s", "/c", `"${shellCommand}"`];
         parsed.command = process.env.comspec || "cmd.exe";
         parsed.options.windowsVerbatimArguments = true;
       }
@@ -8118,9 +8182,9 @@ var require_parse = __commonJS({
   }
 });
 
-// ../../../node_modules/.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/lib/enoent.js
+// ../../../node_modules/.pnpm/cross-spawn@7.1.2/node_modules/cross-spawn/lib/enoent.js
 var require_enoent = __commonJS({
-  "../../../node_modules/.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/lib/enoent.js"(exports, module) {
+  "../../../node_modules/.pnpm/cross-spawn@7.1.2/node_modules/cross-spawn/lib/enoent.js"(exports, module) {
     "use strict";
     var isWin = process.platform === "win32";
     function notFoundError(original, syscall) {
@@ -8172,9 +8236,9 @@ var require_enoent = __commonJS({
   }
 });
 
-// ../../../node_modules/.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/index.js
+// ../../../node_modules/.pnpm/cross-spawn@7.1.2/node_modules/cross-spawn/index.js
 var require_cross_spawn = __commonJS({
-  "../../../node_modules/.pnpm/cross-spawn@7.0.6/node_modules/cross-spawn/index.js"(exports, module) {
+  "../../../node_modules/.pnpm/cross-spawn@7.1.2/node_modules/cross-spawn/index.js"(exports, module) {
     "use strict";
     var cp = __require("child_process");
     var parse3 = require_parse();
@@ -28715,7 +28779,21 @@ function date4(params) {
 }
 __name(date4, "date");
 
-// ../../../packages/shared/src/dashboards/widgets.ts
+// ../../../packages/shared/src/dashboards/basics.ts
+var DASHBOARD_SPEC_VERSION = 1;
+var GRID_COLUMNS = 12;
+var MAX_WIDGET_HEIGHT = 8;
+var MAX_SOURCES = 12;
+var MAX_WIDGETS = 48;
+var DEFAULT_REFRESH = "5m";
+var MIN_REFRESH_MS = 6e4;
+var MAX_REFRESH_MS = 24 * 60 * 6e4;
+function refreshMs(value) {
+  const m = /^(\d+)(m|h)$/.exec(value);
+  if (!m) return NaN;
+  return Number(m[1]) * (m[2] === "h" ? 36e5 : 6e4);
+}
+__name(refreshMs, "refreshMs");
 var WIDGET_KINDS = [
   "stat",
   "line",
@@ -28735,6 +28813,43 @@ var ROW_LINK_FIELD = "_link";
 var ROW_SOURCE_FIELD = "_source";
 var ROW_AT_FIELD = "_at";
 var MAX_SERIES = 4;
+var VAR_REF = /^\{\{\s*var\.([A-Za-z_][\w-]{0,47})\s*\}\}$/;
+function controlAllows(control, value) {
+  if (typeof value !== "string") return false;
+  if (control.kind === "range") return control.options.includes(value);
+  return value === "" || control.options.some((o) => o.value === value);
+}
+__name(controlAllows, "controlAllows");
+function effectiveVars(spec, chosen) {
+  const out = { ...spec.vars };
+  for (const c of spec.controls ?? [])
+    if (chosen && Object.hasOwn(chosen, c.var) && controlAllows(c, chosen[c.var]))
+      out[c.var] = chosen[c.var];
+  return out;
+}
+__name(effectiveVars, "effectiveVars");
+function bindDataVars(data, vars) {
+  if (!data.filter) return data;
+  let changed = false;
+  const filter = {};
+  for (const [field, cond] of Object.entries(data.filter)) {
+    const ref = typeof cond === "string" ? VAR_REF.exec(cond) : null;
+    if (!ref) {
+      filter[field] = cond;
+      continue;
+    }
+    changed = true;
+    const value = vars[ref[1]];
+    if (value === void 0 || value === "") continue;
+    filter[field] = value;
+  }
+  if (!changed) return data;
+  const { filter: _old, ...rest } = data;
+  return Object.keys(filter).length ? { ...rest, filter } : rest;
+}
+__name(bindDataVars, "bindDataVars");
+
+// ../../../packages/shared/src/dashboards/widgets.ts
 var FieldSchema = external_exports.string().regex(/^[A-Za-z_][\w-]*(\.[A-Za-z_][\w-]*)*$/, "Use a field name, or a dotted path like meta.branch").max(120);
 var VALUE_FORMATS = ["number", "percent", "ratio", "duration", "money", "bytes", "text"];
 var ValueFormatSchema = external_exports.enum(VALUE_FORMATS).describe(
@@ -28907,26 +29022,12 @@ var WIDGET_PROPS = {
 };
 
 // ../../../packages/shared/src/dashboards/spec.ts
-var DASHBOARD_SPEC_VERSION = 1;
-var GRID_COLUMNS = 12;
-var MAX_WIDGET_HEIGHT = 8;
-var MAX_SOURCES = 12;
-var MAX_WIDGETS = 48;
-var DEFAULT_REFRESH = "5m";
-var MIN_REFRESH_MS = 6e4;
-var MAX_REFRESH_MS = 24 * 60 * 6e4;
 var Id = external_exports.string().regex(/^[a-z0-9][a-z0-9-]{0,47}$/, "Use lowercase letters, digits and dashes").describe("A short id: lowercase letters, digits and dashes.");
 var ProjectRefSchema = external_exports.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/, "Not a project id").describe("A project's id.");
 var RefreshSchema = external_exports.string().regex(/^\d{1,4}(m|h)$/, "Use minutes or hours, like 5m or 1h").refine((v) => {
   const ms = refreshMs(v);
   return ms >= MIN_REFRESH_MS && ms <= MAX_REFRESH_MS;
 }, "Refresh between 1m and 24h").describe("How often the daemon refreshes: 1m to 24h, like 5m or 1h.");
-function refreshMs(value) {
-  const m = /^(\d+)(m|h)$/.exec(value);
-  if (!m) return NaN;
-  return Number(m[1]) * (m[2] === "h" ? 36e5 : 6e4);
-}
-__name(refreshMs, "refreshMs");
 var TEMPLATE = /\{\{\s*([^{}]*?)\s*\}\}/g;
 var TEMPLATE_FORMS = [
   /^now$/,
@@ -29057,7 +29158,6 @@ var SourceSchema = external_exports.strictObject({
     ctx.addIssue({ code: "custom", message: "Give a tool or a resource", path: ["tool"] });
 });
 var Scalar = external_exports.union([external_exports.string().max(200), external_exports.number(), external_exports.boolean(), external_exports.null()]);
-var VAR_REF = /^\{\{\s*var\.([A-Za-z_][\w-]{0,47})\s*\}\}$/;
 var FilterCondition = external_exports.union([
   Scalar,
   external_exports.strictObject({ in: external_exports.array(Scalar).min(1).max(50) }),
@@ -29142,40 +29242,6 @@ var ControlSchema = external_exports.discriminatedUnion("kind", [
     options: external_exports.array(external_exports.strictObject({ value: external_exports.string().min(1).max(100), label: external_exports.string().trim().min(1).max(40) })).min(1).max(20).describe('The values offered. "All" (an empty value) is always offered first.')
   })
 ]);
-function controlAllows(control, value) {
-  if (typeof value !== "string") return false;
-  if (control.kind === "range") return control.options.includes(value);
-  return value === "" || control.options.some((o) => o.value === value);
-}
-__name(controlAllows, "controlAllows");
-function effectiveVars(spec, chosen) {
-  const out = { ...spec.vars };
-  for (const c of spec.controls ?? [])
-    if (chosen && Object.hasOwn(chosen, c.var) && controlAllows(c, chosen[c.var]))
-      out[c.var] = chosen[c.var];
-  return out;
-}
-__name(effectiveVars, "effectiveVars");
-function bindDataVars(data, vars) {
-  if (!data.filter) return data;
-  let changed = false;
-  const filter = {};
-  for (const [field, cond] of Object.entries(data.filter)) {
-    const ref = typeof cond === "string" ? VAR_REF.exec(cond) : null;
-    if (!ref) {
-      filter[field] = cond;
-      continue;
-    }
-    changed = true;
-    const value = vars[ref[1]];
-    if (value === void 0 || value === "") continue;
-    filter[field] = value;
-  }
-  if (!changed) return data;
-  const { filter: _old, ...rest } = data;
-  return Object.keys(filter).length ? { ...rest, filter } : rest;
-}
-__name(bindDataVars, "bindDataVars");
 var DashboardSpecSchema = external_exports.strictObject({
   version: external_exports.literal(DASHBOARD_SPEC_VERSION),
   id: Id,
@@ -30430,8 +30496,10 @@ var scope = new AsyncLocalStorage();
 // ../../../packages/shared/src/plain.ts
 var isPlainObject2 = /* @__PURE__ */ __name((v) => typeof v === "object" && v !== null && !Array.isArray(v), "isPlainObject");
 
-// ../../../packages/core/src/dashboards/read.ts
+// ../../../packages/core/src/dashboards/pattern.ts
 import vm from "node:vm";
+
+// ../../../packages/core/src/dashboards/read.ts
 var MAX_SOURCE_ROWS = 1e3;
 var MAX_TEXT_CHARS = 1e6;
 var PATTERN_TIMEOUT_MS = 250;
@@ -30513,7 +30581,7 @@ function parseText(text) {
   return { ok: false };
 }
 __name(parseText, "parseText");
-var PATTERN_SCRIPT = new vm.Script(`
+var PATTERN_SOURCE = `
   out = [];
   more = false;
   for (const m of text.matchAll(new RegExp(pattern, 'gmu'))) {
@@ -30521,30 +30589,18 @@ var PATTERN_SCRIPT = new vm.Script(`
     if (out.length >= max) { more = true; break; }
     out.push(Object.assign({}, m.groups));
   }
-`);
-function matchPattern(text, pattern, timeoutMs = PATTERN_TIMEOUT_MS) {
-  const sandbox = vm.createContext({
-    text: text.slice(0, MAX_TEXT_CHARS),
-    pattern,
-    max: MAX_SOURCE_ROWS,
-    out: [],
-    more: false
-  });
-  try {
-    PATTERN_SCRIPT.runInContext(sandbox, { timeout: timeoutMs });
-  } catch (error62) {
-    const code = error62.code;
-    if (code === "ERR_SCRIPT_EXECUTION_TIMEOUT") return fail("The pattern took too long over the result.");
-    return fail("The pattern could not run over the result.");
-  }
-  const rows = JSON.parse(JSON.stringify(sandbox.out)).map(
+`;
+var PATTERN_TIMEOUT_TEXT = "The pattern took too long over the result.";
+var PATTERN_FAILED_TEXT = "The pattern could not run over the result.";
+function patternRows(out, more) {
+  const rows = JSON.parse(JSON.stringify(out ?? [])).map(
     (r) => Object.fromEntries(Object.entries(r).filter(([, v]) => v !== void 0 && v !== null))
   );
   if (rows.length === 0) return fail("The result no longer matches the pattern.");
-  return { ok: true, rows, truncated: sandbox.more === true };
+  return { ok: true, rows, truncated: more === true };
 }
-__name(matchPattern, "matchPattern");
-function readResult(rule, result, what) {
+__name(patternRows, "patternRows");
+function readResult(rule, result, what, runPattern) {
   switch (rule.from) {
     case "structured":
       if (result.structured === void 0 || result.structured === null)
@@ -30556,7 +30612,9 @@ function readResult(rule, result, what) {
       return rowsAt(parsed.value, rule.path);
     }
     case "text-pattern":
-      return matchPattern(result.text, rule.pattern);
+      if (!runPattern)
+        return fail("This source reads its result with a pattern, which needs a pattern runner.");
+      return runPattern(result.text.slice(0, MAX_TEXT_CHARS), rule.pattern);
     case "model":
       return fail("This source reads its result with AI, which only the dashboard engine does.");
   }
@@ -30591,6 +30649,30 @@ function shapeRows(source, rows) {
   });
 }
 __name(shapeRows, "shapeRows");
+
+// ../../../packages/core/src/dashboards/pattern.ts
+var PATTERN_SCRIPT = new vm.Script(PATTERN_SOURCE);
+function matchPattern(text, pattern, timeoutMs = PATTERN_TIMEOUT_MS) {
+  const sandbox = vm.createContext({
+    text: text.slice(0, MAX_TEXT_CHARS),
+    pattern,
+    max: MAX_SOURCE_ROWS,
+    out: [],
+    more: false
+  });
+  try {
+    PATTERN_SCRIPT.runInContext(sandbox, { timeout: timeoutMs });
+  } catch (error62) {
+    const code = error62.code;
+    return {
+      ok: false,
+      error: code === "ERR_SCRIPT_EXECUTION_TIMEOUT" ? PATTERN_TIMEOUT_TEXT : PATTERN_FAILED_TEXT
+    };
+  }
+  return patternRows(sandbox.out, sandbox.more);
+}
+__name(matchPattern, "matchPattern");
+var vmPatternRunner = /* @__PURE__ */ __name((text, pattern) => matchPattern(text, pattern), "vmPatternRunner");
 
 // ../../../packages/core/src/dashboards/transforms.ts
 var FILL_GROUPS = 8;
@@ -39571,6 +39653,20 @@ function createAi(deps) {
     if (sessions.size) log(`reopened ${sessions.size} build session${sessions.size === 1 ? "" : "s"}`);
   } catch {
   }
+  const applyAgentState = /* @__PURE__ */ __name((s, state) => {
+    if (s.status !== "starting" && s.status !== "working") return;
+    if (state === "blocked" || state === "waiting") return set2(s, { needsYou: true });
+    if (s.needsYou) set2(s, { needsYou: false });
+  }, "applyAgentState");
+  queueMicrotask(() => {
+    for (const s of sessions.values()) {
+      if (!s.terminalId || s.status !== "starting" && s.status !== "working") continue;
+      void orca.host.call("agents.list", { workspaceId: s.workspaceId }).then(({ agents }) => {
+        const agent = agents.find((a) => a.terminalId === s.terminalId);
+        if (agent) applyAgentState(s, agent.state);
+      }).catch(() => void 0);
+    }
+  });
   const set2 = /* @__PURE__ */ __name((s, p) => {
     Object.assign(s, p);
     save();
@@ -39789,7 +39885,10 @@ function createAi(deps) {
       const m = command.match(/^(\s*\S+)(.*)$/s);
       return {
         ...e,
-        command: m ? `${m[1]} ${shq(pending.prompt)}${m[2]}` : `${command} ${shq(pending.prompt)}`
+        command: m ? `${m[1]} ${shq(pending.prompt)}${m[2]}` : `${command} ${shq(pending.prompt)}`,
+        // This agent works for the dashboard, not for the workspace's workflow: Strukt's own
+        // hooks read this and leave its turns out of the workflow's phases.
+        env: { ...e.env, STRUKT_TASK: "dashboards" }
       };
     },
     async start(input2) {
@@ -39849,15 +39948,13 @@ function createAi(deps) {
       return { sessionId: s.id };
     },
     /**
-     * The agent's state from Orca. Blocked: it asks you something in its terminal (the first time,
-     * Claude asks to accept the permissions mode Orca starts it in). Nothing is ever typed into the
+     * The agent's state from Orca. Blocked or waiting: it asks you something in its terminal (the
+     * first time, Claude asks to accept the permissions mode Orca starts it in; later, a question). Nothing is ever typed into the
      * agent's terminal: its task came with its command.
      */
     onAgentStatus(p) {
       const s = [...sessions.values()].find((x) => x.terminalId && x.terminalId === p.terminalId);
-      if (!s || s.status !== "starting" && s.status !== "working") return;
-      if (p.state === "blocked") return set2(s, { needsYou: true });
-      if (s.needsYou) set2(s, { needsYou: false });
+      if (s) applyAgentState(s, p.state);
     },
     /** Shows the agent's terminal. */
     async focus(id) {
@@ -39952,7 +40049,7 @@ var REAPER_SCRIPT = [
   `exec "$@" ${LIFELINE_FD}<&-`
 ].join("\n");
 
-// ../../../packages/core/src/dashboards/model.ts
+// ../../../packages/core/src/dashboards/modelRead.ts
 var MODEL_READ_MAX_CHARS = 4e4;
 var MODEL_READ_MAX_ROWS = 200;
 var SYSTEM = [
@@ -40310,7 +40407,8 @@ async function activate(orca) {
     const read = readResult(
       s.read,
       { text: result.text, ...result.structured !== void 0 ? { structured: result.structured } : {} },
-      s.tool ?? s.resource ?? "source"
+      s.tool ?? s.resource ?? "source",
+      vmPatternRunner
     );
     if (!read.ok) throw Object.assign(new Error(read.error), { invalid: true });
     return { rows: shapeRows(s, read.rows), truncated: read.truncated };
@@ -40819,7 +40917,12 @@ async function activate(orca) {
               error: result.text.slice(0, 200) || "The call failed.",
               ...raw ? { raw: rawResult } : {}
             };
-          const read = readResult(source.read, rawResult, source.tool ?? source.resource ?? "source");
+          const read = readResult(
+            source.read,
+            rawResult,
+            source.tool ?? source.resource ?? "source",
+            vmPatternRunner
+          );
           if (!read.ok)
             return { rows: [], truncated: false, error: read.error, ...raw ? { raw: rawResult } : {} };
           return {
