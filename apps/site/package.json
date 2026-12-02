@@ -13,10 +13,10 @@
   "dependencies": {
     "@strukt/brand": "workspace:*",
     "@strukt/shared": "workspace:*",
-    "astro": "^7.4.7",
-    "simple-icons": "16.36.0"
+    "astro": "^7.4.13",
+    "simple-icons": "16.39.0"
   },
   "devDependencies": {
-    "playwright-core": "1.64.1"
+    "playwright-core": "1.65.1"
   }
 }

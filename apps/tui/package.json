@@ -17,13 +17,13 @@
   "dependencies": {
     "@strukt/api": "workspace:*",
     "@strukt/shared": "workspace:*",
-    "@trpc/client": "11.24.0",
+    "@trpc/client": "11.32.2",
     "ink": "8.0.0",
     "react": "19.3.1",
     "tsx": "4.23.15"
   },
   "devDependencies": {
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "ink-testing-library": "4.0.0",
     "zod": "4.6.7"
   },

@@ -21,14 +21,14 @@
     "@strukt/providers": "workspace:*",
     "@strukt/shared": "workspace:*",
     "@strukt/ui-kit": "workspace:*",
-    "lucide-react": "1.69.0",
+    "lucide-react": "1.83.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0"
   }
 }
