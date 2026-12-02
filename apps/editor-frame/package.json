@@ -69,7 +69,7 @@
     "@codingame/monaco-vscode-timeline-service-override": "38.1.3",
     "@codingame/monaco-vscode-typescript-basics-default-extension": "38.1.3",
     "@codingame/monaco-vscode-view-banner-service-override": "38.1.3",
-    "@codingame/monaco-vscode-view-common-service-override": "38.1.3",
+    "@codingame/monaco-vscode-view-common-service-override": "40.1.1",
     "@codingame/monaco-vscode-view-status-bar-service-override": "38.1.3",
     "@codingame/monaco-vscode-workbench-service-override": "38.1.3",
     "@codingame/monaco-vscode-working-copy-service-override": "38.1.3",
