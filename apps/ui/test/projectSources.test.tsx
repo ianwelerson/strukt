@@ -333,7 +333,9 @@ describe('Create a new project', () => {
     expect(await within(wizard).findByText(/Created at .*lab, a git repo on main/, {}, slow)).toBeTruthy();
     await userEvent.click(next());
     await userEvent.click(next('Add project'));
-    expect(await within(wizard).findByRole('heading', { name: 'Connect it to GitHub' }, slow)).toBeTruthy();
+    expect(
+      await within(wizard).findByRole('heading', { name: 'Connect it to Fake code host' }, slow),
+    ).toBeTruthy();
     expect(engine.core.projects.list().some((p) => p.name === 'lab')).toBe(true);
 
     // The step has no button of its own: Continue does the option you chose, and says what it does.
@@ -345,28 +347,31 @@ describe('Create a new project', () => {
     await userEvent.type(within(wizard).getByLabelText('Empty repo'), 'acme/web');
     expect(within(wizard).getByText(/Continue checks acme\/web has no commits/)).toBeTruthy();
     await userEvent.click(next('Push to repo…'));
-    // Continue asks first: it pushes to a repo on GitHub.
+    // Continue asks first: it pushes to a repo on the code host, named by its own name.
     const push = await screen.findByRole('dialog', { name: 'Push main to acme/web?' });
     await userEvent.click(within(push).getByRole('button', { name: 'Push to repo' }));
     expect(await within(wizard).findByRole('alert', {}, slow)).toBeTruthy();
-    expect(within(wizard).getByRole('heading', { name: 'Connect it to GitHub' })).toBeTruthy();
+    expect(within(wizard).getByRole('heading', { name: 'Connect it to Fake code host' })).toBeTruthy();
 
     await userEvent.click(within(wizard).getByRole('radio', { name: /Create a repo/ }));
     await waitFor(
-      () => expect(within(wizard).getByText(/Continue creates you\/lab on GitHub, private/)).toBeTruthy(),
+      () =>
+        expect(within(wizard).getByText(/Continue creates you\/lab on Fake code host, private/)).toBeTruthy(),
       slow,
     );
     expect(codeHost.calls.some((c) => c.method === 'createRepo')).toBe(false);
     // Continue asks first, naming the repo, its visibility and the branch. Cancel changes nothing.
     await userEvent.click(next('Create repo and push…'));
     let ask = await screen.findByRole('dialog', {
-      name: 'Create you/lab on GitHub, private, and push main?',
+      name: 'Create you/lab on Fake code host, private, and push main?',
     });
     await userEvent.click(within(ask).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: /^Create you\/lab/ })).toBeNull());
     expect(codeHost.calls.some((c) => c.method === 'createRepo')).toBe(false);
     await userEvent.click(next('Create repo and push…'));
-    ask = await screen.findByRole('dialog', { name: 'Create you/lab on GitHub, private, and push main?' });
+    ask = await screen.findByRole('dialog', {
+      name: 'Create you/lab on Fake code host, private, and push main?',
+    });
     expect(ask.textContent).toContain('Only you and the people you add can see it.');
     await userEvent.click(within(ask).getByRole('button', { name: 'Create repo and push' }));
     expect(await within(wizard).findByText(/Pushed main to/, {}, slow)).toBeTruthy();
@@ -452,7 +457,7 @@ describe('Create a new project', () => {
     await within(wizard).findByText(/Created at .*lab/, {}, slow);
     await userEvent.click(next());
     await userEvent.click(next('Add project'));
-    await within(wizard).findByRole('heading', { name: 'Connect it to GitHub' }, slow);
+    await within(wizard).findByRole('heading', { name: 'Connect it to Fake code host' }, slow);
     expect(steps()).toContain('Repo settings');
 
     await userEvent.click(within(wizard).getByRole('radio', { name: /Not now/ }));
