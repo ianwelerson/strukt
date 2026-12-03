@@ -135,7 +135,8 @@ export interface HostTool {
   description: string;
   /**
    * The arguments as a zod object schema. Providers that need JSON Schema convert it; the
-   * tool checks its arguments again in `run`.
+   * tool checks its arguments again in `run`. A proxied MCP server's tool (host-endpoint/proxy.ts)
+   * holds its server's JSON Schema instead.
    */
   input: unknown;
   /** Only reads: the provider may mark it as safe to run without asking. */
@@ -418,6 +419,12 @@ export interface AgentSession {
    * reports a `compact` event when done, never a `result`.
    */
   compact(): Promise<void>;
+  /**
+   * Gives a running session these MCP servers again, with the secrets as they are now: a token
+   * refreshed while the session ran reaches it without a restart. Servers it doesn't have are
+   * left out. Optional: a provider without it keeps a server's first token until a new session.
+   */
+  refreshMcpServers?(serverIds: readonly string[]): Promise<void>;
   /** Ends the session; `events` finishes. */
   close(): Promise<void>;
 }

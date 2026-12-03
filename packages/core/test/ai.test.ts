@@ -429,6 +429,26 @@ describe('AI runtime', () => {
     expect(fake.started.at(-1)!.sandbox).toEqual({ profile: `(version 1) ; ${tmp}` });
   });
 
+  it('gives a refreshed MCP sign-in only to running sessions that use that server', async () => {
+    const server = {
+      transport: 'http' as const,
+      url: 'https://docs.test/mcp',
+      headers: {},
+      secretHeaders: {},
+    };
+    const space = setup(undefined, {
+      sessionSetup: () => ({ guard: () => ({ decision: 'allow' as const }), mcpServers: { docs: server } }),
+    });
+    (fake.capabilities as { mcp: boolean }).mcp = true;
+    await core.ai.runtime.send(space.id, { text: 'hi' });
+    await idle(space.id);
+    expect(await core.ai.runtime.refreshMcpServers(['other'])).toBe(0);
+    expect(await core.ai.runtime.refreshMcpServers(['docs', 'other'])).toBe(1);
+    expect(fake.refreshed).toEqual([['docs']]);
+    await core.ai.runtime.closeSession(space.id);
+    expect(await core.ai.runtime.refreshMcpServers(['docs'])).toBe(0);
+  });
+
   it("swaps a space's MCP servers for run_code in code mode, only where host tools run", async () => {
     const requirements: boolean[] = [];
     const server = { transport: 'stdio' as const, command: 'x', args: [], env: {}, secretEnv: {} };

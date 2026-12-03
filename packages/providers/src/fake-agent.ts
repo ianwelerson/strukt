@@ -238,6 +238,8 @@ export interface FakeProvider extends AgentProvider {
   readonly sessions: Map<string, FakeSessionRecord>;
   /** Sessions started through `startSession`, in order. */
   readonly started: SessionOptions[];
+  /** Each `refreshMcpServers` a session got: the servers it was asked to read again. */
+  readonly refreshed: string[][];
 }
 
 export function createFakeProvider(options: FakeProviderOptions = {}): FakeProvider {
@@ -248,6 +250,7 @@ export function createFakeProvider(options: FakeProviderOptions = {}): FakeProvi
   const scale = options.usageScale ?? 1;
   const sessions = new Map<string, FakeSessionRecord>();
   const started: SessionOptions[] = [];
+  const refreshed: string[][] = [];
   const capabilities: AgentCapabilities = {
     preToolHook: true,
     permissionCallback: true,
@@ -416,6 +419,9 @@ export function createFakeProvider(options: FakeProviderOptions = {}): FakeProvi
         rec.compactions++;
         events.push({ type: 'compact', trigger: 'manual', before, after: usedBy(rec) });
       },
+      async refreshMcpServers(serverIds) {
+        refreshed.push([...serverIds]);
+      },
       async close() {
         if (closed) return;
         closed = true;
@@ -432,6 +438,7 @@ export function createFakeProvider(options: FakeProviderOptions = {}): FakeProvi
     capabilities,
     sessions,
     started,
+    refreshed,
     models: async () => models,
     ...(options.plan ? { plan: () => options.plan! } : {}),
     ...(options.account !== undefined ? { account: async () => options.account ?? null } : {}),

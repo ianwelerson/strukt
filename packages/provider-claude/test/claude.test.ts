@@ -303,6 +303,40 @@ describe('Claude provider', () => {
     await session.close();
   });
 
+  it('gives a running session a refreshed MCP token, with its own tool server kept', async () => {
+    const sdk = createFakeSdk();
+    const secrets = memorySecretStore({ 'anthropic.apiKey': KEY, 'mcp.docs.Authorization': 'old-token' });
+    const provider = createClaudeProvider({ secrets, query: sdk.query, baseEnv: {} });
+    const session = provider.startSession({
+      cwd: '/tmp/space',
+      model: 'claude-opus-5-5',
+      mcpServers: {
+        docs: {
+          transport: 'http',
+          url: 'https://docs.example.test/mcp',
+          headers: {},
+          secretHeaders: { Authorization: { secret: 'mcp.docs.Authorization', prefix: 'Bearer ' } },
+        },
+        other: { transport: 'http', url: 'https://other.example.test/mcp', headers: {}, secretHeaders: {} },
+      },
+      hostTools: {
+        server: 'strukt',
+        tools: [{ name: 'ask_user', description: 'd', inputSchema: {}, run: async () => ({ text: 'ok' }) }],
+      } as never,
+    });
+    const events = session.events[Symbol.asyncIterator]();
+    session.send({ text: 'hi' });
+    await collectUntil(events, isResult);
+    await secrets.set('mcp.docs.Authorization', 'new-token');
+    await session.refreshMcpServers!(['docs', 'not-in-this-session']);
+    const call = sdk.controls.find((c) => c.name === 'setMcpServers');
+    const servers = call!.args[0] as Record<string, { headers?: Record<string, string> }>;
+    // Only the refreshed server, read now, and Strukt's own tool server, which the call replaces too.
+    expect(Object.keys(servers).sort()).toEqual(['docs', 'strukt']);
+    expect(servers.docs!.headers!.Authorization).toBe('Bearer new-token');
+    await session.close();
+  });
+
   // The pipe is a socket pair, which macOS opens through /dev/fd and Linux doesn't. Strukt ships on macOS only.
   it.runIf(process.platform === 'darwin')(
     'hands MCP servers over on a pipe with their secrets read at start and the governor marker',

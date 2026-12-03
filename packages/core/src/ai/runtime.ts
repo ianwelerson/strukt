@@ -348,6 +348,8 @@ interface Live {
   ended?: AbortController;
   /** The provider's id for the session, once it said (a fork gets a new one). */
   sessionId: string | null;
+  /** The MCP servers the session started with, by id (refreshMcpServers). */
+  mcpServers: string[];
   /** The saved session this one resumed, until the agent confirms it: a failure before that means it is gone. */
   resumed: string | null;
   /** The next message the agent suggested after its last turn (D22.4). */
@@ -927,6 +929,7 @@ export function createAgentRuntime(deps: RuntimeDeps, options: AgentRuntimeOptio
         denied: new Set(),
         ended,
         sessionId: null,
+        mcpServers: Object.keys(extras.mcpServers ?? {}),
         resumed: chapter.agentSessionId && !resumeAt ? chapter.agentSessionId : null,
         suggestion: null,
         level: space.autonomy,
@@ -1461,6 +1464,26 @@ export function createAgentRuntime(deps: RuntimeDeps, options: AgentRuntimeOptio
 
   return {
     sessionExtras,
+    /**
+     * Running sessions that use these MCP servers get them again with the secrets read now, after
+     * their OAuth tokens were refreshed: a session that runs for hours keeps working. A session
+     * whose provider can't do it keeps the token it started with until its next session.
+     */
+    async refreshMcpServers(serverIds: readonly string[]): Promise<number> {
+      let reached = 0;
+      for (const live of lives.values()) {
+        if (live.closed || !live.session.refreshMcpServers) continue;
+        const ids = serverIds.filter((id) => live.mcpServers.includes(id));
+        if (!ids.length) continue;
+        try {
+          await live.session.refreshMcpServers(ids);
+          reached++;
+        } catch (error) {
+          onError(error, 'giving a session its refreshed MCP sign-in');
+        }
+      }
+      return reached;
+    },
     /**
      * Sends a message. With no turn running it starts one; during a turn it waits, unless `now`
      * pushes it into the running turn.

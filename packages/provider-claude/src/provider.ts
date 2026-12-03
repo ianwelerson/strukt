@@ -1,5 +1,6 @@
 import {
   query as sdkQuery,
+  type McpServerConfig,
   type Options,
   type Query,
   type SDKMessage,
@@ -609,6 +610,10 @@ class ClaudeSession implements AgentSession {
 
   /** Set for a sandboxed session on your own Claude folder (claudeConfigGuard.ts). */
   #claudeConfig: ClaudeConfigSnapshot | null = null;
+  /** The session's MCP servers as given, and Strukt's own tool server: refreshMcpServers sends both. */
+  #mcpSpecs: SessionOptions['mcpServers'];
+  #hostServer: { name: string; server: unknown } | undefined;
+  #secrets: ClaudeProviderOptions['secrets'] | undefined;
   #guardClaudeConfig() {
     if (!this.#claudeConfig) return;
     try {
@@ -669,8 +674,11 @@ class ClaudeSession implements AgentSession {
             `MCP server ${m.server} left out: its secret ${m.secret} is not in the Keychain`,
           );
       }
+      this.#mcpSpecs = opts.mcpServers;
+      this.#secrets = provider.secrets;
       if (opts.hostTools?.tools.length) {
         const { server, allowed } = hostToolServer(opts.hostTools);
+        this.#hostServer = { name: opts.hostTools.server, server };
         options.mcpServers = { ...options.mcpServers, [opts.hostTools.server]: server };
         options.allowedTools = [...(options.allowedTools ?? []), ...allowed];
       }
@@ -820,6 +828,23 @@ class ClaudeSession implements AgentSession {
   async contextUsage(): Promise<ContextUsage> {
     const usage = await (await this.#query()).getContextUsage();
     return { used: usage.totalTokens, window: usage.maxTokens };
+  }
+
+  /**
+   * Gives Claude Code these servers again with the secrets read now (a refreshed OAuth token).
+   * `setMcpServers` replaces the in-process servers too, so Strukt's own tool server goes with them.
+   */
+  async refreshMcpServers(serverIds: readonly string[]): Promise<void> {
+    if (this.#closed || !this.#mcpSpecs || !this.#secrets) return;
+    const specs = Object.fromEntries(Object.entries(this.#mcpSpecs).filter(([id]) => serverIds.includes(id)));
+    if (!Object.keys(specs).length) return;
+    const { servers } = await sdkMcpServers(specs, this.#secrets);
+    if (!Object.keys(servers).length) return;
+    const q = await this.#query();
+    await q.setMcpServers({
+      ...servers,
+      ...(this.#hostServer ? { [this.#hostServer.name]: this.#hostServer.server as McpServerConfig } : {}),
+    });
   }
 
   /** Claude Code compacts on its /compact command. Its result is not reported as a turn. */
