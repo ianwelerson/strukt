@@ -1,6 +1,8 @@
 # Strukt Dashboards
 
-Your repo's dashboards inside Orca: `.strukt/dashboards/<id>.json` from MCP servers and HTTP APIs, Strukt's builder, Build and Change with AI, and connections with encrypted secrets. Part of [Strukt for Orca](../../../docs/user/orca/README.md).
+Deploys, errors and incidents in an Orca tab, next to the code that causes them. Describe a dashboard and AI builds it on real data from your MCP servers and HTTP APIs, or build it by hand. Each one is a file in `.strukt/dashboards/`, so your team reviews and shares it like code. Part of [Strukt for Orca](../../../docs/user/orca/README.md).
+
+**Alpha.** It works end to end, and it may still change. Feedback and bug reports are welcome in the [repo's issues](https://github.com/ianwelerson/strukt/issues).
 
 Guide: [Strukt Dashboards](../../../docs/user/orca/dashboards.md). Access it asks for: [reference](../../../docs/user/orca/reference.md#strukt-dashboards).
 

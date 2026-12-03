@@ -3,9 +3,37 @@
   "id": "strukt-dashboards",
   "publisher": "ianwelerson",
   "name": "Strukt Dashboards",
-  "version": "0.1.4-alpha.1",
-  "description": "Repo dashboards from MCP servers and HTTP APIs, with Strukt's builder, Build and Change with AI, and connections with encrypted secrets.",
+  "version": "0.1.4-alpha.2",
+  "description": "Deploys, errors and incidents in an Orca tab, next to the code that causes them. Describe a dashboard and AI builds it on real data from your MCP servers and HTTP APIs. Read-only by default, saved in your repo. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues.",
   "license": "MIT",
+  "author": {
+    "name": "Strukt",
+    "url": "https://strukt.app"
+  },
+  "repository": "https://github.com/ianwelerson/strukt",
+  "icon": "images/icon.png",
+  "homepage": "https://docs.strukt.app/orca/dashboards",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Strukt Dashboards for Orca: a repo dashboard in its editor."
+  },
+  "screenshots": [
+    {
+      "path": "images/dashboard-editor.png",
+      "alt": "A repo dashboard in its own Orca tab, with charts and a table.",
+      "caption": "A live dashboard in its own tab, refreshing on its own."
+    },
+    {
+      "path": "images/ai-plan.png",
+      "alt": "Build with AI’s plan: the dashboard drawn on sampled rows, with the calls it will approve.",
+      "caption": "AI shows the dashboard on real data before it saves."
+    },
+    {
+      "path": "images/ai-building.png",
+      "alt": "Build with AI at work on a dashboard, with its steps.",
+      "caption": "The agent builds it in your workspace, step by step."
+    }
+  ],
   "engines": {
     "orca": ">=1.4.259"
   },
