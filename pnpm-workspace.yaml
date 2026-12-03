@@ -67,6 +67,10 @@ overrides:
   'esbuild@<0.25.0': ^0.25.12
   # GHSA-238p-pmpm-9mq7, via the workbench's markdown math support.
   'katex@>=0.11.0 <0.18.2': ^0.18.2
+  # GHSA-qm7q-q8h9-jg8q, via the workbench (monaco-vscode-api pins 3.4.17).
+  'dompurify@<3.4.18': ~3.4.18
 
 patchedDependencies:
   appdmg@0.6.6: patches/appdmg@0.6.6.patch
+  node-gyp@12.4.0: patches/node-gyp@12.4.0.patch
+  node-gyp@13.1.0: patches/node-gyp@13.1.0.patch
