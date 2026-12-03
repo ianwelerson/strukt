@@ -170,6 +170,7 @@ export function createFakeSdk(fake: FakeAccount = {}): FakeSdk {
         model = String(m);
       }),
       applyFlagSettings: control('applyFlagSettings'),
+      setMcpServers: control('setMcpServers', () => ({ added: [], removed: [], errors: {} })),
       getContextUsage: control('getContextUsage', () => ({ totalTokens: context, maxTokens: 1_000_000 })),
       initializationResult: control('initializationResult', () => ({
         commands: [],
