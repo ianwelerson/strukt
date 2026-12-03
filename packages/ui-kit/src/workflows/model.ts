@@ -70,6 +70,8 @@ export const requirementLabel = (g: string) =>
 export function stepsOf(
   phases: { name: string; instructions?: string; requirements: string[] }[],
   issues: WorkflowIssue[] = [],
+  /** When the first step starts, in the host's words (for example "When the workspace starts"). */
+  startsWhen = 'When the space starts',
 ): WorkflowStep[] {
   return phases.map((p, i) => {
     const kind = phaseKindOf(p.name);
@@ -77,7 +79,7 @@ export function stepsOf(
     return {
       id: `${i}`,
       name: p.name.trim(),
-      when: i === 0 ? 'When the space starts' : `After ${prev || `step ${i}`}`,
+      when: i === 0 ? startsWhen : `After ${prev || `step ${i}`}`,
       what: PHASE_SUMMARY[kind],
       requirements: p.requirements.map(requirementLabel),
       ...(p.instructions?.trim() ? { tag: 'Your instructions' } : {}),

@@ -42,6 +42,7 @@ export function TriggersPanel({ onChanged }: { onChanged: () => Promise<void> })
   const [list, setList] = useState<TriggerView[] | null>(null);
   const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
   const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [d, setD] = useState({
     title: '',
@@ -54,13 +55,17 @@ export function TriggersPanel({ onChanged }: { onChanged: () => Promise<void> })
   });
 
   const load = useCallback(async () => {
-    const [l, ps] = await Promise.all([
+    const [l, ps, cur] = await Promise.all([
       orca.plugin.request('trigger.list'),
       orca.plugin.request('queue.projects'),
+      orca.plugin.request('space.current').catch(() => ({ space: null })),
     ]);
     setList(l);
     setProjects(ps);
-    setD((x) => (x.projectId ? x : { ...x, projectId: ps[0]?.id ?? '' }));
+    // The workspace in focus picks the project, like New brief. Else the first one.
+    const here = cur.space?.projectId;
+    const pid = here && ps.some((p) => p.id === here) ? here : (ps[0]?.id ?? '');
+    setD((x) => (x.projectId ? x : { ...x, projectId: pid }));
   }, []);
   useEffect(() => void load(), [load]);
 
@@ -223,23 +228,42 @@ export function TriggersPanel({ onChanged }: { onChanged: () => Promise<void> })
                   .join(', ')}
               />
             </div>
-            <span className="sk-queue-actions">
-              <Toggle
-                aria-label={t.on ? `Turn off ${t.title}` : `Turn on ${t.title}`}
-                checked={t.on}
-                onChange={(on: boolean) => void save({ ...t, on }, t.id)}
-              />
-              <Tooltip content="Remove it. Briefs it added stay in the queue">
-                <IconButton
+            {removing === t.id ? (
+              <span className="sk-row-actions show">
+                <Button size="sm" variant="ghost" onClick={() => setRemoving(null)}>
+                  Keep
+                </Button>
+                <Button
                   size="sm"
-                  label={`Remove ${t.title}`}
-                  icon={<Trash2 size={13} />}
+                  variant="danger"
                   onClick={() =>
-                    void orca.plugin.request('trigger.remove', { id: t.id }).then(load).then(onChanged)
+                    void orca.plugin
+                      .request('trigger.remove', { id: t.id })
+                      .then(() => setRemoving(null))
+                      .then(load)
+                      .then(onChanged)
                   }
+                >
+                  Remove
+                </Button>
+              </span>
+            ) : (
+              <span className="sk-queue-actions">
+                <Toggle
+                  aria-label={t.on ? `Turn off ${t.title}` : `Turn on ${t.title}`}
+                  checked={t.on}
+                  onChange={(on: boolean) => void save({ ...t, on }, t.id)}
                 />
-              </Tooltip>
-            </span>
+                <Tooltip content="Remove it. Briefs it added stay in the queue">
+                  <IconButton
+                    size="sm"
+                    label={`Remove ${t.title}`}
+                    icon={<Trash2 size={13} />}
+                    onClick={() => setRemoving(t.id)}
+                  />
+                </Tooltip>
+              </span>
+            )}
           </PanelRow>
         ))
       ) : adding ? null : (

@@ -834,7 +834,8 @@ export function ChangeWorkflow({
     void orca.plugin.request('wf.list', { projectId: s.projectId }).then((r) => {
       const others = r.workflows.filter((w) => w.id !== s.workflow?.id);
       setList(others);
-      setPick(others[0]?.id ?? null);
+      // Picked for you only when there is one choice, so nothing looks like the current workflow.
+      setPick(others.length === 1 ? others[0]!.id : null);
     });
   }, [open]);
   const current = s.phases.find((p) => p.status === 'current');

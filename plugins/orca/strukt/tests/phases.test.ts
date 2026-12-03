@@ -270,6 +270,10 @@ test('every phase of Ship as draft PR runs, and other plugins’ agents don’t 
     assert.deepEqual(v.actions, ['agent_opens_pr', 'finish_phase']);
     await worker.request('space.action', { workspaceId: WS, action: 'agent_opens_pr' });
     assert.ok(sent().at(-1)!.includes('gh pr create --draft'));
+    // Until the PR shows up, the card says the agent is on it and doesn't offer to ask again.
+    v = await view();
+    assert.match(v.next, /The agent is opening the draft PR/);
+    assert.deepEqual(v.actions, ['finish_phase']);
 
     // The PR opens without How to test: the agent is asked once to fix its description.
     setPr('Adds the new header.');

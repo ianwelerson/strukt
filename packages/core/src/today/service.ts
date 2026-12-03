@@ -783,7 +783,7 @@ export function createToday(deps: TodayDeps) {
     const waiting = new Map<string, string>();
     for (const c of db.select().from(inboxItems).where(eq(inboxItems.state, 'open')).all())
       if (c.spaceId && c.payload.blocking === true && !waiting.has(c.spaceId))
-        waiting.set(c.spaceId, `waits on you: ${c.title}`);
+        waiting.set(c.spaceId, c.title);
     const nextRow = db.select().from(standups).where(eq(standups.date, date)).get();
     const p = readPlan(date);
     const firstAttend = p?.entries.find((e) => e.kind === 'attend' && e.reason === 'free_block');
@@ -812,7 +812,12 @@ export function createToday(deps: TodayDeps) {
             status: s.status,
             prNumber: prBySpace.get(s.id) ?? null,
           })),
-        waitingOn: (id) => waiting.get(id),
+        // A card named after its own space (as a host may name them) says only that it waits, not the name again.
+        waitingOn: (id) => {
+          const t = waiting.get(id);
+          if (t === undefined) return undefined;
+          return t.trim() && t.trim() !== byId.get(id)?.title.trim() ? `waits on you: ${t}` : 'waits on you';
+        },
       },
       nextLine,
     );

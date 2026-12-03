@@ -253,6 +253,7 @@ export function Workflows() {
               : '.strukt/workflows/<from the name>.yaml'
           }
           saveLabel="Save to the repo"
+          startsWhen="When the workspace starts"
           onSave={async (yaml) => {
             const r = await orca.plugin.request('wf.save', {
               projectId: pid,

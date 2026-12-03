@@ -1,6 +1,7 @@
 import {
   calendarEvents,
   eq,
+  inboxItems,
   openDatabase,
   projects,
   queueItems,
@@ -288,6 +289,23 @@ describe('the day', () => {
     today.pickNext({ ref: 'ENG-1' });
     now += 3 * 86_400_000;
     expect(today.brief(true).seed).toEqual({ ref: 'ENG-1', title: 'Fix login' });
+  });
+
+  it('a card named after its space says only that it waits, a card that says what waits names it', async () => {
+    const { db } = database;
+    db.update(spaces).set({ status: 'working' }).where(eq(spaces.id, 's1')).run();
+    const card = (id: string, title: string) =>
+      db
+        .insert(inboxItems)
+        .values({ id, kind: 'approval', spaceId: 's1', title, payload: { blocking: true } })
+        .run();
+    card('c1', 'Rate limits');
+    expect((await today.standup({ format: 'plain' })).text).toContain('Rate limits (waits on you)');
+    db.delete(inboxItems).run();
+    card('c2', 'Run pnpm build?');
+    expect((await today.standup({ format: 'plain' })).text).toContain(
+      'Rate limits (waits on you: Run pnpm build?)',
+    );
   });
 
   it('notes older than the setting are deleted', async () => {
