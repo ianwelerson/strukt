@@ -553,6 +553,27 @@ export const BRIDGE_EVENTS = [
   'focus.started',
   'focus.ended',
   'people.synced',
+  // The theme changed somewhere else (the CLI, the terminal dashboard, Home): windows apply it.
+  'editor.theme_changed',
+  // A space's PR, checks and reviews: its header and panels re-read on these, not every 3 s.
+  'pr.opened',
+  'pr.updated',
+  'pr.status_changed',
+  'pr.marked_ready',
+  'pr.retargeted',
+  'ci.run_started',
+  'ci.run_finished',
+  'review.started',
+  'review.finished',
+  'review.findings_sent',
+  'review.finding_dismissed',
+  'checks.started',
+  'checks.finished',
+  'workflow.phase_entered',
+  'workflow.finished',
+  'workflow.plan_approved',
+  'workflow.requirement_approved',
+  'space.iteration_started',
 ] as const;
 export type BridgeEventType = (typeof BRIDGE_EVENTS)[number];
 
