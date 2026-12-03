@@ -2,6 +2,24 @@
 
 What changed in each version of Strukt for Mac, newest first. Every other Strukt product keeps its own changelog next to its code. The app shows a version's notes once after it updates, and **Settings › Advanced › Updates** shows them again with **What's new**. A release adds a heading with its version, like `## 0.5.0`; a build whose version has no heading shows **Unreleased**.
 
+## Unreleased
+
+- **Themes.** A theme chosen from the `strukt` command, the terminal dashboard or Home applies to open windows at once, not after a restart.
+- **End the day.** Today's card says how much waits in the Outbox.
+- **Focus time.** Activity shows your focus time each day of the last week, with Today on.
+- **Linear mentions.** People lists where you were mentioned or assigned in Linear, next to GitHub's.
+- **Starts before a meeting** go one minute apart, so memory is read again between them.
+- **⌘K.** A title you type in full comes first, above longer titles that start the same.
+- **Run.** Stop and Restart wait until everything the command started has stopped, not only the command itself.
+- **Editor.** The side panel's header is as tall as the editor's tab row, so the lines under them meet.
+- **MCP sign-ins in long sessions.** When a server's sign-in token is refreshed, running sessions get the new one at once, not only the next session.
+- **Quieter window.** A space's PR, checks and reviews are read when they change, not every 3 seconds, except while something runs.
+- **Create a new project** offers Nuxt and SolidStart with their own questions, names your code host by its own name, and opens from the switcher and Settings › Projects too.
+- **Checks browser.** The preview checks run on Playwright 1.65 and its Chromium.
+- **Jira, experimental.** Turn it on in Settings › Connections › Experimental integrations, then connect it with your Jira Cloud site, account email and an API token, all kept in the Keychain. Your Jira issues show in Work. Strukt moves them through the transitions their workflow allows, and comments and edits titles, priorities and assignees after you confirm. Not checked on release yet.
+- **GitLab, experimental.** Turn it on in Settings › Connections › Experimental integrations and connect it with a personal access token, on gitlab.com or your own server. Merge requests open as drafts, their pipeline jobs show as checks, and merge requests waiting for your review come to Code Review. It isn't checked on release yet.
+- **Codex, experimental.** Turn it on in Settings › Connections › Experimental integrations to run the Codex CLI you installed as an agent in spaces, Home and reviews. It runs under Strukt's sandbox and asks before changes and before calls to your MCP servers, which reach it through Strukt. It uses a key saved on its card or the sign-in its own CLI keeps. Usage is estimated. Not checked on release yet.
+
 ## 0.2.0-alpha.1
 
 Needs a Mac with Apple silicon and macOS 13.5 or later.
