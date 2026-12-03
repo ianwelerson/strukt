@@ -44,6 +44,12 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const ORCA = process.env.ORCA ?? '/Applications/Orca.app/Contents/Resources/bin/orca';
 const PLUGINS = ['strukt', 'dashboards', 'editor'];
 const BRANCH = 'release/orca';
+/** Each plugin's filters in Orca's plugin browser, by what it adds. */
+const CATEGORIES = {
+  strukt: ['panels', 'commands', 'integrations'],
+  dashboards: ['panels', 'integrations'],
+  editor: ['panels', 'commands'],
+};
 /** Orca's install limits: files and bytes per plugin, bytes per panel or editor entry. */
 export const LIMITS = { files: 2000, bytes: 50 * 1024 * 1024, entryBytes: 10 * 1024 * 1024 };
 /** What a release ships of a plugin's folder. Source, tests and Orca's typings stay on main. */
@@ -56,6 +62,8 @@ const SHIPPED = [
   'dist',
   'mcp',
   'templates',
+  // The listing's icon, cover and screenshots (orca-plugin.json names them).
+  'images',
 ];
 /**
  * A long line full of statements means a script was minified. Long lines of data (an icon's SVG
@@ -268,6 +276,7 @@ const next = withCatalogRelease(catalog, {
   id: result.pluginKey,
   source,
   description: manifest.description,
+  categories: CATEGORIES[plugin],
   entry: { ...result.entry, license: 'MIT' },
 });
 writeFileSync(catalogFile, `${JSON.stringify(next, null, 2)}\n`);

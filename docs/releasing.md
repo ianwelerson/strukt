@@ -4,10 +4,11 @@ Each product releases on its own, with its own version, changelog and tag ([ADR 
 
 The products:
 
-| Product         | Version in                                          | Changelog                            | Tag                                          |
-| --------------- | --------------------------------------------------- | ------------------------------------ | -------------------------------------------- |
-| Strukt for Mac  | `apps/desktop/package.json`                         | `CHANGELOG.md` (shown as What's new) | `mac-v<version>` on `main`                   |
-| Strukt for Orca | each plugin's `orca-plugin.json` and `package.json` | `plugins/orca/<plugin>/CHANGELOG.md` | `orca-<plugin>-v<version>` on `release/orca` |
+| Product         | Version in                                          | Changelog                            | Tag                                             |
+| --------------- | --------------------------------------------------- | ------------------------------------ | ----------------------------------------------- |
+| Strukt for Mac  | `apps/desktop/package.json`                         | `CHANGELOG.md` (shown as What's new) | `mac-v<version>` on `main`                      |
+| Strukt for Orca | each plugin's `orca-plugin.json` and `package.json` | `plugins/orca/<plugin>/CHANGELOG.md` | `orca-<plugin>-v<version>` on `release/orca`    |
+| Strukt Skills   | each skill's `package.json`                         | `skills/<skill>/CHANGELOG.md`        | `skills-<skill>-v<version>` on `release/skills` |
 
 Every release also gets a GitHub release with its changelog section, marked as a pre-release while its version is below 1.0.0 or has a suffix. The first releases are `mac-v0.1.0-alpha`, `orca-strukt-v0.1.0`, `orca-dashboards-v0.1.0` and `orca-editor-v0.1.0`.
 
@@ -22,6 +23,38 @@ Orca installs a plugin from a repo's files at a tag, and never builds it. So a r
 **The release check** (`pnpm release:orca --check-only` for all three): no source maps, nothing minified, a LICENSE, `dist/THIRD_PARTY_NOTICES.md` listing every package the bundles include, the changelog section, `orca plugin validate`, and Orca's limits (2,000 files and 50 MiB per plugin, 10 MiB per panel or editor).
 
 **The Strukt catalog.** `release/orca` also holds `orca-catalog.json`, a catalog that lists every release. `pnpm release:orca` adds each new one and checks the file with `orca plugin validate`. Anyone installs from it with `orca plugin catalog add <owner>/<repo> --ref release/orca`, then `orca plugin install <publisher>.<id>` ([Install](user/orca/install.md)). A private repo needs Git signed in to GitHub on that Mac (`gh auth setup-git`). The catalog entry `release-entry` prints is also what Orca's own listing takes.
+
+**Listing images.** Each plugin's `images/` folder holds its icon (256×256), its cover (1600×1000) and up to six screenshots of at least 1280×800, and `orca-plugin.json` names them with their alt text. A release ships the folder, and `release-entry` copies them into the catalog entry. The covers are drawn from the brand mark and the site's screenshots. Retake a screenshot when the screen it shows changes.
+
+### Listing in Orca's directory
+
+Not done yet: the plugins install from the Strukt catalog only. Orca's community directory lists a public repo by itself, usually within an hour, once three things hold:
+
+1. **The repo has the topic `orca-plugin`:** `gh repo edit --add-topic orca-plugin`. This is the step that publishes, so it comes last.
+2. **Its newest `vX.Y.Z` tag holds a catalog.** The directory reads `orca-catalog.json` at the root of that tag's commit, and the catalog points it at each plugin's folder (the directory only looks for `orca-plugin.json` at the root or one folder down). Here the catalog lives on `release/orca`, so tag the newest `release/orca` commit, for example `git tag -a v1.0.0 -m "Strukt for Orca catalog" origin/release/orca && git push origin v1.0.0`. Tag again after each plugin release, with a higher version. A listed version never changes, and a moved tag is refused.
+3. **Each plugin passes Orca's checks:** `orca plugin validate` (the release check runs it), MIT in the manifest, no binaries, symlinks, archives or TTF/OTF fonts (images and WOFF fonts are fine), and the publisher is the repo's owner (`ianwelerson`).
+
+The plugin page is then at `https://orca.dev/plugins/ianwelerson/strukt`, and it says what to fix when something fails. Community plugins show as "Community, unreviewed". To list in Orca's official catalog instead, open a pull request to `stablyai/orca-plugins` with the entries `orca plugin release-entry` prints.
+
+## Strukt Skills
+
+Each skill releases on its own ([ADR 0077](decisions/0077-strukt-skills.md)). A release commits the built skill to `release/skills`, a branch with no history of `main`, writes the Claude Code marketplace there and tags it.
+
+1. On `main`, set the skill's version in `skills/<skill>/package.json`, add its `## <version>` section to its `CHANGELOG.md`, commit and push.
+2. See the plan: `pnpm release:skills dashboards 0.1.1 --dry-run`. It runs the skill's tests and the shared engine's, builds it and runs the release check.
+3. Release it: `pnpm release:skills dashboards 0.1.1`. It copies the built skill to `skills/<skill>` on `release/skills`, writes `.claude-plugin/marketplace.json` (the `strukt` marketplace, plugin `strukt`), checks the branch with `claude plugin validate` when the Claude CLI is on this Mac, tags it `skills-<skill>-v<version>`, zips the skill for claude.ai and, after you confirm, pushes and makes the GitHub release with the zip.
+
+**The release check:** `SKILL.md` with only the front matter keys a claude.ai upload takes (name, description, license, metadata), a name of lowercase letters, digits and hyphens up to 64, a description up to 1024 characters with no `<` or `>`, the version in its metadata, the changelog section, a LICENSE and third-party notices, no source maps and nothing minified.
+
+**The three ways to install,** each checked on 2 December 2026 against `skills-dashboards-v0.1.0-alpha.1`:
+
+- Claude Code: `/plugin marketplace add ianwelerson/strukt@release/skills`, then `/plugin install strukt@strukt`.
+- `npx skills add ianwelerson/strukt#release/skills@strukt-dashboards`, which pins the commit in `skills-lock.json`.
+- claude.ai: the zip from the GitHub release, uploaded in Settings, Capabilities, Skills.
+
+### Listing a skill
+
+Not done yet: the skills install from this repo only. skills.sh lists skills by the installs the `skills` command reports, so a test install sets `DISABLE_TELEMETRY=1` and passes `--bypass-audit` until the skill should show there. Listing in a Claude plugin directory takes the marketplace entry above: its name, description, author, homepage, license, category and keywords.
 
 ## Strukt for Mac
 

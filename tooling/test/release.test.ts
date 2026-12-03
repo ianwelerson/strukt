@@ -165,6 +165,22 @@ describe('Orca plugin releases', () => {
     });
     expect(other.plugins.map((p: { id: string }) => p.id)).toEqual(['o.strukt', 'o.editor']);
     expect(one.plugins[0].releases).toHaveLength(1);
+    // Categories go on the plugin, not the release, and a release without them keeps the old ones.
+    const filed = withCatalogRelease(two, {
+      id: 'o.strukt',
+      source,
+      description: 'd2',
+      categories: ['panels', 'commands'],
+      entry: { version: '0.3.0' },
+    });
+    expect(filed.plugins[0].categories).toEqual(['panels', 'commands']);
+    const kept = withCatalogRelease(filed, {
+      id: 'o.strukt',
+      source,
+      description: 'd2',
+      entry: { version: '0.3.1' },
+    });
+    expect(kept.plugins[0].categories).toEqual(['panels', 'commands']);
   });
 });
 

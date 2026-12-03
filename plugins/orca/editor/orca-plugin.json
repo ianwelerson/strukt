@@ -6,6 +6,17 @@
   "version": "0.1.1",
   "description": "VS Code (VSCodium) for the workspace in focus, in an Orca tab, following Orca's theme. Extensions from Open VSX.",
   "license": "MIT",
+  "author": {
+    "name": "Strukt",
+    "url": "https://strukt.app"
+  },
+  "repository": "https://github.com/ianwelerson/strukt",
+  "icon": "images/icon.png",
+  "homepage": "https://docs.strukt.app/orca/editor",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Strukt Editor for Orca: VS Code in an Orca tab."
+  },
   "engines": {
     "orca": ">=1.4.259"
   },
