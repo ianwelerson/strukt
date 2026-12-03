@@ -5,6 +5,7 @@ What changed in each version of Strukt Dashboards for Orca, newest first. A rele
 ## Unreleased
 
 - **Orca’s plugin page.** An icon, a cover and screenshots, with alt text, and links to the docs and the repo.
+- **Alpha, in its description.** The plugin page says it's an alpha and that feedback goes to the repo's issues.
 
 ## 0.1.4-alpha.1
 

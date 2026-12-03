@@ -24,7 +24,7 @@ Orca installs a plugin from a repo's files at a tag, and never builds it. So a r
 
 **The Strukt catalog.** `release/orca` also holds `orca-catalog.json`, a catalog that lists every release. `pnpm release:orca` adds each new one and checks the file with `orca plugin validate`. Anyone installs from it with `orca plugin catalog add <owner>/<repo> --ref release/orca`, then `orca plugin install <publisher>.<id>` ([Install](user/orca/install.md)). A private repo needs Git signed in to GitHub on that Mac (`gh auth setup-git`). The catalog entry `release-entry` prints is also what Orca's own listing takes.
 
-**Listing images.** Each plugin's `images/` folder holds its icon (256×256), its cover (1600×1000) and up to six screenshots of at least 1280×800, and `orca-plugin.json` names them with their alt text. A release ships the folder, and `release-entry` copies them into the catalog entry. The covers are drawn from the brand mark and the site's screenshots. Retake a screenshot when the screen it shows changes.
+**Listing images.** Each plugin's `images/` folder holds its icon (256×256), its cover (1600×1000) and up to six screenshots of at least 1280×800, and `orca-plugin.json` names them with their alt text. A release ships the folder, and `release-entry` copies them into the catalog entry. Each cover puts the icon, the name, one line and three points on the left, and crops of the plugin's real screens on the right, the way Orca's own listings do. The screens come from `orca plugin shot` on the mock project, and the editor's from its VSCodium server in a browser. Retake a screenshot when the screen it shows changes.
 
 ### Listing in Orca's directory
 

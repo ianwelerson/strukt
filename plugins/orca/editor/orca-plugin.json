@@ -4,7 +4,7 @@
   "publisher": "ianwelerson",
   "name": "Strukt Editor",
   "version": "0.1.1",
-  "description": "VS Code (VSCodium) for the workspace in focus, in an Orca tab, following Orca's theme. Extensions from Open VSX.",
+  "description": "VS Code (VSCodium) for the workspace in focus, in an Orca tab, following Orca's theme. Extensions from Open VSX. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues.",
   "license": "MIT",
   "author": {
     "name": "Strukt",
@@ -17,6 +17,13 @@
     "path": "images/cover.png",
     "alt": "Strukt Editor for Orca: VS Code in an Orca tab."
   },
+  "screenshots": [
+    {
+      "path": "images/vscode.png",
+      "alt": "VS Code on an Orca workspace, with a TypeScript file and the repo’s Strukt workflow side by side.",
+      "caption": "The workspace in focus, in VS Code, in Orca’s theme."
+    }
+  ],
   "engines": {
     "orca": ">=1.4.259"
   },

@@ -4,7 +4,8 @@ What changed in each version of Strukt Editor for Orca, newest first. A release 
 
 ## Unreleased
 
-- **Orca’s plugin page.** An icon and a cover, with alt text, and links to the docs and the repo.
+- **Orca’s plugin page.** An icon, a cover and a screenshot of VS Code, with alt text, and links to the docs and the repo.
+- **Alpha, in its description.** The plugin page says it's an alpha and that feedback goes to the repo's issues.
 
 ## 0.1.1
 

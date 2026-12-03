@@ -4,7 +4,7 @@
   "publisher": "ianwelerson",
   "name": "Strukt",
   "version": "0.2.0-alpha.1",
-  "description": "Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces.",
+  "description": "Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues.",
   "license": "MIT",
   "author": {
     "name": "Strukt",

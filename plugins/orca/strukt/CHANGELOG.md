@@ -6,6 +6,7 @@ What changed in each version of the Strukt plugin for Orca, newest first. A rele
 
 - **Starts before a meeting** go one minute apart, so memory is read again between them.
 - **Orca’s plugin page.** An icon, a cover and screenshots, with alt text, and links to the docs and the repo.
+- **Alpha, in its description.** The plugin page says it's an alpha and that feedback goes to the repo's issues.
 - **Have the agent open it** isn't offered again while the agent opens the draft PR. The card says the agent is on it, and moves on within seconds of the PR opening instead of a minute.
 - **Adds itself** starts on the project of the workspace in focus, like New brief.
 - **Removing a schedule asks first,** with Keep and Remove, like removing a Queued item.
