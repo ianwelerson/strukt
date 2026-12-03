@@ -54,6 +54,28 @@ export interface ExperimentalView {
   runsIn: string | null;
   /** A local ACP command you added (D26.6): what it runs. Null for the built-in ones. */
   local: { command: string; args: string[]; stateDir: string; keyEnv: string | null } | null;
+  /**
+   * A tracker or code host that is on: whether you connected it, who it signs in as and what
+   * connecting asks for. Null for other kinds, and while it is off.
+   */
+  connection: ExperimentalConnection | null;
+  /** Its address and the setting that holds it, when it takes one (GitLab). Null otherwise. */
+  address: { setting: string; value: string } | null;
+  /**
+   * A built-in agent that signs in with a key you save on its card (Codex, D25.6). The key goes to
+   * the Keychain through `integrations.connect`, once the agent is on.
+   */
+  takesKey: boolean;
+}
+
+/** An experimental tracker's or code host's connection, as its card shows it. */
+export interface ExperimentalConnection {
+  state: 'connected' | 'not_connected' | 'needs_login' | 'error';
+  /** Who it is signed in as. */
+  account: string | null;
+  error: string | null;
+  /** Account details it asks for next to its key (Jira's site and email). Empty for most. */
+  accountFields: { id: string; label: string; placeholder: string | null }[];
 }
 
 export interface ExperimentalState {
@@ -74,6 +96,8 @@ export interface ExperimentalDeps {
   };
   /** A provider was removed from the registry: close what it runs. */
   onRemoved?: (id: string) => void;
+  /** A registered experimental tracker's connection (Settings › Connections connects it). */
+  connection?: (id: string) => ExperimentalConnection | null;
 }
 
 /** What a definition can do, for its gaps and places (agents only). */
@@ -141,15 +165,26 @@ export function createExperimental(deps: ExperimentalDeps) {
           displayName: def.manifest.displayName,
           description: def.manifest.description ?? null,
           on: isOn(def.manifest.id),
-          gaps: caps ? agentGaps(caps) : [],
+          gaps: caps ? agentGaps(caps) : [...(def.gaps ?? [])],
           places: caps ? agentPlaces(caps) : null,
           runsIn: caps ? placesLabel(caps) : null,
+          takesKey: def.manifest.kind === 'agent' && Boolean(def.manifest.secret) && !local[def.manifest.id],
           local: local[def.manifest.id]
             ? {
                 command: local[def.manifest.id]!.command,
                 args: [...local[def.manifest.id]!.args],
                 stateDir: local[def.manifest.id]!.stateDir,
                 keyEnv: local[def.manifest.id]!.keyEnv ?? null,
+              }
+            : null,
+          connection:
+            (def.manifest.kind === 'tracker' || def.manifest.kind === 'code_host') && isOn(def.manifest.id)
+              ? (deps.connection?.(def.manifest.id) ?? null)
+              : null,
+          address: def.addressSetting
+            ? {
+                setting: def.addressSetting,
+                value: String((s as Record<string, unknown>)[def.addressSetting] ?? ''),
               }
             : null,
         };

@@ -164,6 +164,16 @@ export const SettingsSchema = z.object({
     .refine((r) => Object.keys(r).length <= 32, 'At most 32 switches.')
     .default({}),
   /**
+   * GitLab's address (an experimental code host, ADR 0034): gitlab.com or your own server. Its
+   * token goes to this address only, so it has to be https.
+   */
+  'gitlab.url': z
+    .string()
+    .trim()
+    .max(500)
+    .regex(/^https:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/, 'Use an https address, like https://gitlab.com.')
+    .default('https://gitlab.com'),
+  /**
    * Local ACP commands you added (D26.6), by id: the executable's full path, its arguments, a name
    * and its state folder. Only Settings › Connections adds and removes them, after a confirm.
    */

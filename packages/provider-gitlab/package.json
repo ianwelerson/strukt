@@ -1,0 +1,22 @@
+{
+  "name": "@strukt/provider-gitlab",
+  "private": true,
+  "version": "0.0.0",
+  "description": "GitLab as an experimental code host: projects, merge requests, pipelines and review requests.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@strukt/shared": "workspace:*",
+    "@strukt/providers": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}

@@ -1,0 +1,130 @@
+{"dir":"to_server","message":{"id":1,"method":"initialize","params":{"clientInfo":{"name":"strukt","title":"Strukt","version":"0.0.0"},"capabilities":{"experimentalApi":false}}}}
+{"dir":"from_server","message":{"id":1,"result":{"userAgent":"codex_cli_rs/0.173.0 (Mac OS 15.1; arm64) fake","codexHome":"/redacted/codex","platformFamily":"unix","platformOs":"macos"}}}
+{"dir":"to_server","message":{"method":"initialized","params":{}}}
+{"dir":"to_server","message":{"id":2,"method":"account/login/start","params":{"type":"apiKey","apiKey":"sk-REDACTED"}}}
+{"dir":"from_server","message":{"method":"account/updated","params":{"authMode":"apikey"}}}
+{"dir":"from_server","message":{"id":2,"result":{"type":"apiKey"}}}
+{"dir":"to_server","message":{"id":3,"method":"model/list","params":{"includeHidden":false}}}
+{"dir":"from_server","message":{"id":3,"result":{"data":[{"id":"fake-codex-1","model":"fake-codex-1","displayName":"Fake Codex 1","description":"","hidden":false,"isDefault":true,"defaultReasoningEffort":"medium","supportedReasoningEfforts":[{"reasoningEffort":"low","description":"low"},{"reasoningEffort":"medium","description":"medium"},{"reasoningEffort":"high","description":"high"},{"reasoningEffort":"xhigh","description":"xhigh"}]},{"id":"fake-codex-mini","model":"fake-codex-mini","displayName":"Fake Codex mini","description":"","hidden":false,"isDefault":false,"defaultReasoningEffort":"medium","supportedReasoningEfforts":[{"reasoningEffort":"low","description":"low"},{"reasoningEffort":"medium","description":"medium"},{"reasoningEffort":"high","description":"high"},{"reasoningEffort":"xhigh","description":"xhigh"}]}],"nextCursor":null}}}
+{"dir":"to_server","message":{"id":1,"method":"initialize","params":{"clientInfo":{"name":"strukt","title":"Strukt","version":"0.0.0"},"capabilities":{"experimentalApi":false}}}}
+{"dir":"from_server","message":{"id":1,"result":{"userAgent":"codex_cli_rs/0.173.0 (Mac OS 15.1; arm64) fake","codexHome":"/redacted/codex","platformFamily":"unix","platformOs":"macos"}}}
+{"dir":"to_server","message":{"method":"initialized","params":{}}}
+{"dir":"to_server","message":{"id":2,"method":"account/login/start","params":{"type":"apiKey","apiKey":"sk-REDACTED"}}}
+{"dir":"from_server","message":{"method":"account/updated","params":{"authMode":"apikey"}}}
+{"dir":"from_server","message":{"id":2,"result":{"type":"apiKey"}}}
+{"dir":"to_server","message":{"id":3,"method":"account/read","params":{"refreshToken":false}}}
+{"dir":"from_server","message":{"id":3,"result":{"account":{"type":"apiKey"},"requiresOpenaiAuth":false}}}
+{"dir":"to_server","message":{"id":4,"method":"account/rateLimits/read","params":{}}}
+{"dir":"from_server","message":{"id":4,"result":{"rateLimits":{"limitId":"codex","primary":{"usedPercent":12,"windowDurationMins":300,"resetsAt":1796261096},"secondary":{"usedPercent":40,"windowDurationMins":10080,"resetsAt":null}}}}}
+{"dir":"to_server","message":{"id":5,"method":"model/list","params":{"includeHidden":false}}}
+{"dir":"from_server","message":{"id":5,"result":{"data":[{"id":"fake-codex-1","model":"fake-codex-1","displayName":"Fake Codex 1","description":"","hidden":false,"isDefault":true,"defaultReasoningEffort":"medium","supportedReasoningEfforts":[{"reasoningEffort":"low","description":"low"},{"reasoningEffort":"medium","description":"medium"},{"reasoningEffort":"high","description":"high"},{"reasoningEffort":"xhigh","description":"xhigh"}]},{"id":"fake-codex-mini","model":"fake-codex-mini","displayName":"Fake Codex mini","description":"","hidden":false,"isDefault":false,"defaultReasoningEffort":"medium","supportedReasoningEfforts":[{"reasoningEffort":"low","description":"low"},{"reasoningEffort":"medium","description":"medium"},{"reasoningEffort":"high","description":"high"},{"reasoningEffort":"xhigh","description":"xhigh"}]}],"nextCursor":null}}}
+{"dir":"to_server","message":{"id":1,"method":"initialize","params":{"clientInfo":{"name":"strukt","title":"Strukt","version":"0.0.0"},"capabilities":{"experimentalApi":false}}}}
+{"dir":"from_server","message":{"id":1,"result":{"userAgent":"codex_cli_rs/0.173.0 (Mac OS 15.1; arm64) fake","codexHome":"/redacted/codex","platformFamily":"unix","platformOs":"macos"}}}
+{"dir":"to_server","message":{"method":"initialized","params":{}}}
+{"dir":"to_server","message":{"id":2,"method":"account/login/start","params":{"type":"apiKey","apiKey":"sk-REDACTED"}}}
+{"dir":"from_server","message":{"method":"account/updated","params":{"authMode":"apikey"}}}
+{"dir":"from_server","message":{"id":2,"result":{"type":"apiKey"}}}
+{"dir":"to_server","message":{"id":3,"method":"thread/start","params":{"model":"fake-codex-1","cwd":"/redacted/space","approvalPolicy":"untrusted","config":{"mcp_servers":{}},"developerInstructions":null}}}
+{"dir":"from_server","message":{"method":"thread/started","params":{"thread":{"id":"thread-35961-1-mx6tc2pc"}}}}
+{"dir":"from_server","message":{"id":3,"result":{"thread":{"id":"thread-35961-1-mx6tc2pc","cliVersion":"0.173.0","forkedFromId":null,"cwd":"/redacted/space","preview":"","ephemeral":false},"model":"fake-codex-1","cwd":"/redacted/space","approvalPolicy":"untrusted","sandbox":{"type":"externalSandbox","networkAccess":"enabled"}}}}
+{"dir":"to_server","message":{"id":4,"method":"turn/start","params":{"threadId":"thread-35961-1-mx6tc2pc","input":[{"type":"text","text":"hello"}],"approvalPolicy":"untrusted","sandboxPolicy":{"type":"workspaceWrite","writableRoots":["/redacted/space"],"networkAccess":true},"model":"fake-codex-1"}}}
+{"dir":"from_server","message":{"id":4,"result":{"turn":{"id":"turn-35961-2-mx6tc2pi","status":"inProgress","items":[],"error":null}}}}
+{"dir":"from_server","message":{"method":"turn/started","params":{"threadId":"thread-35961-1-mx6tc2pc","turn":{"id":"turn-35961-2-mx6tc2pi","status":"inProgress","items":[]}}}}
+{"dir":"from_server","message":{"method":"item/started","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-2-mx6tc2pi","item":{"type":"reasoning","id":"reasoning-35961-3-mx6tc2pj","summary":[],"content":[]},"startedAtMs":1796257496503}}}
+{"dir":"from_server","message":{"method":"item/completed","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-2-mx6tc2pi","item":{"type":"reasoning","id":"reasoning-35961-3-mx6tc2pj","summary":["Reading the request."],"content":[]},"completedAtMs":1796257496503}}}
+{"dir":"from_server","message":{"method":"item/started","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-2-mx6tc2pi","item":{"type":"agentMessage","id":"msg-35961-4-mx6tc2pj","text":""},"startedAtMs":1796257496503}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-2-mx6tc2pi","itemId":"msg-35961-4-mx6tc2pj","delta":"Hello from t"}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-2-mx6tc2pi","itemId":"msg-35961-4-mx6tc2pj","delta":"he fake Code"}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-2-mx6tc2pi","itemId":"msg-35961-4-mx6tc2pj","delta":"x. You said:"}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-2-mx6tc2pi","itemId":"msg-35961-4-mx6tc2pj","delta":" hello"}}}
+{"dir":"from_server","message":{"method":"item/completed","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-2-mx6tc2pi","item":{"type":"agentMessage","id":"msg-35961-4-mx6tc2pj","text":"Hello from the fake Codex. You said: hello"},"completedAtMs":1796257496507}}}
+{"dir":"from_server","message":{"method":"thread/tokenUsage/updated","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-2-mx6tc2pi","tokenUsage":{"total":{"inputTokens":125,"cachedInputTokens":31,"outputTokens":40,"reasoningOutputTokens":13,"totalTokens":165},"last":{"inputTokens":125,"cachedInputTokens":31,"outputTokens":40,"reasoningOutputTokens":13,"totalTokens":165},"modelContextWindow":200000}}}}
+{"dir":"from_server","message":{"method":"turn/completed","params":{"threadId":"thread-35961-1-mx6tc2pc","turn":{"id":"turn-35961-2-mx6tc2pi","status":"completed","items":[],"error":null}}}}
+{"dir":"to_server","message":{"id":5,"method":"turn/start","params":{"threadId":"thread-35961-1-mx6tc2pc","input":[{"type":"text","text":"hello"}],"approvalPolicy":"untrusted","sandboxPolicy":{"type":"workspaceWrite","writableRoots":["/redacted/space"],"networkAccess":true},"model":"fake-codex-1"}}}
+{"dir":"from_server","message":{"id":5,"result":{"turn":{"id":"turn-35961-5-mx6tc2pp","status":"inProgress","items":[],"error":null}}}}
+{"dir":"from_server","message":{"method":"turn/started","params":{"threadId":"thread-35961-1-mx6tc2pc","turn":{"id":"turn-35961-5-mx6tc2pp","status":"inProgress","items":[]}}}}
+{"dir":"from_server","message":{"method":"item/started","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-5-mx6tc2pp","item":{"type":"reasoning","id":"reasoning-35961-6-mx6tc2pp","summary":[],"content":[]},"startedAtMs":1796257496509}}}
+{"dir":"from_server","message":{"method":"item/completed","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-5-mx6tc2pp","item":{"type":"reasoning","id":"reasoning-35961-6-mx6tc2pp","summary":["Reading the request."],"content":[]},"completedAtMs":1796257496509}}}
+{"dir":"from_server","message":{"method":"item/started","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-5-mx6tc2pp","item":{"type":"agentMessage","id":"msg-35961-7-mx6tc2pp","text":""},"startedAtMs":1796257496509}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-5-mx6tc2pp","itemId":"msg-35961-7-mx6tc2pp","delta":"Hello from t"}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-5-mx6tc2pp","itemId":"msg-35961-7-mx6tc2pp","delta":"he fake Code"}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-5-mx6tc2pp","itemId":"msg-35961-7-mx6tc2pp","delta":"x. You said:"}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-5-mx6tc2pp","itemId":"msg-35961-7-mx6tc2pp","delta":" hello"}}}
+{"dir":"from_server","message":{"method":"item/completed","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-5-mx6tc2pp","item":{"type":"agentMessage","id":"msg-35961-7-mx6tc2pp","text":"Hello from the fake Codex. You said: hello"},"completedAtMs":1796257496509}}}
+{"dir":"from_server","message":{"method":"thread/tokenUsage/updated","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-35961-5-mx6tc2pp","tokenUsage":{"total":{"inputTokens":250,"cachedInputTokens":62,"outputTokens":80,"reasoningOutputTokens":26,"totalTokens":330},"last":{"inputTokens":125,"cachedInputTokens":31,"outputTokens":40,"reasoningOutputTokens":13,"totalTokens":165},"modelContextWindow":200000}}}}
+{"dir":"from_server","message":{"method":"turn/completed","params":{"threadId":"thread-35961-1-mx6tc2pc","turn":{"id":"turn-35961-5-mx6tc2pp","status":"completed","items":[],"error":null}}}}
+{"dir":"to_server","message":{"id":1,"method":"initialize","params":{"clientInfo":{"name":"strukt","title":"Strukt","version":"0.0.0"},"capabilities":{"experimentalApi":false}}}}
+{"dir":"from_server","message":{"id":1,"result":{"userAgent":"codex_cli_rs/0.173.0 (Mac OS 15.1; arm64) fake","codexHome":"/redacted/codex","platformFamily":"unix","platformOs":"macos"}}}
+{"dir":"to_server","message":{"method":"initialized","params":{}}}
+{"dir":"to_server","message":{"id":2,"method":"account/login/start","params":{"type":"apiKey","apiKey":"sk-REDACTED"}}}
+{"dir":"from_server","message":{"method":"account/updated","params":{"authMode":"apikey"}}}
+{"dir":"from_server","message":{"id":2,"result":{"type":"apiKey"}}}
+{"dir":"to_server","message":{"id":3,"method":"thread/resume","params":{"model":"fake-codex-1","cwd":"/redacted/space","approvalPolicy":"untrusted","config":{"mcp_servers":{}},"developerInstructions":null,"threadId":"thread-35961-1-mx6tc2pc"}}}
+{"dir":"from_server","message":{"id":3,"result":{"thread":{"id":"thread-35961-1-mx6tc2pc","cliVersion":"0.173.0","forkedFromId":null,"cwd":"/redacted/space","preview":"","ephemeral":false},"model":"fake-codex-1","cwd":"/redacted/space","approvalPolicy":"untrusted","sandbox":{"type":"externalSandbox","networkAccess":"enabled"}}}}
+{"dir":"to_server","message":{"id":4,"method":"turn/start","params":{"threadId":"thread-35961-1-mx6tc2pc","input":[{"type":"text","text":"hello"}],"approvalPolicy":"untrusted","sandboxPolicy":{"type":"workspaceWrite","writableRoots":["/redacted/space"],"networkAccess":true},"model":"fake-codex-1"}}}
+{"dir":"from_server","message":{"id":4,"result":{"turn":{"id":"turn-36047-1-mx6tc2wp","status":"inProgress","items":[],"error":null}}}}
+{"dir":"from_server","message":{"method":"turn/started","params":{"threadId":"thread-35961-1-mx6tc2pc","turn":{"id":"turn-36047-1-mx6tc2wp","status":"inProgress","items":[]}}}}
+{"dir":"from_server","message":{"method":"item/started","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-36047-1-mx6tc2wp","item":{"type":"reasoning","id":"reasoning-36047-2-mx6tc2wp","summary":[],"content":[]},"startedAtMs":1796257496762}}}
+{"dir":"from_server","message":{"method":"item/completed","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-36047-1-mx6tc2wp","item":{"type":"reasoning","id":"reasoning-36047-2-mx6tc2wp","summary":["Reading the request."],"content":[]},"completedAtMs":1796257496762}}}
+{"dir":"from_server","message":{"method":"item/started","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-36047-1-mx6tc2wp","item":{"type":"agentMessage","id":"msg-36047-3-mx6tc2wq","text":""},"startedAtMs":1796257496762}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-36047-1-mx6tc2wp","itemId":"msg-36047-3-mx6tc2wq","delta":"Hello from t"}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-36047-1-mx6tc2wp","itemId":"msg-36047-3-mx6tc2wq","delta":"he fake Code"}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-36047-1-mx6tc2wp","itemId":"msg-36047-3-mx6tc2wq","delta":"x. You said:"}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-36047-1-mx6tc2wp","itemId":"msg-36047-3-mx6tc2wq","delta":" hello"}}}
+{"dir":"from_server","message":{"method":"item/completed","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-36047-1-mx6tc2wp","item":{"type":"agentMessage","id":"msg-36047-3-mx6tc2wq","text":"Hello from the fake Codex. You said: hello"},"completedAtMs":1796257496762}}}
+{"dir":"from_server","message":{"method":"thread/tokenUsage/updated","params":{"threadId":"thread-35961-1-mx6tc2pc","turnId":"turn-36047-1-mx6tc2wp","tokenUsage":{"total":{"inputTokens":375,"cachedInputTokens":93,"outputTokens":120,"reasoningOutputTokens":39,"totalTokens":495},"last":{"inputTokens":125,"cachedInputTokens":31,"outputTokens":40,"reasoningOutputTokens":13,"totalTokens":165},"modelContextWindow":200000}}}}
+{"dir":"from_server","message":{"method":"turn/completed","params":{"threadId":"thread-35961-1-mx6tc2pc","turn":{"id":"turn-36047-1-mx6tc2wp","status":"completed","items":[],"error":null}}}}
+{"dir":"to_server","message":{"id":1,"method":"initialize","params":{"clientInfo":{"name":"strukt","title":"Strukt","version":"0.0.0"},"capabilities":{"experimentalApi":false}}}}
+{"dir":"from_server","message":{"id":1,"result":{"userAgent":"codex_cli_rs/0.173.0 (Mac OS 15.1; arm64) fake","codexHome":"/redacted/codex","platformFamily":"unix","platformOs":"macos"}}}
+{"dir":"to_server","message":{"method":"initialized","params":{}}}
+{"dir":"to_server","message":{"id":2,"method":"account/login/start","params":{"type":"apiKey","apiKey":"sk-REDACTED"}}}
+{"dir":"from_server","message":{"method":"account/updated","params":{"authMode":"apikey"}}}
+{"dir":"from_server","message":{"id":2,"result":{"type":"apiKey"}}}
+{"dir":"to_server","message":{"id":3,"method":"thread/fork","params":{"model":"fake-codex-1","cwd":"/redacted/space","approvalPolicy":"untrusted","config":{"mcp_servers":{}},"developerInstructions":null,"threadId":"thread-35961-1-mx6tc2pc"}}}
+{"dir":"from_server","message":{"method":"thread/started","params":{"thread":{"id":"thread-36143-1-mx6tc31w"}}}}
+{"dir":"from_server","message":{"id":3,"result":{"thread":{"id":"thread-36143-1-mx6tc31w","cliVersion":"0.173.0","forkedFromId":"thread-35961-1-mx6tc2pc","cwd":"/redacted/space","preview":"","ephemeral":false},"model":"fake-codex-1","cwd":"/redacted/space","approvalPolicy":"untrusted","sandbox":{"type":"externalSandbox","networkAccess":"enabled"}}}}
+{"dir":"to_server","message":{"id":4,"method":"turn/start","params":{"threadId":"thread-36143-1-mx6tc31w","input":[{"type":"text","text":"hello"}],"approvalPolicy":"untrusted","sandboxPolicy":{"type":"readOnly","networkAccess":false},"model":"fake-codex-1"}}}
+{"dir":"from_server","message":{"id":4,"result":{"turn":{"id":"turn-36143-2-mx6tc31x","status":"inProgress","items":[],"error":null}}}}
+{"dir":"from_server","message":{"method":"turn/started","params":{"threadId":"thread-36143-1-mx6tc31w","turn":{"id":"turn-36143-2-mx6tc31x","status":"inProgress","items":[]}}}}
+{"dir":"from_server","message":{"method":"item/started","params":{"threadId":"thread-36143-1-mx6tc31w","turnId":"turn-36143-2-mx6tc31x","item":{"type":"reasoning","id":"reasoning-36143-3-mx6tc31x","summary":[],"content":[]},"startedAtMs":1796257496949}}}
+{"dir":"from_server","message":{"method":"item/completed","params":{"threadId":"thread-36143-1-mx6tc31w","turnId":"turn-36143-2-mx6tc31x","item":{"type":"reasoning","id":"reasoning-36143-3-mx6tc31x","summary":["Reading the request."],"content":[]},"completedAtMs":1796257496949}}}
+{"dir":"from_server","message":{"method":"item/started","params":{"threadId":"thread-36143-1-mx6tc31w","turnId":"turn-36143-2-mx6tc31x","item":{"type":"agentMessage","id":"msg-36143-4-mx6tc31x","text":""},"startedAtMs":1796257496949}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-36143-1-mx6tc31w","turnId":"turn-36143-2-mx6tc31x","itemId":"msg-36143-4-mx6tc31x","delta":"Hello from t"}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-36143-1-mx6tc31w","turnId":"turn-36143-2-mx6tc31x","itemId":"msg-36143-4-mx6tc31x","delta":"he fake Code"}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-36143-1-mx6tc31w","turnId":"turn-36143-2-mx6tc31x","itemId":"msg-36143-4-mx6tc31x","delta":"x. You said:"}}}
+{"dir":"from_server","message":{"method":"item/agentMessage/delta","params":{"threadId":"thread-36143-1-mx6tc31w","turnId":"turn-36143-2-mx6tc31x","itemId":"msg-36143-4-mx6tc31x","delta":" hello"}}}
+{"dir":"from_server","message":{"method":"item/completed","params":{"threadId":"thread-36143-1-mx6tc31w","turnId":"turn-36143-2-mx6tc31x","item":{"type":"agentMessage","id":"msg-36143-4-mx6tc31x","text":"Hello from the fake Codex. You said: hello"},"completedAtMs":1796257496950}}}
+{"dir":"from_server","message":{"method":"thread/tokenUsage/updated","params":{"threadId":"thread-36143-1-mx6tc31w","turnId":"turn-36143-2-mx6tc31x","tokenUsage":{"total":{"inputTokens":500,"cachedInputTokens":124,"outputTokens":160,"reasoningOutputTokens":52,"totalTokens":660},"last":{"inputTokens":125,"cachedInputTokens":31,"outputTokens":40,"reasoningOutputTokens":13,"totalTokens":165},"modelContextWindow":200000}}}}
+{"dir":"from_server","message":{"method":"turn/completed","params":{"threadId":"thread-36143-1-mx6tc31w","turn":{"id":"turn-36143-2-mx6tc31x","status":"completed","items":[],"error":null}}}}
+{"dir":"to_server","message":{"id":1,"method":"initialize","params":{"clientInfo":{"name":"strukt","title":"Strukt","version":"0.0.0"},"capabilities":{"experimentalApi":false}}}}
+{"dir":"from_server","message":{"id":1,"result":{"userAgent":"codex_cli_rs/0.173.0 (Mac OS 15.1; arm64) fake","codexHome":"/redacted/codex","platformFamily":"unix","platformOs":"macos"}}}
+{"dir":"to_server","message":{"method":"initialized","params":{}}}
+{"dir":"to_server","message":{"id":2,"method":"account/login/start","params":{"type":"apiKey","apiKey":"sk-REDACTED"}}}
+{"dir":"from_server","message":{"method":"account/updated","params":{"authMode":"apikey"}}}
+{"dir":"from_server","message":{"id":2,"result":{"type":"apiKey"}}}
+{"dir":"to_server","message":{"id":3,"method":"thread/start","params":{"model":"fake-codex-1","cwd":"/redacted/space","approvalPolicy":"untrusted","config":{"mcp_servers":{}},"developerInstructions":null}}}
+{"dir":"from_server","message":{"method":"thread/started","params":{"thread":{"id":"thread-36162-1-mx6tc37i"}}}}
+{"dir":"from_server","message":{"id":3,"result":{"thread":{"id":"thread-36162-1-mx6tc37i","cliVersion":"0.173.0","forkedFromId":null,"cwd":"/redacted/space","preview":"","ephemeral":false},"model":"fake-codex-1","cwd":"/redacted/space","approvalPolicy":"untrusted","sandbox":{"type":"externalSandbox","networkAccess":"enabled"}}}}
+{"dir":"to_server","message":{"id":4,"method":"turn/start","params":{"threadId":"thread-36162-1-mx6tc37i","input":[{"type":"text","text":"slow"}],"approvalPolicy":"untrusted","sandboxPolicy":{"type":"workspaceWrite","writableRoots":["/redacted/space"],"networkAccess":true},"model":"fake-codex-1"}}}
+{"dir":"from_server","message":{"id":4,"result":{"turn":{"id":"turn-36162-2-mx6tc37j","status":"inProgress","items":[],"error":null}}}}
+{"dir":"from_server","message":{"method":"turn/started","params":{"threadId":"thread-36162-1-mx6tc37i","turn":{"id":"turn-36162-2-mx6tc37j","status":"inProgress","items":[]}}}}
+{"dir":"from_server","message":{"method":"item/started","params":{"threadId":"thread-36162-1-mx6tc37i","turnId":"turn-36162-2-mx6tc37j","item":{"type":"commandExecution","id":"cmd-36162-3-mx6tc37k","command":"sleep 30","cwd":"/redacted/space","status":"inProgress","commandActions":[],"source":"agent"},"startedAtMs":1796257497152}}}
+{"dir":"to_server","message":{"id":5,"method":"turn/interrupt","params":{"threadId":"thread-36162-1-mx6tc37i","turnId":"turn-36162-2-mx6tc37j"}}}
+{"dir":"from_server","message":{"id":5,"result":{}}}
+{"dir":"from_server","message":{"method":"item/completed","params":{"threadId":"thread-36162-1-mx6tc37i","turnId":"turn-36162-2-mx6tc37j","item":{"type":"commandExecution","id":"cmd-36162-3-mx6tc37k","command":"sleep 30","cwd":"/redacted/space","status":"failed","commandActions":[],"source":"agent","exitCode":130,"aggregatedOutput":""},"completedAtMs":1796257497153}}}
+{"dir":"from_server","message":{"method":"turn/completed","params":{"threadId":"thread-36162-1-mx6tc37i","turn":{"id":"turn-36162-2-mx6tc37j","status":"interrupted","items":[],"error":null}}}}
+{"dir":"to_server","message":{"id":1,"method":"initialize","params":{"clientInfo":{"name":"strukt","title":"Strukt","version":"0.0.0"},"capabilities":{"experimentalApi":false}}}}
+{"dir":"from_server","message":{"id":1,"result":{"userAgent":"codex_cli_rs/0.173.0 (Mac OS 15.1; arm64) fake","codexHome":"/redacted/codex","platformFamily":"unix","platformOs":"macos"}}}
+{"dir":"to_server","message":{"method":"initialized","params":{}}}
+{"dir":"to_server","message":{"id":2,"method":"account/login/start","params":{"type":"apiKey","apiKey":"sk-REDACTED"}}}
+{"dir":"from_server","message":{"method":"account/updated","params":{"authMode":"apikey"}}}
+{"dir":"from_server","message":{"id":2,"result":{"type":"apiKey"}}}
+{"dir":"to_server","message":{"id":3,"method":"thread/start","params":{"model":"fake-codex-1","cwd":"/redacted/space","approvalPolicy":"untrusted","config":{"mcp_servers":{}},"developerInstructions":null}}}
+{"dir":"from_server","message":{"method":"thread/started","params":{"thread":{"id":"thread-36209-1-mx6tc3b7"}}}}
+{"dir":"from_server","message":{"id":3,"result":{"thread":{"id":"thread-36209-1-mx6tc3b7","cliVersion":"0.173.0","forkedFromId":null,"cwd":"/redacted/space","preview":"","ephemeral":false},"model":"fake-codex-1","cwd":"/redacted/space","approvalPolicy":"untrusted","sandbox":{"type":"externalSandbox","networkAccess":"enabled"}}}}
+{"dir":"to_server","message":{"id":4,"method":"turn/start","params":{"threadId":"thread-36209-1-mx6tc3b7","input":[{"type":"text","text":"limit"}],"approvalPolicy":"untrusted","sandboxPolicy":{"type":"workspaceWrite","writableRoots":["/redacted/space"],"networkAccess":true},"model":"fake-codex-1"}}}
+{"dir":"from_server","message":{"id":4,"result":{"turn":{"id":"turn-36209-2-mx6tc3b8","status":"inProgress","items":[],"error":null}}}}
+{"dir":"from_server","message":{"method":"turn/started","params":{"threadId":"thread-36209-1-mx6tc3b7","turn":{"id":"turn-36209-2-mx6tc3b8","status":"inProgress","items":[]}}}}
+{"dir":"from_server","message":{"method":"account/rateLimits/updated","params":{"rateLimits":{"limitId":"codex","primary":{"usedPercent":100,"windowDurationMins":300,"resetsAt":1796261097}}}}}
+{"dir":"from_server","message":{"method":"error","params":{"threadId":"thread-36209-1-mx6tc3b7","turnId":"turn-36209-2-mx6tc3b8","error":{"message":"You reached your usage limit.","codexErrorInfo":"usageLimitExceeded"},"willRetry":false}}}
+{"dir":"from_server","message":{"method":"turn/completed","params":{"threadId":"thread-36209-1-mx6tc3b7","turn":{"id":"turn-36209-2-mx6tc3b8","status":"failed","items":[],"error":{"message":"You reached your usage limit.","codexErrorInfo":"usageLimitExceeded"}}}}}

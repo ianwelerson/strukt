@@ -3,6 +3,7 @@ import {
   checkTracker,
   isExperimental,
   isKeychainError,
+  type AccountFieldId,
   type AuthMethod,
   type ProviderKind,
   type ProviderManifest,
@@ -23,6 +24,10 @@ export const ConnectInput = z
     method: z.enum(['api_key', 'cli', 'oauth', 'none']).default('api_key'),
     /** The API key or token. It goes to the Keychain and nowhere else. */
     secret: z.string().trim().min(8).max(512).optional(),
+    /** The site the key belongs to (Jira's `https://your-team.atlassian.net`), when it asks for one. */
+    site: z.string().trim().min(3).max(300).optional(),
+    /** The account email the key belongs to, when it asks for one. */
+    email: z.string().trim().email('That is not an email address.').max(254).optional(),
     /** OAuth: your OAuth app's client id, when the provider hasn't got one yet. */
     clientId: z
       .string()
@@ -66,6 +71,8 @@ export interface IntegrationView {
   connectedAt: number | null;
   /** It can sign in with OAuth in the browser now (an OAuth app's client id is set up). */
   oauthReady: boolean;
+  /** Account details it asks for next to its key (Jira's site and email), in order. */
+  accountFields: { id: AccountFieldId; label: string; placeholder: string | null }[];
 }
 
 export interface IntegrationsDeps {
@@ -148,6 +155,11 @@ export function createIntegrations(database: Database, deps: IntegrationsDeps) {
         Boolean(deps.openUrl) &&
         (m.authMethods ?? []).includes('oauth') &&
         (deps.providers.find('tracker', m.id)?.oauth?.configured() ?? false),
+      accountFields: (m.accountFields ?? []).map((f) => ({
+        id: f.id,
+        label: f.label,
+        placeholder: f.placeholder ?? null,
+      })),
     };
   }
 
@@ -236,7 +248,15 @@ export function createIntegrations(database: Database, deps: IntegrationsDeps) {
         if (!data.secret) throw new StruktError('INVALID_INPUT', `Paste a ${m.displayName} key to connect.`);
         if (!deps.secrets || !m.secret)
           throw new StruktError('UNAVAILABLE', 'Keys can only be saved from the app, where the Keychain is.');
+        for (const f of m.accountFields ?? [])
+          if (!data[f.id])
+            throw new StruktError(
+              'INVALID_INPUT',
+              `Add your ${m.displayName} ${f.label.toLowerCase()} to connect.`,
+            );
       }
+      // Account details go to the Keychain with the key: the provider reads them from there.
+      const fields = data.method === 'api_key' ? (m.accountFields ?? []) : [];
       // OAuth: the provider runs the browser sign-in and keeps its own tokens.
       const oauth =
         data.method === 'oauth' && m.kind === 'tracker'
@@ -273,7 +293,9 @@ export function createIntegrations(database: Database, deps: IntegrationsDeps) {
         }
       }
       const previous = data.method === 'api_key' && m.secret ? await deps.secrets!.get(m.secret) : undefined;
+      const previousFields = await Promise.all(fields.map((f) => deps.secrets!.get(f.secret)));
       if (data.method === 'api_key') await deps.secrets!.set(m.secret!, data.secret!);
+      for (const f of fields) await deps.secrets!.set(f.secret, data[f.id]!);
       let account: string | null;
       try {
         account = await whoami(m);
@@ -281,6 +303,11 @@ export function createIntegrations(database: Database, deps: IntegrationsDeps) {
         if (data.method === 'api_key') {
           if (previous) await deps.secrets!.set(m.secret!, previous);
           else await deps.secrets!.delete(m.secret!);
+        }
+        for (const [i, f] of fields.entries()) {
+          const was = previousFields[i];
+          if (was) await deps.secrets!.set(f.secret, was);
+          else await deps.secrets!.delete(f.secret);
         }
         if (oauth) await oauth.signOut().catch(() => {});
         if (data.method === 'cli')
@@ -339,6 +366,7 @@ export function createIntegrations(database: Database, deps: IntegrationsDeps) {
       if (m.kind === 'agent')
         throw new StruktError('INVALID_INPUT', 'The AI provider stays connected. Change its key instead.');
       if (m.secret && deps.secrets) await deps.secrets.delete(m.secret);
+      for (const f of m.accountFields ?? []) await deps.secrets?.delete(f.secret);
       if (m.kind === 'tracker') await deps.providers.get('tracker', m.id).oauth?.signOut();
       db.update(integrations)
         .set({ status: 'disabled', config: {}, updatedAt: Date.now() })

@@ -305,7 +305,9 @@ describe('the user guide', () => {
       expect(checked, `${s.id} is in a checked table`).not.toMatch(new RegExp(`\\| ${s.name}\\s`));
       expect(experimental, s.id).toContain(s.name);
     }
-    expect(experimental).toContain('Not built yet');
+    // Planned entries say so. Codex shipped (D25), so none may be planned today.
+    if (SERVICES.some((e) => e.planned)) expect(experimental).toContain('Not built yet');
+    else expect(experimental).not.toContain('Not built yet');
     // Jira stays out (decision 11).
     expect(guide).not.toContain('Jira');
   });

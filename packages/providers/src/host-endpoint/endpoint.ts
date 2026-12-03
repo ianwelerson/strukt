@@ -75,6 +75,13 @@ function inputSchemaOf(tool: HostTool): { type: 'object'; [k: string]: unknown }
       // A schema JSON Schema can't express: the tool checks its arguments itself.
     }
   }
+  // JSON Schema already (a proxied server's tool, proxy.ts): listed as the server gave it.
+  if (
+    typeof tool.input === 'object' &&
+    tool.input !== null &&
+    (tool.input as { type?: unknown }).type === 'object'
+  )
+    return tool.input as { type: 'object' };
   return { type: 'object', additionalProperties: true };
 }
 

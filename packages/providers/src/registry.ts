@@ -54,6 +54,21 @@ export interface SettingsSchema {
  */
 export type ProviderStability = 'stable' | 'experimental';
 
+/** The account details a provider can ask for when you connect it with a key. */
+export const ACCOUNT_FIELD_IDS = ['site', 'email'] as const;
+export type AccountFieldId = (typeof ACCOUNT_FIELD_IDS)[number];
+
+/** One account detail asked for next to a key: what it is and where it is kept. */
+export interface AccountField {
+  id: AccountFieldId;
+  /** Its label in the connect dialog: "Site", "Email". */
+  label: string;
+  /** An example of what goes in it. */
+  placeholder?: string;
+  /** The Keychain name it is kept under. */
+  secret: string;
+}
+
 export interface ProviderManifest<K extends ProviderKind = ProviderKind> {
   kind: K;
   id: string;
@@ -66,6 +81,11 @@ export interface ProviderManifest<K extends ProviderKind = ProviderKind> {
   authMethods?: readonly AuthMethod[];
   /** The secret it reads from the Keychain, when it takes one. */
   secret?: string;
+  /**
+   * Account details it needs next to its key (Jira's site and email). Connecting with a key asks
+   * for each one and keeps it in the Keychain under its own name, so disconnecting forgets it too.
+   */
+  accountFields?: readonly AccountField[];
   /** Built in and passes the contract tests (the Tested badge). MCP-mapped ones are Community. */
   tested: boolean;
   /** Stable unless said otherwise. */

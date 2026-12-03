@@ -1063,6 +1063,9 @@ const WRITE_SHAPES: Record<BridgeWrite, Shape> = {
     providerId: req(isId),
     method: opt(oneOf('api_key', 'cli', 'oauth', 'none')),
     secret: opt((v) => typeof v === 'string' && /^[\x21-\x7e]{8,512}$/.test(v)),
+    // The site and email a key belongs to (Jira), kept in the Keychain with it.
+    site: opt((v) => typeof v === 'string' && /^[\x21-\x7e]{3,300}$/.test(v)),
+    email: opt((v) => typeof v === 'string' && /^[^\s@]{1,128}@[^\s@]{1,125}$/.test(v)),
     clientId: opt((v) => typeof v === 'string' && /^[A-Za-z0-9_.-]{8,128}$/.test(v)),
   },
   'integrations.disconnect': { providerId: req(isId) },

@@ -129,6 +129,20 @@ export interface ExperimentalIntegrationView {
   runsIn: string | null;
   /** A local ACP command you added (D26.6): what it runs. Null for built-in ones. */
   local?: { command: string; args: string[]; stateDir: string; keyEnv: string | null } | null;
+  /**
+   * A tracker or code host that is on: whether you connected it, and for a tracker that asks for
+   * more than a key (Jira), the fields connecting takes. Null when it is off.
+   */
+  connection?: {
+    state: 'connected' | 'not_connected' | 'needs_login' | 'error';
+    account: string | null;
+    error: string | null;
+    accountFields?: { id: string; label: string; placeholder: string | null }[];
+  } | null;
+  /** Its address and the setting that holds it, when it takes one (a self-managed server). */
+  address?: { setting: string; value: string } | null;
+  /** A built-in agent that signs in with a key saved on its card (Codex). */
+  takesKey?: boolean;
 }
 
 /** What checking a local ACP agent found (D26.6). No tokens are spent. */

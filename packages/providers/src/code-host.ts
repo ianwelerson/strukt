@@ -1,5 +1,6 @@
 /**
- * Code hosts: where repos and pull requests live (GitHub first; GitLab and Bitbucket later).
+ * Code hosts: where repos and pull requests live (GitHub first, GitLab as an experimental
+ * integration, Bitbucket later).
  * D9 needs repo info, PR status and review requests; creating and updating draft PRs, their
  * comments, reruns and re-requesting review join in D10; reading PR links, fetching a PR's
  * head, posting reviews and uploading images in D11.
@@ -183,6 +184,29 @@ export const CODE_HOST_CAPABILITIES = [
   'uploadImage',
 ] as const;
 export type CodeHostCapability = (typeof CODE_HOST_CAPABILITIES)[number];
+
+/** What a code host can't do without each capability, for an experimental card (ADR 0034). */
+const CODE_HOST_GAP_TEXT: Record<CodeHostCapability, string> = {
+  repos: 'Doesn’t list your repos in Add a project',
+  createRepo: 'Doesn’t create repos',
+  repoSettings: 'Doesn’t change repo settings',
+  prStatus: 'Doesn’t read PR status',
+  reviewRequests: 'Doesn’t list PRs waiting for your review',
+  createPr: 'Doesn’t open draft PRs',
+  comments: 'Doesn’t read PR comments',
+  rerunChecks: 'Doesn’t rerun checks',
+  requestReview: 'Doesn’t ask people to review',
+  markReady: 'Doesn’t mark PRs ready',
+  postReview: 'Doesn’t post reviews',
+  previews: 'Doesn’t find preview deployments',
+  uploadImage: 'Doesn’t upload images to comments',
+};
+
+/** What a code host can't do yet, from the capabilities it leaves off, in the list's order. */
+export function codeHostGaps(capabilities: Iterable<CodeHostCapability>): string[] {
+  const has = new Set(capabilities);
+  return CODE_HOST_CAPABILITIES.filter((c) => !has.has(c)).map((c) => CODE_HOST_GAP_TEXT[c]);
+}
 
 export interface CodeHostProvider {
   readonly id: string;

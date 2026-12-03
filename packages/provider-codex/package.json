@@ -1,0 +1,26 @@
+{
+  "name": "@strukt/provider-codex",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Codex as an experimental agent provider, over its app-server's JSON-RPC on stdio, and the fake app-server for tests.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint .",
+    "codex:types": "node scripts/generate-types.mjs"
+  },
+  "dependencies": {
+    "@strukt/policy": "workspace:*",
+    "@strukt/providers": "workspace:*",
+    "@strukt/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0",
+    "zod": "4.6.7"
+  }
+}

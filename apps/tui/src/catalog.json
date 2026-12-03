@@ -280,6 +280,7 @@
           "ai.provider",
           "experimental.integrations",
           "experimental.providers",
+          "gitlab.url",
           "experimental.acpAgents",
           "ai.claudeAccounts",
           "ai.smallCalls",
@@ -482,6 +483,7 @@
           "ai.provider",
           "experimental.integrations",
           "experimental.providers",
+          "gitlab.url",
           "experimental.acpAgents",
           "ai.claudeAccounts",
           "ai.smallCalls",
@@ -658,6 +660,7 @@
           "ai.provider",
           "experimental.integrations",
           "experimental.providers",
+          "gitlab.url",
           "experimental.acpAgents",
           "ai.claudeAccounts",
           "ai.smallCalls",
@@ -5450,6 +5453,16 @@
       },
       {
         "key": "secret",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "site",
+        "kind": "text",
+        "required": false
+      },
+      {
+        "key": "email",
         "kind": "text",
         "required": false
       },
