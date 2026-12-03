@@ -306,6 +306,10 @@
   background: var(--amber-wash);
   color: var(--amber);
 }
+.s-pill.alpha {
+  background: var(--green-wash);
+  color: var(--green);
+}
 .s-pill.dev {
   background: var(--blue-wash);
   color: var(--blue);

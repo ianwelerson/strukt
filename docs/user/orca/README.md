@@ -10,7 +10,7 @@ Strukt for Orca is three plugins that bring Strukt into Orca workspaces. Each on
 
 ![The Strukt board in Orca: memory and work slots, workspaces waiting on you and the queue.](images/board-now.png)
 
-Strukt for Orca is coming soon to Orca's plugin directory. Today you install the plugins from the Strukt catalog ([Install](install.md)).
+Strukt for Orca is in alpha, in [Orca's plugin directory](https://orca.dev/plugins/ianwelerson/strukt) and the Strukt catalog ([Install](install.md)). Feedback is welcome in the [repo's issues](https://github.com/ianwelerson/strukt/issues).
 
 ## Guides
 
