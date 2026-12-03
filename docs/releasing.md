@@ -12,6 +12,19 @@ The products:
 
 Every release also gets a GitHub release with its changelog section, marked as a pre-release while its version is below 1.0.0 or has a suffix. The first releases are `mac-v0.1.0-alpha`, `orca-strukt-v0.1.0`, `orca-dashboards-v0.1.0` and `orca-editor-v0.1.0`.
 
+## Tags
+
+Every release tag names its product, then `-v`, then the version: `<product>[-<part>]-v<version>`, with a version like `0.2.0` or `0.2.0-alpha.1`. A product with one thing to release uses its own name, a product with several adds the part. A future product follows the same rule, under a new prefix added to the release tag ruleset.
+
+| Product         | Tag                             | Example                      | On               |
+| --------------- | ------------------------------- | ---------------------------- | ---------------- |
+| Strukt for Mac  | `mac-v<version>`                | `mac-v0.2.0-alpha.2`         | `main`           |
+| Strukt for Orca | `orca-<plugin>-v<version>`      | `orca-strukt-v0.2.0-alpha.2` | `release/orca`   |
+| Strukt Skills   | `skills-<skill>-v<version>`     | `skills-dashboards-v0.1.0`   | `release/skills` |
+| Orca's listing  | `v<major>.<minor>.<patch>` only | `v1.0.0`                     | `release/orca`   |
+
+The bare `v` tags belong to Orca's plugin directory, which lists the newest `vX.Y.Z` tag in the repo and nothing else ([Listing in Orca's directory](#listing-in-orcas-directory)). They never mark a product version, and no other product uses them. Tags never move and are never deleted. Push them one at a time, never with `git push --tags`.
+
 ## Strukt for Orca
 
 Orca installs a plugin from a repo's files at a tag, and never builds it. So a release commits each plugin's built files to the `release/orca` branch and tags that commit. `main` never holds built files. Orca's catalog pins each release by its commit, folder and content hash.
@@ -212,8 +225,8 @@ It downloads the release's files from GitHub, checks them against `SHA256SUMS.tx
 What the owner sets once, in the repo's **Settings**:
 
 - **Actions › General › Workflow permissions:** the workflows ask for the permissions they need, so the default (read) is fine. Start a release needs its token to push a tag and start a workflow. Nothing else to allow.
-- **Rules (tag rulesets):** if a ruleset protects `v*` tags, add **GitHub Actions** to its bypass list, or Start a release can't push the tag. `pnpm release` pushes with your own login.
-- **Environments › release:** the signing secrets (below). Its deployment rule must allow `v*` tags and `main`, since the Release workflow runs on the tag.
+- **Rules (tag rulesets):** the release tag ruleset protects `mac-v*`, so add **GitHub Actions** to its bypass list, or Start a release can't push the tag. `pnpm release` pushes with your own login.
+- **Environments › release:** the signing secrets (below). Its deployment rule must allow `mac-v*` tags and `main`, since the Release workflow runs on the tag.
 - **Environments › downloads:** created the first time Downloads runs. The Cloudflare secrets go here ([Secrets for the upload](#secrets-for-the-upload)).
 
 ### Check the tested services
