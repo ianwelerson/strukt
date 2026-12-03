@@ -53,6 +53,9 @@ export function MarkReady({ unmet, onClick }: { unmet: string[]; onClick: () => 
  * The space header's Review, PR and Mark ready buttons, as in the mock. Mark ready asks first;
  * opening a PR goes through its dialog.
  */
+/** The engine events that change what the header shows for a space. */
+const SPACE_PR_EVENTS = /^(pr|ci|review|workflow)\.|^space\.iteration_started$/;
+
 export function ReviewHeaderActions({ spaceId }: { spaceId: string }) {
   const [view, setView] = useState<PrView | null>(null);
   const [reviewing, setReviewing] = useState(false);
@@ -81,9 +84,15 @@ export function ReviewHeaderActions({ spaceId }: { spaceId: string }) {
         .catch(() => {});
     };
     load();
-    const timer = setInterval(load, 3000);
+    // Re-read when this space's PR, checks or reviews change, and every 30 s for anything no event
+    // names (a PR changed on the code host between the engine's own reads).
+    const off = b.onEngineEvent?.((e) => {
+      if (e.subjectId === spaceId && SPACE_PR_EVENTS.test(e.type)) load();
+    });
+    const timer = setInterval(load, 30_000);
     return () => {
       live = false;
+      off?.();
       clearInterval(timer);
     };
   }, [spaceId]);

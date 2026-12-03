@@ -28,7 +28,10 @@ import { HomeMark, NeedsYouList, waitingWithoutCard } from './NeedsYou';
 import { SpacesToday } from './SpacesToday';
 import { EverythingElse, TodayOverview } from '../today/TodayOverview';
 import { PeoplePanel } from '../today/People';
-import { HOME_POLL_MS, useHome } from './useHome';
+import { useHome } from './useHome';
+
+/** How often Overview reads again when no event said so. */
+const OVERVIEW_IDLE_MS = 15_000;
 
 /**
  * Overview: the vitals, what needs you, every open space's day, the morning brief and the queue.
@@ -58,8 +61,21 @@ export function Overview({ chat }: { chat?: ReactNode } = {}) {
   const today = useActivity((s) => s.today);
   useEffect(() => {
     void load();
-    const t = setInterval(() => void load(), HOME_POLL_MS);
-    return () => clearInterval(t);
+    // Read again when the engine says something changed (a space, the Inbox, a PR, the Outbox,
+    // the day), at most once per burst, and every 15 s for what has no event yet (the queue,
+    // tracker items).
+    let soon: ReturnType<typeof setTimeout> | undefined;
+    const off = window.strukt?.onEngineEvent?.((e) => {
+      if (e.type.startsWith('governor.')) return;
+      clearTimeout(soon);
+      soon = setTimeout(() => void load(), 300);
+    });
+    const t = setInterval(() => void load(), OVERVIEW_IDLE_MS);
+    return () => {
+      off?.();
+      clearTimeout(soon);
+      clearInterval(t);
+    };
   }, [load]);
   const project = (id: string) => projects.find((p) => p.id === id);
   const n = overview?.needsYou;

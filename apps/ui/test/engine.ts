@@ -257,9 +257,10 @@ export function startTestEngine(
   procs.add({ pid: SELF, ppid: 1, name: 'node', footprint: 310 * MB });
   const memory = { free: 0.52, swap: 0.12, pressure: 1, total: 32 * 1024 * MB };
   const eventListeners = new Set<(e: BridgeEvent) => void>();
-  // Spaces and Inbox cards reach the window as events, as the app forwards them.
+  // The engine's events reach the window as the app forwards them: every type in BRIDGE_EVENTS.
+  // The governor's are sent by its own emit below.
   core.events.subscribe((e) => {
-    if (!/^(space|inbox)\./.test(e.type) || !(BRIDGE_EVENTS as readonly string[]).includes(e.type)) return;
+    if (e.type.startsWith('governor.') || !(BRIDGE_EVENTS as readonly string[]).includes(e.type)) return;
     for (const l of eventListeners)
       l({
         seq: e.seq,

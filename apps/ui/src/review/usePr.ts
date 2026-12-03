@@ -3,8 +3,21 @@ import { useCallback, useEffect, useState } from 'react';
 import { create } from 'zustand';
 import type { CheckRun, PrHistoryItem, PrView, Review, VerificationView, WorkflowState } from './types';
 
-/** Every few seconds while a panel shows them: checks, reviews and CI move in the background. */
+/** While a check, review or preview check runs: its progress has no event of its own. */
 export const REVIEW_POLL_MS = 3000;
+/** Otherwise the engine's events say when to read again; this catches anything no event names. */
+export const REVIEW_IDLE_MS = 30_000;
+/** Engine events about a space's workflow, PR, checks and reviews. */
+const SPACE_REVIEW_EVENTS = /^(pr|ci|review|checks|workflow)\.|^space\.iteration_started$/;
+
+/** Calls `fn` on each engine event about this space's workflow, PR, checks or reviews. */
+function onSpaceReviewEvent(spaceId: string, fn: () => void): () => void {
+  return (
+    bridge()?.onEngineEvent?.((e) => {
+      if (e.subjectId === spaceId && SPACE_REVIEW_EVENTS.test(e.type)) fn();
+    }) ?? (() => {})
+  );
+}
 
 const bridge = () => (typeof window !== 'undefined' ? window.strukt : undefined);
 
@@ -52,9 +65,11 @@ export function useWorkflow(spaceId: string, watch = true): WorkflowState | null
         .then((s) => live && setState(s))
         .catch(() => {});
     void load();
-    const timer = setInterval(load, REVIEW_POLL_MS);
+    const off = onSpaceReviewEvent(spaceId, () => void load());
+    const timer = setInterval(load, REVIEW_IDLE_MS);
     return () => {
       live = false;
+      off();
       clearInterval(timer);
     };
   }, [spaceId, watch, n]);
@@ -72,9 +87,11 @@ export function usePrHistory(spaceId: string): PrHistoryItem[] {
         .then((v) => live && v && setItems(v))
         .catch(() => {});
     void load();
-    const timer = setInterval(load, REVIEW_POLL_MS);
+    const off = onSpaceReviewEvent(spaceId, () => void load());
+    const timer = setInterval(load, REVIEW_IDLE_MS);
     return () => {
       live = false;
+      off();
       clearInterval(timer);
     };
   }, [spaceId, n]);
@@ -93,6 +110,11 @@ export function useSpaceReview(spaceId: string): SpaceReview {
   const [error, setError] = useState<string | null>(null);
   const n = useBump((s) => s.n);
   const [tick, setTick] = useState(0);
+  // Something running shows progress no event reports: read it every 3 s until it's done.
+  const running =
+    data.checks.some((c) => c.status === 'running' || c.status === 'queued') ||
+    data.reviews.some((r) => r.status === 'running') ||
+    Boolean(data.verify?.running);
   useEffect(() => {
     let live = true;
     const load = async () => {
@@ -112,12 +134,14 @@ export function useSpaceReview(spaceId: string): SpaceReview {
       }
     };
     void load();
-    const timer = setInterval(() => void load(), REVIEW_POLL_MS);
+    const off = onSpaceReviewEvent(spaceId, () => void load());
+    const timer = setInterval(() => void load(), running ? REVIEW_POLL_MS : REVIEW_IDLE_MS);
     return () => {
       live = false;
+      off();
       clearInterval(timer);
     };
-  }, [spaceId, n, tick]);
+  }, [spaceId, n, tick, running]);
   const refresh = useCallback(() => setTick((t) => t + 1), []);
   return { ...data, error, refresh };
 }
