@@ -1,6 +1,6 @@
 # Strukt
 
-Run more agents at once and keep your Mac responsive. Strukt queues your briefs and starts each one when memory and a work slot are free, then takes every workspace through the phases your repo defines, from plan to draft PR. Part of [Strukt for Orca](../../../docs/user/orca/README.md).
+Queue your agents' work. Each task starts in order, in its own workspace, once memory and a work slot are free. A task can wait until another is ready for review, done or merged, then build on its branch. Phases from your repo take it from plan to draft PR, each with the checks it must pass. Part of [Strukt for Orca](../../../docs/user/orca/README.md).
 
 **Alpha.** It works end to end, and it may still change. Feedback and bug reports are welcome in the [repo's issues](https://github.com/ianwelerson/strukt/issues).
 
