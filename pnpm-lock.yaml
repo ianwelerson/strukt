@@ -741,13 +741,13 @@ importers:
         version: link:../../packages/ui-kit
       '@xterm/addon-fit':
         specifier: 0.12.0-beta.322
-        version: 0.12.0-beta.322(@xterm/xterm@6.1.0-beta.327)
+        version: 0.12.0-beta.322(@xterm/xterm@6.1.0-beta.340)
       '@xterm/addon-web-links':
         specifier: 0.13.0-beta.322
-        version: 0.13.0-beta.322(@xterm/xterm@6.1.0-beta.327)
+        version: 0.13.0-beta.322(@xterm/xterm@6.1.0-beta.340)
       '@xterm/xterm':
-        specifier: 6.1.0-beta.327
-        version: 6.1.0-beta.327
+        specifier: 6.1.0-beta.340
+        version: 6.1.0-beta.340
       clsx:
         specifier: 2.1.1
         version: 2.1.1
@@ -4495,6 +4495,9 @@ packages:
 
   '@xterm/xterm@6.1.0-beta.327':
     resolution: {integrity: sha512-IzXHJ6ocX9TjGrq9ynSPITTKvhGgTkU+MVldKk1MbM8Luvl/mN8Bz4lcmnMTwUoc4rOrL044AHgZh3dbBSi9XA==}
+
+  '@xterm/xterm@6.1.0-beta.340':
+    resolution: {integrity: sha512-lZcQAUI/CRT5MktEUmmEOo+MIDSEJjuHB2FxNNyJocr9jX114w2r5NL+xgTmCUmXE3YvzC79OnXOvBkLfVs8Gw==}
 
   '@yuku-core/binding-android-arm64@0.19.0':
     resolution: {integrity: sha512-wdL2XmTiZixAOaHk9Z0JJZ8u9Qm8d333Zjpc6gaxXFX+UR5BlsfxZ7a2+2Rm71pamppsPYGUGFq2oVLbh6DISw==}
@@ -10616,9 +10619,9 @@ snapshots:
     dependencies:
       '@xterm/xterm': 6.1.0-beta.327
 
-  '@xterm/addon-fit@0.12.0-beta.322(@xterm/xterm@6.1.0-beta.327)':
+  '@xterm/addon-fit@0.12.0-beta.322(@xterm/xterm@6.1.0-beta.340)':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.327
+      '@xterm/xterm': 6.1.0-beta.340
 
   '@xterm/addon-image@0.10.0-beta.322(@xterm/xterm@6.1.0-beta.327)':
     dependencies:
@@ -10646,15 +10649,17 @@ snapshots:
     dependencies:
       '@xterm/xterm': 6.1.0-beta.327
 
-  '@xterm/addon-web-links@0.13.0-beta.322(@xterm/xterm@6.1.0-beta.327)':
+  '@xterm/addon-web-links@0.13.0-beta.322(@xterm/xterm@6.1.0-beta.340)':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.327
+      '@xterm/xterm': 6.1.0-beta.340
 
   '@xterm/addon-webgl@0.20.0-beta.321(@xterm/xterm@6.1.0-beta.327)':
     dependencies:
       '@xterm/xterm': 6.1.0-beta.327
 
   '@xterm/xterm@6.1.0-beta.327': {}
+
+  '@xterm/xterm@6.1.0-beta.340': {}
 
   '@yuku-core/binding-android-arm64@0.19.0':
     optional: true
