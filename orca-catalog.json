@@ -11,8 +11,133 @@
         "ref": "release/orca",
         "path": "plugins/orca/strukt"
       },
-      "description": "Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces.",
+      "description": "Queue your agents’ work. Each task starts in order, in its own workspace, once memory and a work slot are free. A task can wait until another is ready for review, done or merged, then build on its branch. Phases from your repo take it from plan to draft PR, each with the checks it must pass. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues.",
       "releases": [
+        {
+          "version": "0.2.0-alpha.2",
+          "commit": "7505a1c208051c77600f138204fe6f776eba8b26",
+          "contentHash": "ca1e16389d3c04e0c288714fc3e9e43d4c755e58623711c146001e8c4f62cb76",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.280",
+          "name": "Strukt",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Strukt"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Open the board"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Start the next queued item if it may"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Pause or run the queue"
+            },
+            {
+              "kind": "events",
+              "name": "agent.status.changed"
+            },
+            {
+              "kind": "events",
+              "name": "workspace.created"
+            },
+            {
+              "kind": "events",
+              "name": "workspace.removed"
+            },
+            {
+              "kind": "hooks",
+              "name": "agent.launch.before"
+            },
+            {
+              "kind": "hooks",
+              "name": "workspace.create.after"
+            },
+            {
+              "kind": "keybindings",
+              "name": "Mod+Alt+B",
+              "detail": "strukt.openBoard"
+            },
+            {
+              "kind": "customEditors",
+              "name": "Strukt board",
+              "detail": ".strukt-board"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "Strukt"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "workspace:write",
+            "workspace:create",
+            "agent:read",
+            "agent:launch",
+            "terminal:send",
+            "notifications:show",
+            "storage:own",
+            "settings:own",
+            "secrets:own"
+          ],
+          "fileTypes": [
+            "strukt-board"
+          ],
+          "editorFileTypes": [
+            "strukt-board"
+          ],
+          "images": {
+            "icon": {
+              "path": "plugins/orca/strukt/images/icon.png",
+              "alt": "Strukt",
+              "sha256": "d606974e010e5ca112993e5b25ca8b61c816a2b21fd56b2d682a7c7e96a5c0fb",
+              "width": 256,
+              "height": 256
+            },
+            "cover": {
+              "path": "plugins/orca/strukt/images/cover.png",
+              "alt": "Strukt for Orca: the board on its Today tab.",
+              "sha256": "51a7b32ead0ae0a5e9aad0f14bcac5ee8eb8fe217c951c28082d7bb367efc0ec",
+              "width": 1600,
+              "height": 1000
+            },
+            "screenshots": [
+              {
+                "path": "plugins/orca/strukt/images/board-today.png",
+                "alt": "The Today tab: the next meeting, the day’s calendar and what needs you first.",
+                "sha256": "5f9ac2a9dce1312ee33fbf7ac299aefc2a0b7defaaccea5840fe81f00b9a6fc3",
+                "width": 1320,
+                "height": 820
+              },
+              {
+                "path": "plugins/orca/strukt/images/board-queue.png",
+                "alt": "The queue in order, with each item’s size and what it waits for.",
+                "sha256": "d2b97688ad70ac3921ade67ddf3b985314ffb06b6bacad76c847cd2bd5497350",
+                "width": 1320,
+                "height": 820
+              },
+              {
+                "path": "plugins/orca/strukt/images/board-workflows.png",
+                "alt": "A project’s workflows with their phases and what each phase must pass.",
+                "sha256": "8abbee16c8ce09163c20b647d0d0fd12454287629c5f5892e384955d9c0dd10a",
+                "width": 1320,
+                "height": 820
+              },
+              {
+                "path": "plugins/orca/strukt/images/board-memory.png",
+                "alt": "Memory and work slots: how many workspaces run at once and when memory says wait.",
+                "sha256": "ab21357aa17bb1f9ecd01ee68b1ed3d128061c63ad6182e3f2b54e8f6a8925d7",
+                "width": 1320,
+                "height": 820
+              }
+            ]
+          },
+          "license": "MIT"
+        },
         {
           "version": "0.2.0-alpha.1",
           "commit": "84e262b23087374d4c7c808b89e52b12292cd1dc",
@@ -408,6 +533,12 @@
           ],
           "license": "MIT"
         }
+      ],
+      "categories": [
+        "panels",
+        "commands",
+        "integrations",
+        "keybindings"
       ]
     },
     {
