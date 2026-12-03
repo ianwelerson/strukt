@@ -1,6 +1,6 @@
 /**
  * D27.10: the generic provider against a replay of the Claude ACP agent (recorded from
- * `@agentclientprotocol/claude-agent-acp` 0.97.0: initialize, session/new and session/close, no
+ * `@agentclientprotocol/claude-agent-acp` 0.108.0: initialize, session/new and session/close, no
  * prompt, no tokens). Paths and ids are redacted.
  */
 import { memorySecretStore, type AgentEvent } from '@strukt/providers';
@@ -15,7 +15,7 @@ import { probeAcpAgent } from '../src/probe';
 import { createAcpProvider } from '../src/provider';
 import { readReplay, REPLAY_ACP_AGENT, replaySteps } from '../src/testing';
 
-const REPLAY = path.join(import.meta.dirname, 'replays', 'claude-agent-acp-0.97.0.ndjson');
+const REPLAY = path.join(import.meta.dirname, 'replays', 'claude-agent-acp-0.108.0.ndjson');
 const cwd = realpathSync(mkdtempSync(path.join(tmpdir(), 'acp-replay-')));
 afterAll(() => rmSync(cwd, { recursive: true, force: true }));
 
@@ -26,9 +26,14 @@ const profile = () => ({
 
 describe('the Claude ACP agent, replayed', () => {
   it('has every recorded request answered', () => {
+    // The probe's session, then one through the provider, which switches it to asking.
     expect(replaySteps(readReplay(REPLAY)).map((s) => s.method)).toEqual([
       'initialize',
       'session/new',
+      'session/close',
+      'initialize',
+      'session/new',
+      'session/set_mode',
       'session/close',
     ]);
   });
@@ -47,7 +52,7 @@ describe('the Claude ACP agent, replayed', () => {
       session: true,
     });
     expect(r).toMatchObject({
-      agent: { name: 'Claude Agent', version: '0.97.0' },
+      agent: { name: 'Claude Agent', version: '0.108.0' },
       supported: true,
       loadSession: true,
       resume: true,
@@ -76,7 +81,8 @@ describe('the Claude ACP agent, replayed', () => {
       15_000,
     );
     expect(seen.at(-1)).toEqual({ type: 'session', sessionId: 'session-1', model: 'default' });
-    // Already in Manual ("default"), which asks: no mode change was needed.
+    // 0.108 opens sessions in Auto, where Claude decides: the provider switched it to Manual,
+    // which asks.
     expect((await provider.models()).map((m) => m.id)).toEqual([
       'default',
       'opus',

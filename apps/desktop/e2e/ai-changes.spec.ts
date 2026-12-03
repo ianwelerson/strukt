@@ -231,7 +231,15 @@ test('lists the AI change in the editor and reverts only its hunk', async () => 
   // this turn. The view may start folded; open it.
   const aiView = frame.locator('.part.sidebar .pane-header', { hasText: /^AI changes/i });
   await expect(aiView).toBeVisible({ timeout: 20_000 });
-  if ((await aiView.getAttribute('aria-expanded')) === 'false') await aiView.click();
+  // The pane says whether it is open with its "expanded" class (the header's chevron follows it).
+  // Opened with Enter: right after strukt.refresh the workbench is still laying out, and the first
+  // click into it can land on a header that is being redrawn.
+  const aiPane = aiView.locator('xpath=..');
+  if (!/\bexpanded\b/.test((await aiPane.getAttribute('class')) ?? '')) {
+    await aiView.focus();
+    await aiView.press('Enter');
+  }
+  await expect(aiPane).toHaveClass(/\bexpanded\b/);
   await expect(frame.getByText('This turn (turn 1)')).toBeVisible({ timeout: 20_000 });
   // Double-click keeps the file's preview tab open, as in VS Code.
   await expect(fileTab.locator('.label-name').first()).toHaveCSS('font-style', 'italic');
@@ -274,12 +282,13 @@ test('lists the AI change in the editor and reverts only its hunk', async () => 
   // This repo uses no workspace packages, so Linked packages stays out of the way.
   expect(titles).not.toContain('linked packages');
 
-  // The panel's tabs: Problems, Terminal, Run, Agent log; no Output, Debug Console or Ports.
+  // The panel's tabs: Problems, Run, Agent log; no Terminal, Output, Debug Console or Ports.
   await post('workbench.view.extension.strukt-run');
   const tabs = frame.locator('.part.panel .composite-bar .action-label');
   await expect(tabs.filter({ hasText: /^run$/i })).toBeVisible({ timeout: 15_000 });
   const tabNames = (await tabs.allTextContents()).map((t) => t.trim().toLowerCase()).filter(Boolean);
-  expect(tabNames).toEqual(['problems', 'terminal', 'run', 'agent log']);
+  // No Terminal tab: terminals open in the space's terminal dock (ADR 0064).
+  expect(tabNames).toEqual(['problems', 'run', 'agent log']);
   // Run starts the project's run command in the space, with its port.
   await frame.locator('.part.panel').getByRole('button', { name: 'Run' }).click();
   await expect(frame.locator('.part.panel')).toContainText('shop dev on port 41000', { timeout: 15_000 });
@@ -296,6 +305,28 @@ test('lists the AI change in the editor and reverts only its hunk', async () => 
   await expect(bar).toHaveCount(0, { timeout: 15_000 });
   // Strukt's status bar shows the editor's cursor and language.
   await expect(win.getByRole('contentinfo', { name: 'Status' })).toContainText('TypeScript');
+
+  // An Ask tab (this space has a turn to ask about) brings the agent's tab row back: its tab is
+  // drawn like the workbench's open tab, with the same height, colors, font, border and a close.
+  await win.getByRole('button', { name: 'New Ask tab' }).click();
+  const agentRow = win.locator('[role="tablist"][aria-label="Agents"]');
+  await expect(agentRow).toBeVisible({ timeout: 15_000 });
+  const tabLook = (el: HTMLElement) => {
+    const s = getComputedStyle(el);
+    return {
+      height: Math.round(el.getBoundingClientRect().height),
+      color: s.color,
+      fontSize: s.fontSize,
+      borderRight: `${s.borderRightWidth} ${s.borderRightStyle}`,
+      close: !!el.querySelector('button, .tab-actions .action-label'),
+    };
+  };
+  const agentTab = await agentRow.locator('[role="tab"][aria-selected="true"]').first().evaluate(tabLook);
+  const workbenchTab = await frame
+    .locator('.part.editor .tabs-container .tab.active')
+    .first()
+    .evaluate(tabLook);
+  expect(agentTab).toEqual(workbenchTab);
 
   await win.evaluate(() => localStorage.clear());
   await app.close();

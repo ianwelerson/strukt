@@ -138,7 +138,7 @@ async function box(page: Page, selector: string) {
   return b;
 }
 
-test('draws every divider of the space once, in the line color, and the AI tab like an editor tab', async () => {
+test('draws every divider of the space once, in the line color, the side panel included', async () => {
   test.setTimeout(240_000);
   const app = await electron.launch({
     executablePath,
@@ -194,8 +194,10 @@ test('draws every divider of the space once, in the line color, and the AI tab l
   const header = await box(win, '[data-testid="space-row"]');
   const actbar = await box(win, 'nav[aria-label="Space views"]');
   const status = await box(win, 'footer[aria-label="Status"]');
-  const agentTabs = await box(win, '[role="tablist"][aria-label="Agents"]');
-  const agentTab = await box(win, '[role="tablist"][aria-label="Agents"] [role="tab"]');
+  // The side panel's header row (AI, Changes, Checks), the full width of the panel. With no Ask tab
+  // open it is the only row: the agent's own tabs show only beside an Ask tab.
+  const agentTabs = await box(win, '[role="tablist"][aria-label="Side panel"] >> xpath=..');
+  const agentTab = await box(win, '[role="tablist"][aria-label="Side panel"]');
   const iframe = await box(win, `iframe[title="${title}"]`);
   const fb = async (selector: string) => {
     const b = await frame.locator(selector).first().boundingBox();
@@ -248,20 +250,14 @@ test('draws every divider of the space once, in the line color, and the AI tab l
     },
     { name: 'panel top', at: panel.y, from: panel.x + 10, to: panel.x + panel.width - 10, vertical: false },
     { name: 'AI panel left', at: agentTabs.x - 1, from: agentTabs.y + 50, to: status.y - 50, vertical: true },
+    // Under the panel's tabs, which are pills in the row (no divider between them, unlike the
+    // editor's tabs), only the row's line runs.
     {
       name: 'AI tab row bottom',
       at: agentTabs.y + agentTabs.height - 1,
       from: agentTab.x + agentTab.width + 4,
       to: agentTabs.x + agentTabs.width - 4,
       vertical: false,
-    },
-    {
-      name: 'AI tab right',
-      at: agentTab.x + agentTab.width - 1,
-      from: agentTab.y + 6,
-      to: agentTab.y + agentTab.height - 2,
-      vertical: true,
-      between: true,
     },
     { name: 'status bar top', at: status.y, from: iframe.x, to: editorRight, vertical: false },
   ];
@@ -288,43 +284,8 @@ test('draws every divider of the space once, in the line color, and the AI tab l
     if (!r.between) expect.soft(Math.max(r.before, r.after), `${r.name} is drawn once`).toBeLessThan(0.1);
   }
 
-  // The AI panel's tab and the workbench's open tab: the same height, colors, font, borders,
-  // accent on top (2px, in the accent color) and a close button. Measured on the tabs
-  // themselves, not on two workbench tabs.
-  const workbenchTab = frame.locator('.part.editor .tabs-container .tab.active');
-  const aiTab = win.locator('[role="tablist"][aria-label="Agents"] [role="tab"]');
-  const look = (el: HTMLElement) => {
-    const s = getComputedStyle(el);
-    return {
-      height: el.getBoundingClientRect().height,
-      background: s.backgroundColor,
-      color: s.color,
-      fontSize: s.fontSize,
-      borderRight: `${s.borderRightWidth} ${s.borderRightStyle} ${s.borderRightColor}`,
-      close: !!el.querySelector('button, .tab-actions .action-label'),
-    };
-  };
-  const ai = await aiTab.evaluate(look);
-  const wb = await workbenchTab.evaluate(look);
-  expect(ai).toEqual(wb);
-  const accentOf = async (b: { x: number; y: number }) => {
-    const c = await capture(app);
-    return [hex(c, b.x + 30, b.y), hex(c, b.x + 30, b.y + 1), hex(c, b.x + 30, b.y + 2)];
-  };
-  const aiBox = (await aiTab.boundingBox())!;
-  const wbBox = (await workbenchTab.boundingBox())!;
-  const [aiAccent, wbAccent] = [await accentOf(aiBox), await accentOf(wbBox)];
-  writeFileSync(
-    path.join(import.meta.dirname, '../test-results/chrome-borders-tabs.json'),
-    JSON.stringify({ ai, wb, aiAccent, wbAccent }, null, 2),
-  );
-  const accent = rgb(
-    await win.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()),
-  );
-  for (const rows of [aiAccent, wbAccent]) {
-    expect(near(rows[0]!, accent) && near(rows[1]!, accent)).toBe(true);
-    expect(near(rows[2]!, accent)).toBe(false);
-  }
+  // An Ask tab's row (the agent's tabs) needs a chapter with a turn to ask about, so ai-changes.spec.ts
+  // checks that its tab is drawn like the workbench's. The side panel's own row is checked above.
 
   // The workbench's parts in Strukt's sizes and colors (the design review's seams): side bar
   // and panel titles as tall as Strukt's panel titles, section headers as tall as the Space
@@ -366,8 +327,9 @@ test('draws every divider of the space once, in the line color, and the AI tab l
     path.join(import.meta.dirname, '../test-results/chrome-borders-parts.json'),
     JSON.stringify({ app: shell, parts }, null, 2),
   );
-  expect.soft(parts.sideTitle, 'side bar title height').toBe(shell.panel);
-  expect.soft(parts.panelTitle, 'panel title height').toBe(shell.panel);
+  // As tall as the side panel's header beside them, so the lines under them meet.
+  expect.soft(parts.sideTitle, 'side bar title height').toBe(Math.round(agentTabs.height));
+  expect.soft(parts.panelTitle, 'panel title height').toBe(Math.round(agentTabs.height));
   expect.soft(parts.paneHeaders.length, 'the explorer shows its sections').toBeGreaterThan(1);
   for (const height of parts.paneHeaders) expect.soft(height, 'section header height').toBe(30);
   expect.soft(parts.tabLabel, 'tab type').toBe('13.5px');
