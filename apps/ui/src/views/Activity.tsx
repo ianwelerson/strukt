@@ -34,6 +34,7 @@ import { LiveFlow } from './LiveFlow';
 import { MemoryTimeline } from './MemoryTimeline';
 import { UsageDialog } from './UsageDialog';
 import { SlotsControl } from '../settings/SlotsControl';
+import { ActivityFocus } from './ActivityFocus';
 import { ActivityTime } from './ActivityTime';
 import { ActivityDisk, ActivityLogs, ActivityRuns } from './ActivityReports';
 import {
@@ -98,6 +99,7 @@ export function Activity() {
   const failed = useActivity((s) => s.failed);
   const [usageOpen, setUsageOpen] = useState(false);
   const timeOn = useUi((s) => isFeatureOn(s.features, 'time'));
+  const todayOn = useUi((s) => isFeatureOn(s.features, 'today'));
   const [tab, setTab] = useState<ActivityTab>('overview');
   const shownTab = tab === 'time' && !timeOn ? 'overview' : tab;
   const tabs = TABS.filter((t) => t.value !== 'time' || timeOn);
@@ -178,6 +180,7 @@ export function Activity() {
               <Processes spaces={spaces} projects={projects} usage={usage} status={status} />
               <Events events={[...timeline.events, ...failed.map(callEvent)]} spaces={spaces} />
             </div>
+            {todayOn ? <ActivityFocus source={source} /> : null}
           </>
         ) : null}
       </div>

@@ -51,6 +51,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useQueuedItems } from '../data/counts';
+import { useTravel } from '../travel/useTravel';
 import home from '../home/Home.module.css';
 import { useUi } from '../store';
 import {
@@ -99,6 +100,8 @@ function updateSections(f: Update['facts']): [string, string][] {
 }
 
 export function TodayOverview({ side }: { side: ReactNode }) {
+  // What End the day would show from the Outbox: items with Send or Send again.
+  const outboxWaiting = useTravel((t) => t.outbox.filter((o) => o.action).length);
   const view = useToday((st) => st.view);
   const focus = useToday((st) => st.focus);
   const error = useToday((st) => st.error);
@@ -255,7 +258,7 @@ export function TodayOverview({ side }: { side: ReactNode }) {
           icon={<Sunset size={20} />}
           title="Ready to end the day?"
           label="End the day"
-          body="Close what’s done, see what waits in the Outbox and pick tomorrow’s first item."
+          body={endDayBody(outboxWaiting)}
           actions={
             <Button variant="primary" onClick={() => openDialog({ kind: 'endDay' })}>
               End the day
@@ -776,4 +779,10 @@ function FirstUp({ view }: { view: TodayView }) {
       </TodayRows>
     </Panel>
   );
+}
+
+/** The End the day card's line, with how much waits in the Outbox. */
+export function endDayBody(outbox: number): string {
+  if (!outbox) return 'Close what’s done and pick tomorrow’s first item. Nothing waits in the Outbox.';
+  return `Close what’s done, see the ${outbox === 1 ? 'one thing' : `${outbox} things`} waiting in the Outbox and pick tomorrow’s first item.`;
 }

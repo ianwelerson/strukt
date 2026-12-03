@@ -1,4 +1,4 @@
-import { and, calls, eq, gte, lt, presence, spaces, sql, type Database } from '@strukt/db';
+import { and, calls, eq, events, gte, lt, presence, spaces, sql, type Database } from '@strukt/db';
 import { z } from 'zod';
 import type { SettingsService } from '../settings';
 
@@ -62,7 +62,9 @@ export interface TimeRange {
   workingMinutes: number;
   agentMinutes: number;
   byProject: { projectId: string | null; minutes: number; agentMinutes: number }[];
-  byDay: { day: number; minutes: number; agentMinutes: number }[];
+  /** focusMinutes: focus blocks that ended that day (Today's Focus). */
+  byDay: { day: number; minutes: number; agentMinutes: number; focusMinutes: number }[];
+  focusMinutes: number;
 }
 
 const midnightOf = (t: number) => new Date(t).setHours(0, 0, 0, 0);
@@ -263,8 +265,18 @@ export function createTime(database: Database, deps: { settings: SettingsService
       const byDay: TimeRange['byDay'] = [];
       let start = midnightOf(now);
       for (let i = 0; i < days - 1; i++) start = midnightOf(start - 1);
+      // Focus blocks, from the minutes each one recorded when it ended.
+      const focus = db
+        .select({ at: events.at, data: events.data })
+        .from(events)
+        .where(and(eq(events.type, 'focus.ended'), gte(events.at, start)))
+        .all();
       for (let d = start; d <= now; d = nextMidnight(d)) {
         const t = day({ day: d }, now);
+        const end = nextMidnight(d);
+        const focusMinutes = focus
+          .filter((f) => f.at >= d && f.at < end)
+          .reduce((n, f) => n + (typeof f.data.minutes === 'number' ? Math.max(0, f.data.minutes) : 0), 0);
         let agentMinutes = 0;
         for (const item of t.items) {
           const p = project.get(item.projectId) ?? { minutes: 0, agentMinutes: 0 };
@@ -273,13 +285,14 @@ export function createTime(database: Database, deps: { settings: SettingsService
           agentMinutes += item.agentMinutes;
           project.set(item.projectId, p);
         }
-        byDay.push({ day: d, minutes: t.workingMinutes, agentMinutes });
+        byDay.push({ day: d, minutes: t.workingMinutes, agentMinutes, focusMinutes });
       }
       return {
         days,
         since: start,
         workingMinutes: byDay.reduce((n, d) => n + d.minutes, 0),
         agentMinutes: byDay.reduce((n, d) => n + d.agentMinutes, 0),
+        focusMinutes: byDay.reduce((n, d) => n + d.focusMinutes, 0),
         byProject: [...project]
           .map(([projectId, v]) => ({ projectId, ...v }))
           .sort((a, b) => b.minutes - a.minutes || b.agentMinutes - a.agentMinutes),

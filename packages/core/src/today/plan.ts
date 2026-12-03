@@ -49,6 +49,8 @@ export const KEEP_FREE = 0.2;
 /** A meeting this long or longer gets agents started before it. */
 export const LONG_MEETING_MIN = 30;
 const REVIEW_PER_START = 15;
+/** Starts before the same meeting go one minute apart. */
+export const START_GAP_MS = 60_000;
 
 export interface PlanInputs {
   date: string;
@@ -127,13 +129,16 @@ export function proposePlan(input: PlanInputs): DayPlan {
       while (slots > 0 && queue.length) {
         const q = queue.shift()!;
         slots--;
+        // One minute apart, so the engine sees each one's memory before the next starts. None
+        // later than the meeting itself.
+        const at = Math.min(startAt + started.length * START_GAP_MS, Math.max(startAt, m.start));
         started.push(q.id);
         entries.push({
           id: `start:${q.id}`,
           kind: 'start',
           ref: q.id,
           title: q.title,
-          at: startAt,
+          at,
           minutes: Math.round((m.end - m.start) / 60_000),
           reason: 'before_meeting',
           meetingUid: m.uid,

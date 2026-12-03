@@ -1,7 +1,7 @@
 /**
  * End the day (D36.19): close spaces, see what waits in the Outbox, pick tomorrow's first item.
- * A card, never a modal. It works fully offline: nothing here leaves the Mac, and anything that
- * would waits in the Outbox.
+ * A card, never a modal. It works fully offline: nothing here leaves the Mac, and anything to send
+ * waits in the Outbox.
  */
 import { z } from 'zod';
 import type { TodayItem } from './items';

@@ -1,4 +1,4 @@
-import { openDatabase, type Database } from '@strukt/db';
+import { events, openDatabase, type Database } from '@strukt/db';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { apportion, createCore, hoursText, MINUTE, type Core } from '../src';
 
@@ -85,6 +85,21 @@ describe('time sheet', () => {
     expect(r.workingMinutes).toBe(75);
     expect(r.byProject).toEqual([expect.objectContaining({ minutes: 75 })]);
     expect(r.byDay.at(-1)).toMatchObject({ minutes: 45 });
+  });
+
+  it('adds up focus by day, from the minutes each focus block recorded', () => {
+    const ended = (when: number, minutes: unknown) =>
+      database.db
+        .insert(events)
+        .values({ at: when, type: 'focus.ended', data: { minutes } as never })
+        .run();
+    ended(at(10), 50);
+    ended(at(34), 25);
+    ended(at(35), 'x');
+    const r = core.time.range({ days: 7 }, at(36));
+    expect(r.focusMinutes).toBe(75);
+    expect(r.byDay.at(-2)).toMatchObject({ focusMinutes: 50 });
+    expect(r.byDay.at(-1)).toMatchObject({ focusMinutes: 25 });
   });
 
   it('splits minutes exactly and writes hours plainly', () => {

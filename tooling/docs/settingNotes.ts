@@ -171,7 +171,7 @@ export const CATALOG_NOTES: Record<string, string> = {
   'today.minBlockMinutes': 'A gap shorter than this between meetings is left alone.',
   'today.bufferMinutes': 'This much time before each meeting stays free, so you join on time.',
   'today.agentsBeforeMeetings':
-    'Once you approve the plan, the next queued items start a few minutes before a meeting of 30 minutes or more, when memory and slots allow. A block after the meeting is kept to review what they made.',
+    'Once you approve the plan, the next queued items start a few minutes before a meeting of 30 minutes or more, one minute apart, when memory and slots allow. A block after the meeting is kept to review what they made.',
   'today.meetingAlertMinutes':
     'One alert per meeting, never for one you declined, one that was cancelled, a free one or one that already started.',
   'today.notesKeepDays':
@@ -277,6 +277,13 @@ export const OTHER_SETTINGS: Record<
     label: 'Each experimental integration',
     text: 'One switch per experimental integration, on its card in Settings › Connections › Experimental integrations. Turning one on confirms first and also turns on Experimental integrations.',
     default: 'Every one off',
+  },
+  'gitlab.url': {
+    section: 'advanced',
+    group: 'Experimental',
+    label: 'GitLab address',
+    text: 'Where the experimental GitLab code host connects: gitlab.com or your own GitLab server. Set it on the GitLab card in Settings › Connections › Experimental integrations, with your token. It has to be https, and your token goes to this address only.',
+    default: 'https://gitlab.com',
   },
   'experimental.acpAgents': {
     section: 'advanced',

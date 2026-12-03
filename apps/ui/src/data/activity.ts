@@ -537,7 +537,9 @@ export interface TimeRange {
   workingMinutes: number;
   agentMinutes: number;
   byProject: { projectId: string | null; minutes: number; agentMinutes: number }[];
-  byDay: { day: number; minutes: number; agentMinutes: number }[];
+  /** focusMinutes: Today's focus blocks that ended that day. */
+  byDay: { day: number; minutes: number; agentMinutes: number; focusMinutes: number }[];
+  focusMinutes: number;
 }
 
 /** "2h 15m", "45m". */
@@ -596,13 +598,20 @@ const sampleRange = (days: number): TimeRange => {
     { projectId: 'api', minutes: 340, agentMinutes: 150 },
     { projectId: null, minutes: 300, agentMinutes: 0 },
   ].map((p) => ({ ...p, minutes: Math.round(p.minutes * k), agentMinutes: Math.round(p.agentMinutes * k) }));
+  // Focus on most work days: 50 min, sometimes two blocks.
+  const byDay = Array.from({ length: days }, (_, i) => {
+    const day = new Date(Date.now() - (days - 1 - i) * 864e5).setHours(0, 0, 0, 0);
+    const weekend = [0, 6].includes(new Date(day).getDay());
+    return { day, minutes: 0, agentMinutes: 0, focusMinutes: weekend ? 0 : [50, 100, 25, 50, 0][i % 5]! };
+  });
   return {
     days,
     since: Date.now() - days * 864e5,
     workingMinutes: byProject.reduce((n, p) => n + p.minutes, 0),
     agentMinutes: byProject.reduce((n, p) => n + p.agentMinutes, 0),
     byProject,
-    byDay: [],
+    byDay,
+    focusMinutes: byDay.reduce((n, d) => n + d.focusMinutes, 0),
   };
 };
 

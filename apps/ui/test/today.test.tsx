@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../src/App';
 import { useWorkspace } from '../src/data/workspace';
 import { useUi } from '../src/store';
+import { endDayBody } from '../src/today/TodayOverview';
 import { useToday } from '../src/today/useToday';
 import { startTestEngine, type TestEngine } from './engine';
 
@@ -153,4 +154,14 @@ describe('Today in Home', () => {
     expect(await screen.findByRole('region', { name: 'Welcome' }, { timeout: 8000 })).toBeTruthy();
     expect(useUi.getState().features.today).toBe(true);
   }, 20_000);
+});
+
+describe('End the day card', () => {
+  it('says how much waits in the Outbox', () => {
+    expect(endDayBody(0)).toBe(
+      'Close what’s done and pick tomorrow’s first item. Nothing waits in the Outbox.',
+    );
+    expect(endDayBody(1)).toContain('the one thing waiting in the Outbox');
+    expect(endDayBody(3)).toContain('the 3 things waiting in the Outbox');
+  });
 });
