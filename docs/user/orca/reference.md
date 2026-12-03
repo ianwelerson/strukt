@@ -6,7 +6,7 @@ Every setting, command, shortcut and access of the three plugins, as each manife
 
 ## Strukt
 
-Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces. Version 0.2.0-alpha.1.
+Queue your agents’ work. Each task starts in order, in its own workspace, once memory and a work slot are free. A task can wait until another is ready for review, done or merged, then build on its branch. Phases from your repo take it from plan to draft PR, each with the checks it must pass. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues. Version 0.2.0-alpha.1.
 
 ### Settings
 
@@ -62,7 +62,7 @@ Strukt's memory-aware queue, work slots, memory governor and workflows with phas
 
 ## Strukt Dashboards
 
-Repo dashboards from MCP servers and HTTP APIs, with Strukt's builder, Build and Change with AI, and connections with encrypted secrets. Version 0.1.4-alpha.1.
+Deploys, errors and incidents in an Orca tab, next to the code that causes them. Describe a dashboard and AI builds it on real data from your MCP servers and HTTP APIs. Read-only by default, saved in your repo. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues. Version 0.1.4-alpha.1.
 
 ### Access it asks for
 
@@ -77,7 +77,7 @@ Repo dashboards from MCP servers and HTTP APIs, with Strukt's builder, Build and
 
 ## Strukt Editor
 
-VS Code (VSCodium) for the workspace in focus, in an Orca tab, following Orca's theme. Extensions from Open VSX. Version 0.1.1.
+Full VS Code for the workspace you’re in, one shortcut away. ⌘⌥E opens it in an Orca tab beside your agents, in Orca’s theme, with extensions from Open VSX. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues. Version 0.1.1.
 
 ### Settings
 
