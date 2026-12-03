@@ -4,6 +4,7 @@ What changed in each version of the Strukt plugin for Orca, newest first. A rele
 
 ## Unreleased
 
+- **Where memory goes** shows each part's tooltip beside the pointer, not at the top of the panel.
 - **Starts before a meeting** go one minute apart, so memory is read again between them.
 - **Orca’s plugin page.** An icon, a cover and screenshots, with alt text, and links to the docs and the repo.
 - **Alpha, in its description.** The plugin page says it's an alpha and that feedback goes to the repo's issues.

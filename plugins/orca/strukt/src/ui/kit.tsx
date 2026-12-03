@@ -95,12 +95,19 @@ export function Tip({
   const anchor = useRef<HTMLSpanElement>(null);
   const tip = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number; below: boolean } | null>(null);
+  // Where the pointer came in, so a tip on a wide target (a bar segment) opens beside it.
+  const pointerX = useRef<number | null>(null);
   useLayoutEffect(() => {
     if (!open || !anchor.current || !tip.current) return;
-    const a = anchor.current.getBoundingClientRect();
+    // An anchor laid out with `display: contents` has no box of its own: measure what it wraps.
+    let a = anchor.current.getBoundingClientRect();
+    const inner = anchor.current.firstElementChild;
+    if (!a.width && !a.height && inner) a = inner.getBoundingClientRect();
     const t = tip.current.getBoundingClientRect();
     const below = a.top - t.height - 8 < 4;
-    const left = Math.min(window.innerWidth - t.width - 8, Math.max(8, a.left + a.width / 2 - t.width / 2));
+    const x = pointerX.current ?? a.left + a.width / 2;
+    const center = Math.min(a.right, Math.max(a.left, x));
+    const left = Math.min(window.innerWidth - t.width - 8, Math.max(8, center - t.width / 2));
     setPos({ left, top: below ? a.bottom + 8 : a.top - t.height - 8, below });
   }, [open]);
   useEffect(() => {
@@ -110,9 +117,15 @@ export function Tip({
     <span
       ref={anchor}
       className={block ? 'tip-anchor block' : 'tip-anchor'}
-      onMouseEnter={() => setOpen(true)}
+      onMouseEnter={(e) => {
+        pointerX.current = e.clientX;
+        setOpen(true);
+      }}
       onMouseLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)}
+      onFocus={() => {
+        pointerX.current = null;
+        setOpen(true);
+      }}
       onBlur={() => setOpen(false)}
     >
       {children}
