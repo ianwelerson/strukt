@@ -16,7 +16,7 @@ const REPLAY = path.join(
   'provider-acp',
   'test',
   'replays',
-  'claude-agent-acp-0.97.0.ndjson',
+  'claude-agent-acp-0.108.0.ndjson',
 );
 
 describe('the claude-acp check', () => {
@@ -40,7 +40,7 @@ describe('the claude-acp check', () => {
       ['Open a session', 'passed'],
       ['One read-only turn', 'skipped'],
     ]);
-    expect(r.steps[1]!.detail).toContain('Claude Agent 0.97.0, protocol 1');
+    expect(r.steps[1]!.detail).toContain('Claude Agent 0.108.0, protocol 1');
     expect(r.steps[2]!.detail).toContain('asks in default, read-only in plan');
     expect(r.status).toBe('partial');
   });

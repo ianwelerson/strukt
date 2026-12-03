@@ -1630,6 +1630,12 @@ button.working:focus-visible {
   border-bottom: 1px solid var(--line);
   min-width: 0;
 }
+/* Beside the editor: as tall as its tab row and the workbench's titles (40 px, set in the editor
+   frame), so the line under this row meets the one under the editor's tabs. */
+.ptabsEditor {
+  height: 40px;
+  flex: none;
+}
 .grow {
   flex: 1;
   min-width: 0;

@@ -88,10 +88,14 @@ export function createRunManager(options: { log: Logger; spawn?: typeof nodeSpaw
     if (!run?.child || run.state !== 'running') return status(spaceId);
     run.stopping = true;
     const child = run.child;
+    const deadline = Date.now() + RUN_STOP_GRACE_MS;
     const timer = setTimeout(() => signal(child, 'SIGKILL'), RUN_STOP_GRACE_MS);
     signal(child, 'SIGTERM');
     await run.exited;
     clearTimeout(timer);
+    // The shell can exit before what it started (a server, `sleep … &`): stopped means the whole
+    // group is gone, so wait for it, and kill what is left at the grace's end.
+    if (child.pid) await groupGone(child.pid, deadline);
     return status(spaceId);
   }
 
@@ -157,4 +161,31 @@ export function createRunManager(options: { log: Logger; spawn?: typeof nodeSpaw
       await Promise.all([...runs.keys()].map((id) => stop(id)));
     },
   };
+}
+
+/** Whether any process of the group still runs. */
+function groupAlive(pgid: number): boolean {
+  try {
+    process.kill(-pgid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Waits until a process group is gone, killing it at `deadline` if it is still there. */
+async function groupGone(pgid: number, deadline: number): Promise<void> {
+  while (groupAlive(pgid)) {
+    if (Date.now() >= deadline) {
+      try {
+        process.kill(-pgid, 'SIGKILL');
+      } catch {
+        return;
+      }
+      // A killed group goes at once, but give the kernel a moment to reap it.
+      for (let i = 0; i < 50 && groupAlive(pgid); i++) await new Promise((r) => setTimeout(r, 20));
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 20));
+  }
 }

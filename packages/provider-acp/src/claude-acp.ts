@@ -4,14 +4,14 @@
  * native Claude provider: it is not registered as an experimental integration, only checked by
  * the `claude-acp` release check and its replay.
  *
- * Licence: Apache-2.0 (checked on 10 November 2026, version 0.97.0).
+ * Licence: Apache-2.0 (checked on 2 December 2026, version 0.108.0).
  */
 import { CLAUDE_AGENT_STATE } from '@strukt/policy';
 import type { AcpAgentProfile } from './profile';
 
 /** The adapter's npm package and the version this check was written against. */
 export const CLAUDE_ACP_PACKAGE = '@agentclientprotocol/claude-agent-acp';
-export const CLAUDE_ACP_VERSION = '0.97.0';
+export const CLAUDE_ACP_VERSION = '0.108.0';
 /** The command the package installs. */
 export const CLAUDE_ACP_COMMAND = 'claude-agent-acp';
 

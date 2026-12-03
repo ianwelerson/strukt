@@ -27,9 +27,13 @@ const otherLivePid = process.ppid;
 const minuteAgo = () => Date.now() / 1000 - 60;
 const kernelOk = process.platform === 'darwin';
 
-/** Starts `n` processes that all try to take the lock at the same moment. */
-function race(file: string, n: number, mode: 'kernel' | 'file', holdMs = 1500) {
-  const goAt = Date.now() + 1500;
+/**
+ * Starts `n` processes that all try to take the lock at the same moment. Each gets 3 s to boot
+ * first, and the winner holds the lock 5 s: on a slow runner a process that starts late must still
+ * find it held, not released and free to take.
+ */
+function race(file: string, n: number, mode: 'kernel' | 'file', holdMs = 5000) {
+  const goAt = Date.now() + 3000;
   return Promise.all(
     Array.from(
       { length: n },

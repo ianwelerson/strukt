@@ -449,7 +449,7 @@ export function SpaceBody({
   // Editor's AI panel with no Ask tab: one header row, not the panel's tabs and the agent's tabs.
   const headTabs = mode === 'editor' && shownTab === 'ai' && ask.tabs.length === 0;
   const panelHead = (
-    <div className={styles.ptabs}>
+    <div className={clsx(styles.ptabs, mode === 'editor' && styles.ptabsEditor)}>
       <Segmented
         kind="tabs"
         size="tiny"
