@@ -11,7 +11,7 @@ import {
   Select,
   Tooltip,
 } from '@strukt/ui-kit';
-import { ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { ChevronRight, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useWorkspace } from '../data/workspace';
 import { ProjectAvatar } from '../shell/Avatar';
@@ -187,6 +187,13 @@ export function ProjectsSettings({ title }: { title: ReactNode }) {
       <div className={c.bar}>
         <Button icon={<Plus size={14} />} onClick={() => openDialog({ kind: 'addProject' })}>
           Add a project
+        </Button>
+        <Button
+          variant="ghost"
+          icon={<Sparkles size={14} />}
+          onClick={() => openDialog({ kind: 'createProject' })}
+        >
+          Create a new project
         </Button>
       </div>
     </>

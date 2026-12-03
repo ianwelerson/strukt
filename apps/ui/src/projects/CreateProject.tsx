@@ -32,7 +32,7 @@ export const CREATE_STEPS = [
 type StepId = (typeof CREATE_STEPS)[number]['id'];
 
 type HostMode = 'new' | 'empty' | 'skip';
-/** What you chose on Connect it to GitHub. Kept in the wizard, so Back and Continue keep it. */
+/** What you chose on Connect it to the code host. Kept in the wizard, so Back and Continue keep it. */
 interface HostChoice {
   mode: HostMode;
   owner: string;
@@ -140,9 +140,11 @@ function CreateWizard() {
     existing: '',
   });
   const [owners, setOwners] = useState<Owner[] | null>(null);
+  /** The code host's own name, from the owners it lists. GitHub, the usual one, until it answers. */
+  const [hostName, setHostName] = useState('GitHub');
   const [hostError, setHostError] = useState<string | null>(null);
   const [pushed, setPushed] = useState<string | null>(null);
-  /** Continue on Connect it to GitHub asks first: it creates a repo or pushes to one. */
+  /** Continue on Connect it to the code host asks first: it creates a repo or pushes to one. */
   const [confirming, setConfirming] = useState(false);
   const project = useWorkspace((s) => s.projects.find((p) => p.id === projectId));
   const steps = createSteps(host.mode);
@@ -152,10 +154,11 @@ function CreateWizard() {
   useEffect(() => {
     if (!onHost || owners) return;
     let live = true;
-    void q<{ owners: Owner[] }>('projects.repoOwners')
+    void q<{ owners: Owner[]; hostName?: string }>('projects.repoOwners')
       .then((o) => {
         if (!live) return;
         setOwners(o.owners);
+        if (o.hostName) setHostName(o.hostName);
         setHost((h) => ({ ...h, owner: h.owner || (o.owners[0]?.login ?? '') }));
       })
       .catch((e) => live && (setOwners([]), setHostError(errorText(e))));
@@ -251,7 +254,7 @@ function CreateWizard() {
     }
   }
 
-  /** Creates the repo (or checks the empty one), then pushes. Continue on Connect it to GitHub. */
+  /** Creates the repo (or checks the empty one), then pushes. Continue on Connect it to the code host. */
   async function publish() {
     if (!projectId) return;
     const { target } = hostTarget(host);
@@ -356,17 +359,17 @@ function CreateWizard() {
       'Read from package.json. Setup installs dependencies, Run starts the app, Checks run before a push.',
     ],
     host: [
-      'Connect it to GitHub',
+      `Connect it to ${hostName}`,
       'Push the first commit so spaces can open pull requests. You can skip this.',
     ],
     settings: [
       'Repo settings',
-      'Optional. The AI asks a few questions and proposes the repo’s settings. Nothing changes on GitHub until you apply a change.',
+      `Optional. The AI asks a few questions and proposes the repo’s settings. Nothing changes on ${hostName} until you apply a change.`,
     ],
   };
   const [headTitle, headText] = HEADINGS[step];
   const branch = project?.defaultBranch ?? 'main';
-  const ask = publishQuestion(host, branch);
+  const ask = publishQuestion(host, branch, hostName);
 
   return (
     <Wizard
@@ -384,7 +387,7 @@ function CreateWizard() {
       busy={busy || running}
       note={
         steps.some((s) => s.id === 'settings')
-          ? 'Repo settings are optional. Skip them and set them later on GitHub.'
+          ? `Repo settings are optional. Skip them and set them later on ${hostName}.`
           : 'The project stays on this Mac. Push it later, and it picks up its remote.'
       }
       heading={
@@ -611,6 +614,7 @@ function CreateWizard() {
           linked={pushed ?? project?.remoteUrl ?? null}
           publishing={busy}
           error={hostError}
+          hostName={hostName}
         />
       ) : null}
       {step === 'settings' ? (
@@ -655,12 +659,16 @@ function CreateWizard() {
   );
 }
 
-/** What Continue asks before it creates a repo on GitHub or pushes to one. */
-function publishQuestion(h: HostChoice, branch: string): { title: string; text: string; action: string } {
+/** What Continue asks before it creates a repo on the code host or pushes to one. */
+function publishQuestion(
+  h: HostChoice,
+  branch: string,
+  hostName: string,
+): { title: string; text: string; action: string } {
   const { target } = hostTarget(h);
   return h.mode === 'new'
     ? {
-        title: `Create ${target} on GitHub, ${h.isPrivate ? 'private' : 'public'}, and push ${branch}?`,
+        title: `Create ${target} on ${hostName}, ${h.isPrivate ? 'private' : 'public'}, and push ${branch}?`,
         text: h.isPrivate
           ? 'Only you and the people you add can see it.'
           : 'Anyone on the internet can see its code.',
@@ -686,6 +694,7 @@ function HostStep({
   linked,
   publishing,
   error,
+  hostName,
 }: {
   projectId: string | null;
   choice: HostChoice;
@@ -695,6 +704,7 @@ function HostStep({
   linked: string | null;
   publishing: boolean;
   error: string | null;
+  hostName: string;
 }) {
   if (!projectId) return <p className={styles.mut}>Add the project first.</p>;
   if (linked)
@@ -707,10 +717,10 @@ function HostStep({
   const { target } = hostTarget(choice);
   return (
     <>
-      <div className={styles.saveCards} role="radiogroup" aria-label="Connect it to GitHub">
+      <div className={styles.saveCards} role="radiogroup" aria-label={`Connect it to ${hostName}`}>
         {(
           [
-            ['new', 'Create a repo', 'Strukt creates it on GitHub, empty, then pushes.'],
+            ['new', 'Create a repo', `Strukt creates it on ${hostName}, empty, then pushes.`],
             ['empty', 'Use an existing empty repo', 'Strukt checks it has no commits first.'],
             ['skip', 'Not now', 'The project stays on this Mac.'],
           ] as const
@@ -794,7 +804,7 @@ function HostStep({
         <p className={styles.progress} role="status">
           <Spinner />
           {mode === 'new'
-            ? `Creating ${target} on GitHub and pushing ${branch}`
+            ? `Creating ${target} on ${hostName} and pushing ${branch}`
             : `Pushing ${branch} to ${target}`}
         </p>
       ) : mode === 'skip' ? (
@@ -802,7 +812,7 @@ function HostStep({
       ) : (
         <p className={styles.mut}>
           {mode === 'new'
-            ? `Continue creates ${target} on GitHub, ${choice.isPrivate ? 'private' : 'public'}, then pushes ${branch}.`
+            ? `Continue creates ${target} on ${hostName}, ${choice.isPrivate ? 'private' : 'public'}, then pushes ${branch}.`
             : `Continue checks ${target || 'the repo'} has no commits, then pushes ${branch}.`}
         </p>
       )}

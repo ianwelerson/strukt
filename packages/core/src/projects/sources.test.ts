@@ -152,6 +152,18 @@ describe('starters', () => {
     expect(() => starterCommand({ starter: 'vite', name: '../up' })).toThrow();
   });
 
+  it('starts Nuxt and SolidStart without a question left for a terminal', () => {
+    expect(
+      starterCommand({ starter: 'nuxt', name: 'lab', answers: { install: false }, packageManager: 'pnpm' })
+        .command,
+    ).toBe(
+      'npx --yes create-nuxt@latest lab --template minimal --packageManager pnpm --no-install --gitInit --modules=',
+    );
+    expect(
+      starterCommand({ starter: 'solidstart', name: 'lab', answers: { template: 'bare' } }).command,
+    ).toBe('npx --yes create-solid@latest -p lab --solidstart --v2 -t bare --ts');
+  });
+
   it('runs any other starter by its npm create name', () => {
     expect(createPackageOf('solid')).toBe('create-solid');
     expect(createPackageOf('create-foo')).toBe('create-foo');
@@ -167,7 +179,9 @@ describe('starters', () => {
   it('searches the starters by name and what they make', () => {
     expect(listStarters('svel').map((s) => s.id)).toEqual(['sveltekit', 'vite']);
     expect(listStarters('react').map((s) => s.id)).toContain('next');
-    expect(listStarters()).toHaveLength(8);
+    expect(listStarters()).toHaveLength(10);
+    expect(listStarters('nuxt').map((s) => s.id)).toEqual(['nuxt']);
+    expect(listStarters('solid').map((s) => s.id)).toContain('solidstart');
   });
 
   it('runs a starter in the code folder, makes the first commit and reads the new repo', async () => {

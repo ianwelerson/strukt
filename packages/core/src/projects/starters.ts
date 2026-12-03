@@ -201,6 +201,60 @@ const STARTERS: StarterDef[] = [
     },
   },
   {
+    id: 'nuxt',
+    name: 'Nuxt',
+    description: 'Vue with routing and server rendering',
+    package: 'create-nuxt',
+    keywords: ['vue', 'nuxt', 'ssr'],
+    packageManager: true,
+    questions: [
+      pick({ id: 'template', label: 'Template' }, [
+        ['minimal', 'Minimal'],
+        ['content', 'Content site'],
+        ['ui', 'With Nuxt UI'],
+      ]),
+      yes({ id: 'install', label: 'Install dependencies' }),
+    ],
+    // --template and --modules= keep it from asking: without a terminal it stops on a question.
+    args: (name, a, pm) => [
+      'create-nuxt@latest',
+      name,
+      '--template',
+      String(a.template),
+      '--packageManager',
+      pm,
+      ...flag(a.install, '--install', '--no-install'),
+      '--gitInit',
+      '--modules=',
+    ],
+  },
+  {
+    id: 'solidstart',
+    name: 'SolidStart',
+    description: 'Solid with routing and server rendering',
+    package: 'create-solid',
+    keywords: ['solid', 'solidstart', 'ssr'],
+    packageManager: false,
+    questions: [
+      pick({ id: 'template', label: 'Template' }, [
+        ['basic', 'Basic'],
+        ['bare', 'Bare'],
+      ]),
+      yes({ id: 'typescript', label: 'TypeScript' }),
+    ],
+    // SolidStart 2 (--v2): without it the starter asks which version.
+    args: (name, a) => [
+      'create-solid@latest',
+      '-p',
+      name,
+      '--solidstart',
+      '--v2',
+      '-t',
+      String(a.template),
+      ...flag(a.typescript, '--ts', '--js'),
+    ],
+  },
+  {
     id: 'react-router',
     name: 'React Router',
     description: 'Full-stack React with React Router',
