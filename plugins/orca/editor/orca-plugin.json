@@ -3,7 +3,7 @@
   "id": "strukt-editor",
   "publisher": "ianwelerson",
   "name": "Strukt Editor",
-  "version": "0.1.1",
+  "version": "0.1.2-alpha.1",
   "description": "Full VS Code for the workspace you’re in, one shortcut away. ⌘⌥E opens it in an Orca tab beside your agents, in Orca’s theme, with extensions from Open VSX. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues.",
   "license": "MIT",
   "author": {

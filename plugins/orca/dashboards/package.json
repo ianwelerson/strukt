@@ -1,7 +1,7 @@
 {
   "name": "@strukt/orca-dashboards",
   "private": true,
-  "version": "0.1.4-alpha.1",
+  "version": "0.1.4-alpha.2",
   "description": "Strukt Dashboards for Orca: repo dashboards from MCP servers and HTTP APIs, with Strukt's builder and Build with AI.",
   "type": "module",
   "license": "MIT",
