@@ -82,7 +82,7 @@ describe('providers', () => {
     expect(createProviders({ env: { STRUKT_FAKE_AGENT: '1' } }).get('agent').displayName).toBe('Fake Claude');
   });
 
-  it('ships the text generators as experimental, no experimental agent yet, and never the sample one (ADR 0034)', () => {
+  it('ships the text generators, Jira, GitLab and Codex as experimental, and never the sample one (ADR 0034)', () => {
     const registry = createProviders({ env: {} });
     const defs = experimentalProviders({
       secrets: memorySecretStore(),
@@ -90,13 +90,26 @@ describe('providers', () => {
       generatorConfig: () => ({}),
     });
     expect(defs.map((d) => [d.manifest.kind, d.manifest.id, d.manifest.stability, d.manifest.agent])).toEqual(
-      ['openai', 'openrouter', 'ollama', 'lm-studio', 'openai-compatible'].map((id) => [
-        'small_model',
-        id,
-        'experimental',
-        undefined,
-      ]),
+      [
+        ...['openai', 'openrouter', 'ollama', 'lm-studio', 'openai-compatible'].map((id) => [
+          'small_model',
+          id,
+          'experimental',
+          undefined,
+        ]),
+        ['tracker', 'jira', 'experimental', undefined],
+        ['code_host', 'gitlab', 'experimental', undefined],
+        // D25: Codex, off until you turn it on, with its capabilities for its card.
+        ['agent', 'codex', 'experimental', undefined],
+      ],
     );
+    expect(defs.at(-1)?.capabilities).toMatchObject({ sandbox: true, permissionCallback: true });
+    // Off by default: building the list builds no provider, and Jira is never tested.
+    expect(defs.find((d) => d.manifest.id === 'jira')!.manifest.tested).toBe(false);
+    // GitLab says what it can't do, and is never tested.
+    const gitlab = defs.find((d) => d.manifest.id === 'gitlab')!;
+    expect(gitlab.manifest.tested).toBe(false);
+    expect(gitlab.gaps).toContain('Doesn’t create repos');
     // A failed generator call goes to Claude's small model.
     expect(claudeSmallIn(registry)?.id).toBe('claude-small');
     for (const env of [{}, { STRUKT_FAKE_AGENT: '1' }, { STRUKT_DEMO: '1' }]) {

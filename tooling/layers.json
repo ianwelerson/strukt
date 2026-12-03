@@ -43,8 +43,16 @@
     "dir": "packages/provider-github",
     "layer": 4
   },
+  "provider-gitlab": {
+    "dir": "packages/provider-gitlab",
+    "layer": 4
+  },
   "provider-linear": {
     "dir": "packages/provider-linear",
+    "layer": 4
+  },
+  "provider-jira": {
+    "dir": "packages/provider-jira",
     "layer": 4
   },
   "provider-mcp": {
@@ -53,6 +61,10 @@
   },
   "provider-acp": {
     "dir": "packages/provider-acp",
+    "layer": 4
+  },
+  "provider-codex": {
+    "dir": "packages/provider-codex",
     "layer": 4
   },
   "provider-openai-compatible": {

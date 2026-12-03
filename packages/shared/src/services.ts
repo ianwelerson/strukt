@@ -41,6 +41,7 @@ export const SERVICE_GROUPS = [
     label: 'Code hosts',
     notes: [
       'For GitHub Enterprise, start Strukt with `STRUKT_GITHUB_API_URL` set to your server’s API root, like `https://code.example.com/api/v3`. Strukt then reads remotes, the GitHub CLI login and its sign-in command on that server’s host.',
+      'GitLab is an experimental code host. Turn it on in Settings › Connections › Experimental integrations, then connect it with a personal access token that has the api scope. For your own GitLab server, give its https address there too. A merge request is a PR in Strukt: it opens as a draft (its title starts with Draft:), and its checks are the jobs of its latest pipeline.',
     ],
   },
   { id: 'tracker', label: 'Trackers', notes: [] },
@@ -49,7 +50,7 @@ export const SERVICE_GROUPS = [
     label: 'Text generators',
     notes: [
       'Text generators answer small calls (titles, summaries, handovers) instead of the default agent’s small model. Turn one on in Settings › Connections › Experimental integrations, then choose it in Settings › AI › Small calls. When it fails, the call goes to Claude while Claude is connected.',
-      'Models on your Mac cost nothing. Others are priced from LiteLLM’s public price list (MIT licence), read once a day while a generator is on and never offline or in low-bandwidth mode. A model the list doesn’t know shows Unknown price.',
+      'Models on your Mac cost nothing. Others are priced from LiteLLM’s public price list (MIT licence), read once a day while a generator or Codex is on and never offline or in low-bandwidth mode. A model the list doesn’t know shows Unknown price.',
     ],
   },
 ] as const satisfies readonly { id: string; label: string; notes: readonly string[] }[];
@@ -60,6 +61,7 @@ export const SERVICE_CHECK_IDS = [
   'claude',
   'claude-cli',
   'claude-acp',
+  'codex',
   'openai',
   'openrouter',
   'ollama',
@@ -167,10 +169,16 @@ export const SERVICES: readonly ServiceEntry[] = [
     id: 'codex',
     group: 'agent',
     name: 'Codex',
-    connects: '',
+    via: 'through its app-server',
+    connects: 'The Codex CLI and an OpenAI API key, in Settings › Connections › Experimental integrations',
     status: 'experimental',
     mark: 'Cx',
-    planned: true,
+    check: 'codex',
+    evidence: {
+      status: 'verified_mocks',
+      run: 'the contract suite on a fake app-server and a replay, a real sandbox-exec run with a stub, in packages/provider-codex. The codex check waits for a lent account',
+      at: '2026-12-02',
+    },
   },
   {
     id: 'acp-agents',
@@ -284,7 +292,20 @@ export const SERVICES: readonly ServiceEntry[] = [
     status: 'works',
     mark: 'GH',
   },
-  { id: 'gitlab', group: 'code_host', name: 'GitLab', connects: '', status: 'unsupported', mark: 'GL' },
+  // An experimental code host (ADR 0034): off by default, never Ready until a release check passes.
+  {
+    id: 'gitlab',
+    group: 'code_host',
+    name: 'GitLab',
+    connects: 'A personal access token, on gitlab.com or your own server',
+    status: 'experimental',
+    mark: 'GL',
+    evidence: {
+      status: 'verified_mocks',
+      run: 'the code host contract and mapping tests against a fake GitLab API in packages/provider-gitlab',
+      at: '2026-12-02',
+    },
+  },
   { id: 'bitbucket', group: 'code_host', name: 'Bitbucket', connects: '', status: 'unsupported', mark: 'Bb' },
   {
     id: 'linear',

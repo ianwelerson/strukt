@@ -7,6 +7,7 @@ import { SERVICE_CHECK_IDS, type ServiceCheckId } from '@strukt/shared';
 import { claudeCheck } from './claude';
 import { claudeAcpCheck } from './claudeAcp';
 import { claudeCliCheck } from './claudeCli';
+import { codexCheck } from './codex';
 import { generatorCheck, type GeneratorCheckOptions } from './generators';
 import { githubCheck } from './github';
 import { linearCheck } from './linear';
@@ -23,6 +24,8 @@ export const ENV_SECRETS: Record<string, readonly string[]> = {
   'generator.openai.apiKey': ['OPENAI_API_KEY'],
   'generator.openrouter.apiKey': ['OPENROUTER_API_KEY'],
   'generator.openai-compatible.apiKey': ['STRUKT_CHECK_OPENAI_COMPATIBLE_KEY'],
+  // Codex (D25.9): the key of the account the owner lends.
+  'codex.apiKey': ['OPENAI_API_KEY'],
 };
 
 /** Environment variables that name what the write steps may touch. */
@@ -35,6 +38,12 @@ export const TARGET_VARS = {
   githubPr: 'STRUKT_CHECK_GITHUB_PR',
   /** The Claude ACP adapter's command or its dist/index.js, when it isn't on the PATH. */
   claudeAcp: 'STRUKT_CHECK_CLAUDE_ACP',
+  /** The Codex CLI's full path, when it isn't on the PATH. */
+  codex: 'STRUKT_CHECK_CODEX',
+  /** `1`: check Codex with the sign-in its own CLI keeps instead of a key. */
+  codexSignedIn: 'STRUKT_CHECK_CODEX_SIGNED_IN',
+  /** The model the Codex check's turns use. */
+  codexModel: 'STRUKT_CHECK_CODEX_MODEL',
 } as const;
 
 /** The secrets checks read: each variable in ENV_SECRETS, then `fallback` (the Keychain). */
@@ -103,6 +112,14 @@ export function serviceChecks(options: ChecksOptions): ServiceCheck[] {
         secrets,
         path: options.env.PATH ?? '',
         ...optional('command', options.env[TARGET_VARS.claudeAcp]),
+      }),
+    codex: () =>
+      codexCheck({
+        secrets,
+        path: options.env.PATH ?? '',
+        ownSignIn: options.env[TARGET_VARS.codexSignedIn] === '1',
+        ...optional('command', options.env[TARGET_VARS.codex]),
+        ...optional('model', options.env[TARGET_VARS.codexModel]),
       }),
     github: () =>
       githubCheck({

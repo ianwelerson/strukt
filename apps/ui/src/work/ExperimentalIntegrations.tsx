@@ -10,7 +10,7 @@ import {
   SERVICE_STATUS_LABELS,
   type AgentSafety,
 } from '@strukt/shared/browser';
-import { Button, Dialog, Label, ProviderBadge, Toggle } from '@strukt/ui-kit';
+import { Button, Dialog, Field, Input, Label, ProviderBadge, Toggle } from '@strukt/ui-kit';
 import { ChevronDown, Plus } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useWorkspace } from '../data/workspace';
@@ -24,6 +24,12 @@ import {
   SignInDialog,
   type AddAcpAgentValues,
 } from './AcpAgents';
+import {
+  ConnectTrackerDialog,
+  connectionLine,
+  DisconnectTrackerDialog,
+  type ConnectTrackerValues,
+} from './ExperimentalTracker';
 import type { AcpCheckView, ExperimentalIntegrationView, ExperimentalState } from './types';
 import { ProviderIcon } from './WorkView';
 import m from './Mcp.module.css';
@@ -43,6 +49,7 @@ function sample(id: string, displayName: string, description: string, caps: Agen
     places: agentPlaces(caps),
     runsIn: placesLabel(caps),
     local: null,
+    connection: null,
   } satisfies ExperimentalIntegrationView;
 }
 
@@ -68,8 +75,32 @@ export const SAMPLE_EXPERIMENTAL: ExperimentalState = {
       hostTools: false,
       estimatedUsage: true,
     }),
+    {
+      id: 'gitlab',
+      kind: 'code_host',
+      displayName: 'GitLab',
+      description: 'Code host: projects, merge requests, pipelines and review requests',
+      on: false,
+      gaps: [
+        'Doesn’t create repos',
+        'Doesn’t change repo settings',
+        'Doesn’t find preview deployments',
+        'Doesn’t upload images to comments',
+        'Reads checks from GitLab CI pipelines only',
+        'Asking for changes needs a GitLab version that allows it. Older ones record a plain review',
+      ],
+      places: null,
+      runsIn: null,
+      local: null,
+      connection: null,
+      address: { setting: 'gitlab.url', value: 'https://gitlab.com' },
+    },
   ],
 };
+
+/** A tracker or code host connects with a key once it is on. Agents and generators don't here. */
+const connectable = (i: ExperimentalIntegrationView) =>
+  i.on && (i.kind === 'code_host' || i.kind === 'tracker') && i.connection !== undefined;
 
 const live = () => Boolean(window.strukt) && useWorkspace.getState().source === 'engine';
 
@@ -183,7 +214,105 @@ function useExperimental() {
       setError(e instanceof Error ? e.message : String(e));
     }
   }, []);
-  return { state, error, load, set, addAcp, removeAcp, checkAcp, signIn };
+  /** An experimental tracker (Jira): connect with its token and account details, or disconnect. */
+  const connectTracker = useCallback(
+    async (id: string, values: ConnectTrackerValues): Promise<string | null> => {
+      if (!live()) return 'Connecting needs the engine.';
+      try {
+        await window.strukt!.write('integrations.connect', { providerId: id, method: 'api_key', ...values });
+        setState(await window.strukt!.query<ExperimentalState>('integrations.experimental'));
+        return null;
+      } catch (e) {
+        return e instanceof Error ? e.message : String(e);
+      }
+    },
+    [],
+  );
+  const disconnectTracker = useCallback(async (id: string) => {
+    setError(null);
+    if (!live()) return;
+    try {
+      await window.strukt!.write('integrations.disconnect', { providerId: id });
+      setState(await window.strukt!.query<ExperimentalState>('integrations.experimental'));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }, []);
+  /**
+   * Connects a tracker or code host that is on: its address first when it takes one, then the
+   * key, which goes to the Keychain. False when it didn't connect, with the reason in `error`.
+   */
+  const connect = useCallback(
+    async (i: ExperimentalIntegrationView, input: { address: string | null; secret: string }) => {
+      setError(null);
+      if (!live()) {
+        setState((s) =>
+          s
+            ? {
+                ...s,
+                integrations: s.integrations.map((x) =>
+                  x.id === i.id
+                    ? {
+                        ...x,
+                        connection: { state: 'connected', account: 'you', error: null },
+                        ...(x.address && input.address !== null
+                          ? { address: { ...x.address, value: input.address } }
+                          : {}),
+                      }
+                    : x,
+                ),
+              }
+            : s,
+        );
+        return true;
+      }
+      try {
+        if (i.address && input.address !== null && input.address !== i.address.value)
+          await window.strukt!.write('settings.set', {
+            key: i.address.setting,
+            value: input.address,
+            scope: { scope: 'global' },
+          });
+        await window.strukt!.write('integrations.connect', {
+          providerId: i.id,
+          method: 'api_key',
+          secret: input.secret,
+        });
+        await load();
+        return true;
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+        return false;
+      }
+    },
+    [load],
+  );
+  /** A built-in agent's key (Codex, D25.6): to the Keychain through the connection it already has. */
+  const saveKey = useCallback(async (id: string, key: string): Promise<boolean> => {
+    setError(null);
+    if (!live()) return true;
+    try {
+      await window.strukt!.write('integrations.connect', { providerId: id, method: 'api_key', secret: key });
+      return true;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      return false;
+    }
+  }, []);
+  return {
+    state,
+    error,
+    load,
+    set,
+    addAcp,
+    removeAcp,
+    checkAcp,
+    signIn,
+    connect,
+    connectTracker,
+    disconnectTracker,
+    saveKey,
+  };
 }
 
 /** What the generic ACP provider can do: an agent you add gets the same (D26). */
@@ -215,8 +344,25 @@ const SAMPLE_CHECK: AcpCheckView = {
 /** The section at the bottom of Connections, closed until you open it. */
 export function ExperimentalIntegrations() {
   const [open, setOpen] = useState(false);
-  const { state, error, load, set, addAcp, removeAcp, checkAcp, signIn } = useExperimental();
+  const {
+    state,
+    error,
+    load,
+    set,
+    addAcp,
+    removeAcp,
+    checkAcp,
+    signIn,
+    connect,
+    connectTracker,
+    disconnectTracker,
+    saveKey,
+  } = useExperimental();
+  const [connecting, setConnecting] = useState<ExperimentalIntegrationView | null>(null);
+  const [connectError, setConnectError] = useState<string | null>(null);
+  const [disconnecting, setDisconnecting] = useState<ExperimentalIntegrationView | null>(null);
   const [confirm, setConfirm] = useState<ExperimentalIntegrationView | null>(null);
+  const [keyFor, setKeyFor] = useState<ExperimentalIntegrationView | null>(null);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<ExperimentalIntegrationView | null>(null);
   const [signingIn, setSigningIn] = useState<{
@@ -267,6 +413,17 @@ export function ExperimentalIntegrations() {
                   allowed={state?.enabled === true}
                   onTurnOn={() => setConfirm(i)}
                   onTurnOff={() => void set({ providerId: i.id, on: false })}
+                  {...(connectable(i)
+                    ? {
+                        onConnect: () => {
+                          setConnectError(null);
+                          setConnecting(i);
+                        },
+                        // Disconnecting forgets the key: it asks first.
+                        onDisconnect: () => setDisconnecting(i),
+                      }
+                    : {})}
+                  onSaveKey={() => setKeyFor(i)}
                   {...(i.local
                     ? {
                         local: {
@@ -303,6 +460,17 @@ export function ExperimentalIntegrations() {
           }}
         />
       ) : null}
+      {/* A key alone (and an address for a self-managed server): GitLab. */}
+      {connecting && !connecting.connection?.accountFields?.length ? (
+        <ConnectKeyDialog
+          integration={connecting}
+          error={error}
+          onClose={() => setConnecting(null)}
+          onConnect={async (input) => {
+            if (await connect(connecting, input)) setConnecting(null);
+          }}
+        />
+      ) : null}
       {removing ? (
         <RemoveAcpDialog
           integration={removing}
@@ -311,6 +479,31 @@ export function ExperimentalIntegrations() {
             const id = removing.id;
             setRemoving(null);
             void removeAcp(id);
+          }}
+        />
+      ) : null}
+      {/* A key with account details (Jira's site and email). */}
+      {connecting?.connection?.accountFields?.length ? (
+        <ConnectTrackerDialog
+          integration={connecting}
+          connection={connecting.connection}
+          error={connectError}
+          onClose={() => setConnecting(null)}
+          onConnect={async (values) => {
+            const problem = await connectTracker(connecting.id, values);
+            setConnectError(problem);
+            if (!problem) setConnecting(null);
+          }}
+        />
+      ) : null}
+      {disconnecting ? (
+        <DisconnectTrackerDialog
+          integration={disconnecting}
+          onClose={() => setDisconnecting(null)}
+          onConfirm={() => {
+            const id = disconnecting.id;
+            setDisconnecting(null);
+            void disconnectTracker(id);
           }}
         />
       ) : null}
@@ -323,6 +516,15 @@ export function ExperimentalIntegrations() {
             const { integration, method } = signingIn;
             setSigningIn(null);
             void signIn(integration.id, method.id);
+          }}
+        />
+      ) : null}
+      {keyFor ? (
+        <KeyDialog
+          integration={keyFor}
+          onClose={() => setKeyFor(null)}
+          onSave={async (key) => {
+            if (await saveKey(keyFor.id, key)) setKeyFor(null);
           }}
         />
       ) : null}
@@ -375,11 +577,102 @@ interface LocalAgentControls {
   onRemove: () => void;
 }
 
+/**
+ * Connects an experimental tracker or code host with a key: its address too when it takes one
+ * (a self-managed server). The key goes to the Keychain and to that address only.
+ */
+function ConnectKeyDialog({
+  integration: i,
+  error,
+  onClose,
+  onConnect,
+}: {
+  integration: ExperimentalIntegrationView;
+  error: string | null;
+  onClose: () => void;
+  onConnect: (input: { address: string | null; secret: string }) => Promise<void>;
+}) {
+  const [address, setAddress] = useState(i.address?.value ?? '');
+  const [secret, setSecret] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ready = secret.trim().length >= 8 && (!i.address || address.trim().length > 0);
+  const run = async () => {
+    if (!ready) return;
+    setBusy(true);
+    await onConnect({ address: i.address ? address.trim() : null, secret: secret.trim() });
+    setBusy(false);
+  };
+  return (
+    <Dialog
+      open
+      width={520}
+      onOpenChange={(o) => (o ? undefined : onClose())}
+      title={`Connect ${i.displayName}`}
+      description={
+        i.address
+          ? 'Your token goes to the macOS Keychain, and only to this address.'
+          : 'Your token goes to the macOS Keychain.'
+      }
+      closeLabel="Close"
+    >
+      <div className={w.ways}>
+        {i.address ? (
+          <div className={w.way}>
+            <div>
+              <b>Address</b>
+              <small>{i.displayName}’s own service, or your own server. https only.</small>
+            </div>
+            <div className={w.wayKey}>
+              <Input
+                className={w.keyInput}
+                autoComplete="off"
+                spellCheck={false}
+                aria-label={`${i.displayName} address`}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
+            </div>
+          </div>
+        ) : null}
+        <div className={w.way}>
+          <div>
+            <b>A personal access token</b>
+            <small>Make one in {i.displayName} with the api scope, then paste it here.</small>
+          </div>
+          <div className={w.wayKey}>
+            <Input
+              className={w.keyInput}
+              type="password"
+              autoComplete="off"
+              placeholder={`Paste a ${i.displayName} token`}
+              aria-label={`${i.displayName} token`}
+              value={secret}
+              onChange={(e) => setSecret(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && void run()}
+            />
+            <Button size="sm" variant="primary" loading={busy} disabled={!ready} onClick={() => void run()}>
+              Save and connect
+            </Button>
+          </div>
+        </div>
+        {error ? (
+          <p className={w.stateErr} role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    </Dialog>
+  );
+}
+
 function ExperimentalCard({
   integration: i,
   allowed,
   onTurnOn,
   onTurnOff,
+  onConnect,
+  onDisconnect,
+  onSaveKey,
   local,
 }: {
   integration: ExperimentalIntegrationView;
@@ -387,11 +680,19 @@ function ExperimentalCard({
   allowed: boolean;
   onTurnOn: () => void;
   onTurnOff: () => void;
+  /** A tracker or code host that is on: connect it with a key, or forget the key. */
+  onConnect?: () => void;
+  onDisconnect?: () => void;
+  /** A built-in agent that signs in with a key: opens the key dialog. */
+  onSaveKey: () => void;
   /** A local ACP agent's check, sign-ins and Remove. */
   local?: LocalAgentControls;
 }) {
   const [details, setDetails] = useState(false);
   const check = local?.check ?? null;
+  const connection = i.on ? (i.connection ?? null) : null;
+  const connected = connection?.state === 'connected';
+  const line = connection ? connectionLine(connection) : null;
   return (
     <ConnectionCard
       name={i.displayName}
@@ -407,7 +708,9 @@ function ExperimentalCard({
       status={<ProviderBadge tested={false} label={LABEL} />}
       rows={[
         { label: 'Status', value: i.on ? 'On' : 'Off' },
+        line ? { label: 'Account', value: line.value, ...(line.tone ? { tone: line.tone } : {}) } : null,
         i.runsIn ? { label: 'Runs in', value: i.runsIn } : null,
+        i.on && i.address ? { label: 'Address', value: i.address.value } : null,
         i.gaps.length
           ? {
               label: 'Can’t yet',
@@ -446,6 +749,21 @@ function ExperimentalCard({
               Turn on
             </Button>
           )}
+          {onConnect && !connected ? (
+            <Button size="sm" variant="primary" onClick={onConnect}>
+              Connect…
+            </Button>
+          ) : null}
+          {onDisconnect && connected ? (
+            <Button size="sm" onClick={onDisconnect}>
+              Disconnect
+            </Button>
+          ) : null}
+          {i.takesKey && i.on ? (
+            <Button size="sm" onClick={onSaveKey}>
+              Save key…
+            </Button>
+          ) : null}
           {local ? <LocalAgentActions {...local} /> : null}
           {i.on || allowed ? null : (
             <small className={m.expHint}>Allow experimental integrations first</small>
@@ -462,5 +780,60 @@ function ExperimentalCard({
         </ConnectionDetails>
       ) : null}
     </ConnectionCard>
+  );
+}
+
+/** Saves a built-in agent's key to the Keychain (Codex, D25.6). */
+function KeyDialog({
+  integration: i,
+  onClose,
+  onSave,
+}: {
+  integration: ExperimentalIntegrationView;
+  onClose: () => void;
+  onSave: (key: string) => Promise<void>;
+}) {
+  const [key, setKey] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ok = key.trim().length >= 8;
+  const save = async () => {
+    if (!ok || busy) return;
+    setBusy(true);
+    await onSave(key.trim());
+    setBusy(false);
+  };
+  return (
+    <Dialog
+      open
+      onOpenChange={(o) => (o ? undefined : onClose())}
+      title={`Save a key for ${i.displayName}`}
+      description={`Strukt keeps it in your Keychain and hands it to ${i.displayName} when a chat starts. It never goes in a file. A new key replaces the saved one.`}
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="primary" disabled={!ok || busy} onClick={() => void save()}>
+            Save key
+          </Button>
+        </>
+      }
+    >
+      <Field label="API key">
+        {(ids) => (
+          <Input
+            id={ids.id}
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            autoFocus
+            placeholder="Paste it here"
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void save();
+            }}
+          />
+        )}
+      </Field>
+    </Dialog>
   );
 }

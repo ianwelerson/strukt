@@ -1,0 +1,195 @@
+{
+  "site": "https://acme.atlassian.net",
+  "me": {
+    "accountId": "acc-me",
+    "displayName": "Riley Park",
+    "emailAddress": "riley@acme.example",
+    "active": true,
+    "accountType": "atlassian"
+  },
+  "users": [
+    {
+      "accountId": "acc-sam",
+      "displayName": "Sam Lee",
+      "emailAddress": "sam@acme.example",
+      "active": true,
+      "accountType": "atlassian"
+    },
+    {
+      "accountId": "acc-gone",
+      "displayName": "Former Member",
+      "active": false,
+      "accountType": "atlassian"
+    },
+    { "accountId": "acc-bot", "displayName": "Automation", "active": true, "accountType": "app" }
+  ],
+  "projects": [
+    { "id": "10000", "key": "SHOP", "name": "Shop" },
+    { "id": "10001", "key": "OPS", "name": "Ops" }
+  ],
+  "statuses": [
+    { "id": "1", "name": "To Do", "statusCategory": { "key": "new" } },
+    { "id": "3", "name": "In Progress", "statusCategory": { "key": "indeterminate" } },
+    { "id": "10002", "name": "In Review", "statusCategory": { "key": "indeterminate" } },
+    { "id": "10001", "name": "Done", "statusCategory": { "key": "done" } },
+    { "id": "10003", "name": "Won't Do", "statusCategory": { "key": "done" } }
+  ],
+  "priorities": [
+    { "id": "1", "name": "Highest" },
+    { "id": "2", "name": "High" },
+    { "id": "3", "name": "Medium" },
+    { "id": "4", "name": "Low" },
+    { "id": "5", "name": "Lowest" }
+  ],
+  "labels": ["backend", "checkout", "ux"],
+  "issueTypes": [
+    { "id": "10010", "name": "Epic", "subtask": false },
+    { "id": "10011", "name": "Task", "subtask": false },
+    { "id": "10012", "name": "Sub-task", "subtask": true }
+  ],
+  "issues": [
+    {
+      "id": "20010",
+      "key": "SHOP-10",
+      "project": "10000",
+      "summary": "Checkout rework",
+      "status": "3",
+      "priority": "3",
+      "assignee": "acc-sam",
+      "labels": [],
+      "parent": null,
+      "updated": "2026-11-01T09:00:00.000+0000",
+      "description": null,
+      "links": [],
+      "comments": []
+    },
+    {
+      "id": "20012",
+      "key": "SHOP-12",
+      "project": "10000",
+      "summary": "Rate limit the export endpoint",
+      "status": "3",
+      "priority": "2",
+      "assignee": "acc-me",
+      "labels": ["backend"],
+      "parent": "SHOP-10",
+      "updated": "2026-11-04T11:00:00.000+0000",
+      "description": {
+        "type": "doc",
+        "version": 1,
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              { "type": "text", "text": "Limit exports to " },
+              { "type": "text", "text": "10 per minute", "marks": [{ "type": "strong" }] },
+              { "type": "text", "text": " per workspace." }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "content": [
+              {
+                "type": "listItem",
+                "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Return 429" }] }]
+              },
+              {
+                "type": "listItem",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      { "type": "text", "text": "See " },
+                      {
+                        "type": "text",
+                        "text": "the guide",
+                        "marks": [{ "type": "link", "attrs": { "href": "https://docs.acme.example/limits" } }]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "links": [],
+      "comments": [
+        {
+          "id": "30001",
+          "author": "acc-sam",
+          "created": "2026-11-03T10:00:00.000+0000",
+          "body": {
+            "type": "doc",
+            "version": 1,
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  { "type": "mention", "attrs": { "id": "acc-me", "text": "@Riley Park" } },
+                  { "type": "text", "text": " use the " },
+                  { "type": "text", "text": "SharedLimiter", "marks": [{ "type": "code" }] },
+                  { "type": "text", "text": "." }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "20014",
+      "key": "SHOP-14",
+      "project": "10000",
+      "summary": "Waitlist export as CSV",
+      "status": "1",
+      "priority": "1",
+      "assignee": "acc-me",
+      "labels": ["checkout", "ux"],
+      "parent": "SHOP-10",
+      "updated": "2026-11-04T10:00:00.000+0000",
+      "description": null,
+      "links": [
+        {
+          "type": { "name": "Blocks", "inward": "is blocked by", "outward": "blocks" },
+          "inwardIssue": "SHOP-12"
+        },
+        {
+          "type": { "name": "Relates", "inward": "relates to", "outward": "relates to" },
+          "outwardIssue": "OPS-3"
+        }
+      ],
+      "comments": []
+    },
+    {
+      "id": "20015",
+      "key": "SHOP-15",
+      "project": "10000",
+      "summary": "Tidy the cart copy",
+      "status": "1",
+      "priority": null,
+      "assignee": "acc-me",
+      "labels": [],
+      "parent": null,
+      "updated": "2026-11-03T08:00:00.000+0000",
+      "description": "An old plain description.",
+      "links": [],
+      "comments": []
+    },
+    {
+      "id": "30003",
+      "key": "OPS-3",
+      "project": "10001",
+      "summary": "Rotate the export bucket keys",
+      "status": "10001",
+      "priority": "4",
+      "assignee": "acc-me",
+      "labels": [],
+      "parent": null,
+      "updated": "2026-11-02T08:00:00.000+0000",
+      "description": null,
+      "links": [],
+      "comments": []
+    }
+  ]
+}

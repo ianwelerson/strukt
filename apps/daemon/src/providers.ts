@@ -9,6 +9,9 @@ import {
   type ClaudeAuth,
 } from '@strukt/provider-claude';
 import { createGitHubProvider, ghCliToken, ghGitProtocol, GITHUB_MANIFEST } from '@strukt/provider-github';
+import { jiraDefinition } from '@strukt/provider-jira';
+import { gitlabDefinition } from '@strukt/provider-gitlab';
+import { codexDefinition } from '@strukt/provider-codex';
 import { createLinearProvider, LINEAR_MANIFEST } from '@strukt/provider-linear';
 import { CLAUDE_AGENT_STATE } from '@strukt/policy';
 import {
@@ -203,6 +206,7 @@ export const SECRET_ENV: Record<string, string> = {
   [SECRET_NAMES.anthropicApiKey]: 'ANTHROPIC_API_KEY',
   [SECRET_NAMES.linearApiKey]: 'LINEAR_API_KEY',
   [SECRET_NAMES.githubToken]: 'GITHUB_TOKEN',
+  [SECRET_NAMES.gitlabToken]: 'GITLAB_TOKEN',
 };
 
 /**
@@ -410,6 +414,12 @@ export interface ExperimentalSetup {
   price?: (model: string, provider?: string) => ModelPrice | undefined;
   /** The registry, so a failed generator call can go to Claude's small model (D24.3). */
   registry: ProviderRegistry;
+  /** GitLab's address (`gitlab.url`), read on each call. Default: gitlab.com. */
+  gitlabUrl?: () => string;
+  /** The engine's environment, for the agents it starts. Default: the process's. */
+  env?: Readonly<Record<string, string | undefined>>;
+  /** Strukt's version, which Codex hears in `initialize`. */
+  clientVersion?: string;
 }
 
 /** Claude's small model, while it is registered: where a text generator's failed call goes. */
@@ -472,15 +482,28 @@ export function syncClaudeAccounts(
 
 /**
  * The experimental integrations this build has (ADR 0034). Each joins the registry only while its
- * switch is on, and only where it is safe to run. The text generators for small calls ship (D24).
- * Codex and agents through the Agent Client Protocol are planned. The sample agent is a fake for
- * tests and the app's sample data, and never registers here.
+ * switch is on, and only where it is safe to run. The text generators for small calls ship (D24),
+ * Jira as a tracker, which connects with its site, email and an API token from the Keychain,
+ * GitLab as a code host, and Codex (D25), priced from the same price list. Local ACP agents come
+ * from their own setting (D26.6). The sample agent is a fake for tests and the app's sample data,
+ * and never registers here.
  */
 export function experimentalProviders(setup: ExperimentalSetup): readonly ExperimentalProvider[] {
-  return generatorDefinitions({
-    secrets: setup.secrets,
-    config: setup.generatorConfig,
-    ...(setup.price ? { price: setup.price } : {}),
-    fallback: () => claudeSmallIn(setup.registry),
-  });
+  const price = setup.price;
+  return [
+    ...generatorDefinitions({
+      secrets: setup.secrets,
+      config: setup.generatorConfig,
+      ...(price ? { price } : {}),
+      fallback: () => claudeSmallIn(setup.registry),
+    }),
+    jiraDefinition({ secrets: setup.secrets }),
+    gitlabDefinition({ secrets: setup.secrets, baseUrl: setup.gitlabUrl ?? (() => 'https://gitlab.com') }),
+    codexDefinition({
+      secrets: setup.secrets,
+      baseEnv: setup.env ?? process.env,
+      ...(setup.clientVersion ? { clientVersion: setup.clientVersion } : {}),
+      ...(price ? { price: (model: string) => price(model, 'openai') } : {}),
+    }),
+  ];
 }

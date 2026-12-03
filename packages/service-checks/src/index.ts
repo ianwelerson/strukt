@@ -6,6 +6,7 @@ export * from './checks';
 export { checkRecorder, claudeCheck, type ClaudeCheckOptions } from './claude';
 export { claudeCliCheck, type ClaudeCliCheckOptions } from './claudeCli';
 export { claudeAcpCheck, findClaudeAcp, type ClaudeAcpCheckOptions } from './claudeAcp';
+export { codexCheck, type CodexCheckOptions } from './codex';
 export { generatorCheck, type GeneratorCheckOptions } from './generators';
 export { githubCheck, parsePrTarget, parseRepo, threadsOf, type GitHubCheckOptions } from './github';
 export { linearCheck, moveTarget, type LinearCheckOptions } from './linear';

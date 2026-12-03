@@ -522,6 +522,15 @@ export function createCore(database: Database, options: CoreOptions = {}) {
     defs: options.experimental ?? [],
     local: acpAgents,
     onRemoved: (id) => void ai.runtime.closeProvider(id).catch(() => undefined),
+    // An experimental tracker connects from its card, like any tracker (Jira).
+    connection: (id) => {
+      try {
+        const v = integrations.get(id);
+        return { state: v.state, account: v.account, error: v.error, accountFields: v.accountFields };
+      } catch {
+        return null;
+      }
+    },
   });
   experimentalRef = experimental;
   const generators = createGenerators({

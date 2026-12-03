@@ -1,6 +1,7 @@
 import { openDatabase, type Database } from '@strukt/db';
-import { ProviderRegistry } from '@strukt/providers';
+import { ProviderRegistry, type ExperimentalProvider } from '@strukt/providers';
 import {
+  createFakeCodeHost,
   createFakeProvider,
   createFakeSmallModel,
   createSampleExperimentalAgent,
@@ -60,6 +61,9 @@ describe('experimental integrations', () => {
           places: { space: false, home: true, review: true },
           runsIn: 'Home and read-only reviews',
           local: null,
+          connection: null,
+          address: null,
+          takesKey: false,
         },
       ],
     });
@@ -189,5 +193,50 @@ describe('experimental integrations', () => {
     core.experimental.set({ providerId: SAMPLE_EXPERIMENTAL_ID, on: false });
     expect(registry.find('agent', SAMPLE_EXPERIMENTAL_ID)).toBeUndefined();
     expect(core.settings.get()['experimental.integrations']).toBe(true);
+  });
+
+  it('shows a code host’s gaps, its address and whether you connected it', async () => {
+    database = openDatabase({ file: ':memory:' });
+    const registry = new ProviderRegistry().register(
+      { kind: 'agent', id: 'claude', displayName: 'Claude', auth: 'none', tested: true },
+      createFakeProvider({ id: 'claude', displayName: 'Claude' }),
+    );
+    let built = 0;
+    const host: ExperimentalProvider<'code_host'> = {
+      manifest: {
+        kind: 'code_host',
+        id: 'fake-host',
+        displayName: 'Fake host',
+        auth: 'none',
+        authMethods: ['none'],
+        tested: false,
+        stability: 'experimental',
+      },
+      gaps: ['Doesn’t create repos'],
+      addressSetting: 'gitlab.url',
+      create: () => {
+        built++;
+        return { ...createFakeCodeHost(), id: 'fake-host' };
+      },
+    };
+    core = createCore(database, { providers: registry, ai: { registry }, experimental: [host] });
+    const card = () => core.experimental.list().integrations[0]!;
+    expect(card()).toMatchObject({
+      kind: 'code_host',
+      gaps: ['Doesn’t create repos'],
+      connection: null,
+      address: { setting: 'gitlab.url', value: 'https://gitlab.com' },
+      places: null,
+    });
+    expect(built).toBe(0);
+    core.experimental.set({ providerId: 'fake-host', on: true, confirmed: true });
+    expect(card().connection).toMatchObject({ state: 'not_connected' });
+    await core.integrations.connect({ providerId: 'fake-host', method: 'none' });
+    expect(card().connection).toMatchObject({ state: 'connected' });
+    // Still its own section: never counted with the built-in connections.
+    expect(core.integrations.list().map((i) => i.id)).not.toContain('fake-host');
+    expect(() => core.settings.set({ key: 'gitlab.url', value: 'http://gitlab.example.com' })).toThrow();
+    core.settings.set({ key: 'gitlab.url', value: 'https://code.example.com/gitlab' });
+    expect(card().address?.value).toBe('https://code.example.com/gitlab');
   });
 });

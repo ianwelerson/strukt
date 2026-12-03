@@ -1,0 +1,22 @@
+{
+  "name": "@strukt/provider-jira",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Jira Cloud as a tracker: assigned issues, transitions, comments and fields. Experimental.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@strukt/shared": "workspace:*",
+    "@strukt/providers": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}

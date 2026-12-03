@@ -132,6 +132,119 @@ describe('Settings › Connections › Experimental integrations', () => {
     expect(await screen.findByText('On')).toBeTruthy();
   });
 
+  it('connects a code host that is on with its address and a token, through the engine', async () => {
+    const gitlab = SAMPLE_EXPERIMENTAL.integrations.find((i) => i.id === 'gitlab')!;
+    let connected = false;
+    const query = vi.fn(async () => ({
+      enabled: true,
+      integrations: [
+        {
+          ...gitlab,
+          on: true,
+          connection: connected
+            ? { state: 'connected', account: 'sam', error: null }
+            : { state: 'not_connected', account: null, error: null },
+          address: {
+            setting: 'gitlab.url',
+            value: connected ? 'https://code.example.com' : 'https://gitlab.com',
+          },
+        },
+      ],
+    }));
+    const write = vi.fn(async (path: string) => {
+      if (path === 'integrations.connect') connected = true;
+      return {};
+    });
+    (window as unknown as { strukt: unknown }).strukt = { query, write };
+    useWorkspace.setState({ source: 'engine' });
+    render(<ExperimentalIntegrations />);
+    await userEvent.click(screen.getByRole('button', { name: /Experimental integrations/ }));
+    const card = await screen.findByRole('region', { name: 'GitLab' });
+    expect(within(card).getByText('Not connected')).toBeTruthy();
+    expect(within(card).getByText('Doesn’t create repos')).toBeTruthy();
+    await userEvent.click(within(card).getByRole('button', { name: 'Connect…' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Connect GitLab' });
+    const save = within(dialog).getByRole('button', { name: 'Save and connect' }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    const address = within(dialog).getByRole('textbox', { name: 'GitLab address' });
+    await userEvent.clear(address);
+    await userEvent.type(address, 'https://code.example.com');
+    await userEvent.type(within(dialog).getByLabelText('GitLab token'), 'glpat-0123456789');
+    await userEvent.click(save);
+    await waitFor(() =>
+      expect(write).toHaveBeenCalledWith('integrations.connect', {
+        providerId: 'gitlab',
+        method: 'api_key',
+        secret: 'glpat-0123456789',
+      }),
+    );
+    // The address is saved first, so the token goes only there.
+    expect(write.mock.calls[0]).toEqual([
+      'settings.set',
+      { key: 'gitlab.url', value: 'https://code.example.com', scope: { scope: 'global' } },
+    ]);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Connect GitLab' })).toBeNull());
+    expect(await within(card).findByText('Connected as sam')).toBeTruthy();
+    expect(within(card).getByRole('button', { name: 'Disconnect' })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/undefined|NaN|;/);
+  });
+
+  it('saves a built-in agent’s key to the Keychain once it is on (Codex, D25.6)', async () => {
+    const codex = {
+      id: 'codex',
+      kind: 'agent',
+      displayName: 'Codex',
+      description: 'OpenAI’s coding agent, through its app-server',
+      on: true,
+      gaps: ['May run commands itself, not through Strukt', 'Usage is estimated'],
+      places: { space: true, home: true, review: true },
+      runsIn: 'Spaces, Home and reviews',
+      local: null,
+      takesKey: true,
+    };
+    const query = vi.fn().mockResolvedValue({ enabled: true, integrations: [codex] });
+    const write = vi.fn().mockResolvedValue({});
+    (window as unknown as { strukt: unknown }).strukt = { query, write };
+    useWorkspace.setState({ source: 'engine' });
+    render(<ExperimentalIntegrations />);
+    await userEvent.click(screen.getByRole('button', { name: /Experimental integrations/ }));
+    const card = await screen.findByRole('region', { name: 'Codex' });
+    expect(within(card).getByText('Spaces, Home and reviews')).toBeTruthy();
+    await userEvent.click(within(card).getByRole('button', { name: 'Save key…' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Save a key for Codex' });
+    const save = within(dialog).getByRole('button', { name: 'Save key' }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    await userEvent.type(within(dialog).getByLabelText('API key'), 'sk-test-0123456789');
+    await userEvent.click(save);
+    await waitFor(() =>
+      expect(write).toHaveBeenCalledWith('integrations.connect', {
+        providerId: 'codex',
+        method: 'api_key',
+        secret: 'sk-test-0123456789',
+      }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Save a key for Codex' })).toBeNull());
+    expect(document.body.textContent).not.toMatch(/undefined|null|NaN|;/);
+  });
+
+  it('offers no key while the agent is off', async () => {
+    const codex = {
+      ...SAMPLE_EXPERIMENTAL.integrations[0]!,
+      id: 'codex',
+      displayName: 'Codex',
+      takesKey: true,
+    };
+    (window as unknown as { strukt: unknown }).strukt = {
+      query: vi.fn().mockResolvedValue({ enabled: true, integrations: [codex] }),
+      write: vi.fn(),
+    };
+    useWorkspace.setState({ source: 'engine' });
+    render(<ExperimentalIntegrations />);
+    await userEvent.click(screen.getByRole('button', { name: /Experimental integrations/ }));
+    const card = await screen.findByRole('region', { name: 'Codex' });
+    expect(within(card).queryByRole('button', { name: 'Save key…' })).toBeNull();
+  });
+
   it('says None yet when the engine has none', async () => {
     (window as unknown as { strukt: unknown }).strukt = {
       query: vi.fn().mockResolvedValue({ enabled: false, integrations: [] }),

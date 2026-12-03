@@ -21,6 +21,16 @@ export interface ExperimentalProvider<K extends ProviderKind = ProviderKind> {
    * from these, while it is off.
    */
   capabilities?: AgentCapabilities;
+  /**
+   * What any other kind can't do yet, for its card, known before it is built. A code host's come
+   * from its capabilities (`codeHostGaps`).
+   */
+  gaps?: readonly string[];
+  /**
+   * The setting that holds its address, when you give one (a self-managed server). Its card asks
+   * for it with the key.
+   */
+  addressSetting?: string;
   /** Builds the provider. Called only when its switch turns on. */
   create(): ProviderKinds[K];
 }

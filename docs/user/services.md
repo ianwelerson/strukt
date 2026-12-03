@@ -31,10 +31,11 @@ An agent that speaks the Agent Client Protocol and that you installed yourself i
 | ----------------- | --------------------------------- | ----------------- |
 | GitHub            | Your GitHub CLI login, or a token | Ready             |
 | GitHub Enterprise | A token                           | Works, not tested |
-| GitLab            |                                   | Not supported     |
 | Bitbucket         |                                   | Not supported     |
 
 For GitHub Enterprise, start Strukt with `STRUKT_GITHUB_API_URL` set to your server’s API root, like `https://code.example.com/api/v3`. Strukt then reads remotes, the GitHub CLI login and its sign-in command on that server’s host.
+
+GitLab is an experimental code host. Turn it on in Settings › Connections › Experimental integrations, then connect it with a personal access token that has the api scope. For your own GitLab server, give its https address there too. A merge request is a PR in Strukt: it opens as a draft (its title starts with Draft:), and its checks are the jobs of its latest pipeline.
 
 ## Trackers
 
@@ -50,7 +51,7 @@ All of them are experimental, listed under [Experimental](#experimental).
 
 Text generators answer small calls (titles, summaries, handovers) instead of the default agent’s small model. Turn one on in Settings › Connections › Experimental integrations, then choose it in Settings › AI › Small calls. When it fails, the call goes to Claude while Claude is connected.
 
-Models on your Mac cost nothing. Others are priced from LiteLLM’s public price list (MIT licence), read once a day while a generator is on and never offline or in low-bandwidth mode. A model the list doesn’t know shows Unknown price.
+Models on your Mac cost nothing. Others are priced from LiteLLM’s public price list (MIT licence), read once a day while a generator or Codex is on and never offline or in low-bandwidth mode. A model the list doesn’t know shows Unknown price.
 
 ## Experimental
 
@@ -58,15 +59,16 @@ Early integrations you can turn on in Settings › Connections, under Experiment
 
 Claude is the default agent when it’s connected. Without Claude, Strukt suggests the agent you turned on that fits best, asks, and keeps your answer in **Settings › AI › Default AI provider**. Small calls (titles, handovers, PR descriptions) follow it: its own small model, or a text generator you connected. Where that agent can’t run, Claude runs.
 
-| Service                                         | Kind            | How it connects                                   | Status       |
-| ----------------------------------------------- | --------------- | ------------------------------------------------- | ------------ |
-| Codex                                           | AI agents       | Not built yet                                     | Experimental |
-| Other agents, through the Agent Client Protocol | AI agents       | A local command you installed                     | Experimental |
-| OpenAI                                          | Text generators | An OpenAI API key, in Settings › AI › Small calls | Experimental |
-| OpenRouter                                      | Text generators | An OpenRouter key, in Settings › AI › Small calls | Experimental |
-| Ollama                                          | Text generators | Ollama running on this Mac. No key                | Experimental |
-| LM Studio                                       | Text generators | LM Studio’s server running on this Mac. No key    | Experimental |
-| Other endpoints, that speak chat completions    | Text generators | Its address, and a key when it needs one          | Experimental |
+| Service                                         | Kind            | How it connects                                                                            | Status       |
+| ----------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------ | ------------ |
+| Codex, through its app-server                   | AI agents       | The Codex CLI and an OpenAI API key, in Settings › Connections › Experimental integrations | Experimental |
+| Other agents, through the Agent Client Protocol | AI agents       | A local command you installed                                                              | Experimental |
+| OpenAI                                          | Text generators | An OpenAI API key, in Settings › AI › Small calls                                          | Experimental |
+| OpenRouter                                      | Text generators | An OpenRouter key, in Settings › AI › Small calls                                          | Experimental |
+| Ollama                                          | Text generators | Ollama running on this Mac. No key                                                         | Experimental |
+| LM Studio                                       | Text generators | LM Studio’s server running on this Mac. No key                                             | Experimental |
+| Other endpoints, that speak chat completions    | Text generators | Its address, and a key when it needs one                                                   | Experimental |
+| GitLab                                          | Code hosts      | A personal access token, on gitlab.com or your own server                                  | Experimental |
 
 ## MCP servers
 

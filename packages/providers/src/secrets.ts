@@ -36,6 +36,14 @@ export const SECRET_NAMES = {
   anthropicApiKey: 'anthropic.apiKey',
   linearApiKey: 'linear.apiKey',
   githubToken: 'github.token',
+  /** A Jira Cloud API token (experimental), with the site and email it belongs to. */
+  jiraApiToken: 'jira.apiToken',
+  /** Jira's site address (`https://acme.atlassian.net`). Not a secret, kept with its token. */
+  jiraSite: 'jira.site',
+  /** The Atlassian account email the Jira token belongs to. Kept with its token. */
+  jiraEmail: 'jira.email',
+  /** A GitLab personal access token (an experimental code host, ADR 0034). */
+  gitlabToken: 'gitlab.token',
   /** A token from `claude setup-token` that spaces sign in to Claude with (ADR 0020). */
   claudeOauthToken: 'claude.oauthToken',
 } as const;

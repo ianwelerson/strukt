@@ -1245,7 +1245,7 @@ This much time before each meeting stays free, so you join on time.
 
 The plan starts your next queued items before meetings of 30 min or more, once you approve it.
 
-Once you approve the plan, the next queued items start a few minutes before a meeting of 30 minutes or more, when memory and slots allow. A block after the meeting is kept to review what they made.
+Once you approve the plan, the next queued items start a few minutes before a meeting of 30 minutes or more, one minute apart, when memory and slots allow. A block after the meeting is kept to review what they made.
 
 - Key: `today.agentsBeforeMeetings`
 - Default: On
@@ -1538,6 +1538,13 @@ One switch per experimental integration, on its card in Settings › Connections
 
 - Key: `experimental.providers`
 - Default: Every one off
+
+#### GitLab address
+
+Where the experimental GitLab code host connects: gitlab.com or your own GitLab server. Set it on the GitLab card in Settings › Connections › Experimental integrations, with your token. It has to be https, and your token goes to this address only.
+
+- Key: `gitlab.url`
+- Default: https://gitlab.com
 
 #### Local ACP agents
 

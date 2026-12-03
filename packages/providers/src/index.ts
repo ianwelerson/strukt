@@ -14,5 +14,6 @@ export * from './http';
 export * from './registry';
 export * from './experimental';
 export * from './reap';
+export { cleanEnv } from './env';
 export { AsyncQueue, createLatch } from './async-queue';
 export * from './tracker-check';

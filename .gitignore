@@ -16,6 +16,9 @@ packages/editor/editor-server/
 # Orca's plugin typings, written by `orca plugin types`
 plugins/*/*/.orca/
 
+# Codex's app-server protocol types, generated from the installed CLI (D25.1), never committed
+packages/provider-codex/generated/
+
 # Electron
 apps/desktop/out/
 apps/desktop/make/
