@@ -477,6 +477,8 @@ class CodexSession implements AgentSession {
   #turnDone: Promise<void> | null = null;
   #queue: UserMessage[] = [];
   #compacting: { resolve: () => void } | null = null;
+  /** Turns Codex runs to compact: their events never belong to one of yours, even when they come late. */
+  readonly #compactionTurns = new Set<string>();
   #closed = false;
   readonly #sessionAbort = new AbortController();
   readonly #ready: Promise<boolean>;
@@ -687,16 +689,23 @@ class CodexSession implements AgentSession {
         return;
       }
       case NOTIFICATIONS.compacted:
+        if (typeof params.turnId === 'string') this.#compactionTurns.add(params.turnId);
         this.#compacting?.resolve();
         return;
       case NOTIFICATIONS.turnCompleted: {
         const t = (params as { turn: Turn }).turn;
+        if (this.#compactionTurns.delete(t.id)) return this.#compacting?.resolve();
         if (this.#compacting && !turn) return this.#compacting.resolve();
         if (turn && (!turn.id || turn.id === t.id)) turn.finish(t);
         return;
       }
       case NOTIFICATIONS.turnStarted: {
         const t = (params as { turn: Turn }).turn;
+        if (this.#compacting && !turn) {
+          this.#compactionTurns.add(t.id);
+          return;
+        }
+        if (this.#compactionTurns.has(t.id)) return;
         if (turn && !turn.id) turn.id = t.id;
         return;
       }

@@ -60,6 +60,8 @@ const log = (entry: Json) => {
   if (LOG) appendFileSync(LOG, `${JSON.stringify(entry)}\n`);
 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** A compaction still finishing: a new turn waits for it, as Codex's does. */
+let compacting: Promise<void> = Promise.resolve();
 const id = (prefix: string) => `${prefix}-${process.pid}-${++next}-${Date.now().toString(36)}`;
 
 /** A request to Strukt (the client), resolved with its answer. */
@@ -503,6 +505,7 @@ async function handle(m: Json) {
       if (!t) return fail(-32600, `thread not loaded: ${tid}`);
       if (current) return fail(-32600, 'A turn is already running.');
       if (params.model) t.model = String(params.model);
+      await compacting;
       const turnId = id('turn');
       reply({ turn: { id: turnId, status: 'inProgress', items: [], error: null } });
       const input = (params.input as { type: string; text?: string }[]).map((i) => i.text ?? '').join('\n');
@@ -523,6 +526,8 @@ async function handle(m: Json) {
       const t = threads.get(tid);
       if (!t) return fail(-32600, `thread not loaded: ${tid}`);
       reply({});
+      let compacted!: () => void;
+      compacting = new Promise((r) => (compacted = r));
       const turnId = id('turn');
       notify('turn/started', { threadId: tid, turn: { id: turnId, status: 'inProgress', items: [] } });
       const c = { type: 'contextCompaction', id: id('compact') };
@@ -535,7 +540,10 @@ async function handle(m: Json) {
         tokenUsage: { total: t.total, last, modelContextWindow: WINDOW },
       });
       notify('thread/compacted', { threadId: tid, turnId });
+      // Codex can say the compaction's turn is over a moment after it says the thread is compacted.
+      await sleep(40);
       notify('turn/completed', { threadId: tid, turn: { id: turnId, status: 'completed', items: [] } });
+      compacted();
       return;
     }
   }
