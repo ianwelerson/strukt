@@ -1540,6 +1540,13 @@ One switch per experimental integration, on its card in Settings › Connections
 - Key: `experimental.providers`
 - Default: Every one off
 
+#### GitLab address
+
+Where the experimental GitLab code host connects: gitlab.com or your own GitLab server. Set it on the GitLab card in Settings › Connections › Experimental integrations, with your token. It has to be https, and your token goes to this address only.
+
+- Key: `gitlab.url`
+- Default: https://gitlab.com
+
 #### Local ACP agents
 
 Agents you installed that speak the Agent Client Protocol, each with its program, arguments, name and state folder. Add, check and remove them in Settings › Connections › Experimental integrations, or with strukt connections add-acp-agent. Each starts off and turns on like any experimental integration. Keys stay in the Keychain. `settings set` can’t change it.
