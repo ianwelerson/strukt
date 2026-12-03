@@ -124,12 +124,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/Library/Caches/electron
           key: electron-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       # The engine helper's pinned Node (apps/desktop/src/build/engineHelper.ts), checked by sha256.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: apps/desktop/node_modules/.cache/strukt-engine
           key: strukt-engine-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/src/build/engineHelper.ts') }}
@@ -235,7 +235,7 @@ jobs:
           find apps/desktop/out/make -type f \( -name '*.dmg' -o -name '*.zip' \) -exec cp {} dist/ \;
           ls -l dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: strukt-${{ matrix.arch }}
           path: dist/
@@ -276,7 +276,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: strukt-*
           path: dist

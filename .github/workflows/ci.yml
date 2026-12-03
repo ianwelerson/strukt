@@ -23,7 +23,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .turbo
           key: turbo-${{ runner.os }}-${{ github.sha }}
@@ -50,12 +50,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/Library/Caches/electron
           key: electron-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       # The engine helper's pinned Node (apps/desktop/src/build/engineHelper.ts), checked by sha256.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: apps/desktop/node_modules/.cache/strukt-engine
           key: strukt-engine-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/src/build/engineHelper.ts') }}
@@ -63,7 +63,7 @@ jobs:
       - name: Native addon (macOS only)
         run: pnpm --filter @strukt/native-darwin build:native && pnpm exec vitest run packages/native-darwin
       - run: pnpm test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: e2e-results
