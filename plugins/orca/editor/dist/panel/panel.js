@@ -14580,13 +14580,13 @@ var require_jsx_runtime = __commonJS({
 var import_react19 = __toESM(require_react(), 1);
 var import_client = __toESM(require_client(), 1);
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
 var import_react3 = __toESM(require_react(), 1);
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs
-var toKebabCase = (string5) => string5?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs
+var toKebabCase = (value) => (value.match(/\d+[xX]\d+|[A-Z]?[a-z]+|[A-Z]|\d+/g) ?? []).join("-").toLowerCase();
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs
 function toLucideIconData(iconName, iconNode, aliases = []) {
   if (iconNode == null) {
     throw new Error("[lucide]: iconNode is required when icon name is used");
@@ -14599,7 +14599,7 @@ function toLucideIconData(iconName, iconNode, aliases = []) {
   };
 }
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs
 var toCamelCase = (string5) => {
   let out = "";
   let upperNext = false;
@@ -14618,21 +14618,28 @@ var toCamelCase = (string5) => {
   return out;
 };
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs
 var toPascalCase = (string5) => {
   const camelCase = toCamelCase(string5);
   return camelCase.charAt(0).toUpperCase() + camelCase.slice(1);
 };
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/Icon.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/Icon.mjs
 var import_react2 = __toESM(require_react(), 1);
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs
-var mergeClasses = (...classes) => classes.filter((className, index2, array2) => {
-  return Boolean(className) && className.trim() !== "" && array2.indexOf(className) === index2;
-}).join(" ").trim();
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs
+var mergeClasses = (...classes) => {
+  const tokens = /* @__PURE__ */ new Set();
+  for (const cls of classes) {
+    if (typeof cls !== "string") continue;
+    for (const token of cls.split(/\s+/)) {
+      if (token) tokens.add(token);
+    }
+  }
+  return [...tokens].join(" ");
+};
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs
 var defaultAttributes = {
   xmlns: "http://www.w3.org/2000/svg",
   width: 24,
@@ -14645,7 +14652,7 @@ var defaultAttributes = {
   "stroke-linejoin": "round"
 };
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs
 function isDefined(value) {
   return value !== null && value !== void 0;
 }
@@ -14658,7 +14665,11 @@ function buildLucideIconNode(icon, params = {}) {
   const iconClassNames = [...icon.name ? [`lucide-${icon.name}`] : [], ...aliasClassNames];
   const classNamesFromClassName = params.className?.split(" ").filter(Boolean) ?? [];
   const className = params.includeDefaultClasses === false ? mergeClasses(...classNamesFromClassName) : mergeClasses("lucide", ...iconClassNames, ...classNamesFromClassName);
-  const calculatedStrokeWidth = params.absoluteStrokeWidth ? Number(params.strokeWidth ?? defaultAttributes["stroke-width"]) * Number(icon.size ?? icon.width ?? defaultAttributes["width"]) / Number(params.size ?? params.width ?? defaultAttributes["width"]) : params.strokeWidth ?? defaultAttributes["stroke-width"];
+  let calculatedStrokeWidth = params.strokeWidth ?? defaultAttributes["stroke-width"];
+  if (params.absoluteStrokeWidth) {
+    const scaled = Number(calculatedStrokeWidth) * Number(icon.size ?? icon.width ?? defaultAttributes["width"]) / Number(params.size ?? params.width ?? defaultAttributes["width"]);
+    if (Number.isFinite(scaled)) calculatedStrokeWidth = scaled;
+  }
   const attributes = {
     ...Object.entries(defaultAttributes).reduce((attrs, [attrName, value]) => {
       attrs[getAttributeName(attrName)] = value;
@@ -14698,7 +14709,7 @@ function buildLucideIconNode(icon, params = {}) {
   ];
 }
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs
 function buildLucideIconForReact(icon, params = {}) {
   return buildLucideIconNode(icon, {
     ...params,
@@ -14713,22 +14724,25 @@ function buildLucideIconForReact(icon, params = {}) {
   });
 }
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs
 var hasA11yProp = (props) => {
+  if (props == null || typeof props !== "object") {
+    return false;
+  }
   for (const prop in props) {
-    if (prop.startsWith("aria-") || prop === "role" || prop === "title") {
+    if (Object.prototype.hasOwnProperty.call(props, prop) && (prop.startsWith("aria-") || prop === "role" || prop === "title") && props[prop] != null) {
       return true;
     }
   }
   return false;
 };
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/context.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/context.mjs
 var import_react = __toESM(require_react(), 1);
 var LucideContext = (0, import_react.createContext)({});
 var useLucideContext = () => (0, import_react.useContext)(LucideContext);
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/Icon.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/Icon.mjs
 var Icon = (0, import_react2.forwardRef)(
   ({
     color,
@@ -14782,7 +14796,7 @@ var Icon = (0, import_react2.forwardRef)(
   }
 );
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
 function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
   const iconData = typeof iconDataOrName === "string" ? toLucideIconData(iconDataOrName, iconNode, aliases) : iconDataOrName;
   const Component = (0, import_react3.forwardRef)(
@@ -14799,7 +14813,7 @@ function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
   return Component;
 }
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/code-xml.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/icons/code-xml.mjs
 var __iconData = {
   name: "code-xml",
   size: 24,
@@ -14813,7 +14827,7 @@ var __iconData = {
 __iconData.node;
 var CodeXml = createLucideIcon(__iconData);
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/download.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/icons/download.mjs
 var __iconData2 = {
   name: "download",
   size: 24,
@@ -14826,7 +14840,7 @@ var __iconData2 = {
 __iconData2.node;
 var Download = createLucideIcon(__iconData2);
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/external-link.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/icons/external-link.mjs
 var __iconData3 = {
   name: "external-link",
   size: 24,
@@ -14839,7 +14853,7 @@ var __iconData3 = {
 __iconData3.node;
 var ExternalLink = createLucideIcon(__iconData3);
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/power.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/icons/power.mjs
 var __iconData4 = {
   name: "power",
   size: 24,
@@ -14851,7 +14865,7 @@ var __iconData4 = {
 __iconData4.node;
 var Power = createLucideIcon(__iconData4);
 
-// ../../../node_modules/.pnpm/lucide-react@1.69.0_@types+react@19.3.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/x.mjs
+// ../../../node_modules/.pnpm/lucide-react@1.85.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/icons/x.mjs
 var __iconData5 = {
   name: "x",
   size: 24,
@@ -14920,7 +14934,7 @@ var Button_default = {
   iconSm: "Button_iconSm"
 };
 
-// ../../../node_modules/.pnpm/@radix-ui+react-tooltip@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react_29b7207499ca9b573eabeaa0eb3894bd/node_modules/@radix-ui/react-tooltip/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-tooltip@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.3__@types+react_2750cc78ffe4515122d45a136b074179/node_modules/@radix-ui/react-tooltip/dist/index.mjs
 var React18 = __toESM(require_react(), 1);
 
 // ../../../node_modules/.pnpm/@radix-ui+primitive@1.2.0/node_modules/@radix-ui/primitive/dist/index.mjs
@@ -14975,7 +14989,7 @@ function isFrame(element) {
 }
 __name(isFrame, "isFrame");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-compose-refs@1.1.5_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-compose-refs/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-compose-refs@1.1.5_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-compose-refs/dist/index.mjs
 var React = __toESM(require_react(), 1);
 var __defProp3 = Object.defineProperty;
 var __name2 = (target, value) => __defProp3(target, "name", { value, configurable: true });
@@ -15017,7 +15031,7 @@ function useComposedRefs(...refs) {
 }
 __name2(useComposedRefs, "useComposedRefs");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-context@1.3.0_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-context/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-context@1.3.0_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-context/dist/index.mjs
 var React2 = __toESM(require_react(), 1);
 var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
 var __defProp4 = Object.defineProperty;
@@ -15110,14 +15124,14 @@ function composeContextScopes(...scopes) {
 }
 __name3(composeContextScopes, "composeContextScopes");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-dismissable-layer@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@t_aa9a2defeade16af3bdfd2945af978c3/node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-dismissable-layer@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.3__@t_183a9727c740f41e6f36a344d9c4983e/node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs
 var React7 = __toESM(require_react(), 1);
 
-// ../../../node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+rea_8110221bfe749bbb617b2ef4d8402995/node_modules/@radix-ui/react-primitive/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@19.3.0_@types+react@19.3.3__@types+rea_ab5f309163f89e192aa482415917e40f/node_modules/@radix-ui/react-primitive/dist/index.mjs
 var React4 = __toESM(require_react(), 1);
 var ReactDOM = __toESM(require_react_dom(), 1);
 
-// ../../../node_modules/.pnpm/@radix-ui+react-slot@1.5.0_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-slot/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-slot@1.5.0_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-slot/dist/index.mjs
 var React3 = __toESM(require_react(), 1);
 var __defProp5 = Object.defineProperty;
 var __name4 = (target, value) => __defProp5(target, "name", { value, configurable: true });
@@ -15271,7 +15285,7 @@ var createSlottableError = /* @__PURE__ */ __name4((ownerName) => {
 }, "createSlottableError");
 var use = React3[" use ".trim().toString()];
 
-// ../../../node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+rea_8110221bfe749bbb617b2ef4d8402995/node_modules/@radix-ui/react-primitive/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@19.3.0_@types+react@19.3.3__@types+rea_ab5f309163f89e192aa482415917e40f/node_modules/@radix-ui/react-primitive/dist/index.mjs
 var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
 var __defProp6 = Object.defineProperty;
 var __name5 = (target, value) => __defProp6(target, "name", { value, configurable: true });
@@ -15312,12 +15326,12 @@ function dispatchDiscreteCustomEvent(target, event) {
 }
 __name5(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-use-layout-effect@1.1.4_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-use-layout-effect@1.1.4_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
 var React5 = __toESM(require_react(), 1);
 var useLayoutEffect2 = globalThis?.document ? React5.useLayoutEffect : () => {
 };
 
-// ../../../node_modules/.pnpm/@radix-ui+react-use-callback-ref@1.1.5_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-use-callback-ref@1.1.5_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
 var React6 = __toESM(require_react(), 1);
 var __defProp7 = Object.defineProperty;
 var __name6 = (target, value) => __defProp7(target, "name", { value, configurable: true });
@@ -15337,7 +15351,7 @@ function useCallbackRef(callback) {
 }
 __name6(useCallbackRef, "useCallbackRef");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-dismissable-layer@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@t_aa9a2defeade16af3bdfd2945af978c3/node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-dismissable-layer@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.3__@t_183a9727c740f41e6f36a344d9c4983e/node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs
 var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
 var __defProp8 = Object.defineProperty;
 var __name7 = (target, value) => __defProp8(target, "name", { value, configurable: true });
@@ -15670,7 +15684,7 @@ function handleAndDispatchCustomEvent(name, handler, detail, { discrete }) {
 }
 __name7(handleAndDispatchCustomEvent, "handleAndDispatchCustomEvent");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-focus-scope@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+r_6d7db95e6b4b16578fd42789685673fa/node_modules/@radix-ui/react-focus-scope/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-focus-scope@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.3__@types+r_3e518d3a85332a0bc0011aaf2728b17d/node_modules/@radix-ui/react-focus-scope/dist/index.mjs
 var React8 = __toESM(require_react(), 1);
 var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
 var __defProp9 = Object.defineProperty;
@@ -15804,7 +15818,7 @@ function removeLinks(items) {
 }
 __name8(removeLinks, "removeLinks");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-id@1.1.4_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-id/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-id@1.1.4_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-id/dist/index.mjs
 var React9 = __toESM(require_react(), 1);
 var __defProp10 = Object.defineProperty;
 var __name9 = (target, value) => __defProp10(target, "name", { value, configurable: true });
@@ -15819,7 +15833,7 @@ function useId(deterministicId) {
 }
 __name9(useId, "useId");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-popper@1.4.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_8afc6f49a39cf3de4250aed01ab9dae8/node_modules/@radix-ui/react-popper/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-popper@1.4.0_@types+react-dom@19.3.0_@types+react@19.3.3__@types+react@_74a420af3d7d54a87128acab1d14bab4/node_modules/@radix-ui/react-popper/dist/index.mjs
 var React12 = __toESM(require_react(), 1);
 
 // ../../../node_modules/.pnpm/@floating-ui+utils@0.2.12/node_modules/@floating-ui/utils/dist/floating-ui.utils.mjs
@@ -17725,7 +17739,7 @@ var arrow3 = (options, deps) => {
   };
 };
 
-// ../../../node_modules/.pnpm/@radix-ui+react-use-size@1.1.5_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-use-size/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-use-size@1.1.5_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-use-size/dist/index.mjs
 var React11 = __toESM(require_react(), 1);
 var __defProp11 = Object.defineProperty;
 var __name10 = (target, value) => __defProp11(target, "name", { value, configurable: true });
@@ -17772,7 +17786,7 @@ function useSize(element) {
 }
 __name10(useSize, "useSize");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-popper@1.4.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_8afc6f49a39cf3de4250aed01ab9dae8/node_modules/@radix-ui/react-popper/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-popper@1.4.0_@types+react-dom@19.3.0_@types+react@19.3.3__@types+react@_74a420af3d7d54a87128acab1d14bab4/node_modules/@radix-ui/react-popper/dist/index.mjs
 var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
 var __defProp12 = Object.defineProperty;
 var __name11 = (target, value) => __defProp12(target, "name", { value, configurable: true });
@@ -18055,7 +18069,7 @@ function getSideAndAlignFromPlacement(placement) {
 }
 __name11(getSideAndAlignFromPlacement, "getSideAndAlignFromPlacement");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-portal@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_058d94c3625e9af8e54f0154a66c0818/node_modules/@radix-ui/react-portal/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-portal@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.3__@types+react@_40ac5a4fb9fa029f9e5f4c46c88bc861/node_modules/@radix-ui/react-portal/dist/index.mjs
 var React13 = __toESM(require_react(), 1);
 var ReactDOM3 = __toESM(require_react_dom(), 1);
 var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
@@ -18071,7 +18085,7 @@ var Portal = /* @__PURE__ */ React13.forwardRef(
   }, "Portal")
 );
 
-// ../../../node_modules/.pnpm/@radix-ui+react-presence@1.1.11_@types+react-dom@19.3.0_@types+react@19.3.0__@types+rea_f62c16392ef5c0f7dddc17b4112d7eab/node_modules/@radix-ui/react-presence/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-presence@1.1.11_@types+react-dom@19.3.0_@types+react@19.3.3__@types+rea_b5356ec9835918b6ab01d714692b945b/node_modules/@radix-ui/react-presence/dist/index.mjs
 var React22 = __toESM(require_react(), 1);
 var React14 = __toESM(require_react(), 1);
 var __defProp14 = Object.defineProperty;
@@ -18250,16 +18264,16 @@ function getElementRef2(element) {
 }
 __name13(getElementRef2, "getElementRef");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-use-controllable-state@1.3.0_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-use-controllable-state@1.3.0_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
 var React16 = __toESM(require_react(), 1);
 
 // ../../../node_modules/.pnpm/@radix-ui+primitive@1.2.0/node_modules/@radix-ui/primitive/dist/internal/is-development.false.mjs
 var IS_DEVELOPMENT = false;
 
-// ../../../node_modules/.pnpm/@radix-ui+react-use-controllable-state@1.3.0_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-use-controllable-state@1.3.0_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
 var React23 = __toESM(require_react(), 1);
 
-// ../../../node_modules/.pnpm/@radix-ui+react-use-effect-event@0.0.5_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-use-effect-event/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-use-effect-event@0.0.5_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-use-effect-event/dist/index.mjs
 var React15 = __toESM(require_react(), 1);
 var __defProp15 = Object.defineProperty;
 var __name14 = (target, value) => __defProp15(target, "name", { value, configurable: true });
@@ -18285,7 +18299,7 @@ function useEffectEvent(callback) {
 }
 __name14(useEffectEvent, "useEffectEvent");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-use-controllable-state@1.3.0_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-use-controllable-state@1.3.0_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
 var __defProp16 = Object.defineProperty;
 var __name15 = (target, value) => __defProp16(target, "name", { value, configurable: true });
 var useInsertionEffect = React16[" useInsertionEffect ".trim().toString()] || useLayoutEffect2;
@@ -18417,7 +18431,7 @@ function useControllableStateReducer(reducer, userArgs, initialArg, init) {
 }
 __name15(useControllableStateReducer, "useControllableStateReducer");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-visually-hidden@1.2.13_@types+react-dom@19.3.0_@types+react@19.3.0__@ty_703f89cfbdd73455c4bf03a3c2fc4305/node_modules/@radix-ui/react-visually-hidden/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-visually-hidden@1.2.13_@types+react-dom@19.3.0_@types+react@19.3.3__@ty_5ed81d63ff60043c8b545b3855d73041/node_modules/@radix-ui/react-visually-hidden/dist/index.mjs
 var React17 = __toESM(require_react(), 1);
 var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
 var __defProp17 = Object.defineProperty;
@@ -18448,7 +18462,7 @@ var VisuallyHidden = /* @__PURE__ */ React17.forwardRef(
   }, "VisuallyHidden")
 );
 
-// ../../../node_modules/.pnpm/@radix-ui+react-tooltip@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react_29b7207499ca9b573eabeaa0eb3894bd/node_modules/@radix-ui/react-tooltip/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-tooltip@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.3__@types+react_2750cc78ffe4515122d45a136b074179/node_modules/@radix-ui/react-tooltip/dist/index.mjs
 var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
 var __defProp18 = Object.defineProperty;
 var __name17 = (target, value) => __defProp18(target, "name", { value, configurable: true });
@@ -19008,7 +19022,7 @@ var IconButton = (0, import_react5.forwardRef)(function IconButton2({ label, ico
   ) });
 });
 
-// ../../../node_modules/.pnpm/@radix-ui+react-collection@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+re_6acb2d8ed0d1a5e2d86fa68fa86b38fc/node_modules/@radix-ui/react-collection/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-collection@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.3__@types+re_ad804549d2890db5818e6d7646891708/node_modules/@radix-ui/react-collection/dist/index.mjs
 var React19 = __toESM(require_react(), 1);
 var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
 var React24 = __toESM(require_react(), 1);
@@ -19639,7 +19653,7 @@ function getChildListObserver(callback) {
 }
 __name18(getChildListObserver, "getChildListObserver");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-direction@1.2.0_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-direction/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-direction@1.2.0_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-direction/dist/index.mjs
 var React20 = __toESM(require_react(), 1);
 var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
 var __defProp20 = Object.defineProperty;
@@ -19655,10 +19669,10 @@ function useDirection(localDir) {
 }
 __name19(useDirection, "useDirection");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-roving-focus@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_bed290ae4c554285fceef8952991064b/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-roving-focus@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.3__@types+_356e74118ee140267e9e8d3e8787555f/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
 var React26 = __toESM(require_react(), 1);
 
-// ../../../node_modules/.pnpm/@radix-ui+react-use-is-hydrated@0.1.3_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-use-is-hydrated@0.1.3_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
 var React25 = __toESM(require_react(), 1);
 var React21 = __toESM(require_react(), 1);
 var __defProp21 = Object.defineProperty;
@@ -19691,7 +19705,7 @@ function useIsHydratedModern() {
 __name20(useIsHydratedModern, "useIsHydratedModern");
 var useIsHydrated2 = typeof useReactSyncExternalStore === "function" ? useIsHydratedModern : useIsHydrated;
 
-// ../../../node_modules/.pnpm/@radix-ui+react-roving-focus@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_bed290ae4c554285fceef8952991064b/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-roving-focus@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.3__@types+_356e74118ee140267e9e8d3e8787555f/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
 var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
 var __defProp22 = Object.defineProperty;
 var __name21 = (target, value) => __defProp22(target, "name", { value, configurable: true });
@@ -19928,10 +19942,10 @@ function wrapArray(array2, startIndex) {
 }
 __name21(wrapArray, "wrapArray");
 
-// ../../../node_modules/.pnpm/@radix-ui+react-toggle-group@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_708bc0e1d21164fdee5bfe89ab2f4b8c/node_modules/@radix-ui/react-toggle-group/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-toggle-group@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.3__@types+_7cd89fcf93ecaad29c865871272bf7f8/node_modules/@radix-ui/react-toggle-group/dist/index.mjs
 var React28 = __toESM(require_react(), 1);
 
-// ../../../node_modules/.pnpm/@radix-ui+react-toggle@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_de7c9f81d6808adaa4fa45c6bd828d6f/node_modules/@radix-ui/react-toggle/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-toggle@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.3__@types+react@_96b994c67ff9ba83eee19fe3ac3ac84e/node_modules/@radix-ui/react-toggle/dist/index.mjs
 var React27 = __toESM(require_react(), 1);
 var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
 var __defProp23 = Object.defineProperty;
@@ -19965,7 +19979,7 @@ var Toggle = /* @__PURE__ */ React27.forwardRef(
   }, "Toggle")
 );
 
-// ../../../node_modules/.pnpm/@radix-ui+react-toggle-group@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_708bc0e1d21164fdee5bfe89ab2f4b8c/node_modules/@radix-ui/react-toggle-group/dist/index.mjs
+// ../../../node_modules/.pnpm/@radix-ui+react-toggle-group@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.3__@types+_7cd89fcf93ecaad29c865871272bf7f8/node_modules/@radix-ui/react-toggle-group/dist/index.mjs
 var import_jsx_runtime16 = __toESM(require_jsx_runtime(), 1);
 var __defProp24 = Object.defineProperty;
 var __name23 = (target, value) => __defProp24(target, "name", { value, configurable: true });
@@ -20536,6 +20550,94 @@ var import_jsx_runtime26 = __toESM(require_jsx_runtime(), 1);
 // ../../../packages/ui-kit/src/components/Workflow.tsx
 var import_jsx_runtime27 = __toESM(require_jsx_runtime(), 1);
 
+// ../../../packages/ui-kit/src/components/Today.tsx
+var import_jsx_runtime28 = __toESM(require_jsx_runtime(), 1);
+
+// ../../../packages/ui-kit/src/components/TodayDay.module.css
+var TodayDay_default = {
+  page: "TodayDay_page",
+  today: "TodayDay_today",
+  welcome: "TodayDay_welcome",
+  hello: "TodayDay_hello",
+  date: "TodayDay_date",
+  greet: "TodayDay_greet",
+  sum: "TodayDay_sum",
+  notes: "TodayDay_notes",
+  ni: "TodayDay_ni",
+  acc: "TodayDay_acc",
+  warn: "TodayDay_warn",
+  acts: "TodayDay_acts",
+  focusPill: "TodayDay_focusPill",
+  offer: "TodayDay_offer",
+  setup: "TodayDay_setup",
+  offerIcon: "TodayDay_offerIcon",
+  setupIcon: "TodayDay_setupIcon",
+  setupWarn: "TodayDay_setupWarn",
+  cardText: "TodayDay_cardText",
+  cardActs: "TodayDay_cardActs",
+  setups: "TodayDay_setups",
+  grid: "TodayDay_grid",
+  col: "TodayDay_col",
+  meetBody: "TodayDay_meetBody",
+  meetIcon: "TodayDay_meetIcon",
+  isNow: "TodayDay_isNow",
+  meetText: "TodayDay_meetText",
+  meetTitle: "TodayDay_meetTitle",
+  lo: "TodayDay_lo",
+  chips: "TodayDay_chips",
+  chip: "TodayDay_chip",
+  chipKind: "TodayDay_chipKind",
+  meetActs: "TodayDay_meetActs",
+  nowPill: "TodayDay_nowPill",
+  update: "TodayDay_update",
+  updateHead: "TodayDay_updateHead",
+  updateBody: "TodayDay_updateBody",
+  stale: "TodayDay_stale",
+  empty: "TodayDay_empty",
+  agenda: "TodayDay_agenda",
+  ev: "TodayDay_ev",
+  time: "TodayDay_time",
+  mark: "TodayDay_mark",
+  kMeet: "TodayDay_kMeet",
+  kBlock: "TodayDay_kBlock",
+  kAgent: "TodayDay_kAgent",
+  kFree: "TodayDay_kFree",
+  title: "TodayDay_title",
+  on: "TodayDay_on",
+  past: "TodayDay_past",
+  evBody: "TodayDay_evBody",
+  evLine: "TodayDay_evLine",
+  meta: "TodayDay_meta",
+  evEnd: "TodayDay_evEnd",
+  agentTag: "TodayDay_agentTag",
+  calFoot: "TodayDay_calFoot",
+  grow: "TodayDay_grow",
+  rows: "TodayDay_rows",
+  row: "TodayDay_row",
+  rowText: "TodayDay_rowText",
+  need: "TodayDay_need",
+  needAnswer: "TodayDay_needAnswer",
+  needReview: "TodayDay_needReview",
+  needFix: "TodayDay_needFix",
+  wait: "TodayDay_wait",
+  rowActs: "TodayDay_rowActs",
+  else: "TodayDay_else",
+  meetingPanel: "TodayDay_meetingPanel",
+  firstPanel: "TodayDay_firstPanel",
+  calPanel: "TodayDay_calPanel",
+  later: "TodayDay_later"
+};
+
+// ../../../packages/ui-kit/src/components/TodayDay.tsx
+var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
+var todayPanel = {
+  meeting: TodayDay_default.meetingPanel,
+  firstUp: TodayDay_default.firstPanel,
+  calendar: TodayDay_default.calPanel,
+  later: TodayDay_default.later,
+  now: TodayDay_default.isNow
+};
+
 // ../../../packages/ui-kit/src/components/Integrations.tsx
 var import_react12 = __toESM(require_react(), 1);
 
@@ -20552,22 +20654,22 @@ var Integrations_default = {
 };
 
 // ../../../packages/ui-kit/src/components/Integrations.tsx
-var import_jsx_runtime28 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime30 = __toESM(require_jsx_runtime(), 1);
 var SearchField = (0, import_react12.forwardRef)(function SearchField2({ hint, label, className, ...rest }, ref) {
-  return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("label", { className: clsx(Integrations_default.search, className), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("circle", { cx: "11", cy: "11", r: "7" }),
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("path", { d: "m20 20-3.5-3.5" })
+  return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("label", { className: clsx(Integrations_default.search, className), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("circle", { cx: "11", cy: "11", r: "7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("path", { d: "m20 20-3.5-3.5" })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("input", { ref, type: "search", "aria-label": label, ...rest }),
-    hint ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: Integrations_default.hint, children: hint }) : null
+    /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("input", { ref, type: "search", "aria-label": label, ...rest }),
+    hint ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: Integrations_default.hint, children: hint }) : null
   ] });
 });
 
 // ../../../packages/ui-kit/src/components/ServiceLogo.tsx
 var import_react13 = __toESM(require_react(), 1);
 
-// ../../../node_modules/.pnpm/simple-icons@16.36.0/node_modules/simple-icons/index.mjs
+// ../../../node_modules/.pnpm/simple-icons@16.39.0/node_modules/simple-icons/index.mjs
 var c = '<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>';
 var t = '</title><path d="';
 var a = '"/></svg>';
@@ -20663,7 +20765,7 @@ var siDiscord = { title: "Discord", slug: "discord", get svg() {
 }, path: "M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z", source: "https://discord.com/branding", hex: "5865F2", guidelines: "https://discord.com/branding" };
 var siDocker = { title: "Docker", slug: "docker", get svg() {
   return c + "Docker" + t + this.path + a;
-}, path: "M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z", source: "https://www.docker.com/company/newsroom/media-resources", hex: "2496ED" };
+}, path: "M20.5 5A2.5 2.5 0 0 0 18 7.5 2.5 2.5 0 0 0 15.5 5H12v2a3 3 0 0 0 3 3h1.5v1.5H15A4.5 4.5 0 0 1 10.5 7V5H4a4 4 0 0 0-4 4v6a4 4 0 0 0 4 4h11a4 4 0 0 0 4-4v-5h2a3 3 0 0 0 3-3V5Z", source: "https://www.docker.com/company/newsroom/media-resources/", hex: "6172FF", guidelines: "https://www.docker.com/company/newsroom/media-resources/" };
 var siDropbox = { title: "Dropbox", slug: "dropbox", get svg() {
   return c + "Dropbox" + t + this.path + a;
 }, path: "M6 1.807L0 5.629l6 3.822 6.001-3.822L6 1.807zM18 1.807l-6 3.822 6 3.822 6-3.822-6-3.822zM0 13.274l6 3.822 6.001-3.822L6 9.452l-6 3.822zM18 9.452l-6 3.822 6 3.822 6-3.822-6-3.822zM6 18.371l6.001 3.822 6-3.822-6-3.822L6 18.371z", source: "https://www.dropbox.com/branding", hex: "0061FF" };
@@ -20762,13 +20864,13 @@ var siMysql = { title: "MySQL", slug: "mysql", get svg() {
 }, path: "M16.405 5.501c-.115 0-.193.014-.274.033v.013h.014c.054.104.146.18.214.273.054.107.1.214.154.32l.014-.015c.094-.066.14-.172.14-.333-.04-.047-.046-.094-.08-.14-.04-.067-.126-.1-.18-.153zM5.77 18.695h-.927a50.854 50.854 0 00-.27-4.41h-.008l-1.41 4.41H2.45l-1.4-4.41h-.01a72.892 72.892 0 00-.195 4.41H0c.055-1.966.192-3.81.41-5.53h1.15l1.335 4.064h.008l1.347-4.064h1.095c.242 2.015.384 3.86.428 5.53zm4.017-4.08c-.378 2.045-.876 3.533-1.492 4.46-.482.716-1.01 1.073-1.583 1.073-.153 0-.34-.046-.566-.138v-.494c.11.017.24.026.386.026.268 0 .483-.075.647-.222.197-.18.295-.382.295-.605 0-.155-.077-.47-.23-.944L6.23 14.615h.91l.727 2.36c.164.536.233.91.205 1.123.4-1.064.678-2.227.835-3.483zm12.325 4.08h-2.63v-5.53h.885v4.85h1.745zm-3.32.135l-1.016-.5c.09-.076.177-.158.255-.25.433-.506.648-1.258.648-2.253 0-1.83-.718-2.746-2.155-2.746-.704 0-1.254.232-1.65.697-.43.508-.646 1.256-.646 2.245 0 .972.19 1.686.574 2.14.35.41.877.615 1.583.615.264 0 .506-.033.725-.098l1.325.772.36-.622zM15.5 17.588c-.225-.36-.337-.94-.337-1.736 0-1.393.424-2.09 1.27-2.09.443 0 .77.167.977.5.224.362.336.936.336 1.723 0 1.404-.424 2.108-1.27 2.108-.445 0-.77-.167-.978-.5zm-1.658-.425c0 .47-.172.856-.516 1.156-.344.3-.803.45-1.384.45-.543 0-1.064-.172-1.573-.515l.237-.476c.438.22.833.328 1.19.328.332 0 .593-.073.783-.22a.754.754 0 00.3-.615c0-.33-.23-.61-.648-.845-.388-.213-1.163-.657-1.163-.657-.422-.307-.632-.636-.632-1.177 0-.45.157-.81.47-1.085.315-.278.72-.415 1.22-.415.512 0 .98.136 1.4.41l-.213.476a2.726 2.726 0 00-1.064-.23c-.283 0-.502.068-.654.206a.685.685 0 00-.248.524c0 .328.234.61.666.85.393.215 1.187.67 1.187.67.433.305.648.63.648 1.168zm9.382-5.852c-.535-.014-.95.04-1.297.188-.1.04-.26.04-.274.167.055.053.063.14.11.214.08.134.218.313.346.407.14.11.28.216.427.31.26.16.555.255.81.416.145.094.293.213.44.313.073.05.12.14.214.172v-.02c-.046-.06-.06-.147-.105-.214-.067-.067-.134-.127-.2-.193a3.223 3.223 0 00-.695-.675c-.214-.146-.682-.35-.77-.595l-.013-.014c.146-.013.32-.066.46-.106.227-.06.435-.047.67-.106.106-.027.213-.06.32-.094v-.06c-.12-.12-.21-.283-.334-.395a8.867 8.867 0 00-1.104-.823c-.21-.134-.476-.22-.697-.334-.08-.04-.214-.06-.26-.127-.12-.146-.19-.34-.275-.514a17.69 17.69 0 01-.547-1.163c-.12-.262-.193-.523-.34-.763-.69-1.137-1.437-1.826-2.586-2.5-.247-.14-.543-.2-.856-.274-.167-.008-.334-.02-.5-.027-.11-.047-.216-.174-.31-.235-.38-.24-1.364-.76-1.644-.072-.18.434.267.862.422 1.082.115.153.26.328.34.5.047.116.06.235.107.356.106.294.207.622.347.897.073.14.153.287.247.413.054.073.146.107.167.227-.094.136-.1.334-.154.5-.24.757-.146 1.693.194 2.25.107.166.362.534.703.393.3-.12.234-.5.32-.835.02-.08.007-.133.048-.187v.015c.094.188.188.367.274.555.206.328.566.668.867.895.16.12.287.328.487.402v-.02h-.015c-.043-.058-.1-.086-.154-.133a3.445 3.445 0 01-.35-.4 8.76 8.76 0 01-.747-1.218c-.11-.21-.202-.436-.29-.643-.04-.08-.04-.2-.107-.24-.1.146-.247.273-.32.453-.127.288-.14.642-.188 1.01-.027.007-.014 0-.027.014-.214-.052-.287-.274-.367-.46-.2-.475-.233-1.238-.06-1.785.047-.14.247-.582.167-.716-.042-.127-.174-.2-.247-.303a2.478 2.478 0 01-.24-.427c-.16-.374-.24-.788-.414-1.162-.08-.173-.22-.354-.334-.513-.127-.18-.267-.307-.368-.52-.033-.073-.08-.194-.027-.274.014-.054.042-.075.094-.09.088-.072.335.022.422.062.247.1.455.194.662.334.094.066.195.193.315.226h.14c.214.047.455.014.655.073.355.114.675.28.962.46a5.953 5.953 0 012.085 2.286c.08.154.115.295.188.455.14.33.313.663.455.982.14.315.275.636.476.897.1.14.502.213.682.286.133.06.34.115.46.188.23.14.454.3.67.454.11.076.443.243.463.378z", source: "https://www.mysql.com/about/legal/logos.html", hex: "4479A1", guidelines: "https://www.mysql.com/about/legal/logos.html" };
 var siN8n = { title: "n8n", slug: "n8n", get svg() {
   return c + "n8n" + t + this.path + a;
-}, path: "M21.4737 5.6842c-1.1772 0-2.1663.8051-2.4468 1.8947h-2.8955c-1.235 0-2.289.893-2.492 2.111l-.1038.623a1.263 1.263 0 0 1-1.246 1.0555H11.289c-.2805-1.0896-1.2696-1.8947-2.4468-1.8947s-2.1663.8051-2.4467 1.8947H4.973c-.2805-1.0896-1.2696-1.8947-2.4468-1.8947C1.1311 9.4737 0 10.6047 0 12s1.131 2.5263 2.5263 2.5263c1.1772 0 2.1663-.8051 2.4468-1.8947h1.4223c.2804 1.0896 1.2696 1.8947 2.4467 1.8947 1.1772 0 2.1663-.8051 2.4468-1.8947h1.0008a1.263 1.263 0 0 1 1.2459 1.0555l.1038.623c.203 1.218 1.257 2.111 2.492 2.111h.3692c.2804 1.0895 1.2696 1.8947 2.4468 1.8947 1.3952 0 2.5263-1.131 2.5263-2.5263s-1.131-2.5263-2.5263-2.5263c-1.1772 0-2.1664.805-2.4468 1.8947h-.3692a1.263 1.263 0 0 1-1.246-1.0555l-.1037-.623A2.52 2.52 0 0 0 13.9607 12a2.52 2.52 0 0 0 .821-1.4794l.1038-.623a1.263 1.263 0 0 1 1.2459-1.0555h2.8955c.2805 1.0896 1.2696 1.8947 2.4468 1.8947 1.3952 0 2.5263-1.131 2.5263-2.5263s-1.131-2.5263-2.5263-2.5263m0 1.2632a1.263 1.263 0 0 1 1.2631 1.2631 1.263 1.263 0 0 1-1.2631 1.2632 1.263 1.263 0 0 1-1.2632-1.2632 1.263 1.263 0 0 1 1.2632-1.2631M2.5263 10.7368A1.263 1.263 0 0 1 3.7895 12a1.263 1.263 0 0 1-1.2632 1.2632A1.263 1.263 0 0 1 1.2632 12a1.263 1.263 0 0 1 1.2631-1.2632m6.3158 0A1.263 1.263 0 0 1 10.1053 12a1.263 1.263 0 0 1-1.2632 1.2632A1.263 1.263 0 0 1 7.579 12a1.263 1.263 0 0 1 1.2632-1.2632m10.1053 3.7895a1.263 1.263 0 0 1 1.2631 1.2632 1.263 1.263 0 0 1-1.2631 1.2631 1.263 1.263 0 0 1-1.2632-1.2631 1.263 1.263 0 0 1 1.2632-1.2632", source: "https://n8n.io/press", hex: "EA4B71" };
+}, path: "M4.8 16.8c.45 0 .6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4H9c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c.45 0 .6-.15.6-.6s-.15-.6-.6-.6h-1.2c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H15c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H7.8c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H.6c-.45 0-.6.15-.6.6s.15.6.6.6h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6", source: "https://guidelines.n8n.design/logo", hex: "FF91AC", guidelines: "https://guidelines.n8n.design" };
 var siNeon = { title: "Neon", slug: "neon", get svg() {
   return c + "Neon" + t + this.path + a;
 }, path: "M24 0V24l-9.365-8.045V24H0V0ZM2.942 21.087h8.751V9.563l9.365 8.204V2.919L2.942 2.914Z", source: "https://neon.com/brand", hex: "34D59A", guidelines: "https://neon.com/brand" };
 var siNetlify = { title: "Netlify", slug: "netlify", get svg() {
   return c + "Netlify" + t + this.path + a;
-}, path: "M6.49 19.04h-.23L5.13 17.9v-.23l1.73-1.71h1.2l.15.15v1.2L6.5 19.04ZM5.13 6.31V6.1l1.13-1.13h.23L8.2 6.68v1.2l-.15.15h-1.2L5.13 6.31Zm9.96 9.09h-1.65l-.14-.13v-3.83c0-.68-.27-1.2-1.1-1.23-.42 0-.9 0-1.43.02l-.07.08v4.96l-.14.14H8.9l-.13-.14V8.73l.13-.14h3.7a2.6 2.6 0 0 1 2.61 2.6v4.08l-.13.14Zm-8.37-2.44H.14L0 12.82v-1.64l.14-.14h6.58l.14.14v1.64l-.14.14Zm17.14 0h-6.58l-.14-.14v-1.64l.14-.14h6.58l.14.14v1.64l-.14.14ZM11.05 6.55V1.64l.14-.14h1.65l.14.14v4.9l-.14.14h-1.65l-.14-.13Zm0 15.81v-4.9l.14-.14h1.65l.14.13v4.91l-.14.14h-1.65l-.14-.14Z", source: "https://www.netlify.com/press/", hex: "00C7B7", guidelines: "https://www.netlify.com/press/" };
+}, path: "m9.793 12.405 10.299 3.13c.347.106.561.053.775-.161l2.943-2.916a.616.616 0 0 0 0-.91l-2.943-2.915c-.214-.214-.428-.268-.776-.161l-10.298 3.13c-.428.133-.428.668 0 .802m-1.846 1.391L7.92 19.36c0 .562.107.855.374 1.123l3.29 3.316c.268.268.589.268.83 0l2.835-2.835c.268-.267.268-.562 0-.83l-6.607-6.606c-.294-.295-.695-.134-.695.267m0-3.585c-.027.402.401.562.696.268l6.607-6.607c.267-.268.267-.589 0-.83L12.415.18c-.24-.24-.562-.24-.83 0l-3.29 3.317c-.267.267-.374.481-.374.83zm-4.092 5.03c-.268.268-.562.268-.83 0L.19 12.405c-.267-.24-.267-.562 0-.83L3.025 8.74c.268-.267.562-.267.83 0l2.835 2.835c.267.268.267.589 0 .83z", source: "https://www.netlify.com/about/#brand-assets", hex: "000000", guidelines: "https://www.netlify.com/about/#brand-assets" };
 var siNewrelic = { title: "New Relic", slug: "newrelic", get svg() {
   return c + "New Relic" + t + this.path + a;
 }, path: "M8.0015 14.3091v7.384L12.0008 24V12.0008L1.6078 5.9996v4.6167ZM12.0008 0 2.8232 5.2976 6.8209 7.606l5.1799-2.9893 6.3936 3.6913v7.384l-5.1783 2.9908v4.6167l9.176-5.2991V5.9996Z", source: "https://newrelic.com/about/media-assets", hex: "1CE783", guidelines: "https://newrelic.com/about/media-assets#guidelines" };
@@ -21052,7 +21154,7 @@ for (const [icon, ...words] of ICONS) {
 }
 
 // ../../../packages/ui-kit/src/components/ServiceLogo.tsx
-var import_jsx_runtime29 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime31 = __toESM(require_jsx_runtime(), 1);
 var ServiceLogoContext = (0, import_react13.createContext)(null);
 
 // ../../../packages/shared/src/features.ts
@@ -21092,6 +21194,18 @@ var FEATURES = [
     id: "travel",
     label: "Travel mode",
     description: "Low-bandwidth behavior on hotspots and planes.",
+    default: false
+  },
+  {
+    id: "today",
+    label: "Today",
+    description: "Your day as a plan: the brief, free time around meetings, meeting prep and a standup.",
+    default: false
+  },
+  {
+    id: "people",
+    label: "People",
+    description: "Mentions and messages in the Inbox, with replies that wait in the Outbox.",
     default: false
   }
 ];
@@ -21159,6 +21273,14 @@ var num = (min2, max2, unit, step) => ({
 });
 var SETTINGS_CATALOG = [
   // General
+  {
+    key: "you.name",
+    section: "general",
+    group: "You",
+    label: "Your name",
+    hint: "Optional. Today and Home greet you by it. Leave it empty to skip the name.",
+    control: { kind: "text", placeholder: "Your first name" }
+  },
   {
     key: "experience.mode",
     section: "general",
@@ -21944,6 +22066,129 @@ var SETTINGS_CATALOG = [
     label: "Breaks counted as work",
     control: num(0, 120, "min"),
     feature: "time"
+  },
+  // Today: its page adds the calendars and focus.
+  {
+    key: "today.workDays",
+    section: "today",
+    group: "Your day",
+    label: "Work days",
+    hint: "Days the plan and the standup count, like mon,tue,wed,thu,fri.",
+    control: { kind: "text", mono: true, placeholder: "mon,tue,wed,thu,fri" },
+    feature: "today"
+  },
+  {
+    key: "today.workStart",
+    section: "today",
+    group: "Your day",
+    label: "Day starts",
+    hint: "Free time is planned inside your work hours only.",
+    control: { kind: "text", mono: true, placeholder: "09:00" },
+    feature: "today"
+  },
+  {
+    key: "today.workEnd",
+    section: "today",
+    group: "Your day",
+    label: "Day ends",
+    control: { kind: "text", mono: true, placeholder: "18:00" },
+    feature: "today"
+  },
+  {
+    key: "today.briefAt",
+    section: "today",
+    group: "Your day",
+    label: "Brief ready at",
+    hint: "Home posts it then, or when you first open Strukt that day.",
+    control: { kind: "text", mono: true, placeholder: "08:30" },
+    feature: "today"
+  },
+  {
+    key: "today.endDayAt",
+    section: "today",
+    group: "Your day",
+    label: "Offer End the day at",
+    control: { kind: "text", mono: true, placeholder: "17:30" },
+    feature: "today"
+  },
+  {
+    key: "today.minBlockMinutes",
+    section: "today",
+    group: "The plan",
+    label: "Shortest block planned",
+    hint: "Free gaps shorter than this stay free.",
+    control: num(10, 120, "min"),
+    feature: "today"
+  },
+  {
+    key: "today.bufferMinutes",
+    section: "today",
+    group: "The plan",
+    label: "Free before each meeting",
+    control: num(0, 30, "min"),
+    feature: "today"
+  },
+  {
+    key: "today.agentsBeforeMeetings",
+    section: "today",
+    group: "The plan",
+    label: "Start agents before long meetings",
+    hint: "The plan starts your next queued items before meetings of 30 min or more, once you approve it.",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "today.meetingAlertMinutes",
+    section: "today",
+    group: "Meetings",
+    label: "Alert before a meeting",
+    hint: "0 turns meeting alerts off.",
+    control: num(0, 30, "min"),
+    feature: "today"
+  },
+  {
+    key: "today.notesKeepDays",
+    section: "today",
+    group: "Meetings",
+    label: "Keep meeting notes for",
+    hint: "Notes stay on this Mac and are deleted after this.",
+    control: num(1, 365, "days"),
+    feature: "today"
+  },
+  {
+    key: "today.menuBarNext",
+    section: "today",
+    group: "Meetings",
+    label: "Show what\u2019s next in the menu bar",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "today.ai",
+    section: "today",
+    group: "Write with AI",
+    label: "Write with AI",
+    hint: "Polishes the standup, finds action items in notes and drafts replies. It sends that text to a small model, within your budgets.",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "focus.letBlockingThrough",
+    section: "today",
+    group: "Focus",
+    label: "Let approvals through",
+    hint: "Approvals an agent waits on still notify while you focus.",
+    control: { kind: "toggle" },
+    feature: "today"
+  },
+  {
+    key: "focus.shortcut",
+    section: "today",
+    group: "Focus",
+    label: "Shortcut to run",
+    hint: "Runs when focus starts and ends, to turn a macOS Focus on and off. Its exact name.",
+    control: { kind: "text", placeholder: "Deep work" },
+    feature: "today"
   },
   // Travel: its page (TravelSettings) adds the switch, Prepare and the Outbox.
   {
@@ -44310,7 +44555,20 @@ function safeLink(value) {
   }
 }
 
-// ../../../packages/shared/src/dashboards/widgets.ts
+// ../../../packages/shared/src/dashboards/basics.ts
+var DASHBOARD_SPEC_VERSION = 1;
+var GRID_COLUMNS = 12;
+var MAX_WIDGET_HEIGHT = 8;
+var MAX_SOURCES = 12;
+var MAX_WIDGETS = 48;
+var DEFAULT_REFRESH = "5m";
+var MIN_REFRESH_MS = 6e4;
+var MAX_REFRESH_MS = 24 * 60 * 6e4;
+function refreshMs(value) {
+  const m = /^(\d+)(m|h)$/.exec(value);
+  if (!m) return NaN;
+  return Number(m[1]) * (m[2] === "h" ? 36e5 : 6e4);
+}
 var WIDGET_KINDS = [
   "stat",
   "line",
@@ -44329,6 +44587,14 @@ var isStaticWidgetKind = (kind) => STATIC_WIDGET_KINDS.includes(kind);
 var ROW_LINK_FIELD = "_link";
 var ROW_SOURCE_FIELD = "_source";
 var MAX_SERIES = 4;
+var VAR_REF = /^\{\{\s*var\.([A-Za-z_][\w-]{0,47})\s*\}\}$/;
+function controlAllows(control, value) {
+  if (typeof value !== "string") return false;
+  if (control.kind === "range") return control.options.includes(value);
+  return value === "" || control.options.some((o) => o.value === value);
+}
+
+// ../../../packages/shared/src/dashboards/widgets.ts
 var FieldSchema = external_exports.string().regex(/^[A-Za-z_][\w-]*(\.[A-Za-z_][\w-]*)*$/, "Use a field name, or a dotted path like meta.branch").max(120);
 var VALUE_FORMATS = ["number", "percent", "ratio", "duration", "money", "bytes", "text"];
 var ValueFormatSchema = external_exports.enum(VALUE_FORMATS).describe(
@@ -44501,25 +44767,12 @@ var WIDGET_PROPS = {
 };
 
 // ../../../packages/shared/src/dashboards/spec.ts
-var DASHBOARD_SPEC_VERSION = 1;
-var GRID_COLUMNS = 12;
-var MAX_WIDGET_HEIGHT = 8;
-var MAX_SOURCES = 12;
-var MAX_WIDGETS = 48;
-var DEFAULT_REFRESH = "5m";
-var MIN_REFRESH_MS = 6e4;
-var MAX_REFRESH_MS = 24 * 60 * 6e4;
 var Id = external_exports.string().regex(/^[a-z0-9][a-z0-9-]{0,47}$/, "Use lowercase letters, digits and dashes").describe("A short id: lowercase letters, digits and dashes.");
 var ProjectRefSchema = external_exports.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/, "Not a project id").describe("A project's id.");
 var RefreshSchema = external_exports.string().regex(/^\d{1,4}(m|h)$/, "Use minutes or hours, like 5m or 1h").refine((v) => {
   const ms = refreshMs(v);
   return ms >= MIN_REFRESH_MS && ms <= MAX_REFRESH_MS;
 }, "Refresh between 1m and 24h").describe("How often the daemon refreshes: 1m to 24h, like 5m or 1h.");
-function refreshMs(value) {
-  const m = /^(\d+)(m|h)$/.exec(value);
-  if (!m) return NaN;
-  return Number(m[1]) * (m[2] === "h" ? 36e5 : 6e4);
-}
 var TEMPLATE = /\{\{\s*([^{}]*?)\s*\}\}/g;
 var TEMPLATE_FORMS = [
   /^now$/,
@@ -44648,7 +44901,6 @@ var SourceSchema = external_exports.strictObject({
     ctx.addIssue({ code: "custom", message: "Give a tool or a resource", path: ["tool"] });
 });
 var Scalar2 = external_exports.union([external_exports.string().max(200), external_exports.number(), external_exports.boolean(), external_exports.null()]);
-var VAR_REF = /^\{\{\s*var\.([A-Za-z_][\w-]{0,47})\s*\}\}$/;
 var FilterCondition = external_exports.union([
   Scalar2,
   external_exports.strictObject({ in: external_exports.array(Scalar2).min(1).max(50) }),
@@ -44733,11 +44985,6 @@ var ControlSchema = external_exports.discriminatedUnion("kind", [
     options: external_exports.array(external_exports.strictObject({ value: external_exports.string().min(1).max(100), label: external_exports.string().trim().min(1).max(40) })).min(1).max(20).describe('The values offered. "All" (an empty value) is always offered first.')
   })
 ]);
-function controlAllows(control, value) {
-  if (typeof value !== "string") return false;
-  if (control.kind === "range") return control.options.includes(value);
-  return value === "" || control.options.some((o) => o.value === value);
-}
 var DashboardSpecSchema = external_exports.strictObject({
   version: external_exports.literal(DASHBOARD_SPEC_VERSION),
   id: Id,
@@ -45403,29 +45650,29 @@ var TIME_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200,
 
 // ../../../packages/ui-kit/src/dashboard/parts.tsx
 var import_react14 = __toESM(require_react(), 1);
-var import_jsx_runtime30 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime32 = __toESM(require_jsx_runtime(), 1);
 var DashboardLinkContext = (0, import_react14.createContext)(void 0);
 var DashboardFixContext = (0, import_react14.createContext)(void 0);
 
 // ../../../packages/ui-kit/src/dashboard/Charts.tsx
-var import_jsx_runtime31 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime33 = __toESM(require_jsx_runtime(), 1);
 
 // ../../../packages/ui-kit/src/dashboard/Items.tsx
-var import_jsx_runtime32 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime34 = __toESM(require_jsx_runtime(), 1);
 
 // ../../../packages/ui-kit/src/dashboard/Others.tsx
 var import_react16 = __toESM(require_react(), 1);
-var import_jsx_runtime33 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
 
 // ../../../packages/ui-kit/src/dashboard/Widget.tsx
-var import_jsx_runtime34 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime36 = __toESM(require_jsx_runtime(), 1);
 
 // ../../../packages/ui-kit/src/host.tsx
 var import_react18 = __toESM(require_react(), 1);
-var import_jsx_runtime35 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
 var plainPromptField = (0, import_react18.forwardRef)(
   function PlainPromptField(props, ref) {
-    return /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(PromptEditor, { ref, ...props });
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(PromptEditor, { ref, ...props });
   }
 );
 var noTools = () => ({ tools: null, error: null });
@@ -45433,15 +45680,15 @@ var HostContext = (0, import_react18.createContext)({ PromptField: plainPromptFi
 var PromptField = (0, import_react18.forwardRef)(
   function HostPromptField(props, ref) {
     const { PromptField: Field } = (0, import_react18.useContext)(HostContext);
-    return /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(Field, { ref, ...props });
+    return /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Field, { ref, ...props });
   }
 );
 
 // ../shared/src/Head.tsx
-var import_jsx_runtime36 = __toESM(require_jsx_runtime());
+var import_jsx_runtime38 = __toESM(require_jsx_runtime());
 function Mark({ size: size4 = 18 }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("svg", { className: "sk-mark", width: size4, height: size4, viewBox: "0 0 32 32", fill: "none", "aria-hidden": "true", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("svg", { className: "sk-mark", width: size4, height: size4, viewBox: "0 0 32 32", fill: "none", "aria-hidden": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
       "path",
       {
         d: "M23 7H12L8 11V12L12 16H20L24 20V21L20 25H9",
@@ -45450,18 +45697,18 @@ function Mark({ size: size4 = 18 }) {
         strokeLinejoin: "round"
       }
     ),
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("circle", { cx: "23.6", cy: "7", r: "3.6", fill: "var(--sk-mark, #F0B43C)" }),
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("circle", { cx: "8.4", cy: "25", r: "3.6", fill: "var(--sk-mark, #F0B43C)" })
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("circle", { cx: "23.6", cy: "7", r: "3.6", fill: "var(--sk-mark, #F0B43C)" }),
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("circle", { cx: "8.4", cy: "25", r: "3.6", fill: "var(--sk-mark, #F0B43C)" })
   ] });
 }
 function Head({ title, sub, right }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("header", { className: "sk-head", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(Mark, {}),
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "sk-head-text", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("h1", { children: title }),
-      sub ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "sk-head-sub", children: sub }) : null
+  return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("header", { className: "sk-head", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(Mark, {}),
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "sk-head-text", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("h1", { children: title }),
+      sub ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "sk-head-sub", children: sub }) : null
     ] }),
-    right ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("div", { className: "sk-head-right", children: right }) : null
+    right ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("div", { className: "sk-head-right", children: right }) : null
   ] });
 }
 
@@ -45472,7 +45719,7 @@ function syncTheme() {
 }
 
 // src/panel-html.tsx
-var import_jsx_runtime37 = __toESM(require_jsx_runtime(), 1);
+var import_jsx_runtime39 = __toESM(require_jsx_runtime(), 1);
 var mb = (b) => b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(1)} GB` : `${Math.round(b / 1024 ** 2)} MB`;
 var since = (t2) => {
   const m = Math.round((Date.now() - t2) / 6e4);
@@ -45534,121 +45781,121 @@ function EditorPanel() {
     void load();
   };
   if (!s)
-    return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Head, { title: "VS Code" }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "sk-note", children: note ?? "Loading" })
+    return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Head, { title: "VS Code" }),
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("p", { className: "sk-note", children: note ?? "Loading" })
     ] });
   const ready = s.build.status === "ready";
   const srv = s.server;
   const focusedOpen = s.focused ? s.opened.find((o) => o.workspaceId === s.focused.workspaceId) : void 0;
-  return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
       Head,
       {
         title: "VS Code",
         sub: ready ? srv ? `Running, ${srv.connections} window${srv.connections === 1 ? "" : "s"} open` : "Starts when you open a workspace" : "Not installed yet"
       }
     ),
-    note ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "sk-err", children: note }) : null,
-    !ready ? /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(Panel, { title: "Install VS Code", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "sk-note", children: s.build.status === "failed" ? s.build.message : `VSCodium ${s.build.version}, about 70 MB from its GitHub release, checked against its SHA-256. Extensions come from Open VSX.` }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "sk-actions", style: { marginTop: 10 }, children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    note ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("p", { className: "sk-err", children: note }) : null,
+    !ready ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Panel, { title: "Install VS Code", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("p", { className: "sk-note", children: s.build.status === "failed" ? s.build.message : `VSCodium ${s.build.version}, about 70 MB from its GitHub release, checked against its SHA-256. Extensions come from Open VSX.` }),
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "sk-actions", style: { marginTop: 10 }, children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
         Button,
         {
           size: "sm",
           variant: "primary",
-          icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Download, { size: 14 }),
+          icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Download, { size: 14 }),
           loading: s.build.status === "installing" || busy === "install",
           onClick: () => void install(),
           children: s.build.status === "installing" ? "Installing" : "Install"
         }
       ) })
     ] }) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Panel, { title: "In focus", children: s.focused ? /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-stack tight", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(RowText, { title: s.focused.name, meta: home(s.focused.path) }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("div", { className: "sk-actions", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Tooltip2, { content: "The full workbench for this workspace, in an Orca tab", shortcut: "\u2318\u2325E", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Panel, { title: "In focus", children: s.focused ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-stack tight", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(RowText, { title: s.focused.name, meta: home(s.focused.path) }),
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("div", { className: "sk-actions", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Tooltip2, { content: "The full workbench for this workspace, in an Orca tab", shortcut: "\u2318\u2325E", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
           Button,
           {
             size: "sm",
             variant: "primary",
-            icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(CodeXml, { size: 14 }),
+            icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(CodeXml, { size: 14 }),
             disabled: !ready,
             loading: busy === "focused",
             onClick: () => void open2(),
             children: focusedOpen?.tab ? "Show in VS Code" : "Open in VS Code"
           }
         ) }) }),
-        focusedOpen?.tab ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Pill, { tone: "green", dot: true, children: "In a tab" }) : null
+        focusedOpen?.tab ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Pill, { tone: "green", dot: true, children: "In a tab" }) : null
       ] })
-    ] }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "sk-note", children: "Open a workspace in Orca, then open it in VS Code here." }) }),
-    ready ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    ] }) : /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("p", { className: "sk-note", children: "Open a workspace in Orca, then open it in VS Code here." }) }),
+    ready ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
       Panel,
       {
         title: "Server",
-        right: srv ? /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Tooltip2, { content: "Close every VS Code tab and stop the server. It starts again when you open a workspace", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+        right: srv ? /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Tooltip2, { content: "Close every VS Code tab and stop the server. It starts again when you open a workspace", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
           IconButton,
           {
             size: "sm",
             label: "Stop the VS Code server",
-            icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Power, { size: 13 }),
+            icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Power, { size: 13 }),
             onClick: () => void orca.plugin.request("editor.stop").then(load)
           }
         ) }) : null,
-        foot: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "sk-note", children: `One server for every workspace, so VS Code keeps its settings and opens quickly. It stops after ${s.idleMinutes} min with no window open, sooner when memory is tight.` }),
-        children: srv ? /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(Vitals, { label: "VS Code server", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+        foot: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "sk-note", children: `One server for every workspace, so VS Code keeps its settings and opens quickly. It stops after ${s.idleMinutes} min with no window open, sooner when memory is tight.` }),
+        children: srv ? /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(Vitals, { label: "VS Code server", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
             Vital,
             {
               value: srv.bytes ? mb(srv.bytes) : "Measuring",
               label: "memory",
-              lead: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "sk-dot green" })
+              lead: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "sk-dot green" })
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Vital, { value: srv.connections, label: srv.connections === 1 ? "window" : "windows" }),
-          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Vital, { value: srv.connections, label: srv.connections === 1 ? "window" : "windows" }),
+          /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
             Vital,
             {
               value: srv.connections || !srv.idleSince ? since(srv.startedAt) : since(srv.idleSince),
               label: srv.connections || !srv.idleSince ? "up" : "idle"
             }
           )
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("p", { className: "sk-note", children: "Not running. It starts in a moment when you open a workspace." })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("p", { className: "sk-note", children: "Not running. It starts in a moment when you open a workspace." })
       }
     ) : null,
-    /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Panel, { title: "Shown in VS Code", count: s.opened.length || void 0, rows: true, children: s.opened.length ? s.opened.map((o) => /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(PanelRow, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+    /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Panel, { title: "Shown in VS Code", count: s.opened.length || void 0, rows: true, children: s.opened.length ? s.opened.map((o) => /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(PanelRow, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("div", { className: "sk-grow", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
         RowText,
         {
           title: o.name,
           meta: `${home(o.path)}, opened ${since(o.openedAt)}${since(o.openedAt) === "just now" ? "" : " ago"}`
         }
       ) }),
-      /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("span", { className: "sk-row-actions show", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Tooltip2, { content: o.tab ? "Bring its tab back" : "Open it again", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)("span", { className: "sk-row-actions show", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Tooltip2, { content: o.tab ? "Bring its tab back" : "Open it again", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
           IconButton,
           {
             size: "sm",
             label: o.tab ? "Show its tab" : "Open it again",
-            icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(ExternalLink, { size: 13 }),
+            icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(ExternalLink, { size: 13 }),
             disabled: !ready || busy === o.workspaceId,
             onClick: () => void open2(o.workspaceId)
           }
         ) }),
-        /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(Tooltip2, { content: "Close its VS Code tab", children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(Tooltip2, { content: "Close its VS Code tab", children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
           IconButton,
           {
             size: "sm",
             label: `Close VS Code for ${o.name}`,
-            icon: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(X, { size: 13 }),
+            icon: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(X, { size: 13 }),
             onClick: () => void orca.plugin.request("editor.forget", { workspaceId: o.workspaceId }).then(load)
           }
         ) })
       ] })
-    ] }, o.workspaceId)) : /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "sk-note", children: "None yet." }) }) })
+    ] }, o.workspaceId)) : /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(PanelRow, { children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { className: "sk-note", children: "None yet." }) }) })
   ] });
 }
-(0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime37.jsx)(EditorPanel, {}));
+(0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime39.jsx)(EditorPanel, {}));
 /*! Bundled license information:
 
 react/cjs/react.production.js:
@@ -45706,26 +45953,9 @@ react/cjs/react-jsx-runtime.production.js:
    * LICENSE file in the root directory of this source tree.
    *)
 
-lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs:
-lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs:
-lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs:
-lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs:
-lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs:
-lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs:
-lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs:
-lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs:
-lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs:
-lucide-react/dist/esm/context.mjs:
 lucide-react/dist/esm/Icon.mjs:
-lucide-react/dist/esm/createLucideIcon.mjs:
-lucide-react/dist/esm/icons/code-xml.mjs:
-lucide-react/dist/esm/icons/download.mjs:
-lucide-react/dist/esm/icons/external-link.mjs:
-lucide-react/dist/esm/icons/power.mjs:
-lucide-react/dist/esm/icons/x.mjs:
-lucide-react/dist/esm/lucide-react.mjs:
   (**
-   * @license lucide-react v1.69.0 - ISC
+   * @license lucide-react v1.85.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.

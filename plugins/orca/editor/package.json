@@ -1,7 +1,7 @@
 {
   "name": "@strukt/orca-editor",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2-alpha.1",
   "description": "Strukt Editor for Orca: VS Code for the workspace in focus, in an Orca tab.",
   "type": "module",
   "license": "MIT",
@@ -17,13 +17,13 @@
     "@strukt/orca-shared": "workspace:*",
     "@strukt/shared": "workspace:*",
     "@strukt/ui-kit": "workspace:*",
-    "lucide-react": "1.69.0",
+    "lucide-react": "1.85.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "esbuild": "0.28.2",
-    "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0"
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2"
   }
 }

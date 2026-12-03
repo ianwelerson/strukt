@@ -2,6 +2,11 @@
 
 What changed in each version of Strukt Editor for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
+## 0.1.2-alpha.1
+
+- **Orca’s plugin page.** An icon, a cover and a screenshot of VS Code, with alt text, and links to the docs and the repo.
+- **Alpha, in its description.** The plugin page says it's an alpha and that feedback goes to the repo's issues.
+
 ## 0.1.1
 
 - **The log** says how the VS Code server stopped: its exit code or the signal.
