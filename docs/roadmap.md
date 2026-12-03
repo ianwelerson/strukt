@@ -6,19 +6,16 @@ The build plan (`docs/plan/strukt-build-plan.html`) keeps the detail of what eac
 
 ## Strukt for Orca
 
-The plugins' first release ships what the [Strukt for Orca guide](user/orca/README.md) describes. After that:
+The plugins ship what the [Strukt for Orca guide](user/orca/README.md) describes, Today included. Next:
 
-- **Today.** Your day in one tab: the brief, what needs you, free time around meetings, a plan you approve, meeting prep and a standup to copy (build plan, D36).
 - **One host seam for every product.** The queue, workflows, governor and dashboards run in the core through one host interface, so the plugins stop carrying their own glue (build plan, Products and hosts).
 
 ## Strukt for Mac
 
-- **Today on the Mac.** Home opens on your day, with the calendars on your Mac, meeting alerts with Join, focus blocks, a people inbox with replies in the Outbox, and End the day (build plan, D36).
-
 ### Providers
 
-- **Jira as a tracker.** Your Jira issues show in Work next to Linear's, and a space started from one links back to it, comments on it and moves its status.
-- **GitLab and Bitbucket as code hosts.** Ship as draft PR, checks, review requests in Code Review and posting your review work the same way they do on GitHub.
+- **Jira as a tracker, Ready.** Built as an Experimental integration: turn it on in Settings › Connections › Experimental integrations and connect it with your site, email and an API token. Your Jira issues show in Work next to Linear's, and a space started from one links back to it, comments on it and moves it through its workflow. It passes the tracker contract against a fake Jira. It waits for a release check and a real run against a Jira Cloud site before it is called Ready.
+- **GitLab and Bitbucket as code hosts.** Ship as draft PR, checks, review requests in Code Review and posting your review work the same way they do on GitHub. GitLab is in as an experimental integration. It needs a release check and a real run to be Ready.
 - **Bedrock and Vertex in setup.** Choose Amazon Bedrock or Google Vertex AI in setup, with the region and profile, instead of environment variables the engine starts with.
 - **Other AI agents.** See [AI agents](#ai-agents) below.
 - **Sign in without a client id.** A registered Strukt app for Linear (and the other services that use OAuth), so Sign in with Linear works with one click. Today it needs your own OAuth app's client id, or an API key.
@@ -48,12 +45,6 @@ Claude, GitHub and Linear are Ready (checked before every release), and only the
 - **More services Ready.** GitLab, then Jira, Bitbucket and popular MCP servers, then other AI agents (each Experimental first). Each needs its kind's contract suite, a release check and a real run before it is called Ready. Jira through MCP first needs the MCP-mapped tracker to pass the tracker contract against a real site.
 - **Linear and other MCP trackers checked on release.** A release check with an MCP sign-in kept in an isolated home.
 
-### Projects
-
-- **Nuxt and Solid as presets** in Create a new project. They work today when you type their name.
-- **The code host's own name** in Create a new project's copy, instead of always "GitHub".
-- **Create a new project from more places**, not only from Add a project.
-
 ### Releases and downloads
 
 - **A first real release run on GitHub**, with the repo settings in [releasing.md](releasing.md) (tag ruleset bypass, environment rules).
@@ -67,10 +58,6 @@ Claude, GitHub and Linear are Ready (checked before every release), and only the
 ### Security
 
 - **Updated editor Markdown extensions.** The editor server's built-in Markdown extensions still bundle an older math library. They move when VS Code ships fixed versions and VSCodium builds that release. A test flags it when the pin changes.
-
-### Dashboards and MCP
-
-- **Fresh tokens in long sessions.** An agent session that runs for hours keeps the token it started with. Later it picks up the refreshed one.
 
 ### Engine
 
