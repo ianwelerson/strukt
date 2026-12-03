@@ -869,8 +869,69 @@
         "ref": "release/orca",
         "path": "plugins/orca/editor"
       },
-      "description": "VS Code (VSCodium) for the workspace in focus, in an Orca tab, following Orca's theme. Extensions from Open VSX.",
+      "description": "Full VS Code for the workspace you’re in, one shortcut away. ⌘⌥E opens it in an Orca tab beside your agents, in Orca’s theme, with extensions from Open VSX. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues.",
       "releases": [
+        {
+          "version": "0.1.2-alpha.1",
+          "commit": "8a023b54df7d8cdeca166e5f66e3101c1446ac2d",
+          "contentHash": "1d4b15f2e87b1eea429850fcde708eb58f63bb559543490eaa91c86ab012e66f",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.259",
+          "name": "Strukt Editor",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "VS Code"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Open this workspace in VS Code"
+            },
+            {
+              "kind": "commands",
+              "name": "Strukt: Stop every VS Code server"
+            },
+            {
+              "kind": "keybindings",
+              "name": "Mod+Alt+E",
+              "detail": "strukt.editor.open"
+            },
+            {
+              "kind": "statusBarItems",
+              "name": "VS Code"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "settings:own"
+          ],
+          "images": {
+            "icon": {
+              "path": "plugins/orca/editor/images/icon.png",
+              "alt": "Strukt Editor",
+              "sha256": "d606974e010e5ca112993e5b25ca8b61c816a2b21fd56b2d682a7c7e96a5c0fb",
+              "width": 256,
+              "height": 256
+            },
+            "cover": {
+              "path": "plugins/orca/editor/images/cover.png",
+              "alt": "Strukt Editor for Orca: VS Code in an Orca tab.",
+              "sha256": "72d4680bef88ce80468a35beb12ef67e8b8432f7332a7d892136a6d64acf36de",
+              "width": 1600,
+              "height": 1000
+            },
+            "screenshots": [
+              {
+                "path": "plugins/orca/editor/images/vscode.png",
+                "alt": "VS Code on an Orca workspace, with a TypeScript file and the repo’s Strukt workflow side by side.",
+                "sha256": "b1fb0add04d6d0870a6c36a1e350fdc8c193bf649526e61bfd05087557521c2a",
+                "width": 2560,
+                "height": 1600
+              }
+            ]
+          },
+          "license": "MIT"
+        },
         {
           "version": "0.1.1",
           "commit": "5c21792e9e02780de5183cb2c4a09caa43ccd707",
@@ -943,6 +1004,12 @@
           ],
           "license": "MIT"
         }
+      ],
+      "categories": [
+        "editors",
+        "panels",
+        "commands",
+        "keybindings"
       ]
     }
   ]
