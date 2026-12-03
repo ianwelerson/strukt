@@ -47,20 +47,20 @@ const shared = [
 ---
 <Site
   title="Strukt for Orca: queue, workflows and dashboards in Orca"
-  description="Three plugins bring Strukt's memory-aware queue, workflows with checks, Today, repo dashboards and a VS Code editor to your Orca workspaces. Coming soon."
+  description="Three plugins bring Strukt's memory-aware queue, workflows with checks, Today, repo dashboards and a VS Code editor to your Orca workspaces. In alpha, free and MIT licensed."
   path="/orca/"
   active="orca"
 >
   <section class="s-hero">
     <div class="s-wrap s-hero-in">
-      <div class="s-crumbs"><a href="/">Products</a><span aria-hidden="true">/</span><span>Strukt for Orca</span><span class="s-pill soon">Coming soon</span></div>
+      <div class="s-crumbs"><a href="/">Products</a><span aria-hidden="true">/</span><span>Strukt for Orca</span><span class="s-pill alpha">Alpha</span></div>
       <h1>Strukt's engine, inside <span class="s-route">Orca.</span></h1>
       <p class="s-lede">Three plugins bring Strukt's memory-aware queue, workflows, repo dashboards and a VS Code editor to your Orca workspaces. They read and write the same <code>.strukt</code> folder as the Mac app, so both stay in step.</p>
       <div class="s-btn-row">
-        <a class="s-btn amber" href={`${LINKS.docs}/orca/install`}>Install from the Strukt catalog</a>
+        <a class="s-btn amber" href="https://orca.dev/plugins/ianwelerson/strukt">Install from Orca</a>
         <a class="s-btn" href={`${LINKS.docs}/orca`}>Read the docs</a>
       </div>
-      <div class="s-meta"><span>Free and MIT licensed, for the agents Orca starts</span></div>
+      <div class="s-meta"><span>Alpha, free and MIT licensed. <a href={LINKS.issues}>Feedback is welcome on GitHub</a></span></div>
     </div>
     <Tour label="Board tabs" shots={tour} />
   </section>
@@ -159,11 +159,11 @@ const shared = [
 
   <section class="s-closing">
     <div class="s-wrap s-closing-in">
-      <h2>Strukt for Orca is coming soon</h2>
-      <p class="s-lede">Three plugins for the queue, workflows, dashboards and VS Code in your Orca workspaces. The install guide shows how to add the Strukt catalog to Orca.</p>
+      <h2>Strukt for Orca is in alpha</h2>
+      <p class="s-lede">Three plugins for the queue, workflows, dashboards and VS Code in your Orca workspaces. It works end to end and may still change. Tell us what breaks and what you miss.</p>
       <div class="s-btn-row">
-        <a class="s-btn primary" href={`${LINKS.docs}/orca/install`}>Install from the Strukt catalog</a>
-        <a class="s-btn" href="/app/">See Strukt for Mac</a>
+        <a class="s-btn primary" href="https://orca.dev/plugins/ianwelerson/strukt">Install from Orca</a>
+        <a class="s-btn" href={LINKS.issues}>Send feedback</a>
       </div>
     </div>
   </section>

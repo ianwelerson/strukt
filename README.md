@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Strukt for Orca: coming soon" src="https://img.shields.io/badge/Strukt%20for%20Orca-coming%20soon-F0B43C?style=flat-square&labelColor=17191C">
+  <img alt="Strukt for Orca: alpha" src="https://img.shields.io/badge/Strukt%20for%20Orca-alpha-5CCF95?style=flat-square&labelColor=17191C">
   <img alt="Strukt Skills: coming soon" src="https://img.shields.io/badge/Strukt%20Skills-coming%20soon-F0B43C?style=flat-square&labelColor=17191C">
   <img alt="Strukt for Mac: coming soon" src="https://img.shields.io/badge/Strukt%20for%20Mac-coming%20soon-F0B43C?style=flat-square&labelColor=17191C">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-F1EFE9?style=flat-square&labelColor=17191C">
@@ -21,7 +21,7 @@
 </p>
 
 > [!NOTE]
-> All three products are coming soon. The [docs](https://docs.strukt.app) show how to run each one today. Free and MIT licensed, with no account and no telemetry.
+> Strukt for Orca is out as an alpha, in [Orca’s plugin directory](https://orca.dev/plugins/ianwelerson/strukt). Feedback is welcome in the [issues](https://github.com/ianwelerson/strukt/issues). Strukt Skills and Strukt for Mac are coming soon. The [docs](https://docs.strukt.app) show how to run each one today. Free and MIT licensed, with no account and no telemetry.
 
 ## What Strukt does
 
@@ -38,11 +38,11 @@
 
 The queue, engine, workflows and dashboards are one open-source core. Each product puts that core where you already code, and they all read the same `.strukt/` folder in your repo.
 
-| Product             | What it is                                                                                                             | State                          |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| **Strukt for Orca** | Three plugins that bring Strukt's engine, dashboards and editor into Orca workspaces                                   | Coming soon                    |
-| **Strukt Skills**   | Strukt's features as skills for Claude Code and the Claude apps. The first builds live dashboards from your connectors | Coming soon                    |
-| **Strukt for Mac**  | The full app, a code editor built on VS Code's workbench where every task runs in its own space                        | Coming soon, build from source |
+| Product             | What it is                                                                                                             | State                             |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| **Strukt for Orca** | Three plugins that bring Strukt's engine, dashboards and editor into Orca workspaces                                   | Alpha, in Orca’s plugin directory |
+| **Strukt Skills**   | Strukt's features as skills for Claude Code and the Claude apps. The first builds live dashboards from your connectors | Coming soon                       |
+| **Strukt for Mac**  | The full app, a code editor built on VS Code's workbench where every task runs in its own space                        | Coming soon, build from source    |
 
 ### Strukt for Orca
 
