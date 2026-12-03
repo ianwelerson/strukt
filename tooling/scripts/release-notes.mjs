@@ -60,7 +60,7 @@ export function orcaReleaseNotes(changelog, version, { repo, pluginKey }) {
  * The catalog with one more plugin release: newest first in its plugin's `releases`, and the plugin
  * added when the catalog doesn't list it yet. A version already listed is replaced. Returns a copy.
  */
-export function withCatalogRelease(catalog, { id, source, description, entry }) {
+export function withCatalogRelease(catalog, { id, source, description, categories, entry }) {
   const next = structuredClone(catalog ?? { catalogVersion: 2, plugins: [] });
   let plugin = next.plugins.find((p) => p.id === id);
   if (!plugin) {
@@ -69,6 +69,7 @@ export function withCatalogRelease(catalog, { id, source, description, entry }) 
   }
   plugin.source = source;
   plugin.description = description;
+  if (categories?.length) plugin.categories = categories;
   plugin.releases = [entry, ...plugin.releases.filter((r) => r.version !== entry.version)];
   return next;
 }

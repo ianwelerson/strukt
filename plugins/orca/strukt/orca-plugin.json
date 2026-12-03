@@ -6,6 +6,39 @@
   "version": "0.2.0-alpha.1",
   "description": "Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces.",
   "license": "MIT",
+  "author": {
+    "name": "Strukt",
+    "url": "https://strukt.app"
+  },
+  "repository": "https://github.com/ianwelerson/strukt",
+  "icon": "images/icon.png",
+  "homepage": "https://docs.strukt.app/orca/strukt",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Strukt for Orca: the board on its Today tab."
+  },
+  "screenshots": [
+    {
+      "path": "images/board-today.png",
+      "alt": "The Today tab: the next meeting, the day’s calendar and what needs you first.",
+      "caption": "Today opens first: meetings, reviews and failing checks, and what to start."
+    },
+    {
+      "path": "images/board-queue.png",
+      "alt": "The queue in order, with each item’s size and what it waits for.",
+      "caption": "Queued in order, with sizes and what each waits for."
+    },
+    {
+      "path": "images/board-workflows.png",
+      "alt": "A project’s workflows with their phases and what each phase must pass.",
+      "caption": "Workflows and phases, read from the repo."
+    },
+    {
+      "path": "images/board-memory.png",
+      "alt": "Memory and work slots: how many workspaces run at once and when memory says wait.",
+      "caption": "How many run at once, and when memory says wait."
+    }
+  ],
   "engines": {
     "orca": ">=1.4.280"
   },
