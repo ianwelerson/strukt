@@ -68,6 +68,8 @@ export interface WorkflowEditorProps {
   /** Saves the YAML; throws with the engine's message when it refuses it. */
   onSave: (yaml: string) => Promise<void>;
   onCancel: () => void;
+  /** When the first step starts, in the host's words. Default "When the space starts". */
+  startsWhen?: string;
 }
 
 export function WorkflowEditor({
@@ -78,6 +80,7 @@ export function WorkflowEditor({
   saveLabel = 'Save workflow',
   onSave,
   onCancel,
+  startsWhen,
 }: WorkflowEditorProps) {
   const [draft, setDraft] = useState<WorkflowDraft>(initial);
   const [view, setView] = useState<'edit' | 'steps' | 'file'>('edit');
@@ -352,7 +355,11 @@ export function WorkflowEditor({
               <div className={s.previewBody}>
                 <b className={s.previewName}>{draft.name.trim() || 'Untitled workflow'}</b>
                 {draft.description.trim() ? <p className={s.muted}>{draft.description.trim()}</p> : null}
-                <WorkflowSteps label="Preview" steps={stepsOf(draft.phases, issues)} empty={NO_STEPS} />
+                <WorkflowSteps
+                  label="Preview"
+                  steps={stepsOf(draft.phases, issues, startsWhen)}
+                  empty={NO_STEPS}
+                />
               </div>
             ) : (
               <div className={s.previewBody}>

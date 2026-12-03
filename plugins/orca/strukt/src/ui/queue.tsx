@@ -216,7 +216,7 @@ export function ItemSettings({
       onOpenChange={(o) => !o && onClose()}
       width={540}
       title={r.title}
-      description="How big it is, and what it waits for before The queue starts it."
+      description="How big it is, and what it waits for before the queue starts it."
       footer={
         <>
           <Button size="sm" variant="ghost" onClick={onClose}>

@@ -36,7 +36,7 @@ export function checkWhen(when: TriggerWhen): string | null {
   if (when.kind === 'every')
     return Number.isInteger(when.minutes) && when.minutes >= MIN_EVERY_MINUTES
       ? null
-      : `Every needs ${MIN_EVERY_MINUTES} minutes or more.`;
+      : `Use ${MIN_EVERY_MINUTES} minutes or more.`;
   if (when.kind === 'cron') {
     try {
       parseCron(when.cron);

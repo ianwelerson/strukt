@@ -184,6 +184,8 @@ interface SpaceData {
   explainAsked?: string;
   /** The wrap-up note went on the ticket. */
   wrapUpAt?: number;
+  /** When Have the agent open it asked the agent, so the card doesn't offer it again meanwhile. */
+  prAskedAt?: number;
 }
 
 /** A requirement as the stepper sees it: what the panel shows, plus what you can do about it. */
@@ -217,6 +219,8 @@ export interface EngineDeps {
 
 /** How long a branch's PR and a workspace's step are reused (tests set them to 0). */
 const PR_CACHE_MS = () => Number(process.env.STRUKT_ORCA_PR_CACHE_MS ?? 60_000);
+/** How long after Have the agent open it the card waits for the PR before offering it again. */
+const PR_ASK_WAIT_MS = 10 * 60_000;
 const STEP_CACHE_MS = () => Number(process.env.STRUKT_ORCA_STEP_CACHE_MS ?? 2_500);
 /** A check agent idle this long without reporting has stopped. */
 const CHECK_IDLE_MS = 45_000;
@@ -1284,7 +1288,18 @@ fi
               requirements: g,
               done: false,
             };
+          // Asked the agent to open it: read the PR fresh every 10 s, and don't offer to ask again.
+          const asked = d.prAskedAt !== undefined && Date.now() - d.prAskedAt < PR_ASK_WAIT_MS;
+          const seen = prCache.get(row.workspace_id);
+          if (asked && seen && !seen.pr && Date.now() - seen.at > 10_000) prCache.delete(row.workspace_id);
           const pr = await openPr(row);
+          if (!pr && asked)
+            return {
+              next: 'The agent is opening the draft PR. This moves on once it is open.',
+              actions: ['finish_phase'],
+              requirements: g,
+              done: false,
+            };
           if (!pr)
             return {
               next: 'Requirements passed. Open the draft PR, with a summary and How to test, or have the agent open it.',
@@ -2230,6 +2245,7 @@ fi
           row.workspace_id,
           'Strukt: open a draft PR for this branch now with gh pr create --draft. Its description: a short summary of what changed, then a "## How to test" section. Push the branch first if it isn’t pushed.',
         );
+        patch((x) => (x.prAskedAt = Date.now()));
         prCache.delete(row.workspace_id);
         deps.changed();
         return sent
