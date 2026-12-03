@@ -27,7 +27,7 @@ A macOS desktop app for daily coding work with AI agents, built on VS Code's wor
 - **A real editor:** VS Code's workbench (monaco-vscode-api) backed by a local VSCodium REH server.
 - **Everything is a provider:** trackers, code hosts, AI agents, CMSs. Linear, GitHub and Claude first. Several of one kind work side by side.
 
-Status: alpha. The Mac app (0.1.0-alpha), the engine, the CLI and the terminal dashboard run end to end on Apple silicon Macs. The Orca plugins (0.1.0) run in Orca as development folders. What is built and what comes next is in the build plan's Build status and in `docs/roadmap.md`.
+Status: alpha. The Mac app (0.2.0-alpha.1), the engine, the CLI and the terminal dashboard run end to end on Apple silicon Macs. The Orca plugins (Strukt 0.2.0-alpha.1, Strukt Dashboards 0.1.4-alpha.1, Strukt Editor 0.1.1) install from the Strukt catalog on `release/orca`, and the Strukt Dashboards skill (0.1.0-alpha.1) from `release/skills`. None is listed in a public directory yet. What is built and what comes next is in the build plan's Build status and in `docs/roadmap.md`.
 
 ## Sources of truth
 
