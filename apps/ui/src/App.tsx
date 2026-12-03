@@ -15,7 +15,7 @@ import { ServiceLogoSourceProvider } from './data/serviceLogos';
 import { useNeedsYou } from './data/counts';
 import { inApp, NEEDS_FALLBACK_MS, useWorkspace } from './data/workspace';
 import { EngineDown } from './shell/EngineDown';
-import { EditorFrames } from './editor/EditorFrames';
+import { EditorFrames, refreshEditorFrames } from './editor/EditorFrames';
 import { toggleTerminalDock } from './terminal/terminals';
 import { AddProject } from './projects/AddProject';
 import { CreateProject } from './projects/CreateProject';
@@ -130,6 +130,20 @@ function useDesktopBridge() {
       ?.query<ThemeStateColors>('editor.theme')
       .then((theme) => applyThemeState(theme))
       .catch(() => {});
+  }, [source]);
+  // A theme chosen elsewhere (the CLI, the terminal dashboard, Home) applies here at once.
+  useEffect(() => {
+    if (source !== 'engine') return;
+    return window.strukt?.onEngineEvent?.((e) => {
+      if (e.type !== 'editor.theme_changed') return;
+      void window.strukt
+        ?.query<ThemeStateColors>('editor.theme')
+        .then((theme) => {
+          applyThemeState(theme);
+          void refreshEditorFrames();
+        })
+        .catch(() => {});
+    });
   }, [source]);
   // A new Mac (setup never finished, no projects yet): first-run setup opens by itself.
   useEffect(() => {

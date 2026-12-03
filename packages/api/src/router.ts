@@ -3275,14 +3275,18 @@ export const appRouter = router({
           .strict(),
       )
       .mutation(({ ctx, input }) => {
+        let state;
         try {
-          return ctx.editor.themes.set(input.name, input.from);
+          state = ctx.editor.themes.set(input.name, input.from);
         } catch (error) {
           throw new StruktError(
             'NOT_FOUND',
             error instanceof Error ? error.message : 'That theme isn’t installed.',
           );
         }
+        // Open windows apply it at once, whoever changed it (Settings, the CLI, Home).
+        ctx.core.events.append({ type: 'editor.theme_changed', data: { name: state.name } });
+        return state;
       }),
     installTheme: procedure
       .meta({
@@ -3306,8 +3310,9 @@ export const appRouter = router({
           .strict(),
       )
       .mutation(async ({ ctx, input }) => {
+        let result;
         try {
-          return await ctx.editor.themes.install(input.id, {
+          result = await ctx.editor.themes.install(input.id, {
             ...(input.use ? { use: input.use } : {}),
             ...(input.from ? { from: input.from } : {}),
           });
@@ -3317,6 +3322,9 @@ export const appRouter = router({
             error instanceof Error ? error.message : 'The theme wasn’t installed.',
           );
         }
+        if (result.applied)
+          ctx.core.events.append({ type: 'editor.theme_changed', data: { name: result.applied } });
+        return result;
       }),
     dismissThemeOffer: procedure
       .meta({
