@@ -46,9 +46,9 @@ const PLUGINS = ['strukt', 'dashboards', 'editor'];
 const BRANCH = 'release/orca';
 /** Each plugin's filters in Orca's plugin browser, by what it adds. */
 const CATEGORIES = {
-  strukt: ['panels', 'commands', 'integrations'],
-  dashboards: ['panels', 'integrations'],
-  editor: ['panels', 'commands'],
+  strukt: ['panels', 'commands', 'integrations', 'keybindings'],
+  dashboards: ['editors', 'panels', 'integrations'],
+  editor: ['editors', 'panels', 'commands', 'keybindings'],
 };
 /** Orca's install limits: files and bytes per plugin, bytes per panel or editor entry. */
 export const LIMITS = { files: 2000, bytes: 50 * 1024 * 1024, entryBytes: 10 * 1024 * 1024 };
