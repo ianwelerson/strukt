@@ -4,7 +4,7 @@
   "publisher": "ianwelerson",
   "name": "Strukt Dashboards",
   "version": "0.1.4-alpha.1",
-  "description": "Repo dashboards from MCP servers and HTTP APIs, with Strukt's builder, Build and Change with AI, and connections with encrypted secrets.",
+  "description": "Repo dashboards from MCP servers and HTTP APIs, with Strukt's builder, Build and Change with AI, and connections with encrypted secrets. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues.",
   "license": "MIT",
   "author": {
     "name": "Strukt",

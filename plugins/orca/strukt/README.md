@@ -2,6 +2,8 @@
 
 Strukt's queue, work slots, memory governor and workflows with phases and requirements, on your Orca workspaces. Part of [Strukt for Orca](../../../docs/user/orca/README.md).
 
+**Alpha.** It works end to end, and it may still change. Feedback and bug reports are welcome in the [repo's issues](https://github.com/ianwelerson/strukt/issues).
+
 - **The queue:** briefs start as workspaces when memory and a work slot allow, with dependencies, sizes and per-project limits.
 - **Workspaces:** every Orca workspace by project, with the phase it's in and what waits on you.
 - **Workflows:** the repo's `.strukt/workflows/`, the same files Strukt for Mac reads.
