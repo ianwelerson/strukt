@@ -1,6 +1,6 @@
 # Strukt
 
-Strukt's queue, work slots, memory governor and workflows with phases and requirements, on your Orca workspaces. Part of [Strukt for Orca](../../../docs/user/orca/README.md).
+Run more agents at once and keep your Mac responsive. Strukt queues your briefs and starts each one when memory and a work slot are free, then takes every workspace through the phases your repo defines, from plan to draft PR. Part of [Strukt for Orca](../../../docs/user/orca/README.md).
 
 **Alpha.** It works end to end, and it may still change. Feedback and bug reports are welcome in the [repo's issues](https://github.com/ianwelerson/strukt/issues).
 

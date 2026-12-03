@@ -4,7 +4,7 @@
   "publisher": "ianwelerson",
   "name": "Strukt",
   "version": "0.2.0-alpha.1",
-  "description": "Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues.",
+  "description": "Run more agents at once and keep your Mac responsive. A memory-aware queue starts each brief when memory and a work slot are free, and phases from your repo take every workspace from plan to draft PR, with checks that must pass. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues.",
   "license": "MIT",
   "author": {
     "name": "Strukt",
@@ -21,22 +21,22 @@
     {
       "path": "images/board-today.png",
       "alt": "The Today tab: the next meeting, the day’s calendar and what needs you first.",
-      "caption": "Today opens first: meetings, reviews and failing checks, and what to start."
+      "caption": "Start the day with what needs you: reviews, failing checks and meetings."
     },
     {
       "path": "images/board-queue.png",
       "alt": "The queue in order, with each item’s size and what it waits for.",
-      "caption": "Queued in order, with sizes and what each waits for."
+      "caption": "Queue briefs in order. Each starts when memory and a work slot allow."
     },
     {
       "path": "images/board-workflows.png",
       "alt": "A project’s workflows with their phases and what each phase must pass.",
-      "caption": "Workflows and phases, read from the repo."
+      "caption": "Phases from your repo, with checks that gate each step."
     },
     {
       "path": "images/board-memory.png",
       "alt": "Memory and work slots: how many workspaces run at once and when memory says wait.",
-      "caption": "How many run at once, and when memory says wait."
+      "caption": "Choose how many agents run at once, and when memory says wait."
     }
   ],
   "engines": {

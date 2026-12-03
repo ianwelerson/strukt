@@ -5,31 +5,31 @@ import { LINKS } from '../links';
 
 const o = (name: string) => `/shots/orca/${name}.png`;
 const tour: Shot[] = [
-  { tab: 'Today', src: o('board-today'), width: 1320, height: 820, alt: 'The Today tab: the next meeting, today’s calendar and what needs you first.', caption: 'Today opens first: meetings, reviews and failing checks, and what to start.' },
+  { tab: 'Today', src: o('board-today'), width: 1320, height: 820, alt: 'The Today tab: the next meeting, today’s calendar and what needs you first.', caption: 'Start the day with what needs you: reviews, failing checks and meetings.' },
   { tab: 'Now', src: o('board-now'), width: 1320, height: 636, alt: 'The Strukt board in Orca on its Now tab.', caption: 'The board opens in Orca’s editor area with ⌘⌥B.' },
   { tab: 'Workspaces', src: o('board-spaces'), width: 1320, height: 425, alt: 'Every Orca workspace by project.', caption: 'Every workspace by project. Follow adds any of them to Strukt.' },
-  { tab: 'Queued', src: o('board-queue'), width: 1320, height: 820, alt: 'Queued in order, with a new brief open.', caption: 'Queued in order, with sizes and what each waits for.' },
-  { tab: 'Workflows', src: o('board-workflows'), width: 1320, height: 820, alt: 'Workflows and phases.', caption: 'Workflows and phases, read from the repo.' },
-  { tab: 'Memory', src: o('board-memory'), width: 1320, height: 820, alt: 'Memory and slots.', caption: 'How many run at once, and when memory says wait.' },
+  { tab: 'Queued', src: o('board-queue'), width: 1320, height: 820, alt: 'Queued in order, with a new brief open.', caption: 'Queue briefs in order. Each starts when memory and a work slot allow.' },
+  { tab: 'Workflows', src: o('board-workflows'), width: 1320, height: 820, alt: 'Workflows and phases.', caption: 'Phases from your repo, with checks that gate each step.' },
+  { tab: 'Memory', src: o('board-memory'), width: 1320, height: 820, alt: 'Memory and slots.', caption: 'Choose how many agents run at once, and when memory says wait.' },
   { tab: 'Dashboards', src: o('dashboard-editor'), width: 1320, height: 820, alt: 'A dashboard in its editor tab.', caption: 'A repo dashboard in its own tab, refreshing on its own.' },
 ];
 
 const plugins = [
   {
     name: 'Strukt', id: 'strukt', shot: 'panel-strukt', alt: 'The Strukt sidebar panel on its Memory tab.',
-    p: 'Queued, work slots, the memory governor, workflows with phases and checks, Today, and every Orca workspace by project.',
+    p: 'Run more agents at once and keep your Mac responsive. Briefs start when memory and a work slot are free, and phases from your repo take each workspace from plan to draft PR.',
     adds: 'A sidebar panel, the board, a status bar item and 3 commands',
     asks: 'Workspaces, agents, terminals, notifications, its own storage and settings',
   },
   {
     name: 'Strukt Dashboards', id: 'strukt-dashboards', shot: 'panel-dashboards', alt: 'The Dashboards sidebar panel listing dashboards by project.',
-    p: "Repo dashboards from MCP servers and HTTP APIs, Strukt's builder, Build and Change with AI, and connections with encrypted secrets.",
+    p: 'Deploys, errors and incidents next to the code that causes them. Describe a dashboard and AI builds it on real data from your MCP servers and HTTP APIs.',
     adds: 'A sidebar panel and the dashboard editor',
     asks: 'Workspaces, starting agents, its own storage and secrets',
   },
   {
     name: 'Strukt Editor', id: 'strukt-editor', shot: 'panel-editor', alt: 'The VS Code sidebar panel with the workspace in focus.',
-    p: "VS Code for the workspace in focus, in an Orca tab, following Orca's light or dark theme. Extensions come from Open VSX.",
+    p: 'Full VS Code for the workspace you’re in, one shortcut away. ⌘⌥E opens it in an Orca tab, in Orca’s theme, with extensions from Open VSX.',
     adds: 'A sidebar panel, a command with a shortcut and a status bar item',
     asks: 'Workspaces and its own settings',
   },
