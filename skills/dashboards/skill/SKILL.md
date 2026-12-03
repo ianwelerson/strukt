@@ -1,6 +1,6 @@
 ---
 name: strukt-dashboards
-description: Build a dashboard of a developer's connectors (Linear, GitHub, Sentry and the like) as a live Claude artifact that refreshes while open and installs as a desktop app, kept in the repo as a Strukt dashboard spec (.strukt/dashboards/<id>.json). Works in any repo, with or without Strukt. Use when someone asks to make, publish, share or install a dashboard, to open a Strukt dashboard in Claude, or to change a published one ("add a chart of errors per day").
+description: Build a dashboard of a developer's connectors (Linear, GitHub, Sentry and the like) as a live Claude artifact that refreshes while open and installs as a desktop app, kept in the repo as a Strukt dashboard spec in .strukt/dashboards. Works in any repo, with or without Strukt. Use when someone asks to make, publish, share or install a dashboard, to open a Strukt dashboard in Claude, or to change a published one ("add a chart of errors per day").
 license: MIT
 metadata:
   version: '{{version}}'

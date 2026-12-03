@@ -2,6 +2,11 @@
 
 Strukt Dashboards, the skill for Claude. Versions follow this skill's own releases (`skills-dashboards-v<version>`).
 
+## Unreleased
+
+- **Uploads to claude.ai.** The skill’s description no longer has angle brackets, which an upload refuses.
+- **Plugin directories.** The marketplace entry names its author, a category and keywords.
+
 ## 0.1.0-alpha.1
 
 The first release.

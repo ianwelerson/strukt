@@ -167,6 +167,10 @@ const mpDir = join(wt, '.claude-plugin');
 rmSync(mpDir, { recursive: true, force: true });
 mkdirSync(mpDir, { recursive: true });
 writeFileSync(join(mpDir, 'marketplace.json'), `${JSON.stringify(mp, null, 2)}\n`);
+// Claude Code checks the marketplace and the skill the way it installs them, when it's on this Mac.
+const validate = run('claude', ['plugin', 'validate', wt]);
+if (validate.error?.code !== 'ENOENT' && validate.status !== 0)
+  stop(`claude plugin validate refused the branch:\n${validate.stdout}${validate.stderr}`);
 run('git', ['add', '-A'], { cwd: wt });
 const c = run('git', ['commit', '--quiet', '-m', `release: ${name} ${version}\n\nBuilt from main ${head}.`], {
   cwd: wt,

@@ -69,6 +69,15 @@ export function releaseCheck(dir, { version, changelog = '' } = {}) {
     const extra = fm.keys.filter((k) => !UPLOAD_KEYS.includes(k));
     if (extra.length) problems.push(`SKILL.md has keys a claude.ai upload refuses: ${extra.join(', ')}.`);
     if (!fm.values.name || !fm.values.description) problems.push('SKILL.md needs a name and a description.');
+    // Claude's skill rules: a lowercase name of letters, digits and hyphens up to 64, and a
+    // description up to 1024 characters without angle brackets, which an upload refuses.
+    const { name = '', description = '' } = fm.values;
+    if (name && !/^[a-z0-9-]{1,64}$/.test(name))
+      problems.push(`SKILL.md's name "${name}" isn't lowercase letters, digits and hyphens, up to 64.`);
+    if (description.length > 1024)
+      problems.push(`SKILL.md's description is ${description.length} characters, more than 1024.`);
+    if (/[<>]/.test(description))
+      problems.push(`SKILL.md's description has < or >, which an upload refuses.`);
     if (version && fm.values['metadata.version'] !== version)
       problems.push(
         `SKILL.md says version ${fm.values['metadata.version']}, not ${version}. Bump package.json first.`,
@@ -104,9 +113,13 @@ export function marketplaceJson({ repo, version, description }) {
         source: './',
         description,
         version,
+        author: { name: 'Strukt', url: 'https://strukt.app' },
         homepage: 'https://strukt.app/skills',
         repository: `https://github.com/${repo}`,
         license: 'MIT',
+        // For search and filters in a plugin directory.
+        category: 'productivity',
+        keywords: ['dashboards', 'artifacts', 'connectors', 'mcp', 'strukt'],
       },
     ],
   };

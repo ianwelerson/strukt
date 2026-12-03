@@ -38,6 +38,18 @@ describe('the skills release', () => {
     expect(problems).toContain('Source maps would ship: assets/page.js.map.');
   });
 
+  it('refuses a name or a description a claude.ai upload refuses', () => {
+    const dir = mkdtempSync(join(os.tmpdir(), 'skill-'));
+    cpSync(built, dir, { recursive: true });
+    const md = readFileSync(join(dir, 'SKILL.md'), 'utf8')
+      .replace(/^name: .+$/m, 'name: Strukt Dashboards')
+      .replace(/^description: /m, 'description: Reads .strukt/dashboards/<id>.json. ');
+    writeFileSync(join(dir, 'SKILL.md'), md);
+    const problems = release.releaseCheck(dir).problems as string[];
+    expect(problems.some((p) => p.includes('lowercase letters, digits and hyphens'))).toBe(true);
+    expect(problems).toContain("SKILL.md's description has < or >, which an upload refuses.");
+  });
+
   it('writes a marketplace whose one plugin is the branch root', () => {
     const mp = release.marketplaceJson({ repo: 'owner/strukt', version: '0.1.0', description: 'd' });
     expect(mp).toMatchObject({
