@@ -245,6 +245,10 @@ describe('editor settings and the import from VS Code', () => {
       name: 'Light Modern',
       source: 'chosen',
     });
+    // Open windows hear about it, whoever changed it.
+    expect(d.core.events.list({ types: ['editor.theme_changed'] }).at(-1)?.data).toEqual({
+      name: 'Light Modern',
+    });
     await api.editor.installTheme.mutate({ id: 'sand.solarized-sand' });
     expect(d.editorCalls).toEqual(
       expect.arrayContaining(['theme Light Modern', 'install-theme sand.solarized-sand']),
@@ -364,7 +368,8 @@ describe('events subscription', () => {
   it('counts a subscriber that shows notifications itself while it is subscribed (ADR 0018)', async () => {
     const { api } = d.client();
     expect(d.core.notificationClients.count()).toBe(0);
-    const plain = api.events.subscribe.subscribe({ types: ['x'] }, {});
+    // A callback keeps it a plain subscription: with none, tRPC returns an async iterator.
+    const plain = api.events.subscribe.subscribe({ types: ['x'] }, { onData: () => {} });
     await new Promise<void>((resolve, reject) => {
       const sub = api.events.subscribe.subscribe(
         { types: ['notification.sent'], showsNotifications: true },

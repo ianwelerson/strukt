@@ -60,6 +60,8 @@ overrides:
   'cross-spawn@>=7.0.0 <7.1.0': ^7.1.0
   # GHSA-37g9-w4hg-h9qr, for the copies other packages bring.
   'ws@>=8.0.0 <8.23.0': ^8.23.0
+  # GHSA-25mm-r35j-6hgm, via node-gyp (native addon builds). Fixed only in 8.0.0.
+  'tar@>=7.5.22 <8.0.0': ^8.0.0
   # GHSA-67mh-4wv8-2f99 (dev server only), via drizzle-kit's legacy loader.
   # Same version drizzle-kit already uses directly.
   'esbuild@<0.25.0': ^0.25.12
