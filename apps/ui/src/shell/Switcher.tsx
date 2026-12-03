@@ -6,8 +6,8 @@ import {
   FolderPlus,
   GitPullRequest,
   House,
-  Plus,
   Plug,
+  Plus,
   Search,
   Settings,
   ShieldCheck,
@@ -133,6 +133,19 @@ export function Switcher() {
         keys: '',
         run: () => openDialog({ kind: 'addProject' }),
       },
+      {
+        key: 'run:createProject',
+        label: 'Create a new project',
+        hint: 'From a starter like Vite, Next.js or Astro',
+        group: 'Run',
+        lead: (
+          <span className={styles.swIcon}>
+            <Sparkles />
+          </span>
+        ),
+        keys: '',
+        run: () => openDialog({ kind: 'createProject' }),
+      },
     ];
     const order = ['Needs you', 'Working', 'In review', 'Other spaces'];
     const list = spaces
@@ -190,9 +203,12 @@ export function Switcher() {
     const q = query.trim().toLowerCase();
     // With nothing typed, the spaces come first: they are what you switch to most. Work items and
     // reviews show once you type, so the list stays short.
-    return (q ? [...views, ...actions, ...list, ...items, ...prs] : [...list, ...views, ...actions]).filter(
-      (e) => !q || `${e.label} ${e.hint}`.toLowerCase().includes(q),
-    );
+    const found = (
+      q ? [...views, ...actions, ...list, ...items, ...prs] : [...list, ...views, ...actions]
+    ).filter((e) => !q || `${e.label} ${e.hint}`.toLowerCase().includes(q));
+    // A title typed in full comes first, so “Fix login” isn't listed under “Fix login form”.
+    const exact = (e: Entry) => (q && e.label.trim().toLowerCase() === q ? 0 : 1);
+    return found.sort((a, b) => exact(a) - exact(b));
   }, [features, query, projects, spaces, needsYou, openDialog, workOn, reviewsOn, cards, reviews, go]);
 
   const choose = (e: Entry | undefined) => {

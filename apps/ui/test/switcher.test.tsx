@@ -66,6 +66,25 @@ describe('switcher', () => {
     await waitFor(() => expect(useCodeReview.getState().selected).toBe('r90'));
   });
 
+  it('lists a space whose title you typed in full first', async () => {
+    render(<App />);
+    const spaces = useWorkspace.getState().spaces;
+    const base = spaces[0]!;
+    // A longer title that starts the same and sits in an earlier group.
+    act(() =>
+      useWorkspace.setState({
+        spaces: [
+          { ...base, id: 'long', title: `${base.title} 22`, status: 'working' },
+          ...spaces.map((s) => (s.id === base.id ? { ...s, status: 'done' as const } : s)),
+        ],
+      }),
+    );
+    const results = await search(base.title);
+    const first = (await results.findAllByRole('option'))[0]!;
+    expect(first.textContent).toContain(base.title);
+    expect(first.textContent).not.toContain(`${base.title} 22`);
+  });
+
   it('leaves them out when their feature is off', async () => {
     act(() => useUi.setState({ features: { ...DEFAULT_FEATURES, work: false, reviews: false } }));
     render(<App />);
