@@ -2,6 +2,18 @@
 
 What changed in each version of the Strukt plugin for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
+## 0.2.0-alpha.2
+
+- **Where memory goes** shows each part's tooltip beside the pointer, not at the top of the panel.
+- **Starts before a meeting** go one minute apart, so memory is read again between them.
+- **Orca’s plugin page.** An icon, a cover and screenshots, with alt text, and links to the docs and the repo.
+- **Alpha, in its description.** The plugin page says it's an alpha and that feedback goes to the repo's issues.
+- **Have the agent open it** isn't offered again while the agent opens the draft PR. The card says the agent is on it, and moves on within seconds of the PR opening instead of a minute.
+- **Adds itself** starts on the project of the workspace in focus, like New brief.
+- **Removing a schedule asks first,** with Keep and Remove, like removing a Queued item.
+- **Change workflow** preselects a workflow only when there is one other, so the list never looks like it shows the current one.
+- **Wording.** The workflow preview says "When the workspace starts", the Standup no longer repeats a workspace's name after "waits on you", and two messages read right ("Use 5 minutes or more", "before the queue starts it").
+
 ## 0.2.0-alpha.1
 
 Needs Orca 1.4.280 or later.

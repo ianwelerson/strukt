@@ -1,6 +1,8 @@
 # Strukt
 
-Strukt's queue, work slots, memory governor and workflows with phases and requirements, on your Orca workspaces. Part of [Strukt for Orca](../../../docs/user/orca/README.md).
+Queue your agents' work. Each task starts in order, in its own workspace, once memory and a work slot are free. A task can wait until another is ready for review, done or merged, then build on its branch. Phases from your repo take it from plan to draft PR, each with the checks it must pass. Part of [Strukt for Orca](../../../docs/user/orca/README.md).
+
+**Alpha.** It works end to end, and it may still change. Feedback and bug reports are welcome in the [repo's issues](https://github.com/ianwelerson/strukt/issues).
 
 - **The queue:** briefs start as workspaces when memory and a work slot allow, with dependencies, sizes and per-project limits.
 - **Workspaces:** every Orca workspace by project, with the phase it's in and what waits on you.

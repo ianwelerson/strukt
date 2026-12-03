@@ -3,9 +3,42 @@
   "id": "strukt",
   "publisher": "ianwelerson",
   "name": "Strukt",
-  "version": "0.2.0-alpha.1",
-  "description": "Strukt's memory-aware queue, work slots, memory governor and workflows with phases and requirements, for Orca workspaces.",
+  "version": "0.2.0-alpha.2",
+  "description": "Queue your agents’ work. Each task starts in order, in its own workspace, once memory and a work slot are free. A task can wait until another is ready for review, done or merged, then build on its branch. Phases from your repo take it from plan to draft PR, each with the checks it must pass. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues.",
   "license": "MIT",
+  "author": {
+    "name": "Strukt",
+    "url": "https://strukt.app"
+  },
+  "repository": "https://github.com/ianwelerson/strukt",
+  "icon": "images/icon.png",
+  "homepage": "https://docs.strukt.app/orca/strukt",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Strukt for Orca: the board on its Today tab."
+  },
+  "screenshots": [
+    {
+      "path": "images/board-today.png",
+      "alt": "The Today tab: the next meeting, the day’s calendar and what needs you first.",
+      "caption": "Start the day with what needs you: reviews, failing checks and meetings."
+    },
+    {
+      "path": "images/board-queue.png",
+      "alt": "The queue in order, with each item’s size and what it waits for.",
+      "caption": "Queue briefs in order. Each starts when memory and a work slot allow."
+    },
+    {
+      "path": "images/board-workflows.png",
+      "alt": "A project’s workflows with their phases and what each phase must pass.",
+      "caption": "Phases from your repo, with checks that gate each step."
+    },
+    {
+      "path": "images/board-memory.png",
+      "alt": "Memory and work slots: how many workspaces run at once and when memory says wait.",
+      "caption": "Choose how many agents run at once, and when memory says wait."
+    }
+  ],
   "engines": {
     "orca": ">=1.4.280"
   },

@@ -29587,6 +29587,14 @@ var SECRET_NAMES = {
   anthropicApiKey: "anthropic.apiKey",
   linearApiKey: "linear.apiKey",
   githubToken: "github.token",
+  /** A Jira Cloud API token (experimental), with the site and email it belongs to. */
+  jiraApiToken: "jira.apiToken",
+  /** Jira's site address (`https://acme.atlassian.net`). Not a secret, kept with its token. */
+  jiraSite: "jira.site",
+  /** The Atlassian account email the Jira token belongs to. Kept with its token. */
+  jiraEmail: "jira.email",
+  /** A GitLab personal access token (an experimental code host, ADR 0034). */
+  gitlabToken: "gitlab.token",
   /** A token from `claude setup-token` that spaces sign in to Claude with (ADR 0020). */
   claudeOauthToken: "claude.oauthToken"
 };
@@ -30038,6 +30046,18 @@ var ISSUE_FIELDS = `
 `;
 var QUERIES = {
   Viewer: `query Viewer { viewer { id name email } }`,
+  // Today's people inbox: recent notifications. Mentions and assignments are kept by category.
+  Mentions: `query Mentions($first: Int!, $since: DateTimeOrDuration!) {
+  notifications(first: $first, filter: { createdAt: { gte: $since } }) {
+    nodes {
+      id
+      category
+      createdAt
+      actor { name }
+      ... on IssueNotification { issue { identifier title url } comment { body url } }
+    }
+  }
+}`,
   AssignedIssues: `query AssignedIssues($first: Int!, $after: String, $doneSince: DateTimeOrDuration!, $updatedSince: DateTimeOrDuration) {
   viewer {
     assignedIssues(
@@ -30276,6 +30296,13 @@ function createLinearProvider(options) {
         configured: /* @__PURE__ */ __name(() => Boolean(clientId), "configured")
       }
     } : {},
+    async mentions(since) {
+      const { notifications } = await gql("Mentions", {
+        first: 50,
+        since: new Date(since).toISOString()
+      });
+      return mentionsOf(notifications.nodes);
+    },
     async whoami() {
       const { viewer } = await gql("Viewer");
       return { name: viewer.email || viewer.name };
@@ -30402,6 +30429,22 @@ function createLinearProvider(options) {
   };
 }
 __name(createLinearProvider, "createLinearProvider");
+var MENTION_CATEGORIES = /* @__PURE__ */ new Set(["mentions", "assignments"]);
+function mentionsOf(nodes) {
+  return nodes.filter((n) => n.issue && MENTION_CATEGORIES.has(n.category ?? "")).map((n) => {
+    const issue2 = n.issue;
+    const what = n.category === "assignments" ? "Assigned" : "Mentioned";
+    const body = n.comment?.body.replace(/\s+/g, " ").trim();
+    return {
+      id: n.id,
+      author: n.actor?.name ?? "Linear",
+      text: `${what} on ${issue2.identifier} ${issue2.title}${body ? `: ${body}` : ""}`.slice(0, 1e3),
+      url: n.comment?.url ?? issue2.url,
+      at: Date.parse(n.createdAt) || Date.now()
+    };
+  }).sort((a, b) => b.at - a.at);
+}
+__name(mentionsOf, "mentionsOf");
 
 // src/worker/trackers.ts
 var run2 = promisify2(execFile2);
@@ -30583,6 +30626,7 @@ The checks took longer than ${Math.round(timeoutMs / 6e4)} minutes and were stop
 __name(runChecksCommand, "runChecksCommand");
 var git2 = /* @__PURE__ */ __name(async (cwd, ...args) => (await run3("git", args, { cwd, timeout: 2e4, maxBuffer: 4 << 20 })).stdout.trim(), "git");
 var PR_CACHE_MS = /* @__PURE__ */ __name(() => Number(process.env.STRUKT_ORCA_PR_CACHE_MS ?? 6e4), "PR_CACHE_MS");
+var PR_ASK_WAIT_MS = 10 * 6e4;
 var STEP_CACHE_MS = /* @__PURE__ */ __name(() => Number(process.env.STRUKT_ORCA_STEP_CACHE_MS ?? 2500), "STEP_CACHE_MS");
 var CHECK_IDLE_MS = 45e3;
 var slug2 = /* @__PURE__ */ __name((s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "space", "slug");
@@ -31465,7 +31509,17 @@ ${name === "pre-push" ? gate : ""}${chain(name)}`);
               requirements: g,
               done: false
             };
+          const asked = d.prAskedAt !== void 0 && Date.now() - d.prAskedAt < PR_ASK_WAIT_MS;
+          const seen = prCache.get(row.workspace_id);
+          if (asked && seen && !seen.pr && Date.now() - seen.at > 1e4) prCache.delete(row.workspace_id);
           const pr = await openPr(row);
+          if (!pr && asked)
+            return {
+              next: "The agent is opening the draft PR. This moves on once it is open.",
+              actions: ["finish_phase"],
+              requirements: g,
+              done: false
+            };
           if (!pr)
             return {
               next: "Requirements passed. Open the draft PR, with a summary and How to test, or have the agent open it.",
@@ -32300,6 +32354,7 @@ ${output2.slice(-1500)}`
           row.workspace_id,
           'Strukt: open a draft PR for this branch now with gh pr create --draft. Its description: a short summary of what changed, then a "## How to test" section. Push the branch first if it isn\u2019t pushed.'
         );
+        patch((x) => x.prAskedAt = Date.now());
         prCache.delete(row.workspace_id);
         deps.changed();
         return sent ? "The agent opens the draft PR." : "The workspace is open. Its agent gets it once it is idle.";
@@ -34061,7 +34116,7 @@ function triggersTable(db) {
 __name(triggersTable, "triggersTable");
 function checkWhen(when) {
   if (when.kind === "every")
-    return Number.isInteger(when.minutes) && when.minutes >= MIN_EVERY_MINUTES ? null : `Every needs ${MIN_EVERY_MINUTES} minutes or more.`;
+    return Number.isInteger(when.minutes) && when.minutes >= MIN_EVERY_MINUTES ? null : `Use ${MIN_EVERY_MINUTES} minutes or more.`;
   if (when.kind === "cron") {
     try {
       parseCron(when.cron);
@@ -34904,6 +34959,7 @@ var DEFAULT_MINUTES = {
 var KEEP_FREE = 0.2;
 var LONG_MEETING_MIN = 30;
 var REVIEW_PER_START = 15;
+var START_GAP_MS = 6e4;
 function calendarFingerprint(events) {
   const busy = events.filter(isBusy).map((e) => `${e.uid}|${e.start}|${e.end}|${e.allDay ? 1 : 0}`).sort();
   return createHash5("sha256").update(busy.join("\n")).digest("hex").slice(0, 16);
@@ -34954,13 +35010,14 @@ function proposePlan(input2) {
       while (slots > 0 && queue.length) {
         const q2 = queue.shift();
         slots--;
+        const at = Math.min(startAt + started.length * START_GAP_MS, Math.max(startAt, m.start));
         started.push(q2.id);
         entries.push({
           id: `start:${q2.id}`,
           kind: "start",
           ref: q2.id,
           title: q2.title,
-          at: startAt,
+          at,
           minutes: Math.round((m.end - m.start) / 6e4),
           reason: "before_meeting",
           meetingUid: m.uid
