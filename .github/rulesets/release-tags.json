@@ -11,7 +11,7 @@
   ],
   "conditions": {
     "ref_name": {
-      "include": ["refs/tags/mac-v*", "refs/tags/orca-*-v*"],
+      "include": ["refs/tags/mac-v*", "refs/tags/orca-*-v*", "refs/tags/skills-*-v*", "refs/tags/v*"],
       "exclude": []
     }
   },

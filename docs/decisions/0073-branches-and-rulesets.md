@@ -11,7 +11,7 @@ Status: accepted on 27 November 2026.
 5. **Rulesets in the repo.** `.github/rulesets/*.json` holds every ruleset, and `pnpm repo:rulesets` applies them:
    - `main` and `develop`: no deleting, no force push, linear history, changes through a pull request with its threads resolved.
    - `release/**`: only the repo's admins create, update or delete these branches, never by force.
-   - Release tags (`mac-v*`, `orca-*-v*`): only admins create them, and nobody moves or deletes them.
+   - Release tags (`mac-v*`, `orca-*-v*`, `skills-*-v*`, and `v*` for the Orca catalog listing): only admins create them, and nobody moves or deletes them.
    - The repo's admins can bypass each ruleset, so the owner's pushes and the release scripts keep working.
 
 ## Why
