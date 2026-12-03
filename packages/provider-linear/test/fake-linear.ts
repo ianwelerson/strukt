@@ -116,6 +116,52 @@ export async function startFakeLinear(
     switch (operationName) {
       case 'Viewer':
         return { body: { data: { viewer: state.viewer } } };
+      case 'Mentions':
+        // A mention, a comment mention, an assignment, and a status change the inbox leaves out.
+        return {
+          body: {
+            data: {
+              notifications: {
+                nodes: [
+                  {
+                    id: 'n1',
+                    category: 'mentions',
+                    createdAt: '2026-12-01T09:00:00.000Z',
+                    actor: { name: 'Maya' },
+                    issue: {
+                      identifier: 'HBR-12',
+                      title: 'Yearly price',
+                      url: 'https://linear.app/t/issue/HBR-12',
+                    },
+                    comment: {
+                      body: 'Can you\n check this?',
+                      url: 'https://linear.app/t/issue/HBR-12#comment-1',
+                    },
+                  },
+                  {
+                    id: 'n2',
+                    category: 'assignments',
+                    createdAt: '2026-12-01T10:00:00.000Z',
+                    actor: null,
+                    issue: {
+                      identifier: 'HBR-14',
+                      title: 'Rate limits',
+                      url: 'https://linear.app/t/issue/HBR-14',
+                    },
+                    comment: null,
+                  },
+                  {
+                    id: 'n3',
+                    category: 'statusChanges',
+                    createdAt: '2026-12-01T11:00:00.000Z',
+                    issue: { identifier: 'HBR-15', title: 'x', url: 'https://linear.app/t/issue/HBR-15' },
+                  },
+                  { id: 'n4', category: 'mentions', createdAt: '2026-12-01T12:00:00.000Z', issue: null },
+                ],
+              },
+            },
+          },
+        };
       case 'AssignedIssues': {
         const all = state.issues.filter((i) => i.assigned);
         const start = variables.after ? Number(variables.after) : 0;

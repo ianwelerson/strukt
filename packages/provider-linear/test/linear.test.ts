@@ -46,6 +46,29 @@ describeTrackerContract(
 );
 
 describe('Linear provider', () => {
+  it('lists mentions and assignments for the people inbox, newest first, and nothing else', async () => {
+    const provider = await linear();
+    const since = Date.parse('2026-12-01T00:00:00.000Z');
+    const mentions = await provider.mentions!(since);
+    expect(mentions).toEqual([
+      {
+        id: 'n2',
+        author: 'Linear',
+        text: 'Assigned on HBR-14 Rate limits',
+        url: 'https://linear.app/t/issue/HBR-14',
+        at: Date.parse('2026-12-01T10:00:00.000Z'),
+      },
+      {
+        id: 'n1',
+        author: 'Maya',
+        text: 'Mentioned on HBR-12 Yearly price: Can you check this?',
+        url: 'https://linear.app/t/issue/HBR-12#comment-1',
+        at: Date.parse('2026-12-01T09:00:00.000Z'),
+      },
+    ]);
+    expect(server!.operations).toContain('Mentions');
+  });
+
   it('lists assigned issues across pages with status, priority, estimate, parent and blockers', async () => {
     const p = await linear(API_KEY, 2);
     const items = await p.listAssigned();

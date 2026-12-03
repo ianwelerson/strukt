@@ -78,6 +78,7 @@ import {
   syncClaudeAccounts,
 } from './providers';
 import { createPriceTable, isGeneratorId } from '@strukt/provider-openai-compatible';
+import { CODEX_ID } from '@strukt/provider-codex';
 import { homeVitals } from './vitals';
 import { calendarHostOf, calendarProviderFor, processVitals } from '@strukt/api';
 import { createGitHubMentions, ghCliToken } from '@strukt/provider-github';
@@ -499,6 +500,22 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
     const githubMentions = createGitHubMentions({
       secrets: firstOf(secrets, ghCliToken({ host: githubHostOfApi(process.env.STRUKT_GITHUB_API_URL) })),
     });
+    // Linear mentions and assignments, through the Linear tracker's own sign-in. Not signed in to
+    // Linear means nothing to list, not a failed sync.
+    const linearMentions = {
+      id: 'linear',
+      displayName: 'Linear',
+      async list(since: number) {
+        const linear = registry.find('tracker', 'linear');
+        if (!linear?.mentions) return [];
+        try {
+          return (await linear.mentions(since)).map((m) => ({ ...m, kind: 'mention' as const }));
+        } catch (error) {
+          if ((error as { code?: unknown }).code === 'UNAUTHORIZED') return [];
+          throw error;
+        }
+      },
+    };
     const mcp = createMcpHost(db, {
       secrets,
       interrupts,
@@ -660,7 +677,9 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
             secrets,
             registry,
             generatorConfig: (id) => core.settings.get()['ai.generators'][id] ?? {},
+            gitlabUrl: () => core.settings.get()['gitlab.url'],
             price: (model, provider) => priceTable.lookup(model, provider),
+            clientVersion: DAEMON_VERSION,
           }),
       // Local ACP commands you add (D26.6): checked, run and signed in by the engine.
       ...(demo ? {} : { acp: acpHooks({ secrets, struktHome: paths.home, clientVersion: DAEMON_VERSION }) }),
@@ -676,7 +695,7 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
         hostOf: calendarHostOf,
         shortcuts: macShortcuts,
         // The people inbox (D36.18): messaging MCP servers you mapped, and GitHub mentions.
-        messageSources: () => [...mcp.messageSources(), githubMentions],
+        messageSources: () => [...mcp.messageSources(), githubMentions, linearMentions],
       },
       // A space's agent calls its project's API sources through Strukt: the key stays here.
       // Anything but a GET asks first with an approval card in the space's Needs you.
@@ -871,9 +890,11 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
       );
     // Tracker and code host calls show in Activity's Live flow.
     setHttpCallRecorder(core.calls);
-    // A text generator just turned on: read the price table now, not at the next hour.
+    // A text generator or Codex just turned on: read the price table now, not at the next hour.
+    // Codex reports tokens but no cost, so its cost comes from the same list (D25.8).
     const generatorOn = () =>
-      registry.list('small_model').some((m) => isGeneratorId(m.id) && m.stability === 'experimental');
+      registry.list('small_model').some((m) => isGeneratorId(m.id) && m.stability === 'experimental') ||
+      Boolean(registry.manifest('agent', CODEX_ID));
     core.settings.onChange((key) => {
       if ((key === 'experimental.providers' || key === 'ai.smallCalls') && generatorOn())
         void priceTable.refresh();
@@ -1134,7 +1155,7 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
             await core.homeDashboards.fetch();
           },
         },
-        // The price table (D24.4): read once a day while a text generator is on, never offline or
+        // The price table (D24.4): read once a day while a text generator or Codex is on, never offline or
         // in low-bandwidth mode. A conditional request: an unchanged list costs a few bytes.
         {
           name: 'prices',
@@ -1152,7 +1173,11 @@ export async function runDaemon(options: DaemonOptions = {}): Promise<RunningDae
           intervalMs: 5 * 60_000,
           slowWhenAway: false,
           network: true,
-          run: () => mcp.refreshTokens().then(() => {}),
+          // Running sessions get a refreshed token at once, not only the next session.
+          run: async () => {
+            const { refreshed } = await mcp.refreshTokens();
+            if (refreshed.length) await core.ai.runtime.refreshMcpServers(refreshed);
+          },
         },
       ],
       log,

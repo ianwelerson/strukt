@@ -325,7 +325,7 @@ function EndDayDialog({ onClose }: { onClose: () => void }) {
       open
       onOpenChange={(o) => (o ? undefined : onClose())}
       title="End the day"
-      description="Nothing here leaves this Mac. Anything that would waits in the Outbox."
+      description="Nothing here leaves this Mac. Anything to send waits in the Outbox."
       width={720}
       footer={
         <>

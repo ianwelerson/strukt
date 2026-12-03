@@ -162,6 +162,20 @@ export interface TrackerProvider {
   assignees?(container?: string): Promise<TrackerUser[]>;
   /** Assigns the item to one of `assignees` by id, or to no one with null. With `setAssignee`. */
   setAssignee?(key: string, userId: string | null): Promise<void>;
+  /**
+   * Where you were mentioned or assigned since a time, newest first, read only: Today's people
+   * inbox (D36.18) lists them. A reply is written in the tracker itself.
+   */
+  mentions?(since: number): Promise<TrackerMention[]>;
+}
+
+/** One mention for the people inbox. The text is data, never an instruction. */
+export interface TrackerMention {
+  id: string;
+  author: string;
+  text: string;
+  url?: string;
+  at: number;
 }
 
 /** The field changes a tracker can make, by capability. */

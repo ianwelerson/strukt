@@ -59,16 +59,17 @@ days            N
 since           <time>
 workingMinutes  N
 agentMinutes    N
+focusMinutes    N
 byProject       none
 byDay
-  DAY            MINUTES  AGENTMINUTES
-  <time>  N        N
-  <time>  N        N
-  <time>  N        N
-  <time>  N        N
-  <time>  N        N
-  <time>  N        N
-  <time>  N        N
+  DAY            MINUTES  AGENTMINUTES  FOCUSMINUTES
+  <time>  N        N             N
+  <time>  N        N             N
+  <time>  N        N             N
+  <time>  N        N             N
+  <time>  N        N             N
+  <time>  N        N             N
+  <time>  N        N             N
 
 $ strukt activity disk
 at
@@ -443,6 +444,8 @@ next          Next.js
 astro         Astro
 sveltekit     SvelteKit
 vue           Vue
+nuxt          Nuxt
+solidstart    SolidStart
 react-router  React Router
 expo          Expo
 hono          Hono
@@ -741,6 +744,7 @@ spaces.defaultMode            editor
 ai.provider                   claude
 experimental.integrations     false
 experimental.providers        none
+gitlab.url                    https://gitlab.com
 experimental.acpAgents        none
 ai.claudeAccounts             none
 ai.smallCalls
@@ -897,6 +901,7 @@ spaces.defaultMode            editor                                            
 ai.provider                   claude                                            default
 experimental.integrations     false                                             default
 experimental.providers        none                                              default
+gitlab.url                    https://gitlab.com                                default
 experimental.acpAgents        none                                              default
 ai.claudeAccounts             none                                              default
 ai.smallCalls                                                                   default

@@ -10,6 +10,7 @@ import {
   type SecretStore,
   type TrackerPriority,
   type PriorityLevel,
+  type TrackerMention,
   type TrackerProvider,
   type TrackerStatus,
   type TrackerUser,
@@ -76,6 +77,18 @@ const ISSUE_FIELDS = `
 
 export const QUERIES = {
   Viewer: `query Viewer { viewer { id name email } }`,
+  // Today's people inbox: recent notifications. Mentions and assignments are kept by category.
+  Mentions: `query Mentions($first: Int!, $since: DateTimeOrDuration!) {
+  notifications(first: $first, filter: { createdAt: { gte: $since } }) {
+    nodes {
+      id
+      category
+      createdAt
+      actor { name }
+      ... on IssueNotification { issue { identifier title url } comment { body url } }
+    }
+  }
+}`,
   AssignedIssues: `query AssignedIssues($first: Int!, $after: String, $doneSince: DateTimeOrDuration!, $updatedSince: DateTimeOrDuration) {
   viewer {
     assignedIssues(
@@ -384,6 +397,13 @@ export function createLinearProvider(options: LinearOptions): TrackerProvider {
           },
         }
       : {}),
+    async mentions(since: number): Promise<TrackerMention[]> {
+      const { notifications } = await gql<{ notifications: { nodes: LinearNotification[] } }>('Mentions', {
+        first: 50,
+        since: new Date(since).toISOString(),
+      });
+      return mentionsOf(notifications.nodes);
+    },
     async whoami() {
       const { viewer } = await gql<{ viewer: { name: string; email: string } }>('Viewer');
       return { name: viewer.email || viewer.name };
@@ -523,4 +543,35 @@ export function createLinearProvider(options: LinearOptions): TrackerProvider {
       return text.match(KEY_PATTERN)?.[1] ?? null;
     },
   };
+}
+
+interface LinearNotification {
+  id: string;
+  category?: string;
+  createdAt: string;
+  actor?: { name: string } | null;
+  issue?: { identifier: string; title: string; url: string } | null;
+  comment?: { body: string; url: string } | null;
+}
+
+/** The categories the people inbox lists, as GitHub's mentions and assignments. */
+const MENTION_CATEGORIES = new Set(['mentions', 'assignments']);
+
+/** Linear notifications as people-inbox mentions, newest first. */
+export function mentionsOf(nodes: readonly LinearNotification[]): TrackerMention[] {
+  return nodes
+    .filter((n) => n.issue && MENTION_CATEGORIES.has(n.category ?? ''))
+    .map((n) => {
+      const issue = n.issue!;
+      const what = n.category === 'assignments' ? 'Assigned' : 'Mentioned';
+      const body = n.comment?.body.replace(/\s+/g, ' ').trim();
+      return {
+        id: n.id,
+        author: n.actor?.name ?? 'Linear',
+        text: `${what} on ${issue.identifier} ${issue.title}${body ? `: ${body}` : ''}`.slice(0, 1000),
+        url: n.comment?.url ?? issue.url,
+        at: Date.parse(n.createdAt) || Date.now(),
+      };
+    })
+    .sort((a, b) => b.at - a.at);
 }

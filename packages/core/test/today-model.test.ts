@@ -200,6 +200,8 @@ describe('the day plan', () => {
     const starts = plan.entries.filter((e) => e.kind === 'start');
     expect(starts.map((e) => e.ref)).toEqual(['q1', 'q2']);
     expect(starts[0]!.at).toBe(at(date, '10:55'));
+    // The next one a minute later, so memory is read again between them.
+    expect(starts[1]!.at).toBe(at(date, '10:56'));
     const review = plan.entries.find((e) => e.reason === 'after_meeting')!;
     expect(review.at).toBe(at(date, '12:00'));
     expect(review.minutes).toBe(30);
