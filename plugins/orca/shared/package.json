@@ -20,7 +20,7 @@
     "react": "19.3.1"
   },
   "devDependencies": {
-    "esbuild": "0.28.2",
-    "@types/react": "19.3.0"
+    "@types/react": "19.3.3",
+    "esbuild": "0.28.2"
   }
 }

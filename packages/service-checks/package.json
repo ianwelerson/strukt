@@ -17,6 +17,7 @@
     "@strukt/git": "workspace:*",
     "@strukt/provider-acp": "workspace:*",
     "@strukt/provider-claude": "workspace:*",
+    "@strukt/provider-codex": "workspace:*",
     "@strukt/provider-github": "workspace:*",
     "@strukt/provider-linear": "workspace:*",
     "@strukt/provider-openai-compatible": "workspace:*",
@@ -24,6 +25,6 @@
     "@strukt/shared": "workspace:*"
   },
   "devDependencies": {
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }

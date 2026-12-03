@@ -22,9 +22,12 @@
     "@strukt/native-darwin": "workspace:*",
     "@strukt/policy": "workspace:*",
     "@strukt/provider-acp": "workspace:*",
+    "@strukt/provider-codex": "workspace:*",
     "@strukt/provider-calendar": "workspace:*",
     "@strukt/provider-claude": "workspace:*",
     "@strukt/provider-github": "workspace:*",
+    "@strukt/provider-jira": "workspace:*",
+    "@strukt/provider-gitlab": "workspace:*",
     "@strukt/provider-linear": "workspace:*",
     "@strukt/provider-mcp": "workspace:*",
     "@strukt/provider-openai-compatible": "workspace:*",
@@ -33,7 +36,7 @@
     "@strukt/skills": "workspace:*",
     "@strukt/verify": "workspace:*",
     "node-pty": "1.1.0",
-    "undici": "8.12.3",
+    "undici": "8.14.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

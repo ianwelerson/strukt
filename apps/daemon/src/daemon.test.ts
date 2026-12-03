@@ -284,7 +284,8 @@ describe('notifications while the app is closed (ADR 0018)', () => {
       const client = createDaemonClient({ socketPath: daemon.info.socket, token: daemon.info.token });
       const sub = client.api.events.subscribe.subscribe(
         { types: ['notification.sent'], showsNotifications: true },
-        {},
+        // A callback keeps it a plain subscription: with none, tRPC returns an async iterator.
+        { onData: () => {} },
       );
       await expect.poll(() => daemon.core.notificationClients.count()).toBe(1);
       await daemon.core.notifier.send({ title: 'The app shows this one' });
