@@ -1,12 +1,28 @@
 version: 2
 updates:
+  # Monthly, in as few PRs as possible. Security updates don't wait for this: they come as soon as
+  # an advisory lands.
   - package-ecosystem: npm
     directory: /
-    schedule: { interval: weekly }
-    open-pull-requests-limit: 5
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3
     groups:
+      # The editor's workbench packages move together, and only with a VSCodium server that
+      # matches their VS Code commit (packages/editor/src/pin.ts).
+      editor-workbench:
+        patterns: ['@codingame/monaco-vscode-*']
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # A workbench major needs a VSCodium server for the same VS Code release.
+      - dependency-name: '@codingame/monaco-vscode-*'
+        update-types: [version-update:semver-major]
+      # typescript-eslint supports TypeScript up to 6.0 (AGENTS.md).
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    groups:
+      actions:
+        patterns: ['*']
