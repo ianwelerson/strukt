@@ -22,7 +22,7 @@
     "@strukt/ui-kit": "workspace:*",
     "@xterm/addon-fit": "0.12.0-beta.322",
     "@xterm/addon-web-links": "0.13.0-beta.322",
-    "@xterm/xterm": "6.1.0-beta.327",
+    "@xterm/xterm": "6.1.0-beta.340",
     "clsx": "2.1.1",
     "lucide-react": "1.85.0",
     "react": "19.3.1",
