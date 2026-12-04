@@ -2,6 +2,12 @@
 
 What changed in each version of the Strukt plugin for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
+## 0.2.1
+
+- **Less access.** Strukt no longer asks for its own plugin storage, which it never used. Nothing new to approve.
+- **No publisher in the manifest.** Orca takes it from the repo's owner, so the install name stays `ianwelerson.strukt`.
+- **What it runs, on its page.** The README says what each access is for, what the plugin runs on your Mac and what it sends over the network.
+
 ## 0.2.0
 
 - **Listed in Orca’s plugin directory.** The same plugin as 0.2.0-alpha.2, with a plain version number, which the directory needs. It’s still an alpha.

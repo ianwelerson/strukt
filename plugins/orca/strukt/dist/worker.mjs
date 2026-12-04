@@ -34221,11 +34221,6 @@ __name(createTriggers, "createTriggers");
 
 // src/worker/host.ts
 function orcaHost(orca, mac3, o) {
-  const store = /* @__PURE__ */ __name((api) => ({
-    get: /* @__PURE__ */ __name(async (key2) => await api.get(key2) ?? void 0, "get"),
-    set: /* @__PURE__ */ __name((key2, value) => api.set(key2, value), "set"),
-    delete: /* @__PURE__ */ __name((key2) => api.delete(key2), "delete")
-  }), "store");
   const workspaces = {
     async list() {
       const { workspaces: workspaces2 } = await orca.host.call("workspace.list", { includeStatus: true });
@@ -34282,7 +34277,8 @@ function orcaHost(orca, mac3, o) {
     workspaces,
     // Launching agents and hearing their state stay in the engine's hooks and events for now.
     agents,
-    storage: store(orca.storage),
+    // Nothing of the core keeps state in Orca's plugin storage, so the plugin doesn't ask for it.
+    storage: void 0,
     secrets: void 0,
     settings,
     notify: /* @__PURE__ */ __name((title, body) => void orca.host.call("notifications.show", { title, body }).catch(() => void 0), "notify"),
