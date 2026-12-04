@@ -8,6 +8,7 @@ import {
   missingSection,
   nextDirectoryTag,
   notesHeading,
+  orcaPluginKey,
   orcaReleaseNotes,
   orcaReleaseTitle,
   withCatalogRelease,
@@ -123,6 +124,10 @@ describe('Orca plugin releases', () => {
     expect(isPrerelease('1.0.0-beta.1')).toBe(true);
     expect(isPrerelease('1.0.0')).toBe(false);
     expect(isPrerelease('2.3.1')).toBe(false);
+  });
+
+  it('takes a plugin’s install key from the repo’s owner and the manifest id', () => {
+    expect(orcaPluginKey('ianwelerson/strukt', 'strukt-dashboards')).toBe('ianwelerson.strukt-dashboards');
   });
 
   it('writes the notes from the version’s section, then how to install it', () => {

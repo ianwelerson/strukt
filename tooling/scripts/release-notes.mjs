@@ -59,8 +59,15 @@ export const isPrerelease = (version) => version.includes('-') || Number(version
 export const ORCA_CATALOG_REF = 'release/orca';
 
 /**
+ * An Orca plugin's install key, `owner.id`. Orca takes the publisher from the repository's owner,
+ * so the manifest names none, and `orca plugin release-entry` (offline) prints `local.id` instead.
+ * `repo` is `owner/name`.
+ */
+export const orcaPluginKey = (repo, id) => `${repo.split('/')[0]}.${id}`;
+
+/**
  * An Orca plugin release's notes: its changelog section, then how to install it from the Strukt
- * catalog on release/orca. `repo` is `owner/name`, `pluginKey` the plugin's `publisher.id`.
+ * catalog on release/orca. `repo` is `owner/name`, `pluginKey` the plugin's `owner.id`.
  */
 export function orcaReleaseNotes(changelog, version, { repo, pluginKey }) {
   const notes = section(changelog, version);

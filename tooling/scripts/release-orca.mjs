@@ -36,6 +36,7 @@ import { fileURLToPath } from 'node:url';
 import {
   isPrerelease,
   nextDirectoryTag,
+  orcaPluginKey,
   orcaReleaseNotes,
   orcaReleaseTitle,
   orcaTag,
@@ -299,16 +300,17 @@ if (entry.status !== 0) stop(`orca plugin release-entry failed:\n${entry.stdout}
 const { result } = JSON.parse(entry.stdout);
 say(JSON.stringify(result.entry, null, 2));
 
-// The Strukt catalog lists every release, so `orca plugin install <publisher.id>` finds it.
+// The Strukt catalog lists every release, so `orca plugin install <owner.id>` finds it.
 const repo = run('gh', ['repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner']).stdout.trim();
 const manifest = JSON.parse(readFileSync(join(dir, 'orca-plugin.json'), 'utf8'));
+const pluginKey = orcaPluginKey(repo, manifest.id);
 const catalogFile = join(wt, 'orca-catalog.json');
 const catalog = existsSync(catalogFile)
   ? JSON.parse(readFileSync(catalogFile, 'utf8'))
   : { catalogVersion: 2, name: 'Strukt for Orca', owner: repo.split('/')[0], plugins: [] };
 const source = { kind: 'git', url: `https://github.com/${repo}.git`, ref: BRANCH, path: result.sourcePath };
 const next = withCatalogRelease(catalog, {
-  id: result.pluginKey,
+  id: pluginKey,
   source,
   description: manifest.description,
   categories: CATEGORIES[plugin],
@@ -318,10 +320,10 @@ writeFileSync(catalogFile, `${JSON.stringify(next, null, 2)}\n`);
 const v = run(ORCA, ['plugin', 'validate', catalogFile]);
 if (v.status !== 0) stop(`The catalog isn't valid:\n${v.stdout}${v.stderr}`);
 run('git', ['add', 'orca-catalog.json'], { cwd: wt });
-const cc = run('git', ['commit', '--quiet', '-m', `catalog: ${result.pluginKey} ${version}`], { cwd: wt });
+const cc = run('git', ['commit', '--quiet', '-m', `catalog: ${pluginKey} ${version}`], { cwd: wt });
 if (cc.status !== 0) stop(`Couldn't commit the catalog on ${BRANCH}:\n${cc.stdout}${cc.stderr}`);
-say(`Added ${result.pluginKey} ${version} to the Strukt catalog.`);
-git('-C', wt, 'tag', '-a', directoryTag, '-m', `Strukt for Orca catalog: ${result.pluginKey} ${version}`);
+say(`Added ${pluginKey} ${version} to the Strukt catalog.`);
+git('-C', wt, 'tag', '-a', directoryTag, '-m', `Strukt for Orca catalog: ${pluginKey} ${version}`);
 say(`Tagged the catalog ${directoryTag} for Orca's plugin directory.`);
 
 /** --push pushes without asking. With no one to ask (no terminal), nothing is pushed. */
@@ -343,7 +345,7 @@ if (await confirmPush()) {
     notesFile,
     orcaReleaseNotes(readFileSync(join(dir, 'CHANGELOG.md'), 'utf8'), version, {
       repo,
-      pluginKey: result.pluginKey,
+      pluginKey,
     }),
   );
   const { name } = manifest;
@@ -363,7 +365,7 @@ if (await confirmPush()) {
   rmSync(notesFile, { force: true });
   say(
     r.status === 0
-      ? `Pushed, with the GitHub ${prerelease ? 'pre-release' : 'release'} ${tag}. Install it with orca plugin install ${result.pluginKey} once the catalog is added (orca plugin catalog add ${repo} --ref ${BRANCH}).`
+      ? `Pushed, with the GitHub ${prerelease ? 'pre-release' : 'release'} ${tag}. Install it with orca plugin install ${pluginKey} once the catalog is added (orca plugin catalog add ${repo} --ref ${BRANCH}).`
       : `Pushed, but the GitHub release failed:\n${r.stdout}${r.stderr}`,
   );
 } else
