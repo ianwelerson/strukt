@@ -1,11 +1,11 @@
 // Strukt's host seam (@strukt/host) on Orca: what the core's services need from where they run,
 // made of Orca's plugin API and the macOS tools. The governor reads the machine through it, and
 // more of the engine moves onto it as the core's services do (build plan D35.6).
-import type { Host, HostAgents, HostSettings, HostStore, HostWorkspace, HostWorkspaces } from '@strukt/host';
+import type { Host, HostAgents, HostSettings, HostWorkspace, HostWorkspaces } from '@strukt/host';
 import type { OrcaWorkerApi } from 'orca/worker';
 import type { MacTools } from './macos';
 
-type Json = Parameters<OrcaWorkerApi['storage']['set']>[1];
+type Json = Parameters<OrcaWorkerApi['settings']['set']>[1];
 
 export interface OrcaHostOptions {
   /** The terminal an agent of a workspace runs in, as the engine last heard. */
@@ -13,12 +13,6 @@ export interface OrcaHostOptions {
 }
 
 export function orcaHost(orca: OrcaWorkerApi, mac: MacTools, o: OrcaHostOptions): Host {
-  const store = (api: OrcaWorkerApi['storage'] | OrcaWorkerApi['secrets']): HostStore => ({
-    get: async <T>(key: string) => ((await api.get(key)) ?? undefined) as T | undefined,
-    set: (key, value) => api.set(key, value as Json & string),
-    delete: (key) => api.delete(key),
-  });
-
   const workspaces: HostWorkspaces = {
     async list() {
       const { workspaces } = await orca.host.call('workspace.list', { includeStatus: true });
@@ -80,7 +74,8 @@ export function orcaHost(orca: OrcaWorkerApi, mac: MacTools, o: OrcaHostOptions)
     workspaces,
     // Launching agents and hearing their state stay in the engine's hooks and events for now.
     agents: agents as HostAgents,
-    storage: store(orca.storage),
+    // Nothing of the core keeps state in Orca's plugin storage, so the plugin doesn't ask for it.
+    storage: undefined,
     secrets: undefined,
     settings,
     notify: (title, body) =>

@@ -343,9 +343,6 @@
       "kind": "notifications:show"
     },
     {
-      "kind": "storage:own"
-    },
-    {
       "kind": "settings:own"
     },
     {
