@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Structure for building with AI.</b><br>
-  Strukt is open-source tooling for your development workflow with AI agents. Each task runs on its own branch and waits in a queue until your Mac has room for it. Your repo sets the phases and checks. Use it as a Mac app, inside Orca, or as skills for Claude.
+  Run many AI agents at once, each on its own branch. Strukt starts work when your Mac has the memory for it and runs your checks before anything is pushed. Use it as a Mac app or inside Orca, and bring its dashboards to Claude as skills.
 </p>
 
 <p align="center">
@@ -25,14 +25,20 @@
 
 ## What Strukt does
 
-- **One task, one place.** Every task runs on its own branch and worktree, so agents work side by side without touching each other's files.
-- **Work in the right order.** Briefs wait in Queued and start when what they depend on is ready and there is room to run them.
-- **Phases and checks.** Each project keeps its phases in the repo. Reviews, checks and previews run before anything is pushed.
-- **Work that fits in memory.** An engine watches free memory, holds new work when it is tight and pauses heavy runs before your Mac starts swapping.
-- **Data next to the code.** Dashboards from your own MCP servers and APIs, built by hand or by asking, refreshed without spending tokens.
-- **Your day, planned.** Today lays out your meetings, free time and what needs you, and starts queued work before a long meeting once you approve.
-- **Decisions stay yours.** Risky steps ask first, you send everything that gets posted, and merging is always yours.
-- **In the terminal too.** Every action has a command, and a terminal dashboard shows the same state as the app.
+**In the Mac app and the Orca plugins**
+
+- **Agents side by side.** Every task gets its own branch and worktree, so several agents work at once without touching each other's files.
+- **Work that waits for memory.** Strukt watches free memory, starts queued work when there is room and pauses heavy runs before your Mac starts swapping.
+- **Checks before the push.** Your repo sets the phases. Reviews, checks and previews run before anything leaves your Mac.
+- **A queue in the right order.** A brief needs no ticket. It waits in Queued and starts once what it depends on is done.
+- **Your day, planned.** Today lays out meetings, free time and what needs you, and starts queued agents before a long meeting once you approve.
+- **You merge.** Agents open the PR. Marking it ready, approving and merging stay yours.
+
+**Everywhere, Claude included**
+
+- **Live dashboards.** Charts and tables from your own MCP servers and APIs, built by asking and refreshed without spending tokens.
+- **Set up once in the repo.** Workflows, dashboards and connections are files in `.strukt/`, so the whole team gets the same setup in any product.
+- **Asks before it acts.** Risky steps ask first, and nothing gets posted until you send it.
 
 ## Products
 
@@ -70,6 +76,7 @@ A skill works in any repo and needs nothing else from Strukt. What it makes is r
 - **Or queue it up.** Write a brief and add it to Queued, no ticket needed. It starts once there is memory free and anything it depends on is done.
 - **A full code editor in every space.** Built on VS Code's workbench, with extensions from Open VSX, terminals and source control.
 - **Code Review.** PRs waiting for you, reviewed with AI in their own checkout. You post.
+- **In the terminal too.** Every action has a command, and a terminal dashboard shows the same state as the app.
 
 <table>
   <tr>
@@ -82,7 +89,7 @@ The [Strukt for Mac docs](https://docs.strukt.app/mac) cover the app, and [Build
 
 ## Your setup lives in the repo
 
-Workflows, dashboards and connections are plain files you commit in `.strukt/`. Someone in Orca, someone on the Mac app and someone using a skill in Claude see the same boards and the same phases, because every product reads them with the same parser. Each Mac keeps its own secrets, and they never go in the folder.
+Workflows, dashboards and connections are plain files you commit in `.strukt/`. Someone in Orca, someone on the Mac app and someone using a skill in Claude see the same boards and the same phases, because every product reads them with the same parser. Secrets stay with each person, on their Mac or in their Claude connectors, and never go in the folder.
 
 ## Status
 

@@ -1,5 +1,6 @@
 ---
 import Gh from './Gh.astro';
+import Icon from './Icon.astro';
 import Mark from './Mark.astro';
 import { LINKS } from '../links';
 ---
@@ -9,7 +10,7 @@ import { LINKS } from '../links';
       <div class="s-foot-brand">
         <a class="s-brand" href="/"><Mark />Strukt</a>
         <p>Open-source structure for building with AI agents.</p>
-        <Gh class="s-btn sm s-foot-repo" href={LINKS.repo} pill>ianwelerson/strukt</Gh>
+        <Gh class="s-btn sm s-foot-repo" href={LINKS.repo} pill><Icon name="github" />ianwelerson/strukt</Gh>
       </div>
       <div>
         <h4>Products</h4>

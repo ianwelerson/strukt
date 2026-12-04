@@ -30,21 +30,32 @@ const tour: Shot[] = [
   },
 ];
 
-const pillars = [
-  { h: 'One task, one place', p: "Every task runs on its own branch and worktree, so agents work side by side without touching each other's files." },
-  { h: 'Work in the right order', p: 'Briefs wait in Queued and start when what they depend on is ready and there is room to run them.' },
-  { h: 'Phases and checks', p: 'Each project keeps its phases in the repo. Reviews, checks and previews run before anything is pushed.' },
-  { h: 'Work that fits in memory', p: 'An engine watches free memory, holds new work when it is tight and pauses heavy runs before your Mac starts swapping.' },
-  { h: 'Data next to the code', p: 'Dashboards from your own MCP servers and APIs, built by hand or by asking, refreshed without spending tokens.' },
-  { h: 'Decisions stay yours', p: 'Risky steps ask first, you send everything that gets posted, and merging is always yours.' },
-  { h: 'Your day, planned', p: 'Today lays out your meetings, free time and what needs you, and starts queued work before a long meeting once you approve.' },
-  { h: 'Skills for Claude', p: 'Strukt Skills bring the same features to Claude Code and the Claude apps, starting with live dashboards of your connectors.' },
-  { h: 'In the terminal too', p: 'Every action has a command, and a terminal dashboard shows the same state as the app.' },
+/** What the Mac app and the Orca plugins do by running the work, then what every product does. */
+const groups = [
+  {
+    label: 'In the Mac app and the Orca plugins',
+    items: [
+      { h: 'Agents side by side', p: "Every task gets its own branch and worktree, so several agents work at once without touching each other's files." },
+      { h: 'Work that waits for memory', p: 'Strukt watches free memory, starts queued work when there is room and pauses heavy runs before your Mac starts swapping.' },
+      { h: 'Checks before the push', p: 'Your repo sets the phases. Reviews, checks and previews run before anything leaves your Mac.' },
+      { h: 'A queue in the right order', p: 'A brief needs no ticket. It waits in Queued and starts once what it depends on is done.' },
+      { h: 'Your day, planned', p: 'Today lays out meetings, free time and what needs you, and starts queued agents before a long meeting once you approve.' },
+      { h: 'You merge', p: 'Agents open the PR. Marking it ready, approving and merging stay yours.' },
+    ],
+  },
+  {
+    label: 'Everywhere, Claude included',
+    items: [
+      { h: 'Live dashboards', p: 'Charts and tables from your own MCP servers and APIs, built by asking and refreshed without spending tokens.' },
+      { h: 'Set up once in the repo', p: 'Workflows, dashboards and connections are files in .strukt, so the whole team gets the same setup in any product.' },
+      { h: 'Asks before it acts', p: 'Risky steps ask first, and nothing gets posted until you send it.' },
+    ],
+  },
 ];
 ---
 <Site
   title="Strukt: structure for building with AI"
-  description="Open-source tooling for coding with AI agents: one branch per task, a queue that starts work when there is room, and phases with checks from your repo."
+  description="Run many AI agents at once, each on its own branch, with a queue that waits for memory and checks before every push. A Mac app, Orca plugins and skills for Claude."
   path="/"
   active="home"
 >
@@ -52,11 +63,11 @@ const pillars = [
     <div class="s-wrap s-hero-in">
       <a class="s-announce" href="/orca/"><span class="s-pill alpha">Alpha</span><span class="s-long">Strukt for Orca, in Orca’s plugin directory</span><span class="s-short">Strukt for Orca</span></a>
       <h1>Structure for building <span class="s-route">with AI.</span></h1>
-      <p class="s-lede">Strukt is open-source tooling for your development workflow with AI agents. Each task runs on its own branch and waits in a queue until your Mac has room for it. Your repo sets the phases and checks. Use it as a Mac app, inside Orca, or as skills for Claude.</p>
+      <p class="s-lede">Run many AI agents at once, each on its own branch. Strukt starts work when your Mac has the memory for it and runs your checks before anything is pushed. Use it as a Mac app or inside Orca, and bring its dashboards to Claude as skills.</p>
       <div class="s-btn-row">
         <a class="s-btn" href="/orca/"><Icon name="orca" class="s-wide" />Strukt for Orca</a>
         <a class="s-btn" href="/app/"><Icon name="apple" />Strukt for Mac</a>
-        <a class="s-btn" href="/skills/">Strukt Skills</a>
+        <a class="s-btn" href="/skills/"><Icon name="spark" />Strukt Skills</a>
       </div>
       <div class="s-meta">
         <Gh href={LINKS.repo}>ianwelerson/strukt</Gh>
@@ -72,11 +83,16 @@ const pillars = [
         
         <h2>What Strukt does</h2>
       </div>
-      <div class="s-pillars">
-        {pillars.map((x) => (
-          <div><h3>{x.h}</h3><p>{x.p}</p></div>
-        ))}
-      </div>
+      {groups.map((g) => (
+        <div class="s-group">
+          <h3 class="s-group-label">{g.label}</h3>
+          <div class="s-pillars">
+            {g.items.map((x) => (
+              <div><h3>{x.h}</h3><p>{x.p}</p></div>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   </section>
 
@@ -152,7 +168,7 @@ const pillars = [
         
         <h2>Your setup lives in the repo</h2>
         <p class="s-lede">Workflows, dashboards and connections are plain files you commit. Someone in Orca, someone on the Mac app and someone using a skill in Claude see the same boards and the same phases, because every product reads them with the same parser.</p>
-        <p class="s-lo">Each Mac keeps its own secrets, and the file only names them.</p>
+        <p class="s-lo">Secrets stay with each person, on their Mac or in their Claude connectors, and the files only name them.</p>
       </div>
       <div class="s-term" role="img" aria-label="The .strukt folder: workflows, dashboards, mcp.json, project.json and a local folder kept out of git, read by Strukt for Orca, Strukt for Mac and Strukt Skills.">
         <div class="s-term-bar" aria-hidden="true"><i></i><i></i><i></i><span>harbor/.strukt</span></div>
@@ -211,10 +227,10 @@ const pillars = [
     <div class="s-wrap">
       <div class="s-head center"><h2>Questions</h2></div>
       <div class="s-faq">
-        <details><summary>What is Strukt?</summary><div class="s-ans">Open-source tooling for your development workflow with AI agents. Each task gets its own branch, a place in the queue and the phases your repo sets. Dashboards show your own services next to the code. It runs as a Mac app, as plugins inside Orca, and as skills for Claude.</div></details>
+        <details><summary>What is Strukt?</summary><div class="s-ans">Open-source tooling for running AI agents side by side. In the Mac app and the Orca plugins, each task gets its own branch, waits until there is memory for it and passes your repo's checks before it's pushed. The skills bring Strukt's dashboards to Claude. All of them read the same .strukt folder in your repo.</div></details>
         <details open><summary>When can I use Strukt?</summary><div class="s-ans">Strukt for Orca is out as an alpha. Strukt Skills and Strukt for Mac are coming soon. Today you can build them from the repo. <a href="https://docs.strukt.app">The docs</a> walk through each one. They all read the same <code>.strukt</code> folder, so a team can mix them.</div></details>
         <details><summary>Is it free?</summary><div class="s-ans">Yes. Strukt is open source under the MIT license. You bring your own agent and its plan, and its limits apply.</div></details>
-        <details><summary>Does my code or data leave my Mac?</summary><div class="s-ans">Only what your agent sends to its model, and what you choose to post. There's no account and no telemetry.</div></details>
+        <details><summary>Does my code or data leave my machine?</summary><div class="s-ans">With the Mac app and the Orca plugins, only what your agent sends to its model and what you choose to post. A skill runs in Claude, so what it reads goes through Claude like any other chat. There's no account and no telemetry.</div></details>
         <details><summary>Which agents does it work with?</summary><div class="s-ans">The Orca plugins work with the agents Orca starts. The Mac app runs Claude, through the Claude CLI you're signed in to or an API key. The skills run in Claude Code and the Claude apps.</div></details>
       </div>
     </div>
@@ -227,7 +243,7 @@ const pillars = [
       <div class="s-btn-row">
         <a class="s-btn" href="/orca/"><Icon name="orca" class="s-wide" />Strukt for Orca</a>
         <a class="s-btn" href="/app/"><Icon name="apple" />Strukt for Mac</a>
-        <a class="s-btn" href="/skills/">Strukt Skills</a>
+        <a class="s-btn" href="/skills/"><Icon name="spark" />Strukt Skills</a>
         <a class="s-btn primary" href={LINKS.docs}>Read the docs</a>
       </div>
     </div>

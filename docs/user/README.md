@@ -1,6 +1,6 @@
 # Strukt user guide
 
-Strukt is a macOS app for daily coding work with AI agents. Each piece of work gets its own space: a git worktree on its own branch, with its own ports, notes, terminals, editor and AI session. A background engine starts queued work only when memory allows, so your Mac stays responsive.
+This is the guide to Strukt for Mac, a macOS app for daily coding work with AI agents. Each piece of work gets its own space: a git worktree on its own branch, with its own ports, notes, terminals, editor and AI session. A background engine starts queued work only when memory allows, so your Mac stays responsive.
 
 ## Start here
 

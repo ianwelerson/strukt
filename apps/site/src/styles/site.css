@@ -191,24 +191,6 @@
   align-items: center;
   gap: 8px;
 }
-.s-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 9px;
-  color: var(--lo);
-  text-decoration: none;
-}
-.s-icon-btn:hover {
-  color: var(--hi);
-  background: var(--tile);
-}
-.s-icon-btn svg {
-  width: 18px;
-  height: 18px;
-}
 
 /* Buttons */
 .s-btn {
@@ -517,6 +499,23 @@
 }
 .s-pillars p {
   font-size: 15px;
+}
+/* What Strukt does: one labeled grid per group. */
+.s-group {
+  margin-top: 48px;
+}
+.s-group + .s-group {
+  margin-top: 40px;
+}
+.s-group .s-group-label {
+  margin: 0 0 14px;
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lo);
+}
+.s-group .s-pillars {
+  margin-top: 0;
 }
 
 /* Products on a line */
@@ -1325,6 +1324,19 @@ a.s-card:hover {
     grid-column: 1 / -1;
   }
 }
+/* The header's one GitHub button: the mark and Star on GitHub, the mark alone on phones. */
+@media (max-width: 720px) {
+  .s-gh {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .s-gh .s-gh-label,
+  .s-gh .s-pill {
+    display: none;
+  }
+}
 @media (max-width: 720px) {
   .s-nav,
   .s-hide-sm {
@@ -1489,13 +1501,6 @@ a.s-card:hover {
 .s-foot ul .s-locked {
   color: var(--lo);
   opacity: 0.55;
-}
-.s-icon-btn.s-locked {
-  opacity: 0.45;
-}
-.s-icon-btn.s-locked:hover {
-  color: var(--lo);
-  background: transparent;
 }
 .s-btn[aria-disabled='true']:hover {
   background: transparent;
