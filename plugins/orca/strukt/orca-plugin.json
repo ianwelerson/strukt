@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "strukt",
   "name": "Strukt",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Queue your agents’ work. Each task starts in order, in its own workspace, once memory and a work slot are free. A task can wait until another is ready for review, done or merged, then build on its branch. Phases from your repo take it from plan to draft PR, each with the checks it must pass. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues.",
   "license": "MIT",
   "author": {
