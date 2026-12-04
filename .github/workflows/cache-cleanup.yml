@@ -1,0 +1,50 @@
+name: Cache cleanup
+
+# Keeps the Actions caches to one current copy of each, so they never pile up to GitHub's 10 GB cap.
+# CI saves a new pnpm store, Electron and turbo cache whenever their key changes, and pull requests
+# save their own. After each CI run on develop, and daily, this keeps the newest cache of each kind
+# on develop and deletes the rest: older keys, other branches and pull requests. A pull request's
+# caches also go as soon as it closes. Branches and pull requests still restore develop's caches.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [develop]
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: cache-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Delete a closed pull request's caches
+        if: github.event_name == 'pull_request'
+        run: |
+          gh cache list --ref "refs/pull/${{ github.event.pull_request.number }}/merge" --limit 100 --json id -q '.[].id' |
+            xargs -r -n1 gh cache delete
+      - name: Keep only the newest cache of each kind on develop
+        if: github.event_name != 'pull_request'
+        run: |
+          gh cache list --limit 100 --json id,key,ref,lastAccessedAt > caches.json
+          # A cache's kind is its key without the last part (the lockfile hash or commit).
+          jq -r '
+            map(. + {kind: (.key | sub("-[^-]+$"; ""))})
+            | (map(select(.ref != "refs/heads/develop")) | .[].id),
+              (map(select(.ref == "refs/heads/develop")) | group_by(.kind)
+                | map(sort_by(.lastAccessedAt) | reverse | .[1:]) | flatten | .[].id)
+          ' caches.json > stale.txt
+          echo "Deleting $(wc -l < stale.txt) of $(jq length caches.json) caches."
+          xargs -r -n1 gh cache delete < stale.txt

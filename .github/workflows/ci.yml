@@ -1,8 +1,10 @@
 name: CI
 
+# main only fast-forwards to commits develop already tested (ADR 0073), so CI runs on develop and
+# pull requests. A run on main would repeat it and save a second copy of every cache.
 on:
   push:
-    branches: [main, develop]
+    branches: [develop]
   pull_request:
 
 concurrency:
