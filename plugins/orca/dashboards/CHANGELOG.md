@@ -2,6 +2,11 @@
 
 What changed in each version of Strukt Dashboards for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
+## 0.1.5
+
+- **No publisher in the manifest.** Orca takes it from the repo's owner, so the install name stays `ianwelerson.strukt-dashboards`.
+- **What it runs, on its page.** The README says what each access is for, what the plugin runs on your Mac and what it sends over the network.
+
 ## 0.1.4
 
 - **Listed in Orca’s plugin directory.** The same plugin as 0.1.4-alpha.2, with a plain version number, which the directory needs. It’s still an alpha.
