@@ -2,6 +2,10 @@
 
 What changed in each version of Strukt Dashboards for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
+## 0.1.4
+
+- **Listed in Orca’s plugin directory.** The same plugin as 0.1.4-alpha.2, with a plain version number, which the directory needs. It’s still an alpha.
+
 ## 0.1.4-alpha.2
 
 - **Orca’s plugin page.** An icon, a cover and screenshots, with alt text, and links to the docs and the repo.
