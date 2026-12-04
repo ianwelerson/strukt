@@ -801,6 +801,89 @@
       "description": "Deploys, errors and incidents in an Orca tab, next to the code that causes them. Describe a dashboard and AI builds it on real data from your MCP servers and HTTP APIs. Read-only by default, saved in your repo. Alpha: feedback is welcome at github.com/ianwelerson/strukt/issues.",
       "releases": [
         {
+          "version": "0.1.5",
+          "commit": "55834b09a7b21faf3c5b22173da00971bf6603d1",
+          "contentHash": "6edb8ac568e99ab0d71515052deeeb3dd74a60ad094a22e1813c85ebe932ba3f",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.259",
+          "name": "Strukt Dashboards",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "Dashboards"
+            },
+            {
+              "kind": "events",
+              "name": "agent.status.changed"
+            },
+            {
+              "kind": "hooks",
+              "name": "agent.launch.before"
+            },
+            {
+              "kind": "customEditors",
+              "name": "Dashboard",
+              "detail": ".strukt-dashboard, .dashboard.json"
+            }
+          ],
+          "capabilities": [
+            "workspace:read",
+            "workspace:write",
+            "workspace:create",
+            "storage:own",
+            "secrets:own",
+            "agent:launch",
+            "agent:read",
+            "terminal:send"
+          ],
+          "fileTypes": [
+            "strukt-dashboard"
+          ],
+          "editorFileTypes": [
+            "strukt-dashboard"
+          ],
+          "images": {
+            "icon": {
+              "path": "plugins/orca/dashboards/images/icon.png",
+              "alt": "Strukt Dashboards",
+              "sha256": "d606974e010e5ca112993e5b25ca8b61c816a2b21fd56b2d682a7c7e96a5c0fb",
+              "width": 256,
+              "height": 256
+            },
+            "cover": {
+              "path": "plugins/orca/dashboards/images/cover.png",
+              "alt": "Strukt Dashboards for Orca: a repo dashboard in its editor.",
+              "sha256": "2712ec5437c5c3a1f94d892fe0326fddcb2fa01fab18d62883be8150ec195be0",
+              "width": 1600,
+              "height": 1000
+            },
+            "screenshots": [
+              {
+                "path": "plugins/orca/dashboards/images/dashboard-editor.png",
+                "alt": "A repo dashboard in its own Orca tab, with charts and a table.",
+                "sha256": "f499e2f1e603ed400f7b67936707a2c538ae8e45831fc46ec545644365b742a4",
+                "width": 1320,
+                "height": 820
+              },
+              {
+                "path": "plugins/orca/dashboards/images/ai-plan.png",
+                "alt": "Build with AI’s plan: the dashboard drawn on sampled rows, with the calls it will approve.",
+                "sha256": "b5f8bac3c5b52a56f184311972a151bc096f2bf7663bd531fbbaf6d1189b53e0",
+                "width": 1440,
+                "height": 820
+              },
+              {
+                "path": "plugins/orca/dashboards/images/ai-building.png",
+                "alt": "Build with AI at work on a dashboard, with its steps.",
+                "sha256": "88eed81a7e602eb300e435731d26a07e2ad51832f303000ed7b85447c7ecf506",
+                "width": 1440,
+                "height": 820
+              }
+            ]
+          },
+          "license": "MIT"
+        },
+        {
           "version": "0.1.4",
           "commit": "ab6f2ce2f9a25827a9deb39d54d6686c4e8ccb38",
           "contentHash": "77d57498aba930e87cb72f16f9ea882dfdf9f5a9595d51bf9655b89a42a4cc95",
