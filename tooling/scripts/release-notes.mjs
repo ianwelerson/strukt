@@ -43,7 +43,7 @@ export function nextDirectoryTag(tags) {
     .map((m) => m.slice(1).map(Number))
     .sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
   const top = versions.at(-1);
-  return top ? `v${top[0]}.${top[1]}.${top[2] + 1}` : 'v1.0.0';
+  return top ? `v${top[0]}.${top[1]}.${top[2] + 1}` : 'v0.1.0';
 }
 
 /**

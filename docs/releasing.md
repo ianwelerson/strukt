@@ -21,9 +21,9 @@ Every release tag names its product, then `-v`, then the version: `<product>[-<p
 | Strukt for Mac  | `mac-v<version>`                | `mac-v0.2.0-alpha.2`         | `main`           |
 | Strukt for Orca | `orca-<plugin>-v<version>`      | `orca-strukt-v0.2.0-alpha.2` | `release/orca`   |
 | Strukt Skills   | `skills-<skill>-v<version>`     | `skills-dashboards-v0.1.0`   | `release/skills` |
-| Orca's listing  | `v<major>.<minor>.<patch>` only | `v1.0.0`                     | `release/orca`   |
+| Orca's listing  | `v<major>.<minor>.<patch>` only | `v0.1.0`                     | `release/orca`   |
 
-The bare `v` tags belong to Orca's plugin directory, which lists the newest `vX.Y.Z` tag in the repo and nothing else ([Listing in Orca's directory](#listing-in-orcas-directory)). They never mark a product version, and no other product uses them. `pnpm release:orca` makes them: each plugin release takes the next patch after the highest one on origin. Tags never move and are never deleted. Push them one at a time, never with `git push --tags`.
+The bare `v` tags belong to Orca's plugin directory, which lists the newest `vX.Y.Z` tag in the repo and nothing else ([Listing in Orca's directory](#listing-in-orcas-directory)). They never mark a product version, and no other product uses them. `pnpm release:orca` makes them: each plugin release takes the next patch after the highest one on origin, starting at `v0.1.0`. Tags never move and are never deleted. Push them one at a time, never with `git push --tags`.
 
 ## Strukt for Orca
 

@@ -107,10 +107,10 @@ describe('Orca plugin releases', () => {
   });
 
   it('tags the catalog for Orca’s directory with the next patch after the highest bare tag', () => {
-    expect(nextDirectoryTag([])).toBe('v1.0.0');
-    expect(nextDirectoryTag(['v1.0.0', 'orca-strukt-v0.2.0-alpha.2', 'mac-v0.2.0-alpha.1'])).toBe('v1.0.1');
+    expect(nextDirectoryTag([])).toBe('v0.1.0');
+    expect(nextDirectoryTag(['v0.1.0', 'orca-strukt-v0.2.0', 'mac-v0.2.0-alpha.1'])).toBe('v0.1.1');
     expect(nextDirectoryTag(['v1.0.9', 'v1.0.10', 'v1.2.0', 'v0.9.0-alpha.18'])).toBe('v1.2.1');
-    expect(nextDirectoryTag(['v0.9.0-alpha.18', 'skills-dashboards-v0.1.0'])).toBe('v1.0.0');
+    expect(nextDirectoryTag(['v0.9.0-alpha.18', 'skills-dashboards-v0.1.0'])).toBe('v0.1.0');
   });
 
   it('titles a release with its plugin and Orca, like Strukt for Mac', () => {
