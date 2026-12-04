@@ -2,6 +2,10 @@
 
 What changed in each version of the Strukt plugin for Orca, newest first. A release that asks Orca for new access says so first, since every user approves it again.
 
+## 0.2.0
+
+- **Listed in Orca’s plugin directory.** The same plugin as 0.2.0-alpha.2, with a plain version number, which the directory needs. It’s still an alpha.
+
 ## 0.2.0-alpha.2
 
 - **Where memory goes** shows each part's tooltip beside the pointer, not at the top of the panel.
