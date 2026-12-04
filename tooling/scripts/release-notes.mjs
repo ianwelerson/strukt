@@ -31,6 +31,22 @@ export const macTag = (version, legacyTagExists = false) =>
 export const orcaTag = (plugin, version) => `orca-${plugin}-v${version}`;
 
 /**
+ * The next tag for Orca's plugin directory, which lists a repo at its newest bare `vX.Y.Z` tag and
+ * reads the catalog there. These tags mark catalog snapshots, never a product version, so each
+ * release takes the next patch after the highest one. `tags` are the repo's tag names. Suffixed
+ * tags (old `v0.9.0-alpha.*` ones) don't count: the directory ignores them.
+ */
+export function nextDirectoryTag(tags) {
+  const versions = tags
+    .map((t) => /^v(\d+)\.(\d+)\.(\d+)$/.exec(t))
+    .filter(Boolean)
+    .map((m) => m.slice(1).map(Number))
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+  const top = versions.at(-1);
+  return top ? `v${top[0]}.${top[1]}.${top[2] + 1}` : 'v1.0.0';
+}
+
+/**
  * An Orca plugin release's title: which plugin, and that it is for Orca, the way the Mac app's
  * releases say Strukt for Mac. `Strukt Dashboards plugin for Orca 0.1.0`.
  */

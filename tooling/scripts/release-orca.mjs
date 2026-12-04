@@ -15,7 +15,8 @@
  *
  * Each plugin release is tagged `orca-<plugin>-v<version>` (strukt, dashboards or editor) and gets a
  * GitHub release with its changelog section, a pre-release while the version is below 1.0.0 or has
- * a suffix.
+ * a suffix. The catalog commit also gets the next bare `vX.Y.Z` tag, which is what Orca's plugin
+ * directory lists.
  */
 import { spawnSync } from 'node:child_process';
 import {
@@ -34,6 +35,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import {
   isPrerelease,
+  nextDirectoryTag,
   orcaReleaseNotes,
   orcaReleaseTitle,
   orcaTag,
@@ -145,6 +147,24 @@ export function releaseCheck(dir, version) {
   return { problems, files: files.length, bytes };
 }
 
+/**
+ * The Orca reference pages print each plugin's description and version, so a version bump needs
+ * `pnpm docs:generate` in the same commit, or CI fails on main. Regenerates them and the hosted
+ * copy, reports any difference, and puts the files back as they were.
+ */
+function referenceProblems() {
+  const paths = ['docs/user', 'apps/docs/content/docs'];
+  run('pnpm', ['--silent', 'docs:generate']);
+  run('node', ['apps/docs/scripts/sync-reference.mjs']);
+  const changed = git('status', '--porcelain', '--', ...paths);
+  if (!changed) return [];
+  run('git', ['checkout', '--', ...paths]);
+  run('git', ['clean', '-fdq', '--', ...paths]);
+  return [
+    `The docs reference is out of date:\n${changed}\nRun pnpm docs:generate, then node apps/docs/scripts/sync-reference.mjs, and commit them with the version.`,
+  ];
+}
+
 function build(plugin) {
   const r = run('node', ['build.mjs'], {
     cwd: join(ROOT, 'plugins/orca', plugin),
@@ -186,7 +206,8 @@ run('git', ['fetch', '--quiet', '--tags', 'origin']);
 const problems = [];
 if (git('rev-parse', '--abbrev-ref', 'HEAD') !== 'main')
   problems.push('Release from main. Switch to main first.');
-if (git('status', '--porcelain')) problems.push('There are uncommitted changes. Commit or stash them first.');
+const clean = !git('status', '--porcelain');
+if (!clean) problems.push('There are uncommitted changes. Commit or stash them first.');
 const head = git('rev-parse', 'HEAD');
 if (run('git', ['rev-parse', 'origin/main']).stdout.trim() !== head)
   problems.push('main differs from origin/main. Push or pull first.');
@@ -199,6 +220,7 @@ if (t.status !== 0)
 build(plugin);
 const check = releaseCheck(dir, version);
 problems.push(...check.problems);
+if (clean) problems.push(...referenceProblems());
 
 // 3. The tag: the plugin and its own version, like the Mac app's mac-v<version> (ADR 0072).
 const hasBranch = run('git', ['rev-parse', '--verify', '--quiet', `origin/${BRANCH}`]).status === 0;
@@ -209,6 +231,16 @@ if (
 )
   problems.push(`${tag} exists already. A new release needs a new version.`);
 const prerelease = isPrerelease(version);
+// Orca's directory lists the newest bare vX.Y.Z tag on origin, so the next one comes from there.
+const remoteTags = run('git', ['ls-remote', '--tags', '--refs', 'origin'])
+  .stdout.split('\n')
+  .map((l) => l.split('refs/tags/')[1])
+  .filter(Boolean);
+const directoryTag = nextDirectoryTag(remoteTags);
+if (git('tag', '--list', directoryTag))
+  problems.push(
+    `${directoryTag} exists here but not on origin. Delete the local tag first (git tag -d ${directoryTag}).`,
+  );
 
 say();
 for (const x of problems) say(`✗ ${x}`);
@@ -225,6 +257,9 @@ say(
 );
 say(`  4. Make the GitHub ${prerelease ? 'pre-release' : 'release'} ${tag} with the changelog section.`);
 say(`  5. Print the catalog entry (orca plugin release-entry), for Orca's own listing too.`);
+say(
+  `  6. Tag the catalog commit ${directoryTag} and push it with the rest, so Orca's plugin directory lists this release.`,
+);
 if (problems.length) stop('Fix those first.');
 if (dry) {
   run('node', ['build.mjs'], { cwd: dir });
@@ -286,19 +321,23 @@ run('git', ['add', 'orca-catalog.json'], { cwd: wt });
 const cc = run('git', ['commit', '--quiet', '-m', `catalog: ${result.pluginKey} ${version}`], { cwd: wt });
 if (cc.status !== 0) stop(`Couldn't commit the catalog on ${BRANCH}:\n${cc.stdout}${cc.stderr}`);
 say(`Added ${result.pluginKey} ${version} to the Strukt catalog.`);
+git('-C', wt, 'tag', '-a', directoryTag, '-m', `Strukt for Orca catalog: ${result.pluginKey} ${version}`);
+say(`Tagged the catalog ${directoryTag} for Orca's plugin directory.`);
 
 /** --push pushes without asking. With no one to ask (no terminal), nothing is pushed. */
 async function confirmPush() {
   if (flags.has('--push')) return true;
   if (!process.stdin.isTTY) return false;
   const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const answer = await rl.question(`\nPush ${BRANCH} and ${tag} to origin? (y/N) `);
+  const answer = await rl.question(`\nPush ${BRANCH}, ${tag} and ${directoryTag} to origin? (y/N) `);
   rl.close();
   return answer.trim().toLowerCase() === 'y';
 }
 if (await confirmPush()) {
   git('-C', wt, 'push', 'origin', BRANCH);
   git('-C', wt, 'push', 'origin', `refs/tags/${tag}`);
+  // One tag at a time, never --tags: old local tags would take the bare v namespace.
+  git('-C', wt, 'push', 'origin', `refs/tags/${directoryTag}`);
   const notesFile = join(wt, '..', `${tag}-notes.md`);
   writeFileSync(
     notesFile,
@@ -327,6 +366,9 @@ if (await confirmPush()) {
       ? `Pushed, with the GitHub ${prerelease ? 'pre-release' : 'release'} ${tag}. Install it with orca plugin install ${result.pluginKey} once the catalog is added (orca plugin catalog add ${repo} --ref ${BRANCH}).`
       : `Pushed, but the GitHub release failed:\n${r.stdout}${r.stderr}`,
   );
-} else say(`Not pushed. ${BRANCH} and ${tag} are local. Push them with git push origin ${BRANCH} ${tag}.`);
+} else
+  say(
+    `Not pushed. ${BRANCH}, ${tag} and ${directoryTag} are local. Push them with git push origin ${BRANCH} ${tag} ${directoryTag}.`,
+  );
 git('worktree', 'remove', '--force', wt);
 run('node', ['build.mjs'], { cwd: dir });

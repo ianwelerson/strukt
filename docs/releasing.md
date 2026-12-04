@@ -23,15 +23,15 @@ Every release tag names its product, then `-v`, then the version: `<product>[-<p
 | Strukt Skills   | `skills-<skill>-v<version>`     | `skills-dashboards-v0.1.0`   | `release/skills` |
 | Orca's listing  | `v<major>.<minor>.<patch>` only | `v1.0.0`                     | `release/orca`   |
 
-The bare `v` tags belong to Orca's plugin directory, which lists the newest `vX.Y.Z` tag in the repo and nothing else ([Listing in Orca's directory](#listing-in-orcas-directory)). They never mark a product version, and no other product uses them. Tags never move and are never deleted. Push them one at a time, never with `git push --tags`.
+The bare `v` tags belong to Orca's plugin directory, which lists the newest `vX.Y.Z` tag in the repo and nothing else ([Listing in Orca's directory](#listing-in-orcas-directory)). They never mark a product version, and no other product uses them. `pnpm release:orca` makes them: each plugin release takes the next patch after the highest one on origin. Tags never move and are never deleted. Push them one at a time, never with `git push --tags`.
 
 ## Strukt for Orca
 
 Orca installs a plugin from a repo's files at a tag, and never builds it. So a release commits each plugin's built files to the `release/orca` branch and tags that commit. `main` never holds built files. Orca's catalog pins each release by its commit, folder and content hash.
 
-1. On `main`, set the plugin's version in its `orca-plugin.json` and `package.json`, add its `## <version>` section to its `CHANGELOG.md`, commit and push. A release that asks Orca for new access says so first in its notes: every user approves it again.
-2. See the plan: `pnpm release:orca strukt 0.1.1 --dry-run`. It runs `pnpm orca:test strukt`, a release build and the release check, then prints what it would commit and tag.
-3. Release it: `pnpm release:orca strukt 0.1.1`. It commits the built plugin to `release/orca` (in a worktree of its own), tags it `orca-<plugin>-v<version>`, prints the catalog entry and asks before it pushes. Once pushed it makes the GitHub release, titled with the plugin and Orca (`Strukt Dashboards plugin for Orca 0.1.0`, as the Mac app's say Strukt for Mac), with the install command for that tag. `--push` pushes without asking, and with no terminal to ask in (like `!` in an agent's prompt) it doesn't push and prints the `git push` command.
+1. On `main`, set the plugin's version in its `orca-plugin.json` and `package.json`, add its `## <version>` section to its `CHANGELOG.md`, run `pnpm docs:generate` and `node apps/docs/scripts/sync-reference.mjs` (the Orca reference prints each plugin's version), commit and push. A release that asks Orca for new access says so first in its notes: every user approves it again.
+2. See the plan: `pnpm release:orca strukt 0.1.1 --dry-run`. It runs `pnpm orca:test strukt`, a release build, the release check and a check that the docs reference matches, then prints what it would commit and tag.
+3. Release it: `pnpm release:orca strukt 0.1.1`. It commits the built plugin to `release/orca` (in a worktree of its own), tags it `orca-<plugin>-v<version>`, adds it to the catalog, tags the catalog commit with the next `vX.Y.Z` for Orca's directory, prints the catalog entry and asks before it pushes. Once pushed it makes the GitHub release, titled with the plugin and Orca (`Strukt Dashboards plugin for Orca 0.1.0`, as the Mac app's say Strukt for Mac), with the install command for that tag. `--push` pushes without asking, and with no terminal to ask in (like `!` in an agent's prompt) it doesn't push and prints the `git push` command.
 
 **The release check** (`pnpm release:orca --check-only` for all three): no source maps, nothing minified, a LICENSE, `dist/THIRD_PARTY_NOTICES.md` listing every package the bundles include, the changelog section, `orca plugin validate`, and Orca's limits (2,000 files and 50 MiB per plugin, 10 MiB per panel or editor).
 
@@ -41,10 +41,10 @@ Orca installs a plugin from a repo's files at a tag, and never builds it. So a r
 
 ### Listing in Orca's directory
 
-Not done yet: the plugins install from the Strukt catalog only. Orca's community directory lists a public repo by itself, usually within an hour, once three things hold:
+Orca's community directory lists a public repo by itself, usually within an hour, once three things hold:
 
 1. **The repo has the topic `orca-plugin`:** `gh repo edit --add-topic orca-plugin`. This is the step that publishes, so it comes last.
-2. **Its newest `vX.Y.Z` tag holds a catalog.** The directory reads `orca-catalog.json` at the root of that tag's commit, and the catalog points it at each plugin's folder (the directory only looks for `orca-plugin.json` at the root or one folder down). Here the catalog lives on `release/orca`, so tag the newest `release/orca` commit, for example `git tag -a v1.0.0 -m "Strukt for Orca catalog" origin/release/orca && git push origin v1.0.0`. Tag again after each plugin release, with a higher version. A listed version never changes, and a moved tag is refused.
+2. **Its newest `vX.Y.Z` tag holds a catalog.** The directory reads `orca-catalog.json` at the root of that tag's commit, and the catalog points it at each plugin's folder (the directory only looks for `orca-plugin.json` at the root or one folder down). Here the catalog lives on `release/orca`, and `pnpm release:orca` tags each new catalog commit with the next `vX.Y.Z` and pushes it with the release. A listed version never changes, and a moved tag is refused.
 3. **Each plugin passes Orca's checks:** `orca plugin validate` (the release check runs it), MIT in the manifest, no binaries, symlinks, archives or TTF/OTF fonts (images and WOFF fonts are fine), and the publisher is the repo's owner (`ianwelerson`).
 
 The plugin page is then at `https://orca.dev/plugins/ianwelerson/strukt`, and it says what to fix when something fails. Community plugins show as "Community, unreviewed". To list in Orca's official catalog instead, open a pull request to `stablyai/orca-plugins` with the entries `orca plugin release-entry` prints.
